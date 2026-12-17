@@ -19,6 +19,7 @@ import { LearnerVoice } from "@mobile/screens/LearnerVoice";
  */
 
 const mockStrings: Record<string, string> = {
+  "supportRequests.audiences.teachers": "Teachers",
   "voice.cardSavedVersion": "Your support card is saved (version {version}).",
   "voice.cardStale": "Your support card changed on another device. We loaded the newest version — check it and save again.",
   "voice.cardSaveConflict": "Saving your card didn't finish because it changed somewhere else. Your words are still here — check them, then save again.",
@@ -146,7 +147,8 @@ describe("LearnerVoice shows errors and advances version after save", () => {
 
   it("calls server /shares/preview via previewSupportCardShare before enabling shareSupportCard", async () => {
     api.getSupportAudiences.mockResolvedValue(
-      ok({ audiences: [{ relationshipId: "teachers", kind: "teachers", label: "Teachers", policyRequiredAdult: false }] }),
+      // The API labels an audience with its kind; the screen must show the message (design sweep P3).
+      ok({ audiences: [{ relationshipId: "teachers", kind: "teachers", label: "teachers", policyRequiredAdult: false }] }),
     );
     api.shareSupportCard.mockResolvedValueOnce(ok({ share: { id: "share-1" } }));
 

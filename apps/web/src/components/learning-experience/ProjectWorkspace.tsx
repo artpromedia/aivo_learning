@@ -1,17 +1,20 @@
 "use client";
 
 import Link from "next/link";
+import type * as React from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
+import { ArrowLeft, Check } from "lucide-react";
 import { GoalReportCard } from "./GoalReportCard";
-import { Button } from "@/components/primitives/Button";
-import { Card } from "@/components/primitives/Card";
+import { StageAction } from "@/components/learner/stage/StageAction";
+import { LearnerStagePage, stageStyles as s } from "@/components/learning-experience/LearnerStagePage";
+import { unavailableMethods } from "@/components/learning-experience/project-methods";
 import { LxOffline } from "@/components/learning-experience/LxOffline";
 import { LxUnavailable } from "@/components/learning-experience/LxUnavailable";
 import { PortfolioRevisionContent } from "@/components/learning-experience/PortfolioRevisionContent";
 import { ReflectionForm, type ReflectionAnswers } from "@/components/learning-experience/ReflectionForm";
 import { SaveStatus, type SaveState } from "@/components/learning-experience/SaveStatus";
-import { PORTFOLIO_SHARE_AUDIENCES, type ProjectCapabilityCell as ContractProjectCapabilityCell, type PortfolioShareAudience } from "@aivo/aivo-intelligence-contracts";
+import { MEDIA_STATUSES, PORTFOLIO_SHARE_AUDIENCES, type MediaStatus, type ProjectCapabilityCell as ContractProjectCapabilityCell, type PortfolioShareAudience } from "@aivo/aivo-intelligence-contracts";
 import {
   addPortfolioEntry,
   completeProject,
@@ -94,38 +97,40 @@ export function ProjectWorkspace({ learnerId, projectId, enabled }: { learnerId:
     setFinishing(false);
   };
 
-  if (loading) return <p className="p-6 text-muted">{t("projects.openingProject")}</p>;
-  if (!enabled) return <LxUnavailable onRetry={() => window.location.reload()} backHref="/learner/projects" />;
-  if (offline) return <LxOffline onRetry={() => void reload()} backHref="/learner/projects" />;
-  if (failed || !project || !cells) return <LxUnavailable onRetry={() => void reload()} backHref="/learner/projects" />;
+  const page = (children: React.ReactNode) => <LearnerStagePage testId="project-workspace">{children}</LearnerStagePage>;
+  if (loading) return page(<p role="status" className={s.lead}>{t("projects.openingProject")}</p>);
+  if (!enabled) return page(<LxUnavailable onRetry={() => window.location.reload()} backHref="/learner/projects" />);
+  if (offline) return page(<LxOffline onRetry={() => void reload()} backHref="/learner/projects" />);
+  if (failed || !project || !cells) return page(<LxUnavailable onRetry={() => void reload()} backHref="/learner/projects" />);
 
-  const unsupported = cells.filter((cell) => cell.support === "unsupported");
+  // One line per method no subject of this project supports; never the matrix.
+  const unavailable = unavailableMethods([...new Set(project.objectives.map((objective) => objective.subject))], cells);
   return (
-    <main className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-6" data-testid="project-workspace">
-      <header className="rounded-card border border-subtle bg-card p-5 shadow-none">
-        <Link href="/learner/projects" className="inline-flex min-h-12 items-center font-bold text-primary underline">{t("projects.myProjects")}</Link>
-        <h1 className="mt-2 font-heading text-2xl font-bold text-ink">{project.question}</h1>
-        <ul className="mt-2 flex flex-wrap gap-2">
-          {project.objectives.map((objective) => <li key={objective.objectiveId} className="rounded-chip border border-primary/20 bg-primary/10 px-3 py-1.5 text-sm font-semibold text-primary-dark">{objective.label}</li>)}
+    <LearnerStagePage testId="project-workspace" labelledBy="project-workspace-title">
+      <header className={`${s.card} ${s.header}`}>
+        <Link href="/learner/projects" className={s.link}><ArrowLeft aria-hidden="true" className={s.chipIcon} />{t("projects.myProjects")}</Link>
+        <h1 id="project-workspace-title">{project.question}</h1>
+        <ul className={s.chips}>
+          {project.objectives.map((objective) => <li key={objective.objectiveId} className={s.chip}>{objective.label}</li>)}
         </ul>
-        {unsupported.length ? <ul className="mt-2 flex flex-wrap gap-2 text-sm text-muted">{unsupported.map((cell) => <li key={`${cell.subjectKey}-${cell.responseMethod}`}>{t("projects.unsupportedMode", { mode: t(`projects.responseModes.${cell.responseMethod}`) })}: {cell.explanation}</li>)}</ul> : null}
+        {unavailable.length ? <ul className={s.list} data-testid="project-unavailable-methods">{unavailable.map((method) => <li key={method} className={s.small}>{t("projects.unsupportedMode", { mode: t(`projects.responseModes.${method}`) })}</li>)}</ul> : null}
       </header>
       <GoalReportCard projectId={project.projectId} />
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(18rem,0.65fr)]">
-        <section className="min-w-0 space-y-5">
-          <Card>
-            <h2 className="font-heading text-xl font-bold text-ink">{t("projects.milestones")}</h2>
-            <ul className="mt-3 space-y-2">
-              {project.milestones.map((milestone) => <li key={milestone.milestoneId} className="flex min-h-12 items-center justify-between gap-3 rounded-xl border border-subtle p-3">
+      <div className={s.columns}>
+        <section className={s.stack}>
+          <section className={s.card} aria-labelledby="project-milestones">
+            <h2 id="project-milestones">{t("projects.milestones")}</h2>
+            <ul className={s.list}>
+              {project.milestones.map((milestone) => <li key={milestone.milestoneId} className={`${s.item} ${s.itemRow}`}>
                 <span>{milestone.label}</span>
-                {milestone.state === "done" ? <span className="font-semibold text-emerald-700">{t("projects.done")}</span> : <Button className="min-h-12" size="sm" onClick={async () => {
+                {milestone.state === "done" ? <span className={s.done}><Check aria-hidden="true" className={s.chipIcon} />{t("projects.done")}</span> : <StageAction actionId={`milestone-done-${milestone.milestoneId}`} label={t("projects.markDone")} onPress={async () => {
                   const result = await completeProjectMilestone(project.projectId, milestone.milestoneId, milestone.version);
                   if (result.status === "success") void reload();
                   else setNotice(t("projects.milestoneFailed"));
-                }}>{t("projects.markDone")}</Button>}
+                }}>{t("projects.markDone")}</StageAction>}
               </li>)}
             </ul>
-          </Card>
+          </section>
           {project.artifacts.map((artifact) => (
             <ArtifactEditor
               key={artifact.artifactId}
@@ -136,9 +141,9 @@ export function ProjectWorkspace({ learnerId, projectId, enabled }: { learnerId:
               onNotice={setNotice}
             />
           ))}
-          <Card>
-            <h2 className="font-heading text-xl font-bold text-ink">{t("projects.finishReflection")}</h2>
-            <p className="mt-1 text-sm text-muted">{t("projects.finishReflectionHint")}</p>
+          <section className={s.card} aria-labelledby="project-finish">
+            <h2 id="project-finish">{t("projects.finishReflection")}</h2>
+            <p className={s.muted}>{t("projects.finishReflectionHint")}</p>
             <ReflectionForm projectMode onSubmit={async (answers) => {
               const result = await submitProjectReflection(project.projectId, {
                 ...(answers.tried ? { text: answers.tried } : {}),
@@ -147,54 +152,56 @@ export function ProjectWorkspace({ learnerId, projectId, enabled }: { learnerId:
               if (result.status !== "success") throw new Error("Reflection not saved");
             }} />
             {project.state === "completed" ? (
-              <p className="mt-4 text-sm font-semibold text-emerald-700">{t("projects.finishSucceeded")}</p>
+              <p className={s.done}><Check aria-hidden="true" className={s.chipIcon} />{t("projects.finishSucceeded")}</p>
             ) : (
-              <Button className="mt-4 min-h-12" disabled={finishing} onClick={() => void finishProject()}>
-                {t("projects.finishProject")}
-              </Button>
+              <div className={s.actions}>
+                <StageAction actionId="project-finish" label={t("projects.finishProject")} primary disabled={finishing} onPress={() => finishProject()}>
+                  {t("projects.finishProject")}
+                </StageAction>
+              </div>
             )}
-          </Card>
+          </section>
         </section>
-        <aside className="min-w-0 space-y-5">
-          <Card>
-            <h2 className="font-heading text-xl font-bold text-ink">{t("projects.feedback")}</h2>
-            {project.feedback.length === 0 ? <p className="mt-2 text-sm text-muted">{t("projects.noFeedback")}</p> : (
-              <ul className="mt-3 space-y-3">{project.feedback.map((item) => <li key={item.feedbackId} className="rounded-xl border border-subtle p-3">
-                {item.currency === "stale" ? <p className="mb-1 text-xs font-bold text-muted">{t("projects.earlierVersion")}</p> : null}
-                <p className="text-sm">{item.text}</p>
+        <aside className={s.stack}>
+          <section className={s.card} aria-labelledby="project-feedback">
+            <h2 id="project-feedback">{t("projects.feedback")}</h2>
+            {project.feedback.length === 0 ? <p className={s.muted}>{t("projects.noFeedback")}</p> : (
+              <ul className={s.list}>{project.feedback.map((item) => <li key={item.feedbackId} className={s.item}>
+                {item.currency === "stale" ? <p className={s.small}>{t("projects.earlierVersion")}</p> : null}
+                <p>{item.text}</p>
               </li>)}</ul>
             )}
-          </Card>
-          <Card>
-            <h2 className="font-heading text-xl font-bold text-ink">{t("projects.tutorIdeas")}</h2>
-            <ul className="mt-3 space-y-3">{project.suggestions.filter((suggestion) => suggestion.state === "proposed").map((suggestion) => <li key={suggestion.suggestionId} className="rounded-xl border border-primary/20 bg-primary/5 p-3">
-              <p className="mb-1 text-xs font-bold text-muted">{t(suggestion.source === "adult" ? "projects.adultSuggestion" : "projects.tutorSuggestion")}</p>
-              <p className="text-sm">{suggestion.text}</p>
-              <div className="mt-3 flex gap-2">
-                <Button className="min-h-12" size="sm" onClick={async () => {
+          </section>
+          <section className={s.card} aria-labelledby="project-ideas">
+            <h2 id="project-ideas">{t("projects.tutorIdeas")}</h2>
+            <ul className={s.list}>{project.suggestions.filter((suggestion) => suggestion.state === "proposed").map((suggestion) => <li key={suggestion.suggestionId} className={s.item}>
+              <p className={s.small}>{t(suggestion.source === "adult" ? "projects.adultSuggestion" : "projects.tutorSuggestion")}</p>
+              <p>{suggestion.text}</p>
+              <div className={s.actions}>
+                <StageAction actionId={`idea-accept-${suggestion.suggestionId}`} label={t("projects.accept")} onPress={async () => {
                   const result = await decideProjectSuggestion(project.projectId, suggestion.suggestionId, "accept");
                   if (result.status === "success") void reload();
                   else setNotice(result.error?.code === "suggestion_stale" ? t("projects.suggestionStale") : t("projects.acceptIdeaFailed"));
-                }}>{t("projects.accept")}</Button>
-                <Button className="min-h-12" size="sm" variant="secondary" onClick={async () => {
+                }}>{t("projects.accept")}</StageAction>
+                <StageAction actionId={`idea-reject-${suggestion.suggestionId}`} label={t("projects.notNow")} onPress={async () => {
                   const result = await decideProjectSuggestion(project.projectId, suggestion.suggestionId, "reject");
                   if (result.status === "success") void reload();
-                }}>{t("projects.notNow")}</Button>
+                }}>{t("projects.notNow")}</StageAction>
               </div>
             </li>)}</ul>
-          </Card>
-          <Card>
-            <h2 className="font-heading text-xl font-bold text-ink">{t("projects.askTutorFeedback")}</h2>
-            <p className="mt-1 text-sm text-muted">{t("projects.feedbackRequestHint")}</p>
-            {project.artifacts.map((artifact) => <Button key={artifact.artifactId} className="mt-3 w-full" variant="secondary" onClick={async () => {
+          </section>
+          <section className={s.card} aria-labelledby="project-ask-feedback">
+            <h2 id="project-ask-feedback">{t("projects.askTutorFeedback")}</h2>
+            <p className={s.muted}>{t("projects.feedbackRequestHint")}</p>
+            {project.artifacts.map((artifact) => <StageAction key={artifact.artifactId} actionId={`feedback-request-${artifact.artifactId}`} label={t("projects.askAbout", { title: artifact.title })} onPress={async () => {
               const result = await requestProjectFeedback(project.projectId, { artifactId: artifact.artifactId, revisionId: artifact.currentRevisionId });
               setNotice(result.status === "success" ? t("projects.feedbackRequestSent") : t("projects.feedbackRequestFailed"));
-            }}>{t("projects.askAbout", { title: artifact.title })}</Button>)}
-          </Card>
-          {notice ? <p role="status" className="text-sm font-semibold text-muted">{notice}</p> : null}
+            }}>{t("projects.askAbout", { title: artifact.title })}</StageAction>)}
+          </section>
+          {notice ? <p role="status" className={s.notice}>{notice}</p> : null}
         </aside>
       </div>
-    </main>
+    </LearnerStagePage>
   );
 }
 
@@ -212,6 +219,11 @@ function ArtifactEditor({
   onNotice: (notice: string) => void;
 }) {
   const t = useTranslations("learningExperience");
+  const format = useFormatter();
+  // A state outside the contract (plus the legacy "processing") never becomes a key path.
+  const photoStateMessage = (state: string) => (MEDIA_STATUSES as readonly string[]).includes(state) || state === "processing"
+    ? t(`projects.photoStates.${state as MediaStatus | "processing"}`)
+    : t("projects.photoUploadUnavailable");
   const revision = currentRevision(project, artifact.artifactId);
   const initialText = revision?.content.kind === "text" ? revision.content.text : "";
   const [text, setText] = useState(initialText);
@@ -294,114 +306,124 @@ function ArtifactEditor({
   };
 
   const revisions = artifact.revisions;
+  const portfolioAudience = async (audience: PortfolioShareAudience) => {
+    if (!portfolioEntry) return;
+    setAudienceId(audience);
+    setPortfolioPreview(null);
+    setPreviewLoading(true);
+    const result = await previewPortfolioShare(portfolioEntry, audience);
+    if (result.status === "success" && result.data) setPortfolioPreview(result.data);
+    else onNotice(t("portfolio.previewUnavailable"));
+    setPreviewLoading(false);
+  };
   return (
-    <Card data-testid={`artifact-${artifact.artifactId}`}>
-      <h2 className="font-heading text-xl font-bold text-ink">{artifact.title}</h2>
-      <label className="mt-3 block text-sm font-bold">{t("projects.yourWork")}
-        <textarea aria-label={t("projects.artifactTextLabel", { title: artifact.title })} className="mt-1 min-h-48 w-full rounded-input border border-default p-3 font-normal" value={text} onChange={(event) => changeText(event.target.value)} />
+    <section className={s.card} data-testid={`artifact-${artifact.artifactId}`} aria-labelledby={`artifact-title-${artifact.artifactId}`}>
+      <h2 id={`artifact-title-${artifact.artifactId}`}>{artifact.title}</h2>
+      <label className={s.field}>{t("projects.yourWork")}
+        <textarea aria-label={t("projects.artifactTextLabel", { title: artifact.title })} className={s.tall} value={text} onChange={(event) => changeText(event.target.value)} />
       </label>
-      <div className="mt-3 flex flex-wrap items-center gap-3">
-        <Button onClick={() => void save()}>{t("projects.saveVersion")}</Button>
+      <div className={`${s.actions} ${s.itemRow}`}>
+        <StageAction actionId={`artifact-save-${artifact.artifactId}`} label={t("projects.saveVersion")} primary onPress={() => save()}>{t("projects.saveVersion")}</StageAction>
         <SaveStatus state={saveState} />
       </div>
       {conflict ? (
-        <section className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-4" aria-label={t("projects.versionConflict")}>
-          <h3 className="font-bold text-amber-950">{t("projects.workChangedElsewhere")}</h3>
-          <div className="mt-3 grid gap-3 md:grid-cols-2">
-            <div className="rounded-lg bg-white p-3"><h4 className="font-bold">{t("projects.yourVersion")}</h4><p className="mt-1 whitespace-pre-wrap text-sm">{conflict.mineText}</p></div>
-            <div className="rounded-lg bg-white p-3"><h4 className="font-bold">{t("projects.otherVersion")}</h4><p className="mt-1 whitespace-pre-wrap text-sm">{conflict.theirs.content.kind === "text" ? conflict.theirs.content.text : t("projects.differentWorkKind")}</p></div>
+        <section className={s.notice} aria-label={t("projects.versionConflict")}>
+          <h3>{t("projects.workChangedElsewhere")}</h3>
+          <div className={s.split}>
+            <div className={s.pane}><h4>{t("projects.yourVersion")}</h4><p>{conflict.mineText}</p></div>
+            <div className={s.pane}><h4>{t("projects.otherVersion")}</h4><p>{conflict.theirs.content.kind === "text" ? conflict.theirs.content.text : t("projects.differentWorkKind")}</p></div>
           </div>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <Button className="min-h-12" size="sm" onClick={() => void resolve(conflict.mineId, conflict.theirs.revisionId, { kind: "text", text: conflict.mineText })}>{t("projects.keepMine")}</Button>
-            <Button className="min-h-12" size="sm" variant="secondary" onClick={() => void resolve(conflict.theirs.revisionId, conflict.mineId, conflict.theirs.content)}>{t("projects.keepOther")}</Button>
-            <Button className="min-h-12" size="sm" variant="ghost" onClick={() => void resolve(conflict.mineId, conflict.theirs.revisionId, { kind: "text", text: `${conflict.theirs.content.kind === "text" ? conflict.theirs.content.text : ""}\n\n${conflict.mineText}` })}>{t("projects.putBothTogether")}</Button>
+          <div className={s.actions}>
+            <StageAction actionId={`conflict-mine-${artifact.artifactId}`} label={t("projects.keepMine")} onPress={() => resolve(conflict.mineId, conflict.theirs.revisionId, { kind: "text", text: conflict.mineText })}>{t("projects.keepMine")}</StageAction>
+            <StageAction actionId={`conflict-other-${artifact.artifactId}`} label={t("projects.keepOther")} onPress={() => resolve(conflict.theirs.revisionId, conflict.mineId, conflict.theirs.content)}>{t("projects.keepOther")}</StageAction>
+            <StageAction actionId={`conflict-both-${artifact.artifactId}`} label={t("projects.putBothTogether")} onPress={() => resolve(conflict.mineId, conflict.theirs.revisionId, { kind: "text", text: `${conflict.theirs.content.kind === "text" ? conflict.theirs.content.text : ""}\n\n${conflict.mineText}` })}>{t("projects.putBothTogether")}</StageAction>
           </div>
         </section>
       ) : null}
-      <section className="mt-5">
-        <h3 className="font-bold text-ink">{t("projects.versionHistory")}</h3>
-        <ol className="mt-2 space-y-2">{revisions.map((item) => <li key={item.revisionId} className="rounded-lg border border-subtle p-3">
-          <p className="text-xs text-muted">{new Date(item.createdAt).toLocaleString()}</p>
-          <div className="mt-1 flex flex-wrap gap-2">{item.contributions.map((contribution, index) => {
+      <section className={s.stack} aria-labelledby={`artifact-history-${artifact.artifactId}`}>
+        <h3 id={`artifact-history-${artifact.artifactId}`}>{t("projects.versionHistory")}</h3>
+        <ol className={s.list}>{revisions.map((item) => <li key={item.revisionId} className={s.item}>
+          <p className={s.small}>{format.dateTime(new Date(item.createdAt), { dateStyle: "medium", timeStyle: "short" })}</p>
+          <ul className={s.chips}>{item.contributions.map((contribution, index) => {
             const label = contribution === "learner_authored" ? t("projects.contributions.me")
               : contribution === "adult_entered_for_learner" || contribution === "adult_scribed_learner_words" ? t("projects.contributions.adultHelped")
                 : contribution === "ai_suggestion_accepted" || contribution === "adult_suggestion_accepted" ? t("projects.contributions.acceptedTutorIdea")
                   : t("projects.contributions.adultHelped");
-            return <span key={`${item.revisionId}-${index}`} className="rounded-full bg-surface px-2.5 py-1 text-xs font-bold">{label}</span>;
-          })}</div>
+            return <li key={`${item.revisionId}-${index}`} className={s.chip}>{label}</li>;
+          })}</ul>
         </li>)}</ol>
       </section>
-      <section className="mt-5 border-t border-subtle pt-4">
-        <h3 className="font-bold text-ink">{t("projects.addToPortfolio")}</h3>
-        <p className="mt-1 text-sm text-muted">{t("portfolio.privateByDefault")}</p>
-        <Button className="mt-2 min-h-12" size="sm" onClick={async () => {
-          const result = await addPortfolioEntry({
-            learnerId: project.learnerId,
-            projectId: project.projectId,
-            artifactId: artifact.artifactId,
-            revisionId: artifact.currentRevisionId,
-            title: artifact.title,
-          });
-          if (result.status === "success" && result.data) setPortfolioEntry(result.data.entryId);
-          else onNotice(t("projects.addToPortfolioFailed"));
-        }}>{t("portfolio.addToPortfolio")}</Button>
+      <section className={s.stack} aria-labelledby={`artifact-portfolio-${artifact.artifactId}`}>
+        <h3 id={`artifact-portfolio-${artifact.artifactId}`}>{t("projects.addToPortfolio")}</h3>
+        <p className={s.muted}>{t("portfolio.privateByDefault")}</p>
+        <div className={s.actions}>
+          <StageAction actionId={`portfolio-add-${artifact.artifactId}`} label={t("portfolio.addToPortfolio")} onPress={async () => {
+            const result = await addPortfolioEntry({
+              learnerId: project.learnerId,
+              projectId: project.projectId,
+              artifactId: artifact.artifactId,
+              revisionId: artifact.currentRevisionId,
+              title: artifact.title,
+            });
+            if (result.status === "success" && result.data) setPortfolioEntry(result.data.entryId);
+            else onNotice(t("projects.addToPortfolioFailed"));
+          }}>{t("portfolio.addToPortfolio")}</StageAction>
+        </div>
         {portfolioEntry ? (
-          <div className="mt-3 rounded-lg bg-surface p-3">
-            <p className="text-sm font-bold">{t("portfolio.entryPrivate")}</p>
-            <label className="mt-2 block text-sm">{t("portfolio.chooseWhoCanSee")}
-              <select className="mt-1 min-h-12 w-full rounded-input border border-default bg-card px-3" value={audienceId} onChange={async (event) => {
-                const audience = event.target.value as PortfolioShareAudience;
-                setAudienceId(audience);
-                setPortfolioPreview(null);
-                if (!audience) return;
-                setPreviewLoading(true);
-                const result = await previewPortfolioShare(portfolioEntry, audience);
-                if (result.status === "success" && result.data) setPortfolioPreview(result.data);
-                else onNotice(t("portfolio.previewUnavailable"));
-                setPreviewLoading(false);
-              }}>
-                <option value="">{t("portfolio.chooseSomeone")}</option>
-                {PORTFOLIO_SHARE_AUDIENCES.map((audience) => <option key={audience} value={audience}>{t(`supportRequests.audiences.${audience}`)}</option>)}
-              </select>
-            </label>
-            {previewLoading ? <p className="mt-2 text-sm text-muted">{t("portfolio.loadingRevision")}</p> : null}
+          <div className={s.item}>
+            <p><strong>{t("portfolio.entryPrivate")}</strong></p>
+            <fieldset className={s.choices}>
+              <legend>{t("portfolio.chooseWhoCanSee")}</legend>
+              {PORTFOLIO_SHARE_AUDIENCES.map((audience) => (
+                <StageAction key={audience} actionId={`portfolio-audience-${artifact.artifactId}-${audience}`} label={t(`supportRequests.audiences.${audience}`)}
+                  selected={audienceId === audience} onPress={() => portfolioAudience(audience)}>
+                  {t(`supportRequests.audiences.${audience}`)}
+                </StageAction>
+              ))}
+            </fieldset>
+            {previewLoading ? <p role="status" className={s.muted}>{t("portfolio.loadingRevision")}</p> : null}
             {portfolioPreview ? (
               <>
-                <div className="mt-2 rounded-lg border border-default bg-card p-3 text-sm">
+                <div className={s.pane}>
                   <p>{t("portfolio.preview", { audience: portfolioPreview.members.map((member) => member.displayName).join(", ") || t("portfolio.anAudience"), title: artifact.title })}</p>
                   <PortfolioRevisionContent state={{ status: "ready", revision: portfolioPreview.revision }} />
-                  <p className="mt-2 text-xs text-muted">{portfolioPreview.copyNotice}</p>
+                  <p className={s.small}>{portfolioPreview.copyNotice}</p>
                 </div>
-                <Button className="mt-3 min-h-12" size="sm" onClick={async () => {
-                  const result = await sharePortfolioEntry(portfolioEntry, audienceId as PortfolioShareAudience);
-                  if (result.status === "success" && result.data) {
-                    onNotice([t("portfolio.shareSuccess"), ...result.data.audienceNames, result.data.copyNotice].filter(Boolean).join(" "));
-                  } else onNotice(t("portfolio.shareFailed"));
-                }} disabled={!portfolioPreview.audienceAvailable || !portfolioPreview.mediaReady}>{t("portfolio.shareThisVersion")}</Button>
+                <div className={s.actions}>
+                  <StageAction actionId={`portfolio-share-${artifact.artifactId}`} label={t("portfolio.shareThisVersion")} primary
+                    disabled={!portfolioPreview.audienceAvailable || !portfolioPreview.mediaReady} onPress={async () => {
+                      const result = await sharePortfolioEntry(portfolioEntry, audienceId as PortfolioShareAudience);
+                      if (result.status === "success" && result.data) {
+                        onNotice([t("portfolio.shareSuccess"), ...result.data.audienceNames, result.data.copyNotice].filter(Boolean).join(" "));
+                      } else onNotice(t("portfolio.shareFailed"));
+                    }}>{t("portfolio.shareThisVersion")}</StageAction>
+                </div>
               </>
             ) : null}
           </div>
         ) : null}
       </section>
-      <section className="mt-5 border-t border-subtle pt-4">
-        <h3 className="font-bold text-ink">{t("projects.addPhoto")}</h3>
-        <label className="mt-2 block text-sm font-bold">{t("projects.photoDescriptionRequired")}
-          <input className="mt-1 min-h-12 w-full rounded-input border border-default px-3" value={altText} onChange={(event) => setAltText(event.target.value)} />
+      <section className={s.stack} aria-labelledby={`artifact-photo-${artifact.artifactId}`}>
+        <h3 id={`artifact-photo-${artifact.artifactId}`}>{t("projects.addPhoto")}</h3>
+        <label className={s.field}>{t("projects.photoDescriptionRequired")}
+          <input value={altText} onChange={(event) => setAltText(event.target.value)} />
         </label>
-        <input className="mt-2 block min-h-12 w-full text-sm" type="file" accept="image/*" aria-label={t("projects.choosePhoto")} onChange={async (event) => {
-          const file = event.target.files?.[0];
-          if (!file || !altText.trim()) {
-            setPhotoState(t("projects.photoDescriptionFirst"));
-            return;
-          }
-          const form = new FormData();
-          form.set("file", file);
-          form.set("altText", altText.trim());
-          const result = await uploadProjectPhoto(project.projectId, form, altText.trim());
-          setPhotoState(result.status === "success" && result.data ? t(`projects.photoStates.${result.data.state}`) : t("projects.photoUploadUnavailable"));
-        }} />
-        {photoState ? <p aria-live="polite" className="mt-2 text-sm text-muted">{photoState}</p> : null}
+        <label className={s.field}>{t("projects.choosePhoto")}
+          <input type="file" accept="image/*" aria-label={t("projects.choosePhoto")} onChange={async (event) => {
+            const file = event.target.files?.[0];
+            if (!file || !altText.trim()) {
+              setPhotoState(t("projects.photoDescriptionFirst"));
+              return;
+            }
+            const form = new FormData();
+            form.set("file", file);
+            form.set("altText", altText.trim());
+            const result = await uploadProjectPhoto(project.projectId, form, altText.trim());
+            setPhotoState(result.status === "success" && result.data ? photoStateMessage(result.data.state) : t("projects.photoUploadUnavailable"));
+          }} />
+        </label>
+        {photoState ? <p aria-live="polite" className={s.notice}>{photoState}</p> : null}
       </section>
-    </Card>
+    </section>
   );
 }

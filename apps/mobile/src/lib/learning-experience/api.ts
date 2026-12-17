@@ -50,7 +50,7 @@ import {
 } from "@/lib/api/learning-experience/classroom";
 import type { ClassroomReview as ApiClassroomReview, ClassroomPrepare, LearnerClassroomSession } from "@/lib/api/learning-experience/classroom";
 import type {
-  ArtifactContent, ArtifactRevision, ClassroomLive, CoachView, ContributionKind, Debrief, LearnerGoal, OfflineOp, PortfolioEntry, PortfolioShare, Project, ProjectSummary, ProjectTemplate, SupportAudience, SupportCard, SupportCardSharePreview,
+  ArtifactContent, ArtifactRevision, ClassroomLive, CoachView, ContributionKind, Debrief, LearnerGoal, OfflineOp, PortfolioEntry, PortfolioShare, Project, ProjectSummary, ProjectTemplate, SupportAudience, SupportCard, SupportCardSharePreview, KeyedSupportRequest,
 } from "./types";
 import type {
   OfflineCatalogPackage,
@@ -608,7 +608,9 @@ export async function getSupportCard(learnerId: string): Promise<LxResult<Suppor
     strengths: card.strengths.map((item) => item.expression?.value ?? item.key ?? ""),
     preferences: card.preferences.map((item) => item.expression.value ?? ""),
     helpfulSupport: card.usefulSupports.map((item) => item.expression.value ?? ""),
-    requests: card.requests.map((item) => item.expression?.value ?? item.requestKey),
+    // Design sweep P3: a keyed request is never flattened into its key.
+    requests: card.requests.filter((item) => item.requestKey === "own_words").map((item) => item.expression?.value ?? "").filter(Boolean),
+    keyedRequests: card.requests.flatMap((item) => item.requestKey === "own_words" ? [] : [{ requestKey: item.requestKey, expression: item.expression, context: item.context }]),
     shares: (card.shares ?? []).map((share) => ({
       shareId: share.id, cardVersion: card.revision,
       audience: [], state: share.ackStatus === "routed_for_review" ? "routed_for_review" : share.ackStatus === "acknowledged" ? "acknowledged" : "sent",
@@ -659,14 +661,18 @@ export function updateLearnerGoal(goalId: string, input: { baseVersion: number; 
   });
 }
 
-export function saveSupportCard(input: { learnerId: string; baseVersion: number; strengths: string[]; preferences: string[]; helpfulSupport: string[]; requests: string[] }) {
-  const key = `support-card:${input.learnerId}:${input.baseVersion}:${JSON.stringify([input.strengths, input.preferences, input.helpfulSupport, input.requests])}`;
+export function saveSupportCard(input: { learnerId: string; baseVersion: number; strengths: string[]; preferences: string[]; helpfulSupport: string[]; requests: string[]; keyedRequests?: KeyedSupportRequest[] }) {
+  const keyed = input.keyedRequests ?? [];
+  const key = `support-card:${input.learnerId}:${input.baseVersion}:${JSON.stringify([input.strengths, input.preferences, input.helpfulSupport, input.requests, keyed])}`;
   return createSupportCardRevision({
     clientRequestId: intentKey(key), expectedRevision: input.baseVersion,
     strengths: input.strengths.map((value) => ({ key: null, expression: textExpression(value) })),
     preferences: input.preferences.map((value) => ({ context: "general", expression: textExpression(value) })),
     usefulSupports: input.helpfulSupport.map((value) => ({ expression: textExpression(value), example: null })),
-    requests: input.requests.map((value) => ({ requestKey: "own_words", expression: textExpression(value), context: null })),
+    requests: [
+      ...keyed.map((item) => ({ requestKey: item.requestKey, expression: item.expression, context: item.context })),
+      ...input.requests.map((value) => ({ requestKey: "own_words" as const, expression: textExpression(value), context: null })),
+    ],
   }).then((response) => {
     const result = fromVoiceResult(response);
     if (!result.ok) return result;

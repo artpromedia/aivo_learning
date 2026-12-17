@@ -26,6 +26,8 @@ let mockIntent: { params: Record<string, string>; query: Record<string, string> 
 const mockNavigate = jest.fn();
 const mockLogout = jest.fn();
 const mockStrings: Record<string, string> = {
+  "supportRequests.audiences.guardians": "Caregiver",
+  "supportRequests.audiences.teachers": "Teacher",
   "offline.waitingToCheck": "Waiting to check",
   "offline.needsConnection": "Reconnect to review this work. Your work is still here.",
   "offline.verifyUnavailable": "Can't verify downloads on this build yet.",
@@ -472,9 +474,10 @@ describe("mobile learning-experience screens", () => {
       requests: [],
       shares: [],
     }));
+    // The API labels an audience with its kind; the screen shows the message (design sweep P3).
     api.getSupportAudiences.mockResolvedValue(ok({ audiences: [
-      { relationshipId: "guardian-1", kind: "guardian", label: "Caregiver" },
-      { relationshipId: "teacher-1", kind: "teacher", label: "Teacher" },
+      { relationshipId: "guardian-1", kind: "guardians", label: "guardians" },
+      { relationshipId: "teacher-1", kind: "teachers", label: "teachers" },
     ] }));
     api.shareSupportCard.mockResolvedValue(failed("conflict", "policy_conflict", { error: "policy_conflict" }));
     render(<LearnerVoice />);

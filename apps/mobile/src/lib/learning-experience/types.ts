@@ -5,6 +5,7 @@ import type {
   CoLearningStatus,
   ContributionKind as ContractContributionKind,
   LearnerExpression,
+  SupportRequestKey,
   LearnerGoalStatus as ContractLearnerGoalStatus,
   MilestoneStatus as ContractMilestoneStatus,
   OfflineEvidenceState,
@@ -125,8 +126,20 @@ export interface SupportCard {
   strengths: string[];
   preferences: string[];
   helpfulSupport: string[];
+  /** The learner's own words (free text, edited as a comma list). */
   requests: string[];
+  /**
+   * Requests picked from the closed vocabulary (more_time, show_me_first…).
+   * Kept as they came so a save sends them back unchanged; shown through
+   * `learningExperience.voice.requestKeys.*`, never as the key.
+   */
+  keyedRequests?: KeyedSupportRequest[];
   shares: SupportShare[];
+}
+export interface KeyedSupportRequest {
+  requestKey: Exclude<SupportRequestKey, "own_words">;
+  expression: LearnerExpression | null;
+  context: string | null;
 }
 export interface SupportAudience {
   relationshipId: string;

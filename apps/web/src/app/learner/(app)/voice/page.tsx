@@ -1,4 +1,3 @@
-import styles from "@/app/learner/inner-pages.module.css";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
 import { isWebTenantFlagEnabled } from "@/server/services/tenant-flags";
@@ -19,5 +18,6 @@ export default async function LearnerVoicePage({
   if (!user) redirect("/signin");
   const params = await searchParams;
   const enabled = await isWebTenantFlagEnabled(user.tenantId, "learnerVoice");
-  return <div className={styles.page}><VoiceExperience learnerId={user.id} enabled={enabled} {...params} /></div>;
+  // Design sweep P7: the page draws its own learner Stage surface (LearnerStagePage).
+  return <VoiceExperience learnerId={user.id} enabled={enabled} {...params} />;
 }
