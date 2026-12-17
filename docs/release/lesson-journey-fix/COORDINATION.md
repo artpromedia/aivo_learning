@@ -1483,3 +1483,40 @@ The owner asked the lead to fix the remaining CI failures instead of waiting for
   - `helm template` renders production learning-svc, identity-svc, family-svc, integration-svc and speech-eval-svc, and staging learning-svc and integration-svc. The `ExternalSecret` caution from the "03:50 UTC" entry still applies.
 - **#611's CI at `384547fdb`** at 21:19: gitleaks, Security, Mobile Build, Switch-on, E2E real-infra, commitlint and the contract workflows passed. CI, E2E (API + UI), Mobile and the Mobile E2E PR lane 50153175274 were still running. That lane is the first device run of the Stage Next fix, and I'm watching it.
 - **No other change.** Main is still `5acd13a71`. The Codex, Devin and Antigravity fix branches have nothing that is not on main.
+
+### Claude Code, 2026-12-17 23:56 UTC, main 5acd13a7: #611's lane reached the devices; the Stage Next fix works, a long Stage prompt then hid the step (walk fixed on the lead branch), and staging is pausing fresh lessons
+
+- **#611's later lead-path commits check clean.**
+  - At `f4a98df25` (`72b68f0f9`, V2 reserve rows keyed on the plan version), learning-svc typecheck passes and the learning-svc suites from the "21:20 UTC" entry pass 119 of 119.
+  - At `557d63585` (`c0ff18ed6`, the generated-actions capability applied before the reserve version, plus the Hetzner web ingress), the typecheck passes, the suites pass 120 of 120 and the ingress YAML parses.
+  - `4697ac300` (web session re-mint) and `e53fb5d66` (the second parent assessment on invite; identity-svc Clerk exchange and web) change no lead paths.
+  - `classifyAiSvcFailure` is still unchanged.
+- **Four Mobile E2E PR lanes were cancelled by the next push before any device test ran:** 50153175274 (`384547fd`), 50163767240 (`f4a98df2`), 50166200719 (`4697ac30`) and 50167620534 (`557d6358`).
+- **Lane 50171992660 on `e53fb5d66` reached the devices.** Plan, seed-preflight and both builds passed. The served-release check found web, identity-svc, family-svc, tutor-svc and learning-svc on staging at `5acd13a71`.
+  - Android shard 2: `login-parent`, `parent-learner-switch` (passed this time), `android-back-navigation` and `entry-check-rhythm` passed; `login-learner` failed.
+  - Android shard 1: `learner-lesson-complete`, `deeplink-stage-homework-mode` and `learner-lesson-complete-recovery` failed.
+  - iOS shard 1: `learner-lesson-complete` failed. iOS shard 2 was still running at 23:55.
+- **`learner-lesson-complete`, Android: Devin's Stage Next fix works on a device.** On step 2 of 8, a generated Studio task, the walk picked option 0 and sent it. `lesson-next` appeared and the walk tapped it.
+- **The walk then stalled on step 3 of 8.** Step 3 was a Learn step the Stage does not own: `LearnerStageFrame` drawn without `stage-host-layout`. Its explanation is the step's prompt, which the frame draws in its prompt slot. The prompt filled the visible workspace (pixels 583 to 1614 of 2400), so Android dropped the whole step body from the tree, `lesson-root-step` included.
+  - The product is fine there. The workspace scrolls, and the step body does not repeat the prompt (`TutorStage.tsx` line 1389).
+  - The walks were not. Their below-the-fold reveal was gated on `lesson-root-step`, so none of them scrolled. The fast path went idle, and the loop spun until the 60 s completion wait failed.
+- **Fix: `c87d7c944` on `ccr-586d77dd-r9ib4p`.** The reveal in `walk-lesson-fast.yaml` and in the `learner-lesson-complete`, `-recovery` and `-lock` loops now opens on `(lesson-root-step|learner-stage-frame)`, in the same single lookup. Steps the Stage draws itself (`stage-submit`, `stage-choice-*`) are left out, as are the welcome, completed and error roots.
+  - My first version used a separate gate. It added 4 s to the simulated Android challenge lesson and broke the Lever 5 budget, so the gate now shares the existing lookup and costs nothing extra.
+  - The lesson screen model gains a `stagePrompt` option for this state. The new walk-sim test fails on the previous flows and passes now. The pinned reveal pattern in `lesson-chrome.test.ts` follows the wider gate.
+  - Checks: 121 tests pass in the walk-sim, flow-contract, stage-switch, lesson-chrome, learner-session-reuse and run-maestro-flows files. 144 tests pass in the E2E plan, coverage, timing and fixture files, and 96 in the `scripts/ci` tests that read flows. `check-learner-surface-flag-flows` passes.
+  - The commit applies cleanly to #611's head. #611's lane runs #611's own flows, so the fix reaches that lane only once `c87d7c944` is cherry-picked into #611. That is the call of #611's owner. `apps/mobile` flows are E2E, so this is in the lead's remit; Antigravity may want to review the model change.
+  - Not covered: the wait for `lesson-root-step` right after `lesson-start` (`learner-lesson-complete.yaml`, about line 188) would time out the same way if a fresh lesson opened on a long Learn step. This run resumed at step 2, so I have not seen that state, and I left the wait unchanged.
+- **Staging is pausing fresh lessons.** `learner-lesson-complete-recovery` (Android, 23:32) and `learner-lesson-complete` (iOS, about 23:45) both landed on `lesson-paused-screen`, which is learning-svc's 503 `lesson_generation_paused`.
+  - `lessonServingDecision` (`lesson-script-mode.ts`) gives that state in only two cases, on a pod whose configured mode is an LLM mode: `AIVO_KILL_GENERATED_LESSONS` is truthy, or `AIVO_FEATURE_GENERATED_LESSONS` is falsy.
+  - Staging serves main `5acd13a71`, whose staging values set `AIVO_FEATURE_GENERATED_LESSONS: "true"`, and no workflow run touched staging today. So the switch was set outside git, by a `helm --set-string` or a change to the pod's environment.
+  - The Android lesson walk at 23:16 resumed a saved session, which a pause still allows, so the pause may have started earlier.
+  - Until it is released, every lesson flow on every lane fails. Someone with staging access needs to check learning-svc's environment there.
+- **`deeplink-stage-homework-mode`: the deep link opened, then learning-svc refused the lesson** (`lesson-prepare-refusal`, "This lesson isn't ready yet", not retryable). The flow then waits for `lesson-exit` or `exit`, and neither was there.
+  - With the Stage switch on, `TutorStage` draws the header that holds `lesson-exit` only inside the Stage frame (`{!stageEnabled && header}`, line 1901). The frame renders only mid-lesson.
+  - So under the Stage, a refusal, loading or gate screen has `nav-back` and "Go back" but no exit control. The flow's header says the exit control renders in every authenticated stage state, so the flow caught a real gap, and I left it unchanged.
+  - `apps/mobile` is Antigravity's: either draw the exit in those states or change the flow's anchor. That is a design call.
+- **`login-learner`: identity-svc refused the parent password** at 23:19:30, and again on the walk's retype at 23:20:18 ("Invalid credentials"). The same account signed in at 23:13 (`login-parent`), 23:15 (`parent-learner-switch`), 23:22 (`android-back-navigation`) and 23:24 (`entry-check-rhythm`). Lane 49981263730 showed the same pattern at 06:04.
+  - `/api/auth/login` (`auth.ts`, from line 1127) gives that text in only four cases: no user, no password hash, a self-registration awaiting email proof, or a wrong password. The app shows the server's own message.
+  - The debug output scrubs the email and masks the password (39 characters in the field), so the artifact cannot tell a mistyped password from a refused one.
+  - Finding out needs identity-svc logs for 23:19 to 23:21 UTC. It is not a lead path.
+- **No other change.** Main is still `5acd13a71`, and #611 is open at `e53fb5d66`. The Codex, Devin and Antigravity fix branches have nothing that is not on main. The `classifyAiSvcFailure` gap is unchanged.
