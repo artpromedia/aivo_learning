@@ -30,7 +30,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Play } from "lucide-react";
 import { LearnerUiIcon } from "@/components/learner/LearnerUiIcon";
-import { TutorAvatar } from "@/components/brand/TutorAvatar";
+import { SubjectIcon } from "@/components/learner/stage/SubjectIcon";
 import type { LessonExplainerDescriptor, TutorShellIdentity } from "@aivo/lesson-shell/client";
 import type { ExplainerViewState } from "@/lib/lesson-shell/useLessonSession";
 import { cn } from "@/lib/cn";
@@ -306,7 +306,7 @@ export function ExplainerCard({
         style={{ background: tutor.tint, borderColor: tutor.border }}
       >
         <div className="flex items-center gap-3">
-          <TutorAvatar slug={tutor.slug} size={28} />
+          <SubjectIcon tutorId={tutor.slug} className="size-6" />
           <h4 className="font-heading text-lg font-bold text-ink" role="status">
             {t("completedLine")}
           </h4>
@@ -358,11 +358,11 @@ export function ExplainerCard({
     <section
       className="rounded-lg border px-4 py-4"
       style={{ background: tutor.tint, borderColor: tutor.border }}
-      aria-label={t("previewName", { tutor: tutor.name })}
+      aria-label={t("previewName")}
     >
       <div className="flex items-center gap-2 text-xs font-extrabold" style={{ color: tutor.color }}>
-        <TutorAvatar slug={tutor.slug} size={20} />
-        {t("previewName", { tutor: tutor.name })}
+        <SubjectIcon tutorId={tutor.slug} className="size-4" />
+        {t("previewName")}
       </div>
       <h4 className={cn("mt-1 font-heading font-bold text-ink", largeText ? "text-lg" : "text-lg")}>
         {t("offerTitle")}

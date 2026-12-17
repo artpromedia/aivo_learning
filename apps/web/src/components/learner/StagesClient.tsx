@@ -37,8 +37,9 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { getTutorShell } from "@aivo/lesson-shell/client";
-import { TutorTileBox } from "@/components/learner/TutorTile";
-import { TutorAvatar } from "@aivo/learner-ui";
+import { SubjectIcon } from "@/components/learner/stage/SubjectIcon";
+import { subjectKeyForTutor } from "@/components/learner/stage/subject-identity";
+import { subjectDisplayName } from "@/lib/subjects/canonical";
 import type { LessonRun, Result, Tutor } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { listLessonShellTutors } from "@/lib/api/lesson-shell";
@@ -75,7 +76,6 @@ import { LearnerNextStep } from "./lesson-shell/LearnerNextStep";
 import { registerForGrade, resolveLearnerOutcome, type LearnerRegister } from "@/lib/lesson-shell/learnerOutcome";
 import { LearnerUiIcon, type LearnerUiIconName } from "@/components/learner/LearnerUiIcon";
 
-const tutorAvatarSrc = (id: string) => `/images/tutors/${id}.png`;
 const tutorTint = (id: string) => getTutorShell(id)?.tint ?? "var(--brand-wash)";
 
 /**
@@ -135,6 +135,11 @@ function LearnerStages({ learnerId, sessionUserId }: StagesClientProps) {
   const td = useTranslations("learner.discovery");
   const tc = useTranslations("common");
   const th = useTranslations("learner.lesson.homework");
+  const tSubject = useTranslations("subjectNames");
+  const subjectForTutor = (tutorId: string, fallback?: string) => {
+    const raw = subjectKeyForTutor(tutorId) ?? fallback ?? getTutorShell(tutorId)?.subject ?? tutorId;
+    return subjectDisplayName(raw, tSubject);
+  };
   const params = useSearchParams();
   const allView = params.get("all") === "1";
   const narrow = useMediaFlag("(max-width: 699px)", false);
@@ -543,10 +548,15 @@ function LearnerStages({ learnerId, sessionUserId }: StagesClientProps) {
                   className="flex w-full items-center gap-4 bg-white p-4 shadow-[0_6px_18px_rgb(var(--brand-600-rgb)/0.10)] hover:border-violet-300"
                   style={{ borderRadius: 8, border: "1.5px solid #DDD1FB" }}
                 >
-                  <TutorTileBox tutorKey={inProgress.tutorId} size={60} />
+                  <span
+                    aria-hidden
+                    className="flex size-[60px] shrink-0 items-center justify-center rounded-xl border border-subtle bg-surface text-ink"
+                  >
+                    <SubjectIcon tutorId={inProgress.tutorId} className="size-7" />
+                  </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-base font-extrabold" style={{ color: "var(--learner-warm-ink)" }}>
-                      {getTutorShell(inProgress.tutorId)?.name} · {inProgress.title}
+                      {subjectForTutor(inProgress.tutorId, inProgress.subject)} · {inProgress.title}
                     </span>
                     <span className="block text-sm font-semibold" style={{ color: "var(--learner-warm-ink-soft)" }}>
                       {t("continueMeta")}
@@ -630,8 +640,13 @@ function LearnerStages({ learnerId, sessionUserId }: StagesClientProps) {
                         color: "var(--learner-warm-ink)",
                       }}
                     >
-                      <TutorTileBox tutorKey={run.tutorId} size={36} />
-                      {getTutorShell(run.tutorId)?.name}
+                      <span
+                        aria-hidden
+                        className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-subtle bg-surface text-ink"
+                      >
+                        <SubjectIcon tutorId={run.tutorId} className="size-4" />
+                      </span>
+                      {subjectForTutor(run.tutorId, run.subject)}
                       <span className="text-xs font-bold" style={{ color: "var(--learner-warm-ink-soft)" }} data-visual-mask>
                         {relativeDay(run.completedAt ?? run.startedAt)}
                       </span>
@@ -791,9 +806,10 @@ function MadeForYouCard({
   onOpenInterestSheet: () => void;
 }) {
   const td = useTranslations("learner.discovery");
-  const tt = useTranslations("tutors");
+  const tSubject = useTranslations("subjectNames");
   const shell = getTutorShell(run.tutorId);
-  const tutorName = shell?.name ?? run.tutorId;
+  const rawSubject = subjectKeyForTutor(run.tutorId) ?? run.subject ?? shell?.subject ?? "";
+  const subjectLabel = rawSubject ? subjectDisplayName(rawSubject, tSubject) : "";
 
   return (
     <article
@@ -825,14 +841,19 @@ function MadeForYouCard({
         </button>
       )}
 
-      <TutorTileBox tutorKey={run.tutorId} size={46} />
+      <span
+        aria-hidden
+        className="flex size-[46px] shrink-0 items-center justify-center rounded-xl border border-subtle bg-surface text-ink"
+      >
+        <SubjectIcon subjectKey={rawSubject} tutorId={run.tutorId} className="size-6" />
+      </span>
 
       <div className="min-w-0 flex-1 pr-9">
         <h4 className="text-sm font-extrabold" style={{ color: "var(--learner-warm-ink)" }}>
           {run.title}
         </h4>
         <p className="text-xs font-semibold" style={{ color: "var(--learner-warm-ink-soft)" }}>
-          {tutorName} · {tt(`subjects.${run.subject}` as never)}
+          {subjectLabel}
         </p>
 
         <p
@@ -849,7 +870,7 @@ function MadeForYouCard({
 
         <Link
           href={`/learner/stages/${run.tutorId}`}
-          aria-label={td("previewAria", { name: tutorName })}
+          aria-label={td("previewAria", { name: subjectLabel })}
           onClick={() => trackLearnerEvent("recommendation_accepted", { tutor: run.tutorId })}
           className="mt-2.5 inline-flex items-center rounded-input bg-white px-4 text-sm font-extrabold"
           style={{
@@ -891,9 +912,11 @@ export function TutorCard({
 }) {
   const t = useTranslations("learner.stages");
   const td = useTranslations("learner.discovery");
-  const tt = useTranslations("tutors");
+  const tSubject = useTranslations("subjectNames");
   const shell = getTutorShell(tutor.id);
   const locked = !tutor.unlocked;
+  const rawSubject = subjectKeyForTutor(tutor.id) ?? tutor.subject ?? shell?.subject ?? "";
+  const subjectLabel = rawSubject ? subjectDisplayName(rawSubject, tSubject) : "";
 
   const badge = locked
     ? { text: t("badgeAskUnlock"), fg: "var(--learner-warm-ink-soft)", bg: "#F1EBE2" }
@@ -936,7 +959,7 @@ export function TutorCard({
     ? t("verbSeeWhy")
     : forYou || recent
       ? t("verbJumpBack")
-      : t("verbMeet", { name: tutor.name });
+      : t("verbMeet", { name: subjectLabel });
 
   return (
     <div className="min-w-0 space-y-2">
@@ -945,7 +968,7 @@ export function TutorCard({
       data-readiness={readinessState}
       data-availability={tutorAvailabilityState(availability, tutor.id)}
       data-testid={`tutors-card-${tutor.id}`}
-      aria-label={locked ? t("cardLocked", { name: tutor.name, subject: tt(`subjects.${tutor.subject}` as never) }) : t("cardAria", { name: tutor.name, subject: tt(`subjects.${tutor.subject}` as never) })}
+      aria-label={locked ? t("cardLocked", { name: subjectLabel, subject: subjectLabel }) : t("cardAria", { name: subjectLabel, subject: subjectLabel })}
       className="flex items-start gap-3 p-3.5 text-left transition-shadow hover:shadow-[0_8px_22px_rgba(31,27,22,0.10)]"
       style={{
         borderRadius: radius,
@@ -953,16 +976,20 @@ export function TutorCard({
         background: locked ? "#FDFBF8" : "#FFFFFF",
       }}
     >
-      {/* D07: the manifest's art box — reserved box, initial-on-tint
-          fallback, never the emoji as identity. locked dims it. */}
-      <TutorTileBox tutorKey={tutor.id} size={56} locked={locked} />
+      <span
+        aria-hidden
+        className="flex size-14 shrink-0 items-center justify-center rounded-xl border border-subtle bg-surface text-ink"
+        style={{ opacity: locked ? 0.55 : undefined }}
+      >
+        <SubjectIcon subjectKey={rawSubject} tutorId={tutor.id} className="size-7" />
+      </span>
       <span className="min-w-0 flex-1">
         {/* A page-wide status (loading / unauthorized / unavailable) is said
             once, in the page notice above; the tile keeps its state id. */}
         <TutorAvailability result={availability} tutorKey={tutor.id} pageStatusCopy={false} />
         <span className="flex items-center gap-2">
           <span className="text-base font-extrabold" style={{ color: "var(--learner-warm-ink)" }}>
-            {tutor.name}
+            {subjectLabel}
           </span>
           {badge && (
             <span
@@ -974,9 +1001,6 @@ export function TutorCard({
           )}
         </span>
         <span className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-bold" style={{ color: shell?.color ?? "var(--brand-600)" }}>
-            {tt(`subjects.${tutor.subject}` as never)}
-          </span>
           {/* Board 1f tier chip. It names which pack a tutor belongs to; it is
               never a claim about the learner, and it never hides a card. An
               unrecognised tier renders no chip rather than a key. */}

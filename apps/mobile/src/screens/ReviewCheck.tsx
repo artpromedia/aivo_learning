@@ -10,7 +10,9 @@ import { C, FONT, RADIUS, TARGET, shadow } from "@mobile/theme";
 import { Skeleton } from "@mobile/components/StateKit";
 import { RecoveryCard } from "@mobile/components/RecoveryCard";
 import { canRetryAfterOutcome } from "@mobile/lib/reviewCheck";
-import { TutorBadge } from "@mobile/components/today/TutorBadge";
+import { SubjectIconBox } from "@mobile/components/learner-stage/SubjectIconNative";
+import { subjectKeyForTutor } from "@/components/learner/stage/subject-identity";
+import { subjectDisplayName } from "@/lib/subjects/canonical";
 import { ScanTarget } from "@mobile/components/SwitchScan";
 import { DirArrow } from "@mobile/components/DirArrow";
 
@@ -49,6 +51,7 @@ const OUTCOME_FG: Record<ReviewOutcome, string> = {
 
 export function ReviewCheck() {
   const t = useTranslations("learner.review");
+  const tSubject = useTranslations("subjectNames");
   const tf = useTranslations("mobileFoundation");
   const { navigate, goBack } = useApp();
   const intent = useRouteIntent("review");
@@ -123,6 +126,8 @@ export function ReviewCheck() {
   }
 
   const alreadyAnswered = check.answered && phase.step === "question";
+  const rawSubject = check.tutor.subjectKey ?? subjectKeyForTutor(check.tutor.id) ?? check.tutor.subjectLabel;
+  const subjectLabel = rawSubject ? subjectDisplayName(rawSubject, tSubject) : "";
 
   return (
     <View style={{ gap: 12 }} testID="review-root">
@@ -133,11 +138,11 @@ export function ReviewCheck() {
       </ScanTarget>
       <View style={s.card}>
         <View style={s.header}>
-          <TutorBadge tutor={check.tutor} size={40} />
+          <SubjectIconBox subjectKey={rawSubject} tutorId={check.tutor.id} size={40} />
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={s.kicker} numberOfLines={1}>
-              {t("kicker")} · {check.tutor.name}
-              {check.tutor.subjectLabel ? " · " + check.tutor.subjectLabel : ""}
+              {t("kicker")}
+              {subjectLabel ? " · " + subjectLabel : ""}
             </Text>
             <Text style={s.learnedAgo}>{t("learnedAgo", { days: check.delayDays, minutes: check.estMinutes })}</Text>
           </View>

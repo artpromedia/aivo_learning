@@ -267,12 +267,12 @@ describe("no_lesson_for_grade — preparing marker (FX04)", () => {
     const props = { state: "empty_curriculum", tutor: null, tutorSlug: "spark", learnerId: "l1", context: { reason: "no_lesson_for_grade" }, onRetry: () => {} } as unknown as Parameters<typeof LessonStateScreen>[0];
     vi.mocked(updateNotificationPreferences).mockClear();
     render(<LessonStateScreen {...props} preparing />);
-    expect(document.body.textContent).toContain("doesn't have a lesson for your level yet");
+    expect(document.body.textContent).toContain("a lesson for your level yet");
     expect(document.body.textContent).not.toMatch(/being prepared|ready soon|let you know|tell me when/i);
     expect(q("lesson-preparing-notify")).toBeNull();
-    expect(q("lesson-gate-pick-another-tutor")?.textContent).toBe("Pick another tutor");
+    expect(q("lesson-gate-pick-another-tutor")?.textContent).toBe("Pick another subject");
     expect(q("lesson-gate-pick-another-tutor")?.getAttribute("href")).toBe("/learner/stages");
-    expect(q("lesson-gate-back")?.textContent).toBe("Back to my tutors");
+    expect(q("lesson-gate-back")?.textContent).toBe("Back to my subjects");
     expect(updateNotificationPreferences).not.toHaveBeenCalled();
   });
 });

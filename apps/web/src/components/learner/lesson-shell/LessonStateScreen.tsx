@@ -16,7 +16,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { PrepareLessonResponse, TutorShellIdentity } from "@aivo/lesson-shell/client";
-import { TutorAvatar } from "@/components/brand/TutorAvatar";
+import { SubjectIcon } from "@/components/learner/stage/SubjectIcon";
 import { Button } from "@/components/primitives/Button";
 import type { LearnerRegister } from "@/lib/lesson-shell/learnerOutcome";
 import { tutorOrFallback } from "./identity";
@@ -322,7 +322,7 @@ export function LessonStateScreen({
             className="absolute -bottom-1 -right-1.5 grid size-7 place-items-center rounded-full border bg-card text-sm shadow-card"
             style={{ borderColor: tutor.border }}
           >
-            <TutorAvatar slug={tutor.slug} size={24} />
+            <SubjectIcon tutorId={tutor.slug} className="size-4" />
           </span>
         </div>
         <h1 className="font-heading text-xl font-bold text-ink">{title}</h1>

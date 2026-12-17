@@ -88,9 +88,10 @@ describe("InkPanel — free-draw canvas + keyboard/switch accessible equivalent"
     });
     expect(summary.textContent).toContain("A bright star on the left side of the night sky");
 
-    // Submit preserves equivalent drawing response
+    // Submit preserves equivalent drawing response (and carries no tutor display name)
+    expect(rendered.container.textContent).not.toContain("Muse");
     const doneBtn = [...rendered.container.querySelectorAll("button")].find((b) =>
-      b.textContent?.includes("Muse"),
+      b.textContent?.includes("Done, check my work"),
     ) as HTMLButtonElement;
     await act(async () => {
       doneBtn.click();

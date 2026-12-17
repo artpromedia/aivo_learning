@@ -8,6 +8,8 @@ import type { TutorLevel } from "@mobile/shared";
 import { useApp, useRouteIntent, useSessionUserId } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
+import { subjectKeyForTutor } from "@/components/learner/stage/subject-identity";
+import { subjectDisplayName } from "@/lib/subjects/canonical";
 import { buildPathTrail } from "@/lib/levels/pathTrail";
 import { listLearnerPathProgress } from "@/lib/api/adaptive-learning";
 import { LearnerSkillProgress } from "@mobile/components/LearnerSkillProgress";
@@ -16,7 +18,7 @@ import { UnitNotice, UnitTitle } from "@mobile/components/mobile-learner-auth-b"
 
 /**
  * FX02 Path screen (web /learner/path/[tutorId] parity): the band trail for
- * one tutor from BX04 levels: earlier / current / next. An unavailable read
+ * one subject from BX04 levels: earlier / current / next. An unavailable read
  * says so; an unknown level renders the empty state, never a guessed node.
  */
 export function Path() {
@@ -29,22 +31,24 @@ export function Path() {
 
 function ScopedPath({ learnerId, tutorId }: { learnerId: string; tutorId: string }) {
   const t = useTranslations("learner.progress");
+  const tSubject = useTranslations("subjectNames");
   const levels = useData<TutorLevel[]>(() => api.getLearnerLevels(learnerId), [learnerId], []);
   const progress = useData(() => listLearnerPathProgress(learnerId, tutorId), [learnerId, tutorId], { skills: [], partial: false });
-  const tutorName = getTutorShell(tutorId)?.name ?? tutorId;
+  const rawSubject = subjectKeyForTutor(tutorId) ?? getTutorShell(tutorId)?.subject ?? tutorId;
+  const subjectName = subjectDisplayName(rawSubject, tSubject);
   const level = levels.status === "success" ? (levels.data ?? []).find((l) => l.tutorSlug === tutorId) : undefined;
   const nodes = level ? buildPathTrail(level.deliveryBand, level.gradeBand) : [];
   return (
     <MobileThemeProvider tone="learner">
       <ScrollView testID="path-map" style={s.screen} contentContainerStyle={s.content}>
-        <UnitTitle title={t("pathTitle", { tutor: tutorName })} />
+        <UnitTitle title={t("pathTitle", { subject: subjectName })} />
         {progress.status === "success" && progress.data && <LearnerSkillProgress {...progress.data} />}
         {progress.status === "error" && <LearnerSkillProgress skills={[]} partial />}
         {levels.status === "loading" ? <MobileState kind="loading" testID="path-loading" /> : null}
         {levels.status === "error" ? (
           <View testID="path-unavailable"><MobileState kind="unavailable" reason={t("pathUnavailable")} onRetry={levels.reload} /></View>
         ) : levels.status === "success" && nodes.length === 0 ? (
-          <View testID="path-empty"><MobileState kind="empty" title={t("pathEmpty", { tutor: tutorName })} reason="" /></View>
+          <View testID="path-empty"><MobileState kind="empty" title={t("pathEmpty", { subject: subjectName })} reason="" /></View>
         ) : (
           <View style={s.trail}>
             {nodes.map((n, i) => (

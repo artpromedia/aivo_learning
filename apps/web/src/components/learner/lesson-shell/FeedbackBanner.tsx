@@ -60,8 +60,8 @@ export function FeedbackBanner({
     <p role="status" aria-live="polite" data-testid="lesson-support-notice">
       {supportNotice.kind === "none_available"
         ? supportNotice.control === "hint"
-          ? t("support.hintUnavailable", { tutor: tutorName ?? "" })
-          : t("support.anotherWayUnavailable", { tutor: tutorName ?? "" })
+          ? t("support.hintUnavailable")
+          : t("support.anotherWayUnavailable")
         : t(`support.${supportNotice.kind}`)}
     </p>
   ) : null;
