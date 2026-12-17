@@ -1,3 +1,5 @@
+import { oneProductPublicSiteEnabled } from "@/lib/one-product/area-flags";
+import { FamilyEntry } from "@/components/public-site/FamilyEntry";
 import { MarketingSurface } from "@/components/marketing/inner-pages/MarketingSurface";
 import type { Metadata } from "next";
 import { GtmSubPage, gtmMetadata } from "@/components/marketing/gtm/GtmSubPage";
@@ -18,6 +20,7 @@ export const generateMetadata = (): Promise<Metadata> => gtmMetadata("getStarted
  */
 export default async function GetStartedPage() {
   const vm = await getFamilyPricingViewModel();
+  if (oneProductPublicSiteEnabled()) return <FamilyEntry page="getStarted" path={PATH} vm={vm} />;
   return (
     <MarketingSurface variant="journey">
     <GtmSubPage ns="getStarted" path={PATH} audience="family">

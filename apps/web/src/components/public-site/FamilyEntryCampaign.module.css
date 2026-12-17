@@ -1,0 +1,69 @@
+.campaign {
+  /* Campaign action choice (Q2). Both body placements follow this one value. */
+  --campaign-action: var(--access-ink);
+  background: var(--access-page);
+}
+.campaign section a.signup {
+  background: var(--campaign-action);
+  max-inline-size: 100%;
+  text-align: start;
+}
+.facts { font-size: .9375rem; font-weight: 600; }
+.facts span { display: block; }
+.art {
+  background: var(--access-soft);
+  border-radius: var(--access-card-radius);
+  overflow: hidden;
+}
+.art img { inline-size: 100%; block-size: auto; }
+.art > span {
+  position: static;
+  padding: 8px 16px;
+  border: none;
+  background: transparent;
+  color: var(--access-ink);
+  font-family: inherit;
+  font-size: .9375rem;
+  white-space: normal;
+}
+.label { color: var(--access-muted); font-weight: 600; margin-block-end: 8px; }
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 24px);
+}
+.steps li > span {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 40px;
+  min-block-size: 40px;
+  font-weight: 700;
+  background: var(--access-soft);
+  border-radius: var(--access-field-radius);
+}
+.plans { margin-block-start: 12px; }
+.plans li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: 16px;
+  padding-block: 12px;
+}
+.plans li + li { border-block-start: 1px solid var(--access-line); }
+.plans span { display: block; color: var(--access-muted); }
+.plans bdi { font-weight: 700; font-size: 1.125rem; font-variant-numeric: tabular-nums; }
+.campaign .closing {
+  justify-content: space-between;
+  row-gap: 20px;
+  padding: clamp(18px, 2.8vw, 36px);
+  border-radius: var(--access-card-radius);
+  background: var(--access-soft);
+}
+.closing p { margin-block-start: 8px; color: var(--access-muted); max-inline-size: 60ch; }
+@media (max-width: 800px) {
+  .steps { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 32rem) {
+  .signup { inline-size: 100%; }
+}
