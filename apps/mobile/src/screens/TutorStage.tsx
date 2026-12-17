@@ -2045,6 +2045,8 @@ export function learnerSafeSessionErrorCopy(
       return { titleKey: "session.safe.noIepInForce.title", bodyKey: "session.safe.noIepInForce.body", action: "home", testId: "tutor-error-no-iep-in-force" };
     case "profile_temporarily_unavailable":
       return { titleKey: "session.safe.profileUnavailable.title", bodyKey: "session.safe.profileUnavailable.body", action: "retry", testId: "tutor-error-profile-unavailable" };
+    case "support_undeliverable":
+      return { titleKey: "states.supportUndeliverableTitle", bodyKey: "states.supportUndeliverableSub", action: "retry", testId: "tutor-error-support-undeliverable" };
     default:
       return null;
   }

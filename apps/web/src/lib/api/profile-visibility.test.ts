@@ -153,4 +153,29 @@ describe("lesson support reconciliation", () => {
 
     expect(JSON.parse(String(fetch.mock.calls[0]![1]?.body))).toEqual({});
   });
+
+  it("preserves B6.7 first_then and visual_timer support capabilities on reconcile", async () => {
+    const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(Response.json({ profileStatus: "approved" }));
+    vi.stubGlobal("fetch", fetch);
+
+    await reconcileLessonSupports("session-b67", {
+      clientCapabilities: {
+        tts: true,
+        captions: true,
+        evidence_form: true,
+        first_then: true,
+        visual_timer: true,
+      },
+    });
+
+    expect(JSON.parse(String(fetch.mock.calls[0]![1]?.body))).toEqual({
+      clientCapabilities: {
+        tts: true,
+        captions: true,
+        first_then: true,
+        visual_timer: true,
+      },
+    });
+  });
 });
+

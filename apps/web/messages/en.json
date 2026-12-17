@@ -7465,6 +7465,8 @@
         "supportUnavailableSub": "A tool that helps you learn, like reading aloud, isn't working here right now. Nothing is lost. A grown-up can help, then try again.",
         "supportUnavailableCta": "Try again",
         "supportUnavailableCta2": "Back to my tutors",
+        "supportUndeliverableTitle": "Update the app or open on web",
+        "supportUndeliverableSub": "This lesson needs a learning support this app version cannot show yet. Nothing was lost. A grown-up can update the app or open this lesson on the web, then try again.",
         "weeklyLimitTitle": "You did ALL your learning this week!",
         "weeklyLimitSub": "Your brain grows while you rest, too.",
         "weeklyLimitCta": "See my other tutors",

@@ -3340,6 +3340,8 @@
         "supportUnavailableSub": "Un outil qui t'aide à apprendre, comme la lecture à voix haute, ne fonctionne pas ici pour le moment. Rien n'est perdu. Un adulte peut t'aider, puis réessaie.",
         "supportUnavailableCta": "Réessayer",
         "supportUnavailableCta2": "Retour à mes tuteurs",
+        "supportUndeliverableTitle": "Mets à jour l’application ou ouvre sur le web",
+        "supportUndeliverableSub": "Cette leçon a besoin d’une aide à l’apprentissage que cette version de l’application ne peut pas encore afficher. Rien n’est perdu. Un adulte peut mettre à jour l’application ou ouvrir cette leçon sur le web, puis réessayer.",
         "weeklyLimitTitle": "Tu as fait TOUT ton apprentissage de la semaine !",
         "weeklyLimitSub": "Ton cerveau grandit aussi pendant que tu te reposes.",
         "weeklyLimitCta": "Voir mes autres tuteurs",

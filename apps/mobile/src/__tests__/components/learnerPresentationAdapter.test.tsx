@@ -72,12 +72,19 @@ describe("AG2-8: mobile learner presentation adapter & capabilities", () => {
     expect(pres.confirmBeforeSubmit).toBe(true);
   });
 
-  it("mobileLessonClientCapabilities declares generated_actions: true and reflects switch_scan / aac", () => {
-    expect(mobileLessonClientCapabilities()).toEqual({ generated_actions: true });
+  it("mobileLessonClientCapabilities declares generated_actions, first_then, and visual_timer and reflects switch_scan / aac", () => {
+    expect(mobileLessonClientCapabilities()).toEqual({
+      generated_actions: true,
+      first_then: true,
+      visual_timer: true,
+    });
     expect(mobileLessonClientCapabilities({ scanning: true, aac: true })).toEqual({
       generated_actions: true,
+      first_then: true,
+      visual_timer: true,
       switch_scan: true,
       aac: true,
     });
   });
 });
+

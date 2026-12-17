@@ -683,7 +683,7 @@ export async function prepareLessonShell(input: {
   objectiveGraphSkillId?: string;
   /** IX01 §6: a learner-presented open topic; practice only, kill-switched server-side. */
   openTopic?: { subjectText: string };
-  clientCapabilities?: ClientCapabilities;
+  clientCapabilities?: ClientCapabilities & { first_then?: boolean; visual_timer?: boolean };
   /** Additive prepare statuses this client handles (`OPT_IN_PREPARE_STATUSES`); others fall back to `ready`. */
   acceptsStatuses?: PrepareAcceptStatus[];
 }, idempotencyKey?: string, opts?: PrepareLessonShellOptions): Promise<Result<PrepareLessonResponse>> {

@@ -257,13 +257,18 @@ export function LessonStateScreen({
       ];
       break;
     case "support_unavailable":
-      // A REQUIRED support (e.g. read-aloud) cannot be delivered on this
-      // device/task, so the lesson waits rather than run without it. An
-      // access fact, never the learner's weakness; nothing was lost (no
-      // session was created). The retry re-runs prepare, where a device fix
-      // or an adult providing the support is taken into account.
-      title = t("states.supportUnavailableTitle");
-      sub = t("states.supportUnavailableSub");
+      // A REQUIRED support (e.g. read-aloud, first-then, visual timer) cannot
+      // be delivered on this device/app version, so the lesson waits rather
+      // than run without it. When the refusal is `support_undeliverable`
+      // (older app missing a required capability), direct the adult to update
+      // the app or open the lesson on web — never silently drop a support.
+      if (context?.reason === "support_undeliverable") {
+        title = t("states.supportUndeliverableTitle");
+        sub = t("states.supportUndeliverableSub");
+      } else {
+        title = t("states.supportUnavailableTitle");
+        sub = t("states.supportUnavailableSub");
+      }
       ctas = [
         { label: t("states.supportUnavailableCta"), onClick: onRetry, variant: "primary", testId: "lesson-gate-retry" },
         backCta(t("states.supportUnavailableCta2"), "ghost"),

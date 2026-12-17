@@ -2086,18 +2086,20 @@ export function SystemStateCard({ state, tutorName, context, onRetry, onBack, on
   // say exactly that — never a generic retry loop, never a swapped lesson.
   const reason = typeof context?.reason === "string" ? context.reason : null;
   const copy: { title: string; sub: string; retry?: boolean; cta?: string } =
-    state === "tutor_unavailable" && reason === "learning_service_unavailable"
-      ? { title: "states.serviceUnavailableTitle", sub: "states.serviceUnavailableSub", retry: true }
-      : state === "empty_curriculum" && reason === "objective_unverified"
-        ? { title: "states.objectiveUnverifiedTitle", sub: "states.objectiveUnverifiedSub", retry: true }
-        : state === "empty_curriculum" && reason === "no_lesson_for_grade"
-          ? // B23/C2: nothing in the tutor's catalogue for this learner's band
-            // group — the honest state (web parity), never an off-grade lesson.
-            // Its own back-CTA key, so the button copy matches web exactly.
-            preparing
-              ? { title: "states.preparingTitle", sub: "states.preparingSub", cta: "states.noLessonForGradeCta", retry: false }
-              : { title: "states.noLessonForGradeTitle", sub: "states.noLessonForGradeSub", cta: "states.noLessonForGradeCta", retry: false }
-          : STATE_COPY[state];
+    state === "support_unavailable" && reason === "support_undeliverable"
+      ? { title: "states.supportUndeliverableTitle", sub: "states.supportUndeliverableSub", retry: true }
+      : state === "tutor_unavailable" && reason === "learning_service_unavailable"
+        ? { title: "states.serviceUnavailableTitle", sub: "states.serviceUnavailableSub", retry: true }
+        : state === "empty_curriculum" && reason === "objective_unverified"
+          ? { title: "states.objectiveUnverifiedTitle", sub: "states.objectiveUnverifiedSub", retry: true }
+          : state === "empty_curriculum" && reason === "no_lesson_for_grade"
+            ? // B23/C2: nothing in the tutor's catalogue for this learner's band
+              // group — the honest state (web parity), never an off-grade lesson.
+              // Its own back-CTA key, so the button copy matches web exactly.
+              preparing
+                ? { title: "states.preparingTitle", sub: "states.preparingSub", cta: "states.noLessonForGradeCta", retry: false }
+                : { title: "states.noLessonForGradeTitle", sub: "states.noLessonForGradeSub", cta: "states.noLessonForGradeCta", retry: false }
+            : (STATE_COPY[state] ?? STATE_COPY.support_unavailable);
   const backCta = copy.cta ?? "states.inactiveCta";
   const resetsAt = typeof context?.resetsAt === "string" ? new Date(context.resetsAt) : null;
   return (

@@ -3340,6 +3340,8 @@
         "supportUnavailableSub": "読み上げなど、学習を助ける機能が今ここで使えません。何も失われていません。大人に手伝ってもらってから、もう一度ためしてね。",
         "supportUnavailableCta": "もう一度ためす",
         "supportUnavailableCta2": "チューターにもどる",
+        "supportUndeliverableTitle": "アプリを更新するかWebで開いてください",
+        "supportUndeliverableSub": "このレッスンには、このアプリ版ではまだ表示できない学習サポートが必要です。何も失われていません。大人の方にアプリを更新してもらうか、Webでこのレッスンを開いてもう一度ためしてください。",
         "weeklyLimitTitle": "今週のまなびをぜんぶやりきったね！",
         "weeklyLimitSub": "休んでいるあいだも、きみの脳は育っているよ。",
         "weeklyLimitCta": "ほかのチューターを見る",

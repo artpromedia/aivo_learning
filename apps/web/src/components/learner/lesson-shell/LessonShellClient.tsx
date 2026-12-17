@@ -909,13 +909,20 @@ export function LessonShellClient({
         view.errorCode === "iep_goal_not_found_or_inactive" ||
         view.errorCode === "iep_goal_removed_by_amendment" ||
         view.errorCode === "no_iep_version_in_force" ||
-        view.errorCode === "profile_temporarily_unavailable"
+        view.errorCode === "profile_temporarily_unavailable" ||
+        view.errorCode === "support_undeliverable"
       ) {
         return (
           <ShellStateRoot uiState={uiState} access={access}>
             <LessonStateScreen
               register={outcomeRegister}
-              state={view.errorCode === "profile_temporarily_unavailable" ? "tutor_unavailable" : "empty_curriculum"}
+              state={
+                view.errorCode === "support_undeliverable"
+                  ? "support_unavailable"
+                  : view.errorCode === "profile_temporarily_unavailable"
+                    ? "tutor_unavailable"
+                    : "empty_curriculum"
+              }
               tutor={view.tutor}
               tutorSlug={tutorSlug}
               learnerId={learnerId}

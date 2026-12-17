@@ -3340,6 +3340,8 @@
         "supportUnavailableSub": "帮助你学习的工具（比如朗读）现在在这里用不了。什么都没有丢失。请大人帮忙，然后再试一次。",
         "supportUnavailableCta": "再试一次",
         "supportUnavailableCta2": "返回我的导师",
+        "supportUndeliverableTitle": "请更新应用或在网页端打开",
+        "supportUndeliverableSub": "这节课需要一项当前应用版本尚无法显示的学习支持功能。什么都没有丢失。请大人更新应用或在网页端打开这节课，然后再试一次。",
         "weeklyLimitTitle": "这一周的学习你全部完成啦！",
         "weeklyLimitSub": "休息的时候，你的大脑也在长大哦。",
         "weeklyLimitCta": "看看我的其他辅导老师",

@@ -280,4 +280,20 @@ describe("LessonStateScreen — all 9 designed gate cards", () => {
     act(() => retryBtn.click());
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
+
+  it("support_unavailable + support_undeliverable: shows adult-facing update-app/web explanation without clinical jargon", () => {
+    const onRetry = vi.fn();
+    render(<LessonStateScreen {...baseProps} state="support_unavailable" context={{ reason: "support_undeliverable" }} onRetry={onRetry} />);
+    const text = document.body.textContent ?? "";
+    expect(text).toContain("Update the app or open on web");
+    expect(text).toContain("update the app or open this lesson on the web");
+    expect(text.toLowerCase()).not.toContain("iep");
+    expect(text.toLowerCase()).not.toContain("diagnosis");
+    const [retryBtn, backLink] = ctas();
+    expect(retryBtn.textContent).toContain("Try again");
+    expect(backLink.getAttribute("href")).toBe("/learner/stages");
+    act(() => retryBtn.click());
+    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
 });
+

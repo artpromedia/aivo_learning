@@ -131,11 +131,11 @@
       "app": "apps/web",
       "catalog": "apps/web/messages",
       "sourceLocale": "en",
-      "totalKeys": 29318,
+      "totalKeys": 29320,
       "locales": {
         "es": {
           "present": true,
-          "totalKeys": 29318,
+          "totalKeys": 29320,
           "missingKeys": 0,
           "emptyValues": 0,
           "englishIdentical": 0,
@@ -145,7 +145,7 @@
         },
         "fr": {
           "present": true,
-          "totalKeys": 29318,
+          "totalKeys": 29320,
           "missingKeys": 0,
           "emptyValues": 0,
           "englishIdentical": 0,
@@ -155,7 +155,7 @@
         },
         "de": {
           "present": true,
-          "totalKeys": 29318,
+          "totalKeys": 29320,
           "missingKeys": 0,
           "emptyValues": 0,
           "englishIdentical": 0,
@@ -165,7 +165,7 @@
         },
         "pt": {
           "present": true,
-          "totalKeys": 29318,
+          "totalKeys": 29320,
           "missingKeys": 0,
           "emptyValues": 0,
           "englishIdentical": 0,
@@ -175,7 +175,7 @@
         },
         "zh": {
           "present": true,
-          "totalKeys": 29318,
+          "totalKeys": 29320,
           "missingKeys": 0,
           "emptyValues": 0,
           "englishIdentical": 0,
@@ -185,7 +185,7 @@
         },
         "ja": {
           "present": true,
-          "totalKeys": 29318,
+          "totalKeys": 29320,
           "missingKeys": 0,
           "emptyValues": 0,
           "englishIdentical": 0,
@@ -195,7 +195,7 @@
         },
         "ko": {
           "present": true,
-          "totalKeys": 29318,
+          "totalKeys": 29320,
           "missingKeys": 0,
           "emptyValues": 0,
           "englishIdentical": 0,
@@ -205,7 +205,7 @@
         },
         "ar": {
           "present": true,
-          "totalKeys": 29318,
+          "totalKeys": 29320,
           "missingKeys": 0,
           "emptyValues": 0,
           "englishIdentical": 0,
@@ -215,7 +215,7 @@
         },
         "hi": {
           "present": true,
-          "totalKeys": 29318,
+          "totalKeys": 29320,
           "missingKeys": 0,
           "emptyValues": 0,
           "englishIdentical": 0,

@@ -147,17 +147,21 @@ export function resolveMobileLearnerPresentation(args: {
 
 /**
  * Renderer and access capabilities declared by native mobile on lesson prepare
- * (AG2-8): declares `generated_actions: true` now that ordering, grouped
- * placement, and symbol response equivalents are switch-scan and dwell
- * reachable on native.
+ * and reconcile (AG2-8 / B6.7): declares `generated_actions: true`,
+ * `first_then: true`, and `visual_timer: true` now that ordering, grouped
+ * placement, symbol response equivalents, and native regulation support
+ * widgets (`LessonRegulationSupportsNative`) are mounted on native.
  */
 export function mobileLessonClientCapabilities(args?: {
   scanning?: boolean;
   aac?: boolean;
-}): ClientCapabilities {
+}): ClientCapabilities & { first_then?: boolean; visual_timer?: boolean } {
   return {
     generated_actions: true,
+    first_then: true,
+    visual_timer: true,
     ...(args?.scanning ? { switch_scan: true } : {}),
     ...(args?.aac ? { aac: true } : {}),
   };
 }
+

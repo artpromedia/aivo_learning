@@ -3340,6 +3340,8 @@
         "supportUnavailableSub": "Ein Werkzeug, das dir beim Lernen hilft, zum Beispiel Vorlesen, funktioniert hier gerade nicht. Nichts ist verloren. Ein Erwachsener kann helfen, dann versuch es noch einmal.",
         "supportUnavailableCta": "Erneut versuchen",
         "supportUnavailableCta2": "Zurück zu meinen Tutoren",
+        "supportUndeliverableTitle": "App aktualisieren oder im Web öffnen",
+        "supportUndeliverableSub": "Für diese Lektion wird eine Lernhilfe benötigt, die diese App-Version noch nicht anzeigen kann. Nichts ist verloren. Eine erwachsene Person kann die App aktualisieren oder die Lektion im Web öffnen und es dann erneut versuchen.",
         "weeklyLimitTitle": "Du hast diese Woche ALLES gelernt!",
         "weeklyLimitSub": "Dein Gehirn wächst auch, während du dich ausruhst.",
         "weeklyLimitCta": "Meine anderen Tutoren ansehen",

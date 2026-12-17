@@ -195,7 +195,8 @@ export type PrepareResolverErrorCode =
   | "iep_goal_not_found_or_inactive"
   | "iep_goal_removed_by_amendment"
   | "no_iep_version_in_force"
-  | "profile_temporarily_unavailable";
+  | "profile_temporarily_unavailable"
+  | "support_undeliverable";
 
 export type LessonSessionErrorCode = "prepare" | "save" | "answer" | "discovery_hold" | "discovery_unavailable" | "lesson_generation_paused" | typeof RESUME_UNAVAILABLE_CODE | PrepareResolverErrorCode;
 
@@ -211,6 +212,7 @@ const PREPARE_RESOLVER_ERROR_CODES: readonly PrepareResolverErrorCode[] = [
   "iep_goal_removed_by_amendment",
   "no_iep_version_in_force",
   "profile_temporarily_unavailable",
+  "support_undeliverable",
 ];
 
 export function prepareResolverErrorAction(
@@ -221,7 +223,13 @@ export function prepareResolverErrorAction(
   // rejection of the same lesson): "Try again" would loop, so the way out is
   // back, beside any subjects it named as ready.
   if (code === "lesson_generation_unavailable" && refusal && !refusal.retryable) return "back";
-  if (code === "lesson_generation_unavailable" || code === "profile_temporarily_unavailable") return "retry";
+  if (
+    code === "lesson_generation_unavailable" ||
+    code === "profile_temporarily_unavailable" ||
+    code === "support_undeliverable"
+  ) {
+    return "retry";
+  }
   return PREPARE_RESOLVER_ERROR_CODES.includes(code as PrepareResolverErrorCode) ? "back" : null;
 }
 
@@ -2269,7 +2277,21 @@ export function useLessonSession(options: {
       // lesson runs at the grade's entry level. Treating it as a gate card
       // would rebuild the dead end it exists to remove.
       if (data.status !== "ready" && data.status !== "placement_deferred") {
-        setSystemState(data.status);
+        const rawStatus = data.status as string;
+        const hasUndeliverableReason =
+          rawStatus === "support_undeliverable" ||
+          data.stateContext?.reason === "support_undeliverable" ||
+          Boolean(
+            data.supports?.readiness?.reasonCodes?.some(
+              (code) => (code as string) === "support_undeliverable",
+            ),
+          );
+        if (hasUndeliverableReason) {
+          setSystemState("support_unavailable");
+          setStateContext({ ...(data.stateContext ?? {}), reason: "support_undeliverable" });
+        } else {
+          setSystemState(data.status);
+        }
         setPlacementDeferral(null);
         setStatus("systemState");
         return;
