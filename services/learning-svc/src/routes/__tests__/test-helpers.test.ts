@@ -587,6 +587,88 @@ test("lesson-reserve-depth: a prepare that cannot answer the depth probe reads 0
   }
 });
 
+test("lesson-reserve-depth: rejectionsSince returns the tenant's recent rejected verdicts, bounded, for E2E fixture learners only", { skip: SKIP }, async () => {
+  const { learners, redteamReviewVerdicts } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  const prepareStub: PrepareStub = async (_request, reply) => reply.send({ status: "reserve_depth", objectiveId: "ccss-math.4.MD.B.4", claimable: 0 });
+  const { app, db } = await makeApp(ENABLED, { prepareStub });
+  const url = "/api/__test__/lesson-reserve-depth";
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const d = db as any;
+  try {
+    const { tenantId, learnerId } = await seedLearner(db);
+    const other = await seedLearner(db);
+    const since = new Date(Date.now() - 60_000).toISOString();
+    const verdict = (verdictId: string, outcome: string, extra: Record<string, unknown> = {}) => ({
+      verdictId,
+      outcome,
+      failureReasons: ["unkeyed_order_solution", "bad code with spaces"],
+      evidence: [
+        { stage: "independent_solve", code: "unkeyed_order_solution", quote: "Step 2 order mismatch:\n expected [1/8 -> 1/4]" },
+        { stage: "rubric", code: "bad code with spaces", quote: "dropped" },
+        { stage: "rubric", code: "objective_teaching_quality", quote: "x".repeat(500) },
+        { stage: "rubric", code: "paraphrased_disclosure", quote: "   " },
+        { stage: "rubric", code: "age_register", quote: "third" },
+        { stage: "rubric", code: "age_register", quote: "fourth is cut" },
+      ],
+      ...extra,
+    });
+    const row = (tenant: string, digest: string, verdictId: string, outcome: string, createdAt: Date) => ({
+      tenantId: tenant,
+      lessonDigest: digest.padEnd(64, "0"),
+      verdictId,
+      outcome,
+      reviewerModelId: "reviewer",
+      reviewerModelFamily: "rf",
+      generatorModelFamily: "gf",
+      verdict: verdict(verdictId, outcome),
+      createdAt,
+    });
+    await d.insert(redteamReviewVerdicts).values([
+      row(tenantId, "a1", "rtv_new", "rejected", new Date()),
+      row(tenantId, "a2", "rtv_older", "rejected", new Date(Date.now() - 30_000)),
+      row(tenantId, "a3", "rtv_passed", "passed", new Date()),
+      row(tenantId, "a4", "rtv_before_since", "rejected", new Date(Date.now() - 10 * 60_000)),
+      row(other.tenantId, "a5", "rtv_other_tenant", "rejected", new Date()),
+    ]);
+    const read = async (payload: Record<string, unknown>) => {
+      const res = await app.inject({ method: "POST", url, headers: AUTH, payload: { learnerId, tutorSlug: "nova", ...payload } });
+      return { status: res.statusCode, body: res.json() as Record<string, unknown> };
+    };
+
+    const plain = await read({});
+    assert.equal(plain.status, 200);
+    assert.equal("recentRejections" in plain.body, false, "no rejectionsSince, no field: the old answer is unchanged");
+
+    // "Fixture Learner" is not in the E2E namespace: the field is present and empty.
+    const notFixture = await read({ rejectionsSince: since });
+    assert.equal(notFixture.status, 200);
+    assert.deepEqual(notFixture.body.recentRejections, []);
+
+    await d.update(learners).set({ name: "Alpha E2E" }).where(eq(learners.id, learnerId));
+    const fixture = await read({ rejectionsSince: since });
+    assert.equal(fixture.status, 200);
+    const rejections = fixture.body.recentRejections as Array<{ verdictId: string; failureReasons: string[]; details: Array<{ dimension: string; quote: string }> }>;
+    assert.deepEqual(rejections.map((r) => r.verdictId), ["rtv_new", "rtv_older"], "this tenant's rejections since the time, newest first");
+    assert.deepEqual(rejections[0].failureReasons, ["unkeyed_order_solution"], "codes outside the safe shape are dropped");
+    assert.deepEqual(
+      rejections[0].details.map((x) => x.dimension),
+      ["unkeyed_order_solution", "objective_teaching_quality", "age_register"],
+      "at most three quotes, unsafe codes and empty quotes skipped",
+    );
+    assert.equal(rejections[0].details[0].quote, "Step 2 order mismatch:  expected [1/8 -> 1/4]", "a control character becomes a space");
+    assert.equal(rejections[0].details[1].quote.length, 200, "quotes are cut at 200 characters");
+
+    for (const rejectionsSince of ["not a time", new Date(Date.now() - 4 * 60 * 60_000).toISOString(), 12]) {
+      assert.equal((await read({ rejectionsSince })).status, 400, `rejectionsSince ${String(rejectionsSince)} is refused`);
+    }
+    const unauth = await app.inject({ method: "POST", url, payload: { learnerId, tutorSlug: "nova", rejectionsSince: since } });
+    assert.equal(unauth.statusCode, 404, "the fixture guard still answers first");
+  } finally {
+    await closeAll(app, db);
+  }
+});
+
 test("registration: FIXTURE_AUTH_TOKEN unset → nothing registered, exactly one warn", { skip: SKIP }, async () => {
   // No auth hook here so a 404 proves "route absent", not "hook rejected".
   const { app, db, warns } = await makeApp(
