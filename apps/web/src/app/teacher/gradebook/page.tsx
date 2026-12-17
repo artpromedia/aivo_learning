@@ -1,7 +1,7 @@
 "use client";
 
 import { useEducatorChoice } from "@/components/teacher/EducatorChoice";
-import styles from "@/components/teacher/ClassworkTable.module.css";
+import { WorkspaceTable } from "@/components/adult-workspace/patterns/WorkspaceTable";
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import type { TeacherGradebookLearner } from "@/lib/contracts/types";
@@ -66,37 +66,35 @@ export default function TeacherGradebookPage() {
           emptyView={<TeacherStatePanel kind="empty" title={t("empty")} body={t("emptyBody")} />}
         >
           {rebuilt ? (
-            <div role="region" tabIndex={0} aria-label={t("title")} className={styles.scroller}>
-              <table aria-label={t("title")} className={styles.table}>
-                <thead><tr>
-                  <th scope="col">{t("colStudent")}</th>
-                  {subjects.map(subject => <th key={subject} scope="col">{subject}</th>)}
-                  <th scope="col">{t("colAverage")}</th>
-                </tr></thead>
-                <tbody>{learners.map(learner => (
-                  <tr key={learner.learnerId}>
-                    <th scope="row">
-                      <button type="button" onClick={() => setSelected(learner)}><bdi>{learner.name}</bdi></button>
-                      {learner.hasIep && <TeacherChip>{ts("iepYes")}</TeacherChip>}
-                    </th>
-                    {subjects.map(subject => (
-                      <td key={subject}>{learner.subjectAvgs[subject] == null
-                        ? t("noObservations") : <Cell pct={learner.subjectAvgs[subject]} />}</td>
-                    ))}
-                    <td><MasteryChip mastery={{
-                      status: learner.masteryStatus,
-                      value: learner.avgMastery,
-                      observationCount: learner.observationCount,
-                    }} /></td>
-                  </tr>
-                ))}</tbody>
-                <tfoot><tr>
-                  <th scope="row">{t("classAverage")}</th>
-                  {subjects.map(subject => <td key={subject}><AvgCell pct={subjectClassAvg(subject)} /></td>)}
-                  <td><AvgCell pct={overallClassAvg} /></td>
-                </tr></tfoot>
-              </table>
-            </div>
+            <WorkspaceTable caption={t("title")}>
+              <thead><tr>
+                <th scope="col">{t("colStudent")}</th>
+                {subjects.map(subject => <th key={subject} scope="col">{subject}</th>)}
+                <th scope="col">{t("colAverage")}</th>
+              </tr></thead>
+              <tbody>{learners.map(learner => (
+                <tr key={learner.learnerId}>
+                  <th scope="row">
+                    <button type="button" onClick={() => setSelected(learner)}><bdi>{learner.name}</bdi></button>
+                    {learner.hasIep && <TeacherChip>{ts("iepYes")}</TeacherChip>}
+                  </th>
+                  {subjects.map(subject => (
+                    <td key={subject}>{learner.subjectAvgs[subject] == null
+                      ? t("noObservations") : <Cell pct={learner.subjectAvgs[subject]} />}</td>
+                  ))}
+                  <td><MasteryChip mastery={{
+                    status: learner.masteryStatus,
+                    value: learner.avgMastery,
+                    observationCount: learner.observationCount,
+                  }} /></td>
+                </tr>
+              ))}</tbody>
+              <tfoot><tr>
+                <th scope="row">{t("classAverage")}</th>
+                {subjects.map(subject => <td key={subject}><AvgCell pct={subjectClassAvg(subject)} /></td>)}
+                <td><AvgCell pct={overallClassAvg} /></td>
+              </tr></tfoot>
+            </WorkspaceTable>
           ) : (
           <div className={cn(TEACHER_MODAL, TEACHER_TABLE_WRAP, "border-0")}>
             <div className="min-w-[640px]">
