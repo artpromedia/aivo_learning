@@ -6453,6 +6453,22 @@
       "skip": "先跳过",
       "adultSaysSounds": "这一题由大人把发音大声读出来。",
       "hearLabel": "听 {label}"
+    },
+    "subjects": {
+      "navLabel": "学科",
+      "title": "学科",
+      "subtitle": "你想探索什么？",
+      "allSubjects": "全部学科",
+      "chooseTopic": "选择一个主题来探索。",
+      "chooseSkill": "选择一项技能开始练习。",
+      "startSkill": "开始",
+      "startSkillAria": "开始 {skill}",
+      "coreHeading": "核心学科",
+      "supportHeading": "支持领域",
+      "optionalHeading": "更多学科",
+      "homeworkLinkTitle": "作业辅导",
+      "homeworkLinkBody": "把课堂上的问题带过来，一步一步解决。",
+      "emptyTopic": "更多主题即将上线。"
     }
   },
   "parent": {

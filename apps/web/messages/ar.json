@@ -6453,6 +6453,22 @@
       "skip": "تخطَّ الآن",
       "adultSaysSounds": "ينطق شخص بالغ الأصوات بصوت عالٍ في هذا السؤال.",
       "hearLabel": "استماع إلى {label}"
+    },
+    "subjects": {
+      "navLabel": "المواد",
+      "title": "المواد",
+      "subtitle": "ماذا تود أن تستكشف؟",
+      "allSubjects": "جميع المواد",
+      "chooseTopic": "اختر موضوعًا لاستكشافه.",
+      "chooseSkill": "اختر مهارة لبدء التدريب.",
+      "startSkill": "ابدأ",
+      "startSkillAria": "ابدأ {skill}",
+      "coreHeading": "المواد الأساسية",
+      "supportHeading": "مجالات الدعم",
+      "optionalHeading": "مواد إضافية",
+      "homeworkLinkTitle": "مساعدة الواجبات",
+      "homeworkLinkBody": "أحضر سؤالًا من الصف وحلّه خطوة بخطوة.",
+      "emptyTopic": "المزيد من المواضيع قريبًا."
     }
   },
   "parent": {

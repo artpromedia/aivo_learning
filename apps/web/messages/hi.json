@@ -6453,6 +6453,22 @@
       "skip": "अभी छोड़ें",
       "adultSaysSounds": "इस प्रश्न के लिए कोई बड़ा व्यक्ति ध्वनियाँ ज़ोर से बोलकर सुनाएगा।",
       "hearLabel": "{label} सुनें"
+    },
+    "subjects": {
+      "navLabel": "विषय",
+      "title": "विषय",
+      "subtitle": "आप क्या सीखना चाहेंगे?",
+      "allSubjects": "सभी विषय",
+      "chooseTopic": "सीखने के लिए एक विषय चुनें।",
+      "chooseSkill": "अभ्यास शुरू करने के लिए एक कौशल चुनें।",
+      "startSkill": "शुरू करें",
+      "startSkillAria": "{skill} शुरू करें",
+      "coreHeading": "मुख्य विषय",
+      "supportHeading": "सहायता क्षेत्र",
+      "optionalHeading": "अन्य विषय",
+      "homeworkLinkTitle": "होमवर्क सहायता",
+      "homeworkLinkBody": "कक्षा का कोई प्रश्न लाएँ और उसे चरण-दर-चरण हल करें।",
+      "emptyTopic": "अधिक विषय जल्द आ रहे हैं।"
     }
   },
   "parent": {

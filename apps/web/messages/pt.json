@@ -6453,6 +6453,22 @@
       "skip": "Pular por enquanto",
       "adultSaysSounds": "Um adulto diz os sons em voz alta para esta pergunta.",
       "hearLabel": "Ouvir {label}"
+    },
+    "subjects": {
+      "navLabel": "Matérias",
+      "title": "Matérias",
+      "subtitle": "O que você gostaria de explorar?",
+      "allSubjects": "Todas as matérias",
+      "chooseTopic": "Escolha um tema para explorar.",
+      "chooseSkill": "Escolha uma habilidade para começar a praticar.",
+      "startSkill": "Começar",
+      "startSkillAria": "Começar {skill}",
+      "coreHeading": "Matérias principais",
+      "supportHeading": "Áreas de apoio",
+      "optionalHeading": "Mais matérias",
+      "homeworkLinkTitle": "Ajuda com tarefas",
+      "homeworkLinkBody": "Traga uma dúvida da aula e resolva passo a passo.",
+      "emptyTopic": "Mais temas chegam em breve."
     }
   },
   "parent": {

@@ -56,6 +56,9 @@ data:
   AIVO_FEATURE_DISTRICT_ENTERPRISE_MODE: "true"
   # Learner Stage stays dark by default; tenant overrides opt in, kills win.
   AIVO_FEATURE_LEARNER_STAGE_V1: "false"
+  # Subjects-first Learn page (P5 / D12): default off in base; staging and production
+  # opt in through their overlays with the owner.
+  AIVO_FEATURE_LEARNER_SUBJECTS_V1: "false"
   # Real microphone capture on lesson-shell speak steps. DELIBERATELY OFF and
   # declared explicitly so the "off" is an auditable platform decision rather
   # than an accidental absence (which is what it was before).

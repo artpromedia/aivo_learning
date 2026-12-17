@@ -73,10 +73,12 @@ export function LearnerAppShell({
   user,
   children,
   workspaceTheme,
+  learnerSubjectsV1 = false,
 }: {
   user: User;
   children: React.ReactNode;
   workspaceTheme: WorkspaceTheme;
+  learnerSubjectsV1?: boolean;
 }) {
   const t = useTranslations("learner");
   const tCalm = useTranslations("learner.calm");
@@ -310,6 +312,7 @@ export function LearnerAppShell({
                 placement="side"
                 showMascot={p.showMascot}
                 hitTarget={presentation.density.hitTarget}
+                learnerSubjectsV1={learnerSubjectsV1}
               />
             )}
             <div className="min-w-0 flex-1">
@@ -330,6 +333,7 @@ export function LearnerAppShell({
               placement="bottom"
               showMascot={false}
               hitTarget={presentation.density.hitTarget}
+              learnerSubjectsV1={learnerSubjectsV1}
             />
           )}
         </LearnerAccessInputProvider>

@@ -6453,6 +6453,22 @@
       "skip": "지금은 건너뛰기",
       "adultSaysSounds": "이 문제는 어른이 소리를 소리 내어 읽어 주어요.",
       "hearLabel": "{label} 듣기"
+    },
+    "subjects": {
+      "navLabel": "과목",
+      "title": "과목",
+      "subtitle": "무엇을 탐구해 볼까요?",
+      "allSubjects": "모든 과목",
+      "chooseTopic": "탐구할 주제를 골라 보세요.",
+      "chooseSkill": "연습을 시작할 기술을 골라 보세요.",
+      "startSkill": "시작",
+      "startSkillAria": "{skill} 시작",
+      "coreHeading": "기본 과목",
+      "supportHeading": "지원 영역",
+      "optionalHeading": "추가 과목",
+      "homeworkLinkTitle": "숙제 도움",
+      "homeworkLinkBody": "수업에서 궁금한 문제를 가져와 단계별로 함께 풀어 보세요.",
+      "emptyTopic": "더 많은 주제가 곧 추가됩니다."
     }
   },
   "parent": {

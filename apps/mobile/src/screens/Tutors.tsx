@@ -29,6 +29,7 @@ import { ScanTarget } from "@mobile/components/SwitchScan";
 import { DirArrow } from "@mobile/components/DirArrow";
 import { CloudCoachArt } from "@mobile/components/CloudCoachArt";
 import { SubjectIconBox } from "@mobile/components/learner-stage/SubjectIconNative";
+import { SubjectsBrowserNative } from "@mobile/components/learner-stage/SubjectsBrowserNative";
 import { subjectKeyForTutor } from "@/components/learner/stage/subject-identity";
 import { subjectDisplayName } from "@/lib/subjects/canonical";
 import { useLearnerProfile } from "@mobile/learnerProfile";
@@ -47,7 +48,20 @@ const INTENTS: { key: string; emoji: string; tutorId: string }[] = [
   { key: "intentArt", emoji: "🎨", tutorId: "muse" },
 ];
 
-export function Tutors({ tablet }: { tablet?: boolean }) {
+export function Tutors({
+  tablet,
+  subjectsEnabled = process.env.EXPO_PUBLIC_AIVO_FEATURE_LEARNER_SUBJECTS_V1 === "true",
+}: {
+  tablet?: boolean;
+  subjectsEnabled?: boolean;
+}) {
+  if (subjectsEnabled) {
+    return <SubjectsBrowserNative />;
+  }
+  return <TutorsCatalog tablet={tablet} />;
+}
+
+function TutorsCatalog({ tablet }: { tablet?: boolean }) {
   const { navigate } = useApp();
   const t = useTranslations("learner.stages");
   const tSubject = useTranslations("subjectNames");
@@ -172,11 +186,52 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
   // recCount 0 means ZERO cards (the old Math.max(…, 1) padding is retired
   // with the redesign), and recommendation content renders only when the
   // profile is actually known: safe_unknown and cached_safe both suppress it
-  // because identity integrity is not confirmed (D0).
-  const madeForYou =
-    resolution.state === "known" && !lessonServingPaused
-      ? lessonRuns.filter((r) => r.status === "ready" && r !== inProgress).slice(0, p.recCount)
-      : [];
+  // because identity integrity is not confirmed (D0). Deduplicate by subject
+  // and title so repeated ready runs for the same subject never duplicate cards (P5).
+  const madeForYou = React.useMemo(() => {
+    if (resolution.state !== "known" || lessonServingPaused) return [];
+    const seenSubject = new Set<string>();
+    const seenTitle = new Set<string>();
+    const out: LessonRun[] = [];
+    for (const r of lessonRuns) {
+      if (r.status !== "ready" || r === inProgress) continue;
+      const subjectId = subjectKeyForTutor(r.tutorId) ?? r.tutorId;
+      const titleKey = (r.title ?? "").trim().toLowerCase();
+      if (seenSubject.has(subjectId) || (titleKey && seenTitle.has(titleKey))) continue;
+      seenSubject.add(subjectId);
+      if (titleKey) seenTitle.add(titleKey);
+      out.push(r);
+      if (out.length >= p.recCount) break;
+    }
+    return out;
+  }, [resolution.state, lessonServingPaused, lessonRuns, inProgress, p.recCount]);
+
+  // P5: render at most ONE LearnerNextStepNative for the whole page instead of
+  // repeating one under every subject card.
+  const pageNextStep = React.useMemo(() => {
+    const priority: Record<string, number> = {
+      unavailable: 1,
+      limited_evidence: 2,
+      bridge: 3,
+      phase: 4,
+      interrupted: 5,
+      prek_not_observed: 6,
+    };
+    const reg = registerForGrade(gradeBand);
+    let best: { tutorId: string; outcome: ReturnType<typeof resolveLearnerOutcome>; rank: number } | null = null;
+    for (const tut of orderedTutors) {
+      if (!tut.unlocked) continue;
+      const r = readinessByTutor.get(tut.id);
+      if (!r?.readinessV2) continue;
+      const outcome = resolveLearnerOutcome({ readiness: r.readinessV2, register: reg });
+      if (outcome.kind === "ready") continue;
+      const rank = priority[outcome.kind] ?? 99;
+      if (!best || rank < best.rank) {
+        best = { tutorId: tut.id, outcome, rank };
+      }
+    }
+    return best;
+  }, [orderedTutors, readinessByTutor, gradeBand]);
 
   const remaining = usage.data?.remainingSeconds;
   const remainingLabel =
@@ -416,6 +471,16 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
               <Text style={[s.h3, { fontSize: p.vars.h3, marginBottom: 0 }]}>{t("allTutors")}</Text>
               <Text style={s.allCount}>{t("tutorCount", { count: orderedTutors.length })}</Text>
             </View>
+            {pageNextStep ? (
+              <View style={{ marginTop: 8 }}>
+                <LearnerNextStepNative
+                  outcome={pageNextStep.outcome}
+                  availableActions={["practice", "start_lesson", "check_later", "baseline"]}
+                  onAction={(action) => (action === "baseline" ? navigate("baseline") : openPreview(pageNextStep.tutorId))}
+                  onReadAloud={speak}
+                />
+              </View>
+            ) : null}
             {collapsed ? (
               <View style={{ alignItems: "flex-end", marginTop: 8 }}>
                 <ScanTarget onActivate={() => setAllOpen(true)} label={t("showAll")} radius={RADIUS.pill}>
@@ -442,7 +507,6 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
                   const ready = locked ? undefined : readinessByTutor.get(tut.id);
                   const readinessState = ready ? effectiveReadiness(ready) : undefined;
                   const preparation = ready?.readinessV2?.preparation;
-                  const outcome = ready?.readinessV2 ? resolveLearnerOutcome({ readiness: ready.readinessV2, register: registerForGrade(gradeBand) }) : null;
                   const readinessLine = !ready
                     ? null
                     : readinessState === "practice_only"
@@ -490,7 +554,6 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
                               </View>
                             ) : null}
                           </View>
-                          <Text style={[s.tutorSubject, { color: shell?.color ?? C.primary }]} numberOfLines={1}>{subjectLabel}</Text>
                           {(() => {
                             const lvl = levelByTutor.get(tut.id);
                             if (!lvl || locked) return null;
@@ -521,7 +584,6 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
                         </View>
                       </Pressable>
                     </ScanTarget>
-                    {outcome && outcome.kind !== "ready" && <LearnerNextStepNative outcome={outcome} availableActions={["practice", "start_lesson", "check_later", "baseline"]} onAction={(action) => action === "baseline" ? navigate("baseline") : openPreview(tut.id)} onReadAloud={speak} />}
                     </View>
                   );
                 })}

@@ -6453,6 +6453,22 @@
       "skip": "Erst einmal überspringen",
       "adultSaysSounds": "Ein Erwachsener spricht die Laute bei dieser Aufgabe laut vor.",
       "hearLabel": "Anhören: {label}"
+    },
+    "subjects": {
+      "navLabel": "Fächer",
+      "title": "Fächer",
+      "subtitle": "Was möchtest du entdecken?",
+      "allSubjects": "Alle Fächer",
+      "chooseTopic": "Wähle ein Thema zum Entdecken.",
+      "chooseSkill": "Wähle eine Fertigkeit zum Üben.",
+      "startSkill": "Starten",
+      "startSkillAria": "{skill} starten",
+      "coreHeading": "Hauptfächer",
+      "supportHeading": "Förderbereiche",
+      "optionalHeading": "Weitere Fächer",
+      "homeworkLinkTitle": "Hausaufgabenhilfe",
+      "homeworkLinkBody": "Bring eine Frage aus dem Unterricht mit und löse sie Schritt für Schritt.",
+      "emptyTopic": "Weitere Themen folgen bald."
     }
   },
   "parent": {

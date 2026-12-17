@@ -142,6 +142,7 @@ function LearnerStages({ learnerId, sessionUserId }: StagesClientProps) {
   };
   const params = useSearchParams();
   const allView = params.get("all") === "1";
+  const router = useRouter();
   const narrow = useMediaFlag("(max-width: 699px)", false);
 
   // The ONE seam between "what did the profile read say" and how this surface
@@ -335,11 +336,52 @@ function LearnerStages({ learnerId, sessionUserId }: StagesClientProps) {
 
   // recCount is the profile's answer, and 0 is a real answer. A profile that
   // asked for no recommendation cards gets none, and the row disappears rather
-  // than being padded to look occupied.
-  const madeForYou = React.useMemo(
-    () => lessonServingPaused ? [] : lessonRuns.filter((r) => r.status === "ready" && r !== inProgress).slice(0, p.recCount),
-    [lessonRuns, inProgress, p.recCount, lessonServingPaused],
-  );
+  // than being padded to look occupied. Deduplicate by subject and title so
+  // multiple ready runs for the same subject never repeat identical cards (P5).
+  const madeForYou = React.useMemo(() => {
+    if (lessonServingPaused) return [];
+    const seenSubject = new Set<string>();
+    const seenTitle = new Set<string>();
+    const out: LessonRun[] = [];
+    for (const r of lessonRuns) {
+      if (r.status !== "ready" || r === inProgress) continue;
+      const subjectId = subjectKeyForTutor(r.tutorId) ?? r.tutorId;
+      const titleKey = (r.title ?? "").trim().toLowerCase();
+      if (seenSubject.has(subjectId) || (titleKey && seenTitle.has(titleKey))) continue;
+      seenSubject.add(subjectId);
+      if (titleKey) seenTitle.add(titleKey);
+      out.push(r);
+      if (out.length >= p.recCount) break;
+    }
+    return out;
+  }, [lessonRuns, inProgress, p.recCount, lessonServingPaused]);
+
+  // P5: surface at most ONE LearnerNextStep card for the page (the most relevant
+  // non-ready outcome across unlocked subjects) instead of repeating one under every card.
+  const pageNextStep = React.useMemo(() => {
+    const priority: Record<string, number> = {
+      unavailable: 1,
+      limited_evidence: 2,
+      bridge: 3,
+      phase: 4,
+      interrupted: 5,
+      prek_not_observed: 6,
+    };
+    const reg = registerForGrade(gradeBand);
+    let best: { tutorId: string; outcome: ReturnType<typeof resolveLearnerOutcome>; rank: number } | null = null;
+    for (const tut of orderedTutors) {
+      if (!tut.unlocked) continue;
+      const r = readinessByTutor.get(tut.id);
+      if (!r?.readinessV2) continue;
+      const outcome = resolveLearnerOutcome({ readiness: r.readinessV2, register: reg });
+      if (outcome.kind === "ready") continue;
+      const rank = priority[outcome.kind] ?? 99;
+      if (!best || rank < best.rank) {
+        best = { tutorId: tut.id, outcome, rank };
+      }
+    }
+    return best;
+  }, [orderedTutors, readinessByTutor, gradeBand]);
 
   /* Report the reason the learner is actually shown, once per distinct row. */
   const reasonReported = React.useRef<string | null>(null);
@@ -545,8 +587,8 @@ function LearnerStages({ learnerId, sessionUserId }: StagesClientProps) {
                 </h3>
                 <Link
                   href={`/learner/stage/${inProgress.tutorId}`}
-                  className="flex w-full items-center gap-4 bg-white p-4 shadow-[0_6px_18px_rgb(var(--brand-600-rgb)/0.10)] hover:border-violet-300"
-                  style={{ borderRadius: 8, border: "1.5px solid #DDD1FB" }}
+                  className="flex min-h-16 w-full items-center gap-4 bg-white p-4 shadow-[0_6px_18px_rgb(var(--brand-600-rgb)/0.10)]"
+                  style={{ borderRadius: 8, border: "1.5px solid var(--stage-color-coachBorder, var(--brand-200))" }}
                 >
                   <span
                     aria-hidden
@@ -634,7 +676,7 @@ function LearnerStages({ learnerId, sessionUserId }: StagesClientProps) {
                     <Link
                       key={run.id}
                       href={`/learner/stages/${run.tutorId}`}
-                      className="inline-flex flex-none items-center gap-2.5 rounded-input bg-white py-2 pl-2 pr-4 text-sm font-extrabold hover:border-[#DDD2C4]"
+                      className="inline-flex min-h-16 flex-none items-center gap-2.5 rounded-input bg-white py-2 pl-2 pr-4 text-sm font-extrabold"
                       style={{
                         border: "1.5px solid var(--learner-warm-card-border)",
                         color: "var(--learner-warm-ink)",
@@ -670,7 +712,7 @@ function LearnerStages({ learnerId, sessionUserId }: StagesClientProps) {
                         <Link
                           key={intent.key}
                           href={`/learner/stages/${intent.tutorId}`}
-                          className="inline-flex min-h-12 items-center gap-2 rounded-input px-4 text-sm font-extrabold transition-transform hover:-translate-y-px"
+                          className="inline-flex min-h-16 items-center gap-2 rounded-input px-4 text-sm font-extrabold transition-transform hover:-translate-y-px"
                           style={{
                             background: shell?.tint ?? "var(--brand-wash)",
                             border: `1.5px solid ${shell?.color ?? "var(--brand-600)"}55`,
@@ -687,9 +729,7 @@ function LearnerStages({ learnerId, sessionUserId }: StagesClientProps) {
               </section>
             )}
 
-            {/* 5 · The whole team (board 1f). Every entitled tutor stays
-                first-class here: nothing is hidden by subject or by tier, and
-                the count line names how many there really are. */}
+            {/* 5 · Subject catalog (P5: single page-level LearnerNextStep instead of repeating under every card). */}
             {!lessonServingPaused && <section aria-label={td("catalogTitle")} data-testid="tutor-catalog">
               <div className="mb-2 flex flex-wrap items-baseline justify-between gap-3">
                 <h3 className="font-heading font-semibold" style={{ fontSize: p.vars.h3, color: "var(--learner-warm-ink)" }}>
@@ -699,15 +739,28 @@ function LearnerStages({ learnerId, sessionUserId }: StagesClientProps) {
                   {td("catalogNote", { count: orderedTutors.length })}
                 </span>
               </div>
+              {pageNextStep && (
+                <div className="mb-3">
+                  <LearnerNextStep
+                    outcome={pageNextStep.outcome}
+                    availableActions={["practice", "start_lesson", "request_adult_help", "check_later", ...(learnerId ? ["baseline" as const] : [])]}
+                    onAction={(action) => {
+                      if (action === "request_adult_help") openHelp();
+                      else if (action === "baseline" && learnerId) router.push(`/learner/baseline?learnerId=${encodeURIComponent(learnerId)}`);
+                      else router.push(`/learner/stages/${pageNextStep.tutorId}`);
+                    }}
+                  />
+                </div>
+              )}
               {collapsed ? (
                 <div className="flex justify-end">
                   <button
                     type="button"
                     onClick={() => setAllOpen(true)}
-                    className="inline-flex min-h-12 items-center rounded-input bg-white px-5 text-sm font-extrabold hover:bg-[#F8F5FF]"
+                    className="inline-flex min-h-16 items-center rounded-input bg-white px-5 text-sm font-extrabold"
                     style={{
                       border: "1.5px solid var(--learner-warm-control-border)",
-                      color: "#5B4B8A",
+                      color: "var(--stage-color-accent, var(--brand-700))",
                     }}
                   >
                     {td("seeAll", { count: orderedTutors.length })}
@@ -737,17 +790,24 @@ function LearnerStages({ learnerId, sessionUserId }: StagesClientProps) {
             {/* Homework mode entry: never entitlement-gated (a mode, not a tutor). */}
             <Link
               href="/learner/homework"
-              className="flex items-center gap-4 rounded-lg px-5 py-4 transition-transform hover:-translate-y-0.5"
-              style={{ border: "1px solid #99F6E4", background: "#F0FDFA" }}
+              className="flex min-h-16 items-center gap-4 rounded-lg px-5 py-4 transition-transform hover:-translate-y-0.5"
+              style={{
+                border: "1px solid var(--stage-color-border, var(--learner-warm-card-border))",
+                background: "var(--stage-color-card, var(--surface))",
+              }}
             >
-              <span aria-hidden className="grid size-[54px] shrink-0 place-items-center rounded-lg bg-white" style={{ border: "1px solid #99F6E4" }}>
+              <span
+                aria-hidden
+                className="grid size-[54px] shrink-0 place-items-center rounded-lg bg-white"
+                style={{ border: "1px solid var(--stage-color-border, var(--learner-warm-card-border))" }}
+              >
                 <LearnerUiIcon name="backpack" className="size-7" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block font-heading text-lg font-semibold" style={{ color: "#0F766E" }}>
+                <span className="block font-heading text-lg font-semibold" style={{ color: "var(--stage-color-ink, var(--learner-warm-ink))" }}>
                   {th("title")}
                 </span>
-                <span className="block text-sm font-semibold" style={{ color: "#115E59" }}>
+                <span className="block text-sm font-semibold" style={{ color: "var(--stage-color-muted, var(--learner-warm-ink-soft))" }}>
                   {th("promise")}
                 </span>
               </span>
@@ -919,7 +979,7 @@ export function TutorCard({
   const subjectLabel = rawSubject ? subjectDisplayName(rawSubject, tSubject) : "";
 
   const badge = locked
-    ? { text: t("badgeAskUnlock"), fg: "var(--learner-warm-ink-soft)", bg: "#F1EBE2" }
+    ? { text: t("badgeAskUnlock"), fg: "var(--learner-warm-ink-soft)", bg: "var(--learner-warm-soft-bg)" }
     : forYou
       ? { text: t("badgeForYou"), fg: "var(--brand-800)", bg: "var(--brand-wash)" }
       : recent
@@ -927,8 +987,6 @@ export function TutorCard({
         : null;
 
   const tr = useTranslations("learner.readiness");
-  const router = useRouter();
-  const outcome = readiness?.readinessV2 ? resolveLearnerOutcome({ readiness: readiness.readinessV2, register }) : null;
   // FX04: "preparing" never taps through to the no_lesson_for_grade state;
   // "none" stays visible and honest with the existing "See why" verb.
   const readinessState = readiness ? effectiveReadiness(readiness) : undefined;
@@ -969,11 +1027,11 @@ export function TutorCard({
       data-availability={tutorAvailabilityState(availability, tutor.id)}
       data-testid={`tutors-card-${tutor.id}`}
       aria-label={locked ? t("cardLocked", { name: subjectLabel, subject: subjectLabel }) : t("cardAria", { name: subjectLabel, subject: subjectLabel })}
-      className="flex items-start gap-3 p-3.5 text-left transition-shadow hover:shadow-[0_8px_22px_rgba(31,27,22,0.10)]"
+      className="flex min-h-16 items-start gap-3 p-3.5 text-left transition-shadow hover:shadow-[0_8px_22px_rgba(31,27,22,0.10)]"
       style={{
         borderRadius: radius,
         border: "1px solid var(--learner-warm-card-border)",
-        background: locked ? "#FDFBF8" : "#FFFFFF",
+        background: locked ? "var(--learner-warm-soft-bg)" : "var(--stage-color-card, var(--surface))",
       }}
     >
       <span
@@ -997,19 +1055,6 @@ export function TutorCard({
               style={{ color: badge.fg, background: badge.bg }}
             >
               {badge.text}
-            </span>
-          )}
-        </span>
-        <span className="flex flex-wrap items-center gap-2">
-          {/* Board 1f tier chip. It names which pack a tutor belongs to; it is
-              never a claim about the learner, and it never hides a card. An
-              unrecognised tier renders no chip rather than a key. */}
-          {(tutor.tier === "core" || tutor.tier === "expansion") && (
-            <span
-              className="rounded-input px-2 py-0.5 text-xs font-extrabold uppercase"
-              style={{ color: "var(--learner-warm-ink-soft)", background: "var(--learner-warm-soft-bg)" }}
-            >
-              {td(`tier.${tutor.tier}` as never)}
             </span>
           )}
         </span>
@@ -1038,13 +1083,6 @@ export function TutorCard({
         </span>
       </span>
     </Link>
-    {outcome && outcome.kind !== "ready" && (
-      <LearnerNextStep outcome={outcome} availableActions={["practice", "start_lesson", "request_adult_help", "check_later", ...(learnerId ? ["baseline" as const] : [])]} onAction={(action) => {
-        if (action === "request_adult_help") openHelp();
-        else if (action === "baseline" && learnerId) router.push(`/learner/baseline?learnerId=${encodeURIComponent(learnerId)}`);
-        else router.push(`/learner/stages/${tutor.id}`);
-      }} />
-    )}
     </div>
   );
 }

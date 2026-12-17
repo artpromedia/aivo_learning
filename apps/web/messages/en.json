@@ -10578,6 +10578,22 @@
       "skip": "Skip for now",
       "adultSaysSounds": "An adult says the sounds out loud for this one.",
       "hearLabel": "Hear {label}"
+    },
+    "subjects": {
+      "navLabel": "Subjects",
+      "title": "Subjects",
+      "subtitle": "What would you like to explore?",
+      "allSubjects": "All subjects",
+      "chooseTopic": "Choose a topic to explore.",
+      "chooseSkill": "Choose a skill to start practicing.",
+      "startSkill": "Start",
+      "startSkillAria": "Start {skill}",
+      "coreHeading": "Core subjects",
+      "supportHeading": "Support areas",
+      "optionalHeading": "More subjects",
+      "homeworkLinkTitle": "Homework help",
+      "homeworkLinkBody": "Bring a question from class and work through it step by step.",
+      "emptyTopic": "More topics are coming soon."
     }
   },
   "lesson": {

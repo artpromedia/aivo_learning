@@ -6453,6 +6453,22 @@
       "skip": "いまはとばす",
       "adultSaysSounds": "この問題は、おとなの人が音を声に出して読み上げます。",
       "hearLabel": "{label} を聞く"
+    },
+    "subjects": {
+      "navLabel": "教科",
+      "title": "教科",
+      "subtitle": "どれを学んでみますか？",
+      "allSubjects": "すべての教科",
+      "chooseTopic": "学びたいトピックを選びましょう。",
+      "chooseSkill": "練習を始めるスキルを選びましょう。",
+      "startSkill": "はじめる",
+      "startSkillAria": "{skill} をはじめる",
+      "coreHeading": "基本教科",
+      "supportHeading": "サポート分野",
+      "optionalHeading": "その他の教科",
+      "homeworkLinkTitle": "宿題サポート",
+      "homeworkLinkBody": "授業の質問を持ってきて、一歩ずつ解いていきましょう。",
+      "emptyTopic": "さらにトピックが近日追加されます。"
     }
   },
   "parent": {
