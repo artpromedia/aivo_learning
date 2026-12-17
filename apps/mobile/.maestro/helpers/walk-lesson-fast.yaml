@@ -468,6 +468,15 @@ appId: com.aivo.mobile
                   - evalScript: '${output.lwChoice = 0}'
 
       # A step whose control is below the fold: bring one into the tree.
+      # learner-stage-frame: under the Learner Stage the frame draws the
+      # step's prompt above the step body, and a long prompt can fill the
+      # visible workspace so that the whole body, lesson-root-step included,
+      # is below the fold (#611 Mobile E2E 50171992660, android shard 1: a
+      # Learn step the Stage does not own, step 3 of 8; Android dropped
+      # lesson-root-step from the tree and the walk went idle). Folded into
+      # this one lookup so a lesson that shows lesson-root-step pays nothing
+      # more. Steps the Stage draws itself (stage-submit, stage-choice-*) and
+      # the welcome, completed and error roots are left out.
       - runFlow:
           when:
             true: '${output.lwActed != true}'
@@ -475,9 +484,9 @@ appId: com.aivo.mobile
             - runFlow:
                 when:
                   visible:
-                    id: "lesson-root-step"
+                    id: "(lesson-root-step|learner-stage-frame)"
                   notVisible:
-                    id: "(lesson-next|lesson-advance|lesson-choice-0|lesson-speak-attest|lesson-scene-attest|lesson-move|band-check|feedback-(ok|support|accepted|retry)|attempt-sync-(saved|verified)|teaching-studio-.*|generated-studio-workspace-native)"
+                    id: "(lesson-next|lesson-advance|lesson-choice-0|lesson-speak-attest|lesson-scene-attest|lesson-move|band-check|feedback-(ok|support|accepted|retry)|attempt-sync-(saved|verified)|teaching-studio-.*|generated-studio-workspace-native|lesson-root-(welcome|completed|error-recoverable)|stage-submit|stage-choice-.*)"
                 commands:
                   - scrollUntilVisible:
                       element:

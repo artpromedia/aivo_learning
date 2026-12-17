@@ -91,6 +91,15 @@ export interface ModelOptions {
   finishArmed?: boolean;
   /** a control that accepts taps and does nothing (ids) */
   dead?: string[];
+  /**
+   * Android, Learner Stage frame (LearnerStageFrame.native.tsx): the frame
+   * draws the step's prompt above the step body, and a long prompt fills the
+   * visible workspace, so on entering a step the WHOLE body, lesson-root-step
+   * included, is out of the tree until the workspace is scrolled down once.
+   * `learner-stage-frame` stays in the tree. #611 Mobile E2E 50171992660,
+   * android shard 1, step 3 of 8 (a Learn step the Stage does not own).
+   */
+  stagePrompt?: boolean;
 }
 
 type Phase =
@@ -221,6 +230,10 @@ export class LessonScreen implements Screen {
     if (this.completed) return [{ id: "lesson-root-completed", y: 0 }, { text: "You did it! 🎉", y: 100 }, { id: "lesson-complete-done", y: 500 }];
     if (this.supportSheet) return [{ id: "lesson-support-sheet", y: 0 }];
     if (this.pending || !this.step) return [{ id: "lesson-root-completing", y: 0 }];
+    if (this.opts.stagePrompt) {
+      out.push({ id: "learner-stage-frame", y: 0 });
+      if (!this.revealed) return out;
+    }
     // lessonShellSemantics.ts: an armed Next or a scored verdict is the
     // FEEDBACK root; an open step (a clarification hold included) is "step".
     out.push({ id: this.phase === "feedback" || this.phase === "retry" ? "lesson-root-feedback" : "lesson-root-step", y: 0 });

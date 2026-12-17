@@ -832,3 +832,23 @@ test("D19 Lever 5: drive-teaching-studio and pre-lesson navigation avoid seconda
 
 
 
+
+/**
+ * #611 Mobile E2E 50171992660 (android shard 1): under the Learner Stage, a
+ * Learn step the Stage does not own put its long explanation in the frame's
+ * prompt slot. The prompt filled the visible workspace and Android dropped
+ * the whole step body, lesson-root-step included, from the tree. Both
+ * reveals were gated on lesson-root-step, so the fast path went idle on step
+ * 3 of 8 and the loop spun out its passes. Both reveals now also open on
+ * learner-stage-frame, in the same single lookup.
+ */
+test("a Learner Stage prompt that hides the whole step body is scrolled past, by the fast path and by the loop alone", () => {
+  const steps: Step[] = [{ kind: "teach" }, { kind: "choice", correct: 0 }, { kind: "teach" }, { kind: "choice", correct: 1 }];
+  for (const mode of ["fast+loop", "loop"] as const) {
+    const run = walk({ steps, belowFold: true, stagePrompt: true }, "Android", mode);
+    assert.equal(run.failure, null, mode);
+    assert.equal(run.screen.completed, true, `${mode}: completed`);
+    assert.deepEqual(run.screen.wasted, [], `${mode}: a tap landed on a control that could not act`);
+    if (mode === "fast+loop") assert.equal(run.loopPasses, 0, "the fast path finished the lesson, so the loop was skipped");
+  }
+});

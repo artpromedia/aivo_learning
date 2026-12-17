@@ -292,12 +292,17 @@ tags:
             # can push a step's answers below the fold on a 375×667 phone; every
             # tap below is visibility-gated, so the walk spun 40 iterations
             # tapping nothing. Scroll like a learner until a control shows.
+            # learner-stage-frame: the same under the Learner Stage, whose
+            # frame draws the step's prompt above the step body; a long prompt
+            # can push the whole body, lesson-root-step included, below the
+            # fold (#611 Mobile E2E 50171992660, android shard 1, step 3 of 8).
+            # Steps the Stage draws itself carry stage-submit / stage-choice-*.
             - runFlow:
                 when:
                   visible:
-                    id: "lesson-root-step"
+                    id: "(lesson-root-step|learner-stage-frame)"
                   notVisible:
-                    id: "(lesson-next|lesson-advance|lesson-choice-0|lesson-speak-attest|lesson-scene-attest|lesson-move|band-check|feedback-(ok|support|accepted|retry)|teaching-studio-.*)"
+                    id: "(lesson-next|lesson-advance|lesson-choice-0|lesson-speak-attest|lesson-scene-attest|lesson-move|band-check|feedback-(ok|support|accepted|retry)|teaching-studio-.*|lesson-root-(welcome|completed|error-recoverable)|stage-submit|stage-choice-.*)"
                 commands:
                   - scrollUntilVisible:
                       element:

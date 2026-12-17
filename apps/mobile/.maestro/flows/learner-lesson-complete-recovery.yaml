@@ -163,12 +163,15 @@ onFlowComplete:
       # no-ops, and the walk spun 40 iterations on the same Learn step. Same
       # reveal as learner-lesson-complete.yaml; revealing an ARMED Next is
       # safe — the taps below stay guarded and the while ends the loop.
+      # learner-stage-frame: under the Learner Stage a long prompt can push
+      # the whole step body, lesson-root-step included, below the fold
+      # (#611 Mobile E2E 50171992660).
       - runFlow:
           when:
             visible:
-              id: "lesson-root-step"
+              id: "(lesson-root-step|learner-stage-frame)"
             notVisible:
-              id: "(lesson-next|lesson-advance|lesson-choice-0|lesson-speak-attest|lesson-scene-attest|lesson-move|band-check|feedback-(ok|support|accepted|retry)|teaching-studio-.*)"
+              id: "(lesson-next|lesson-advance|lesson-choice-0|lesson-speak-attest|lesson-scene-attest|lesson-move|band-check|feedback-(ok|support|accepted|retry)|teaching-studio-.*|lesson-root-(welcome|completed|error-recoverable)|stage-submit|stage-choice-.*)"
           commands:
             - scrollUntilVisible:
                 element:

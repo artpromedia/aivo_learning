@@ -149,12 +149,15 @@ tags:
             # REVEAL THE STEP'S CONTROL (same rule as learner-lesson-complete):
             # header content can push a step's control — a Teach card's
             # lesson-advance — below the fold, where every guarded tap no-ops.
+            # learner-stage-frame: under the Learner Stage a long prompt can
+            # push the whole step body, lesson-root-step included, below the
+            # fold (#611 Mobile E2E 50171992660).
             - runFlow:
                 when:
                   visible:
-                    id: "lesson-root-step"
+                    id: "(lesson-root-step|learner-stage-frame)"
                   notVisible:
-                    id: "(lesson-next|lesson-advance|lesson-choice-0|lesson-speak-attest|lesson-scene-attest|lesson-move|band-check|feedback-(ok|support|accepted|retry)|teaching-studio-.*)"
+                    id: "(lesson-next|lesson-advance|lesson-choice-0|lesson-speak-attest|lesson-scene-attest|lesson-move|band-check|feedback-(ok|support|accepted|retry)|teaching-studio-.*|lesson-root-(welcome|completed|error-recoverable)|stage-submit|stage-choice-.*)"
                 commands:
                   - scrollUntilVisible:
                       element:

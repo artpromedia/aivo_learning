@@ -256,10 +256,14 @@ test("Maestro lesson walks reveal the verdict below a saved or verified receipt 
  * below the fold, every tap is visibility-gated, and the walk spins 40 no-op
  * iterations. Every lesson walk must scroll like a learner until a step
  * control shows, BEFORE its taps; never centred (the column's last control).
+ * #611 Mobile E2E 50171992660 (android shard 1): under the Learner Stage a
+ * long prompt pushed the whole step body, lesson-root-step included, below
+ * the fold, so the reveal also opens on learner-stage-frame; steps the
+ * Stage draws itself (stage-submit, stage-choice-*) are left out.
  */
 test("Maestro lesson walks reveal the current step's control before their visibility-gated taps", () => {
   const reveal =
-    /when:\s*\n\s*visible:\s*\n\s*id: "lesson-root-step"\s*\n\s*notVisible:\s*\n\s*id: "\(lesson-next\|lesson-advance\|lesson-choice-0\|lesson-speak-attest\|lesson-scene-attest\|lesson-move\|band-check\|feedback-\(ok\|support\|accepted\|retry\)\|teaching-studio-\.\*\)"\s*\n\s*commands:\s*\n\s*- scrollUntilVisible:\s*\n\s*element:\s*\n\s*id: "\(lesson-next\|lesson-advance\|lesson-choice-0\|lesson-speak-attest\|lesson-scene-attest\|lesson-move\|band-check\)"\s*\n\s*direction: DOWN\s*\n\s*timeout: 10000\s*\n\s*optional: true\s*\n/;
+    /when:\s*\n\s*visible:\s*\n\s*id: "\(lesson-root-step\|learner-stage-frame\)"\s*\n\s*notVisible:\s*\n\s*id: "\(lesson-next\|lesson-advance\|lesson-choice-0\|lesson-speak-attest\|lesson-scene-attest\|lesson-move\|band-check\|feedback-\(ok\|support\|accepted\|retry\)\|teaching-studio-\.\*\|lesson-root-\(welcome\|completed\|error-recoverable\)\|stage-submit\|stage-choice-\.\*\)"\s*\n\s*commands:\s*\n\s*- scrollUntilVisible:\s*\n\s*element:\s*\n\s*id: "\(lesson-next\|lesson-advance\|lesson-choice-0\|lesson-speak-attest\|lesson-scene-attest\|lesson-move\|band-check\)"\s*\n\s*direction: DOWN\s*\n\s*timeout: 10000\s*\n\s*optional: true\s*\n/;
   for (const file of [
     "apps/mobile/.maestro/flows/learner-lesson-complete.yaml",
     "apps/mobile/.maestro/flows/learner-lesson-complete-recovery.yaml",
@@ -323,7 +327,7 @@ test("Maestro lesson walks drive a mounted teaching studio before the shell's ow
     const calls = flow.match(/- runFlow:\s*\n\s*file: \.\.\/helpers\/drive-teaching-studio\.yaml/g)?.length ?? 0;
     assert.equal(calls, 1, `${name}: the studio helper runs once per iteration`);
     const call = flow.indexOf("../helpers/drive-teaching-studio.yaml");
-    const reveal = flow.indexOf('id: "lesson-root-step"\n', flow.indexOf("- repeat:"));
+    const reveal = flow.indexOf('id: "(lesson-root-step|learner-stage-frame)"\n', flow.indexOf("- repeat:"));
     const firstTap = flow.search(/- tapOn:\s*\n\s*id: "lesson-(?:start|next)"\s*\n\s*optional: true/);
     assert.ok(call > flow.indexOf("- repeat:"), `${name}: the studio helper belongs inside the advance loop`);
     assert.ok(call < reveal && call < firstTap, `${name}: the studio is driven before the shell reveal and taps`);
@@ -371,7 +375,7 @@ test("Maestro lesson walks answer a generated Studio task by positional contract
     assert.equal(calls, 1, `${name}: the generated Studio helper runs once per iteration`);
     const call = flow.indexOf("../helpers/drive-generated-studio.yaml");
     const teaching = flow.indexOf("../helpers/drive-teaching-studio.yaml");
-    const reveal = flow.indexOf('id: "lesson-root-step"\n', flow.indexOf("- repeat:"));
+    const reveal = flow.indexOf('id: "(lesson-root-step|learner-stage-frame)"\n', flow.indexOf("- repeat:"));
     assert.ok(call > teaching, `${name}: after the teaching studio`);
     assert.ok(call < reveal, `${name}: before the shell reveal and taps`);
   }
