@@ -5772,7 +5772,7 @@
     },
     "discovery": {
       "seeAll": "{count}개 과목 모두 보기",
-      "catalogTitle": "우리 팀 전체",
+      "catalogTitle": "모든 과목",
       "catalogNote": "{count, plural, other {#개 과목}} · 모든 과목을 이용할 수 있어요",
       "tier": {
         "core": "기본",

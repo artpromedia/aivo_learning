@@ -37,7 +37,7 @@ const availabilityOverride = vi.hoisted(() => ({ result: null as unknown }));
 vi.mock("@/lib/api/useEffectiveAvailability", () => ({ useEffectiveAvailability: (scope: unknown) => { availabilityScope(scope); return ({ result: availabilityOverride.result ?? { status: "ready", perTutor: {}, expiresAt: Date.now() + 60000 }, retry: vi.fn() }); } }));
 
 const FRAGMENT: Record<string, string> = {
-  "learner.discovery.catalogTitle": "The whole team",
+  "learner.discovery.catalogTitle": "All subjects",
   "learner.discovery.catalogNote": "{count} tutors · every subject stays available",
   "learner.discovery.seeAll": "See all {count} tutors",
   "learner.discovery.preview": "Preview",
@@ -752,12 +752,13 @@ describe("the whole team and the routes", () => {
     }
     expect(el.querySelectorAll('a[data-availability="unknown"]')).toHaveLength(14);
   });
-  it("keeps every entitled tutor first-class with its tier named", async () => {
+  it("keeps every entitled subject in the catalog and names no plan tier", async () => {
     const el = await mount();
     expect(q("tutor-catalog")).not.toBeNull();
-    expect(el.textContent).toContain("The whole team");
+    expect(el.textContent).toContain("All subjects");
     expect(el.textContent).toContain("3 tutors · every subject stays available");
-    expect(el.textContent).toContain("Expansion");
+    expect(el.textContent).not.toContain("Expansion");
+    expect(el.textContent).not.toContain("Core");
   });
 
   it("sends recommendation and catalog cards to the preview, and a resume to the shell", async () => {
@@ -788,7 +789,7 @@ describe("the whole team and the routes", () => {
   it("reports an accepted recommendation when the learner opens its preview", async () => {
     const el = await mount();
     const preview = [...el.querySelectorAll("a")].find(
-      (a) => a.getAttribute("aria-label") === "Preview Nova",
+      (a) => a.getAttribute("aria-label") === "Preview Math",
     );
     await click(preview as HTMLElement);
     expect(trackLearnerEvent).toHaveBeenCalledWith("recommendation_accepted", { tutor: "nova" });

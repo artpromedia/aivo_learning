@@ -5772,7 +5772,7 @@
     },
     "discovery": {
       "seeAll": "Voir les {count} matières",
-      "catalogTitle": "Toute l'équipe",
+      "catalogTitle": "Toutes les matières",
       "catalogNote": "{count, plural, one {# matière} other {# matières}} · chaque matière reste disponible",
       "tier": {
         "core": "Essentiels",

@@ -206,7 +206,7 @@ export function LessonStateScreen({
         // Learner-safe plan update notice: never expose diagnosis, IEP excerpt,
         // or presumed ability level on stage.
         title = "Your learning plan was just updated";
-        sub = "Your work so far is safe. Head back to your tutors to pick your next activity.";
+        sub = "Your work so far is safe. Head back to your subjects to pick your next activity.";
         ctas = [backCta(t("states.noLessonForGradeCta"))];
         break;
       }
@@ -218,7 +218,7 @@ export function LessonStateScreen({
       if (context?.reason === "profile_temporarily_unavailable") {
         // Recoverable temporary profile/support outage: calm retry without
         // exposing clinical details or losing work.
-        title = `${name} is taking a quick pause`;
+        title = "Taking a quick pause";
         sub = "Your learning supports couldn't be checked right now. Nothing was lost — try again in a moment.";
         ctas = [
           { label: t("states.unavailableCta"), onClick: onRetry, variant: "primary", testId: "lesson-gate-retry" },

@@ -9897,7 +9897,7 @@
     },
     "discovery": {
       "seeAll": "See all {count} subjects",
-      "catalogTitle": "The whole team",
+      "catalogTitle": "All subjects",
       "catalogNote": "{count, plural, one {# subject} other {# subjects}} · every subject stays available",
       "tier": {
         "core": "Core",

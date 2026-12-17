@@ -151,7 +151,7 @@ describe("SupportTray", () => {
       "Show me differently",
       "Hint",
       "Scratchpad",
-      "Ask Nova",
+      "Ask for help",
       "Take a break",
       "AAC & input",
       "Save & exit",
@@ -309,7 +309,7 @@ describe("SupportTray", () => {
     expect(host.querySelector('[data-tray-id="scratchpad"]')).toBeTruthy();
   });
 
-  it("hint box renders only with revealed hints; final rung reviews with the tutor", () => {
+  it("hint box renders only with revealed hints; final rung reviews the attempt", () => {
     const noHints = render({ revealedHints: [] });
     expect(host.textContent).not.toContain("Hint 1 of");
     act(() => root!.unmount());
@@ -322,7 +322,7 @@ describe("SupportTray", () => {
     expect(host.textContent).toContain("Hint 4 of 4");
     expect(host.textContent).toContain("A worked example");
     const review = Array.from(host.querySelectorAll("button")).find((b) =>
-      b.textContent?.includes("Review my attempt with Nova"),
+      b.textContent?.includes("Review my attempt"),
     )!;
     expect(review).toBeTruthy();
     act(() => review.click());

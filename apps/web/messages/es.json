@@ -5826,7 +5826,7 @@
     },
     "discovery": {
       "seeAll": "Ver las {count} materias",
-      "catalogTitle": "Todo el equipo",
+      "catalogTitle": "Todas las materias",
       "catalogNote": "{count, plural, one {# materia} other {# materias}} · cada materia sigue disponible",
       "tier": {
         "core": "Básico",

@@ -122,14 +122,15 @@ function settle() {
 const countOf = (text: string) => host.innerHTML.split(text).length - 1;
 
 describe("DomainSurfaceSlot", () => {
-  it("paints the themed frame and tutor avatar immediately with a shaped skeleton, then the surface", () => {
+  it("paints the themed subject frame immediately with a shaped skeleton, then the surface", () => {
     render(<DomainSurfaceSlot surface={choiceSurface} tutor={tutor} onDismiss={vi.fn()} />);
 
-    // Frame-first: region named by the registry shellName and the tutor avatar, at once.
+    // Frame-first: region named by the registry shellName, at once.
     const region = host.querySelector('section[aria-label="Math workspace"]');
     expect(region).toBeTruthy();
     expect(host.textContent).toContain("Math workspace");
-    expect(host.querySelector('img[src="/assets/tutors/nova.png"]')).not.toBeNull();
+    // D12: the frame carries the subject, never a tutor's picture.
+    expect(host.querySelector('img[src="/assets/tutors/nova.png"]')).toBeNull();
     // Shaped skeleton while mounting — a block, not a spinner.
     expect(host.querySelector('[data-testid="domain-surface-skeleton"]')).toBeTruthy();
     expect(host.querySelector('[role="progressbar"]')).toBeNull();

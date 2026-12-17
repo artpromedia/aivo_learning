@@ -461,7 +461,7 @@ describe("lesson evidence sync — verified learning evidence", () => {
     expect(el.dataset.attemptSync).toBe("verified");
     expect(el.getAttribute("role")).toBe("status");
     expect(el.textContent).toContain(M.verifiedLabel);
-    expect(el.textContent).toContain("Checked and confirmed by Nova.");
+    expect(el.textContent).toContain("Checked and confirmed.");
     // The pulse dot is decorative and animated only under motion-safe.
     const pulse = el.querySelector<HTMLElement>('[data-testid="attempt-sync-pulse"]')!;
     expect(pulse.getAttribute("aria-hidden")).toBe("true");

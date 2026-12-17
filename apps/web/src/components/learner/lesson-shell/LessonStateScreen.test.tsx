@@ -82,9 +82,9 @@ const EXPECTED_TITLES: Record<LessonStateScreenState, string> = {
   missing_brain: "Almost ready",
   baseline_required: "Let's find your starting point first",
   empty_curriculum: "Your lessons are being planned",
-  subscription_needed: "This tutor is waiting for you",
+  subscription_needed: "This subject is waiting for you",
   weekly_limit_reached: "You did ALL your learning this week!",
-  tutor_unavailable: "Nova is fixing something",
+  tutor_unavailable: "Something needs a quick fix",
   content_variant_unavailable: "Your lesson is getting ready",
   support_unavailable: "Let's get your helper working",
   resume: "Welcome back! Want to keep going?",
@@ -99,7 +99,7 @@ function ctas(): HTMLElement[] {
 
 describe("LessonStateScreen — all 9 designed gate cards", () => {
   for (const state of ALL_STATES) {
-    it(`${state}: renders the per-state icon (primary), tutor avatar (secondary), title and a CTA`, () => {
+    it(`${state}: renders the per-state icon, title and a CTA`, () => {
       render(
         <LessonStateScreen
           {...baseProps}
@@ -144,7 +144,7 @@ describe("LessonStateScreen — all 9 designed gate cards", () => {
     }
   });
 
-  it("renders the tutor avatar when the identity payload is present", () => {
+  it("shows no tutor avatar even when the identity payload is present (D12)", () => {
     render(
       <LessonStateScreen
         {...baseProps}
@@ -163,7 +163,7 @@ describe("LessonStateScreen — all 9 designed gate cards", () => {
       />,
     );
     expect(host!.querySelector("svg.lucide-wrench")).not.toBeNull(); // per-state icon primary
-    expect(host!.querySelector('img[src="/assets/tutors/nova.png"]')).not.toBeNull();
+    expect(host!.querySelector('img[src="/assets/tutors/nova.png"]')).toBeNull();
   });
 
   it("resume: interpolates the saved step + lesson and wires Keep going / Start fresh", () => {
@@ -240,10 +240,10 @@ describe("LessonStateScreen — all 9 designed gate cards", () => {
 
   it("empty_curriculum + no_lesson_for_grade: renders the honest grade state with its own back CTA (B23/C2)", () => {
     render(<LessonStateScreen {...baseProps} state="empty_curriculum" context={{ reason: "no_lesson_for_grade" }} />);
-    expect(document.body.textContent).toContain("Nova doesn't have a lesson for your grade yet");
-    expect(document.body.textContent).toContain("New lessons are on the way. Try another tutor today.");
+    expect(document.body.textContent).toContain("No lesson for your grade yet");
+    expect(document.body.textContent).toContain("New lessons are on the way. Try another subject today.");
     // Its OWN back CTA key (noLessonForGradeCta), routed to the stage hub.
-    const back = ctas().find((el) => el.textContent?.includes("Back to my tutors"));
+    const back = ctas().find((el) => el.textContent?.includes("Back to my subjects"));
     expect(back).toBeTruthy();
     expect(back!.getAttribute("href")).toBe("/learner/stages");
     // Never the generic planned-curriculum copy, and never a grade label.
@@ -255,7 +255,7 @@ describe("LessonStateScreen — all 9 designed gate cards", () => {
     render(
       <LessonStateScreen {...baseProps} state="empty_curriculum" context={{ reason: "objective_unverified" }} onRetry={onRetry} />,
     );
-    expect(document.body.textContent).toContain("Nova is waiting for the right lesson");
+    expect(document.body.textContent).toContain("Waiting for the right lesson");
     const [primary] = ctas();
     expect(primary.textContent).toContain("Try again");
     act(() => primary.click());
@@ -274,7 +274,7 @@ describe("LessonStateScreen — all 9 designed gate cards", () => {
   it("tutor_unavailable + profile_temporarily_unavailable: shows calm retryable pause without leaking clinical terms", () => {
     const onRetry = vi.fn();
     render(<LessonStateScreen {...baseProps} state="tutor_unavailable" context={{ reason: "profile_temporarily_unavailable" }} onRetry={onRetry} />);
-    expect(document.body.textContent).toContain("Nova is taking a quick pause");
+    expect(document.body.textContent).toContain("Taking a quick pause");
     expect(document.body.textContent).toContain("Nothing was lost");
     const [retryBtn] = ctas();
     act(() => retryBtn.click());

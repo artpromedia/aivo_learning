@@ -5772,7 +5772,7 @@
     },
     "discovery": {
       "seeAll": "全{count}教科を見る",
-      "catalogTitle": "チームぜんいん",
+      "catalogTitle": "すべての教科",
       "catalogNote": "{count, plural, other {#教科}} · すべての教科が使えます",
       "tier": {
         "core": "コア",

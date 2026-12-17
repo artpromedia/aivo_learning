@@ -307,7 +307,7 @@ describe("known home", () => {
     expect(el.querySelectorAll("[data-primary-action]")).toHaveLength(1);
     const cta = el.querySelector<HTMLAnchorElement>('[data-testid="mission-cta"]');
     expect(cta?.getAttribute("href")).toBe("/learner/stage/nova?resume=sess-live");
-    expect(cta?.textContent).toContain("Continue with Nova");
+    expect(cta?.textContent).toContain("Continue");
     expect(el.textContent).toContain("Comparing fractions");
   });
 

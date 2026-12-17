@@ -5772,7 +5772,7 @@
     },
     "discovery": {
       "seeAll": "Alle {count} Fächer anzeigen",
-      "catalogTitle": "Das ganze Team",
+      "catalogTitle": "Alle Fächer",
       "catalogNote": "{count, plural, one {# Fach} other {# Fächer}} · jedes Fach bleibt verfügbar",
       "tier": {
         "core": "Basis",

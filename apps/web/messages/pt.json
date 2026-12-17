@@ -5772,7 +5772,7 @@
     },
     "discovery": {
       "seeAll": "Ver todas as {count} matérias",
-      "catalogTitle": "A equipe toda",
+      "catalogTitle": "Todas as matérias",
       "catalogNote": "{count, plural, one {# matéria} other {# matérias}} · cada matéria continua disponível",
       "tier": {
         "core": "Principais",

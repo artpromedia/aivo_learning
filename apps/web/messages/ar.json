@@ -5772,7 +5772,7 @@
     },
     "discovery": {
       "seeAll": "عرض كل المواد ({count})",
-      "catalogTitle": "الفريق كله",
+      "catalogTitle": "جميع المواد",
       "catalogNote": "{count, plural, one {مادة واحدة} other {# مواد}} · كل مادة تبقى متاحة",
       "tier": {
         "core": "أساسي",

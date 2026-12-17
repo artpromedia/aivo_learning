@@ -5772,7 +5772,7 @@
     },
     "discovery": {
       "seeAll": "सभी {count} विषय देखें",
-      "catalogTitle": "पूरी टीम",
+      "catalogTitle": "सभी विषय",
       "catalogNote": "{count, plural, one {# विषय} other {# विषय}} · हर विषय उपलब्ध रहता है",
       "tier": {
         "core": "मुख्य",

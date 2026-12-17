@@ -5772,7 +5772,7 @@
     },
     "discovery": {
       "seeAll": "查看全部 {count} 个学科",
-      "catalogTitle": "全体成员",
+      "catalogTitle": "全部学科",
       "catalogNote": "{count, plural, other {# 个学科}} · 每个学科都可使用",
       "tier": {
         "core": "核心",
