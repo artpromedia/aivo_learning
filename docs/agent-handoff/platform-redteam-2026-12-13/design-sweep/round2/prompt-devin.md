@@ -1,8 +1,8 @@
 # Devin: D7 client half, mobile
 
 Read `../RULES.md` first; it applies in full. You built the D7 server half; this is the native
-client for it. Antigravity builds the web client in parallel from `prompt-antigravity.md`; read it,
-because the two must behave the same.
+client for it. Codex builds the web client in parallel from `prompt-codex.md`; read it, because the
+two must behave the same.
 
 ```
 git fetch origin && git switch -c devin/611-d7-mobile origin/claude/611-switch-on
@@ -18,11 +18,11 @@ Push only to `devin/611-d7-mobile`. No pull request, no Actions. Report to the l
    find on a map, echo a rhythm, run the steps, fix the bug, test and improve, share out, split into
    parts. Each works with touch, switch scanning (`ScanTarget`) and VoiceOver/TalkBack.
 2. **The six beats** in the native lesson chrome for a V2 session, from the server's slot-to-beat
-   map; the same `learner.lesson.beats.*` keys as web. Agree the key names with Antigravity through
+   map; the same `learner.lesson.beats.*` keys as web. Agree the key names with Codex through
    the lead (the lead merges the message files); if you add a key first, put it in all ten locales.
 3. **Declare both keys on native only when 1 and 2 are complete**, in the React Native branch of
    `apps/web/src/lib/lesson-shell/clientCapabilities.ts` (`navigator.product === "ReactNative"`).
-   Leave the web branch alone; Antigravity owns it. Keep the native return a literal: the e2e
+   Leave the web branch alone; Codex owns it. Keep the native return a literal: the e2e
    probe's drift guard reads it.
 4. **Tests first, failing on today's code** (jest, `apps/mobile/src/__tests__`):
    - a test that reads the V2 planner's servable templates from the package and fails if native has
