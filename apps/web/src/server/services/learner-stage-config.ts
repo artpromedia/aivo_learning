@@ -9,19 +9,20 @@ import { hasSpeechCaptureConsent } from "@/server/services/compliance/consent";
 import { isApprovedWebCaptureBuild } from "@/server/services/stage-speech";
 import { fetchIdentityTenantFlags, resolveWebTenantFlags } from "@/server/services/tenant-flags";
 
-export async function learnerStageEnabled(session: SessionData | null): Promise<boolean> {
-  if (!session?.userId || session.role !== "learner" || !session.tenantId) return false;
-  if (readBooleanFromSource(process.env, killSwitchEnvVar("learnerStageV1"), false)) return false;
+async function fetchLearnerIdentityFlags(
+  session: SessionData | null,
+): Promise<{ learnerStageV1?: boolean; learnerExperienceV2?: boolean } | null> {
+  if (!session?.userId || session.role !== "learner" || !session.tenantId) return null;
   const base = serviceBaseUrl("identity");
-  if (!base) return false;
+  if (!base) return null;
   try {
     // PIN sign-in creates a verified web session, not an identity bearer.
     // Read identity's effective decision, never the web default or a client-supplied tenant.
     if (!session.accessToken) {
-      if (session.provider === "clerk" || session.lti || isImpersonationSessionData(session)) return false;
+      if (session.provider === "clerk" || session.lti || isImpersonationSessionData(session)) return null;
       const body = await fetchIdentityTenantFlags(session.tenantId);
-      const flags = body?.flags ?? {};
-      return body?.tenantId === session.tenantId && flags.learnerStageV1 === true;
+      if (body?.tenantId !== session.tenantId) return null;
+      return (body?.flags ?? {}) as { learnerStageV1?: boolean; learnerExperienceV2?: boolean };
     }
     const response = await fetch(buildUpstreamUrl(base, ["api", "users", "me", "flags"], ""), {
       headers: { Authorization: `Bearer ${session.accessToken}` },
@@ -30,15 +31,44 @@ export async function learnerStageEnabled(session: SessionData | null): Promise<
     });
     if (!response.ok) {
       logEvent({ level: "warn", msg: "learner_stage_flags_unavailable", status: response.status });
-      return false;
+      return null;
     }
-    const body = (await response.json()) as { flags?: { learnerStageV1?: boolean } };
-    const flags = body.flags ?? {};
-    return flags.learnerStageV1 === true;
+    const body = (await response.json()) as { flags?: { learnerStageV1?: boolean; learnerExperienceV2?: boolean } };
+    return body.flags ?? {};
   } catch (error) {
     logEvent({ level: "warn", msg: "learner_stage_flags_unavailable", reason: error instanceof Error ? error.name : "unknown" });
-    return false;
+    return null;
   }
+}
+
+export async function resolveLearnerStageConfig(
+  session: SessionData | null,
+): Promise<{ learnerStageV1: boolean; learnerExperienceV2: boolean }> {
+  const stageKilled = readBooleanFromSource(process.env, killSwitchEnvVar("learnerStageV1"), false);
+  const v2Killed = readBooleanFromSource(process.env, killSwitchEnvVar("learnerExperienceV2"), false);
+  if (stageKilled && v2Killed) {
+    return { learnerStageV1: false, learnerExperienceV2: false };
+  }
+  const flags = await fetchLearnerIdentityFlags(session);
+  if (!flags) {
+    return { learnerStageV1: false, learnerExperienceV2: false };
+  }
+  return {
+    learnerStageV1: !stageKilled && flags.learnerStageV1 === true,
+    learnerExperienceV2: !v2Killed && flags.learnerExperienceV2 === true,
+  };
+}
+
+export async function learnerStageEnabled(session: SessionData | null): Promise<boolean> {
+  if (readBooleanFromSource(process.env, killSwitchEnvVar("learnerStageV1"), false)) return false;
+  const flags = await fetchLearnerIdentityFlags(session);
+  return flags?.learnerStageV1 === true;
+}
+
+export async function learnerExperienceV2Enabled(session: SessionData | null): Promise<boolean> {
+  if (readBooleanFromSource(process.env, killSwitchEnvVar("learnerExperienceV2"), false)) return false;
+  const flags = await fetchLearnerIdentityFlags(session);
+  return flags?.learnerExperienceV2 === true;
 }
 
 export interface LearnerSpeechCaptureEligibility {

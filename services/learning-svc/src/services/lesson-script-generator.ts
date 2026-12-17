@@ -53,7 +53,7 @@ import {
 } from "../lib/metrics.js";
 import { lessonScriptMode } from "./lesson-script-mode.js";
 import { decideServingLocale, lessonSubjectsFor } from "./instructional-locale.js";
-import { LESSON_PROMPT_VERSION, LESSON_SCHEMA_VERSION, MODEL_POLICY_VERSION } from "./lesson-script-versions.js";
+import { LESSON_PROMPT_VERSION, LESSON_SCHEMA_VERSION, MODEL_POLICY_VERSION, lessonPromptVersionFor } from "./lesson-script-versions.js";
 import {
   GROUNDING_GATES_VERSION,
   extractCitedSourceChunks,
@@ -105,6 +105,8 @@ export function classifyAccessPlan(plan: Pick<AccessPlan, "responseMode" | "choi
 export interface LeveledCell {
   /** Negotiated renderer support, bound to the plan's grounding digest. */
   accessibleActions?: true;
+  /** D7-B3/B4/B7: Resolved experience version for this prepare cell ("v1" default). */
+  experienceVersion?: "v1" | "v2";
   tutorSlug: string;
   subject: string;
   skillCode: string;
@@ -703,7 +705,7 @@ export function scriptGroundingKey(cell: LeveledCell): string {
     ...(privateCellScope(cell) ? { privateTo: privateCellScope(cell) } : {}),
     versions: {
       contract: c?.contractVersion ?? null,
-      prompt: LESSON_PROMPT_VERSION,
+      prompt: lessonPromptVersionFor(cell.experienceVersion ?? "v1"),
       modelPolicy: MODEL_POLICY_VERSION,
       schema: LESSON_SCHEMA_VERSION,
       groundingGates: GROUNDING_GATES_VERSION,
@@ -900,7 +902,7 @@ function generationInputsFor(
     authorizationScope: c?.sources.authorizationScope ?? "global",
     pinnedSources: [...(cell.pinnedSources ?? c?.sources.pinned ?? [])],
     curriculumContextSent,
-    promptVersion: LESSON_PROMPT_VERSION,
+    promptVersion: lessonPromptVersionFor(cell.experienceVersion ?? "v1"),
     modelPolicyVersion: MODEL_POLICY_VERSION,
     schemaVersion: LESSON_SCHEMA_VERSION,
     groundingGatesVersion: GROUNDING_GATES_VERSION,
@@ -1049,7 +1051,7 @@ function computeGroundingReceipt(
     gradeTarget: cell.gradeTarget,
     readingDemand: cell.readingDemand ?? null,
     modelVersion: model,
-    promptVersion: extras.original?.promptVersion ?? LESSON_PROMPT_VERSION,
+    promptVersion: extras.original?.promptVersion ?? lessonPromptVersionFor(cell.experienceVersion ?? "v1"),
     policyVersion: extras.original?.modelPolicyVersion ?? MODEL_POLICY_VERSION,
     validatorVerdicts: verdicts,
     origin: "generated",
@@ -1194,7 +1196,7 @@ export async function resolveLeveledTemplate(
           template,
           scriptId: cached.id,
           model: cached.model ?? null,
-          promptVersion: LESSON_PROMPT_VERSION,
+          promptVersion: lessonPromptVersionFor(cell.experienceVersion ?? "v1"),
           modelPolicyVersion: MODEL_POLICY_VERSION,
           contentHash: cachedContentHash,
           cacheHit: true,
@@ -1377,7 +1379,7 @@ export async function resolveLeveledTemplate(
       template,
       scriptId: saved.id,
       model: result.model,
-      promptVersion: LESSON_PROMPT_VERSION,
+      promptVersion: lessonPromptVersionFor(cell.experienceVersion ?? "v1"),
       modelPolicyVersion: MODEL_POLICY_VERSION,
       contentHash,
       cacheHit: false,
@@ -1447,7 +1449,7 @@ export function dbScriptStore(db: any): ScriptStore {
               : eq(generatedLessonScripts.readingDemand, cell.readingDemand),
             eq(generatedLessonScripts.accessPlanClass, cell.accessPlanClass),
             eq(generatedLessonScripts.locale, cell.locale),
-            eq(generatedLessonScripts.promptVersion, LESSON_PROMPT_VERSION),
+            eq(generatedLessonScripts.promptVersion, lessonPromptVersionFor(cell.experienceVersion ?? "v1")),
             eq(generatedLessonScripts.modelPolicyVersion, MODEL_POLICY_VERSION),
             eq(generatedLessonScripts.status, "active"),
             isNull(generatedLessonScripts.retiredAt),
@@ -1575,7 +1577,7 @@ async function saveScriptRow(
       status,
       locale: cell.locale,
       accessPlanClass: cell.accessPlanClass,
-      promptVersion: LESSON_PROMPT_VERSION,
+      promptVersion: lessonPromptVersionFor(cell.experienceVersion ?? "v1"),
       modelPolicyVersion: MODEL_POLICY_VERSION,
       curriculumVersionRef: cell.curriculumVersionRef ?? null,
       contentHash: row.contentHash,
@@ -1604,7 +1606,7 @@ function cacheKeyPredicate(cell: LeveledCell) {
       : eq(generatedLessonScripts.readingDemand, cell.readingDemand),
     eq(generatedLessonScripts.accessPlanClass, cell.accessPlanClass),
     eq(generatedLessonScripts.locale, cell.locale),
-    eq(generatedLessonScripts.promptVersion, LESSON_PROMPT_VERSION),
+    eq(generatedLessonScripts.promptVersion, lessonPromptVersionFor(cell.experienceVersion ?? "v1")),
     eq(generatedLessonScripts.modelPolicyVersion, MODEL_POLICY_VERSION),
     isNull(generatedLessonScripts.retiredAt),
   );
@@ -1760,7 +1762,7 @@ export async function resolveCertifiedTemplate(
     template,
     scriptId: row.id,
     model: row.model ?? null,
-    promptVersion: LESSON_PROMPT_VERSION,
+    promptVersion: lessonPromptVersionFor(cell.experienceVersion ?? "v1"),
     modelPolicyVersion: MODEL_POLICY_VERSION,
     contentHash,
     qualityGateResult: row.qualityLog ?? null,

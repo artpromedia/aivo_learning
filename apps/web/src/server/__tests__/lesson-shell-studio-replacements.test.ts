@@ -31,9 +31,11 @@ function events(): DbLike {
 }
 
 describe("web-local Studio continuation", () => {
-  it.each([true, false])("keeps the learner projection on replay with V2=%s", async (v2) => {
-    flags.learnerExperienceV2 = v2;
+  it.each([true, false])("keeps the pinned session learner projection on replay with V2=%s even when the process flag disagrees", async (v2) => {
+    // Deliberately flip process flag to the opposite of the pinned session version (D7-B2)
+    flags.learnerExperienceV2 = !v2;
     const current = {
+      experienceVersion: v2 ? "v2" : "v1",
       lesson: { steps: [answered, next] }, renderProfile: { reducedChoices: true },
       state: { applied: { first: "attempt" }, outcomes: [], stepIndex: 1, masteryEst: 0, stars: 0 },
     } as unknown as ShellSessionData;
@@ -41,7 +43,7 @@ describe("web-local Studio continuation", () => {
       sessionId: "session", tenantId: "tenant", learnerId: "learner", tutorSlug: "sage",
     }, current, answered, "attempt", null);
     expect(result.response.replayed).toBe(true);
-    expect(result.response.replacementSteps).toEqual(projectAnswerReplacements([next], current.renderProfile));
+    expect(result.response.replacementSteps).toEqual(projectAnswerReplacements([next], current.renderProfile, v2));
     const wire = result.response.replacementSteps?.[0];
     expect(wire?.studioTask?.taskId).toBe(task.taskId);
     expect(wire?.studioTask?.contract).toBe(v2 ? "aivo.studio-task.v2" : "aivo.studio-task.v1");

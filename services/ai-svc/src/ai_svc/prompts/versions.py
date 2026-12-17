@@ -43,6 +43,8 @@ PROMPT_VERSIONS: dict[str, str] = {
     # rule covering tick-mark plotting and fraction addition/subtraction;
     # paired with lesson-shell/2.7.0.)
     "content_generation": "content-generation/2026-12-16.1",
+    # D7-B7: Learner Experience V2 lesson-shell prompt version key (V1 stays untouched).
+    "lesson_shell_v2": "lesson-shell-v2/2026-12-17.1",
     # services/lesson_studio.py — the aivo.lesson.v1 studio format
     # (content type LESSON_STUDIO_V1). The prompt is NOT written here: it is
     # the authoring kit's system prompt, verbatim, with the kit schema

@@ -24,7 +24,7 @@ import {
 } from "../services/content-generator.js";
 import { buildStagePlan, redactStagePlanForClient, servedSurfaceSpecsFrom } from "../services/stageplan-builder.js";
 import { readStoredSupportProfile, supportProfileOrNull } from "../services/learner-support-profile.js";
-import { learnerProjectors, type Lesson } from "@aivo/lesson-shell";
+import { isSessionExperienceV2, learnerProjectors, type Lesson } from "@aivo/lesson-shell";
 import { mergeBeatProgress, type BeatProgress } from "../services/beat-progress.js";
 import {
   computeLessonXp,
@@ -2423,7 +2423,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
       const lesson = shell?.lesson;
       const projected =
         shell && lesson && Array.isArray(lesson.steps)
-          ? learnerProjectors(enterpriseFeatureFlags.learnerExperienceV2).lesson(lesson, { reducedChoices: Boolean(shell.renderProfile?.reducedChoices) })
+          ? learnerProjectors(isSessionExperienceV2(shell)).lesson(lesson, { reducedChoices: Boolean(shell.renderProfile?.reducedChoices) })
           : null;
       const lessonShell = !shell
         ? null

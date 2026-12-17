@@ -46,6 +46,7 @@ import { LEARNER_WORK_CONTRACT_VERSION, type LearnerWorkPart, type LearnerWorkPa
 import type { Lesson, LessonStage, Step, StepKind } from "./types.js";
 
 export * from "./generated-activity-contract.js";
+export * from "./generated-activity-v2.js";
 
 /* ------------------------------------------------------------------------ */
 /* 1. What both clients render                                               */
