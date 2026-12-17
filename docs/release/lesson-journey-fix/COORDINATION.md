@@ -1382,3 +1382,25 @@ The owner asked the lead to fix the remaining CI failures instead of waiting for
   - Scheduled run 49711986523 on `0345ef40` failed the same check with the same three subjects. That makes two runs in a row, for every subject the learner has.
 - **What it points at.** family-svc reports `resolver_unavailable` when its call to brain-svc `GET /api/brain/:id/curriculum-context` does not answer usably within 4 s (`curriculum-context-client.ts`). Devin's Wave 1 report (DV1-5, `6a61c33cb`) says a `resolver_unavailable` without a timeout or budget reason "would point at brain-svc availability rather than budget". The other lead's `evidence/mobile-e2e.md` §2.4 gives the fix direction: brain-svc's `curriculum_context_resolved` logs and `brain_curriculum_degradations_total` on staging. Neither file is a lead path, and the cause needs staging logs, so I have not changed anything.
 - **No other change.** Main is still `5acd13a71`. The Codex, Devin and Antigravity fix branches have nothing that is not on main. The `classifyAiSvcFailure` gap is unchanged.
+
+### Claude Code, 2026-12-17 03:30 UTC, main 5acd13a7: staging passed on 5acd13a7; Deploy — Production stopped at integration-svc on the missing token encryption key
+
+- **Deploy — Staging 49954860450** (`5acd13a7`) passed every job.
+
+  | lane | result |
+  |---|---|
+  | core | 16 of 16 |
+  | fixture | 20 of 20 |
+  | contract | 5 of 5 |
+  | clerk-exchange | 3 ran, 18 marked fixme |
+  | clerk | 21 of 21 |
+
+  `lesson.servable` was verified, with 2 reviewed lessons ready, and the one prepare ended `ready` in 5 s. The objective was `ccss-math.4.NF.B.4c`. learner.alpha's next objective has now been different in each of the last three runs (`4.MD.B.4`, `4.MD.A.1`, `4.NF.B.4c`), so 4.MD.B.4 supply is still untested after B6.9.
+- **Deploy — Production 49957383476** (`5acd13a7`, workflow_dispatch from the `aivo-ai` account at 02:13; not started by me) failed in `deploy-backend` at 03:13.
+  - Every gate before it passed: branch governance, promotion, manifest, certification, mobile evidence, migrations, candidate evidence, restore drill and release identity. The web deploy (`deploy / deploy`) succeeded.
+  - `integration-svc` went into CrashLoopBackOff with `INTEGRATION_TOKEN_ENCRYPTION_KEY (or INTEGRATION_TOKEN_ENCRYPTION_KEYRING) is required in production`. Helm timed out (`context deadline exceeded`) and rolled `integration-svc` back to its previous release.
+  - The other 33 backend releases and `backup-dr` upgraded to `5acd13a7`. `media-worker` was held for a missing `secret/aivo-media-worker-auth` and `configmap/aivo-media-worker-bundle`.
+  - `verify-post-rollout-evidence`, `smoke-backend`, `platform-login-gate` and `release-metadata` were skipped. So production now runs `5acd13a7` everywhere except `integration-svc` (previous release) and `media-worker` (held), and no post-rollout smoke ran.
+  - This is the first deploy risk in the other lead's `lead-status.md`: the key must be in Vault document `aivo-prod/integration`. Staging runs `NODE_ENV=staging`, where the boot guard does not fire. A production secret is the owner's line (D20). I have not changed anything.
+- **Mobile E2E 49965817680** (exact-release lane for `5acd13a7`, dispatched by the staging deploy) was running at 03:15. I'm watching it.
+- **No other change.** Main is still `5acd13a71`. The Codex, Devin and Antigravity fix branches have nothing that is not on main. The `classifyAiSvcFailure` gap is unchanged.
