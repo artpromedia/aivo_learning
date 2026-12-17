@@ -745,23 +745,39 @@ export async function prepareLessonShell(input: {
       }
     : input;
   const startedAt = Date.now();
-  const initial = await postPrepareWithDeadline(path, wireBody, idempotencyKey, {
+  let initial = await postPrepareWithDeadline(path, wireBody, idempotencyKey, {
     signal: opts?.signal,
     timeoutMs: opts?.writeTimeoutMs,
   });
-
-  const initialData = initial.result.status === "success" ? (initial.result.data as unknown as Record<string, unknown> | undefined) : undefined;
-  const isPending =
+  let initialData = initial.result.status === "success" ? (initial.result.data as unknown as Record<string, unknown> | undefined) : undefined;
+  let isPending =
     initial.httpStatus === 202 &&
     (initialData?.status === "preparing" || initialData?.operationState === "pending");
+  // An older service that rejects the new capability keys gets one downgraded
+  // POST under the same key, with the same deadline, cancellation and
+  // reconciliation as the first.
+  let downgraded = false;
 
   if (!isPending && !initial.ambiguous) {
     const first = refusedPrepareAsError(initial.result);
     const capabilities = first.status === "error" ? legacyCapabilities(first.error, input.clientCapabilities) : null;
     if (!capabilities) return resolveServiceResult(first, "/api/lesson-shell/prepare", input);
-    const second = await jsonCall<PrepareLessonResponse>(path, { ...wireBody, clientCapabilities: capabilities }, "POST", "LESSON", "classify", idempotencyKey);
-    return verifyLegacyLesson(second, input);
+    downgraded = true;
+    initial = await postPrepareWithDeadline(path, { ...wireBody, clientCapabilities: capabilities }, idempotencyKey, {
+      signal: opts?.signal,
+      timeoutMs: opts?.writeTimeoutMs,
+    });
+    if (initial.result.status === "error" && initial.result.error?.code === "ABORTED") return initial.result;
+    initialData = initial.result.status === "success" ? (initial.result.data as unknown as Record<string, unknown> | undefined) : undefined;
+    isPending =
+      initial.httpStatus === 202 &&
+      (initialData?.status === "preparing" || initialData?.operationState === "pending");
+    if (!isPending && !initial.ambiguous) return verifyLegacyLesson(initial.result, input);
   }
+  const reconciled = await reconcilePreparedLesson(idempotencyKey);
+  return downgraded ? verifyLegacyLesson(reconciled, input) : reconciled;
+
+  async function reconcilePreparedLesson(idempotencyKey: string): Promise<Result<PrepareLessonResponse>> {
 
   // Cold-path 202 `preparing` or ambiguous write (timeout / network / 504):
   // reconcile ONLY via authorized read `GET /lesson-shell/prepare` with the
@@ -838,6 +854,7 @@ export async function prepareLessonShell(input: {
   return initial.ambiguous
     ? initial.result
     : { status: "error", error: timeoutError() };
+  }
 }
 
 export interface AdaptLessonResponse {

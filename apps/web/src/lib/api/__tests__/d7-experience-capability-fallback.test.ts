@@ -59,3 +59,45 @@ it("reconcile drops both V2 keys, once, for an older service", async () => {
   expect(result.status).toBe("success");
   expect(sent(older)).toEqual([v2, { tts: true, captions: true }]);
 });
+
+const header = (fetch: ReturnType<typeof vi.fn>, i: number) =>
+  new Headers((fetch.mock.calls[i]?.[1] as RequestInit | undefined)?.headers).get("idempotency-key");
+
+it("the downgraded keyed prepare stops when the learner cancels, even if the service never answers", async () => {
+  const controller = new AbortController();
+  const fetch = vi.fn<typeof globalThis.fetch>()
+    .mockResolvedValueOnce(refusal(["learner_experience_v2", "supported_activity_contract"]))
+    .mockImplementationOnce((_url, init) => new Promise<Response>((_resolve, reject) => {
+      const signal = init?.signal;
+      signal?.addEventListener("abort", () => reject(new DOMException("Aborted", "AbortError")), { once: true });
+      setTimeout(() => controller.abort(), 5);
+    }));
+  vi.stubGlobal("fetch", fetch);
+  const result = await prepareLessonShell(
+    { learnerId: "learner", tutorSlug: "nova", clientCapabilities: { ...v2 } as never },
+    "op-key",
+    { acceptPreparing: true, signal: controller.signal },
+  );
+  expect(result.status).toBe("error");
+  expect(result.error?.code).toBe("ABORTED");
+  expect(sent(fetch)).toEqual([v2, { tts: true, captions: true }]);
+  expect([header(fetch, 0), header(fetch, 1)]).toEqual(["op-key", "op-key"]);
+});
+
+it("the downgraded keyed prepare reconciles a 202 under the same key, and never posts a third time", async () => {
+  const fetch = vi.fn<typeof globalThis.fetch>()
+    .mockResolvedValueOnce(refusal(["learner_experience_v2", "supported_activity_contract"]))
+    .mockResolvedValueOnce(new Response(JSON.stringify({ status: "preparing", operationState: "pending", retryAfterMs: 50 }), { status: 202 }))
+    .mockResolvedValueOnce(new Response(JSON.stringify(ready)));
+  vi.stubGlobal("fetch", fetch);
+  const result = await prepareLessonShell(
+    { learnerId: "learner", tutorSlug: "nova", clientCapabilities: { ...v2 } as never },
+    "op-key",
+    { acceptPreparing: true, pollIntervalMs: 10 },
+  );
+  expect(result.status).toBe("success");
+  expect(fetch).toHaveBeenCalledTimes(3);
+  const methods = fetch.mock.calls.map(([, init]) => (init as RequestInit | undefined)?.method ?? "GET");
+  expect(methods).toEqual(["POST", "POST", "GET"]);
+  expect([header(fetch, 0), header(fetch, 1), header(fetch, 2)]).toEqual(["op-key", "op-key", "op-key"]);
+});
