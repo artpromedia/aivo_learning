@@ -5,7 +5,7 @@ import {
   learnerProjectors,
   resolveExperienceVersion,
 } from "@aivo/lesson-shell";
-import { activityPlanForCell, effectiveExperienceVersionForCell } from "../src/services/generated-activity.js";
+import { activityPlanForCell, effectiveExperienceVersionForCell, reserveCellForRequest } from "../src/services/generated-activity.js";
 import {
   LESSON_PROMPT_V2_SUFFIX,
   LESSON_PROMPT_VERSION,
@@ -116,4 +116,34 @@ test("the reserve keys on the version a cell's plan is realized under: an AAC-fi
   // A V1 request never keys on V2.
   assert.equal(effectiveExperienceVersionForCell({ ...baseCell, accessPlanClass: "standard" as const, experienceVersion: "v1" as const }), "v1");
   assert.equal(effectiveExperienceVersionForCell({ ...baseCell, accessPlanClass: "standard" as const }), "v1");
+});
+
+test("the reserve cell applies the generated-actions capability before resolving the version", () => {
+  const baseCell = {
+    tutorSlug: "nova",
+    skillCode: "7.EE.B.4",
+    topic: "Solve two-step equations",
+    gradeTarget: "7",
+    deliveryLevel: "7",
+  };
+  const aac = { ...baseCell, accessPlanClass: "aac_first" as const };
+  // An AAC-first client that declares generated actions keeps V2, and the
+  // capability is on the cell the fill, claim and fresh generation key on.
+  const declared = reserveCellForRequest(aac, "v2", true);
+  assert.equal(declared.experienceVersion, "v2");
+  assert.equal(declared.accessibleActions, true);
+  assert.equal(String(activityPlanForCell(declared).contractVersion), "generated-activity/v2");
+  // Without the capability the same learner is planned, and keyed, as V1.
+  const undeclared = reserveCellForRequest(aac, "v2", false);
+  assert.equal(undeclared.experienceVersion, "v1");
+  assert.equal(undeclared.accessibleActions, undefined);
+  // A V1 request keeps the V1 keys it had: no capability on the reserve cell.
+  const v1 = reserveCellForRequest({ ...aac, accessibleActions: true as const }, "v1", true);
+  assert.equal(v1.experienceVersion, "v1");
+  assert.equal(v1.accessibleActions, undefined);
+  // Idempotent: a cell that already went through it resolves the same way.
+  assert.deepEqual(reserveCellForRequest(declared, "v2", true), declared);
+  assert.deepEqual(reserveCellForRequest(undeclared, "v2", false), undeclared);
+  // A standard learner on V2 keeps V2 with or without the capability.
+  assert.equal(reserveCellForRequest({ ...baseCell, accessPlanClass: "standard" as const }, "v2", false).experienceVersion, "v2");
 });

@@ -130,6 +130,29 @@ export function effectiveExperienceVersionForCell(cell: ActivityPlanCell): Exper
   return String(activityPlanForCell(cell).contractVersion) === GENERATED_ACTIVITY_CONTRACT_VERSION_V2 ? "v2" : "v1";
 }
 
+/**
+ * The cell a reserve fill, refill, claim and fresh generation key on. A V2
+ * request carries the client's generated-actions capability before its
+ * version is resolved, so an AAC-first client that declares it keeps V2, and
+ * one that does not is planned, and keyed, as V1. A V1 cell keeps the keys it
+ * had: no capability (generation adds it for a capable renderer).
+ */
+export function reserveCellForRequest<C extends ActivityPlanCell>(
+  cell: C,
+  requested: ExperienceVersion,
+  declaresGeneratedActions: boolean,
+): C & { experienceVersion: ExperienceVersion } {
+  const { accessibleActions: _declared, ...base } = cell;
+  const v1Cell = { ...base, experienceVersion: "v1" } as C & { experienceVersion: ExperienceVersion };
+  if (requested !== "v2") return v1Cell;
+  const v2Cell = {
+    ...base,
+    ...(declaresGeneratedActions ? { accessibleActions: true as const } : {}),
+    experienceVersion: "v2",
+  } as C & { experienceVersion: ExperienceVersion };
+  return effectiveExperienceVersionForCell(v2Cell) === "v2" ? v2Cell : v1Cell;
+}
+
 /** sha256:<hex> over the whole plan. */
 export function activityPlanDigest(plan: LessonActivityPlan): string {
   return `sha256:${sha256Hex(stableStringify(plan))}`;

@@ -423,7 +423,7 @@ import {
 import { lookupGoverningProfile } from "../services/governing-profile-lookup.js";
 import { governedPlanningInputs, readLearnerAccessibilityPrefs, readLearnerSensoryProfile } from "../services/governed-planning-inputs.js";
 import { createLearnerContextResolver } from "../services/generation-learner-context.js";
-import { effectiveExperienceVersionForCell, lessonServeState, type LessonServeState } from "../services/generated-activity.js";
+import { lessonServeState, reserveCellForRequest, type LessonServeState } from "../services/generated-activity.js";
 import {
   RESERVE_CURRENT_OBJECTIVE_LESSONS,
   RESERVE_FILL_SERVICE_NAME,
@@ -3065,17 +3065,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     });
     let servedExperienceVersion: ExperienceVersion = experienceResolution.experienceVersion;
     // The reserve cell carries the experience version its plan is realized
-    // under, so the fill, the background refill and the primary claim all key
-    // on the same version (shellReserveMatch reads an unversioned cell as V1).
-    // A V2 request whose cell the planner serves as V1 (for example an
-    // AAC-first learner without generated actions) keys on V1. Only the
-    // explicit V1 fallback claim (resolveShellCandidate) asks for V1 otherwise.
-    const reserveVersionFor = (cell: LeveledCell): ExperienceVersion =>
-      effectiveExperienceVersionForCell({ ...cell, experienceVersion: experienceResolution.experienceVersion });
-    const reserveCellFor = <C extends LeveledCell>(cell: C): C & { experienceVersion: ExperienceVersion } => ({
-      ...cell,
-      experienceVersion: reserveVersionFor(cell),
-    });
+    // under (reserveCellForRequest), so the fill, the background refill, the
+    // primary claim and fresh generation all key on the same version
+    // (shellReserveMatch reads an unversioned cell as V1). The explicit V1
+    // fallback claim (resolveShellCandidate) asks for V1 otherwise.
+    const declaresGeneratedActions = capabilityParse?.success === true && capabilityParse.data.generated_actions === true;
+    const reserveCellFor = <C extends LeveledCell>(cell: C): C & { experienceVersion: ExperienceVersion } =>
+      reserveCellForRequest(cell, experienceResolution.experienceVersion, declaresGeneratedActions);
     const adultAttestations = attestationsFor(body.supportAttestations, (request as any).auth?.role);
     // The learner's own stored accessibility preferences (learner-selected
     // supports + the described-narration variant; best-effort).
@@ -3157,13 +3153,14 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     const resolveShellCandidate = async (rawCtx: ShellReserveContext, useReserve: boolean) => {
       const ctx: ShellReserveContext = {
         ...rawCtx,
-        cell: { ...rawCtx.cell, experienceVersion: reserveVersionFor(rawCtx.cell) },
+        cell: reserveCellFor(rawCtx.cell),
       };
       const fallbackToV1Reserve = async () => {
         if (ctx.cell.experienceVersion !== "v2" || !useReserve || prepareDeadlineCtrl.signal.aborted) {
           return null;
         }
-        const v1Ctx: ShellReserveContext = { ...rawCtx, cell: { ...rawCtx.cell, experienceVersion: "v1" } };
+        const { accessibleActions: _declared, ...v1Base } = rawCtx.cell;
+        const v1Ctx: ShellReserveContext = { ...rawCtx, cell: { ...v1Base, experienceVersion: "v1" } };
         const v1Claim = await claimReserveLesson(v1Ctx);
         if (v1Claim.claim) {
           const qgPlan = (v1Claim.claim.item.qualityGateResult as { activityPlan?: { contractVersion?: string; slots?: any[] } } | null)?.activityPlan;
