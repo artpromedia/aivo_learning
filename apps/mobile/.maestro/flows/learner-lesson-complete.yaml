@@ -290,6 +290,18 @@ tags:
                 notVisible:
                   id: "lesson-root-error-recoverable"
                 timeout: 1000
+            # The idle check-in (TutorStage onIdle) opens over the step when the
+            # emulator is slow enough to look like a quiet learner; its modal
+            # takes every tap until answered (run 50171992660, android shard 1:
+            # stuck at 3/8 under "Are you OK?"). Answer it the way a learner
+            # who is fine would, then carry on with the step.
+            - runFlow:
+                when:
+                  visible:
+                    id: "idle-check-in-prompt"
+                commands:
+                  - tapOn:
+                      id: "idle-checkin-yes"
             # The support sheet occluding the lesson is never a state this walk should spin in.
             - extendedWaitUntil:
                 notVisible:
