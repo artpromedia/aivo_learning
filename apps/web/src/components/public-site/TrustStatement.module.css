@@ -1,0 +1,75 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  padding-block-start: clamp(1.5rem, 4vw, 3.625rem);
+  color: var(--access-ink);
+  text-align: start;
+  font: 400 1rem/1.6 var(--font-inter, Inter), sans-serif;
+  overflow-wrap: anywhere;
+}
+.card, .rows > section:not([id]) {
+  width: min(1216px, calc(100% - 2rem));
+  margin-inline: auto;
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  background: var(--access-surface);
+  border: 1px solid var(--access-line);
+  border-radius: var(--access-card-radius);
+  box-shadow: var(--access-shadow);
+}
+.rows { display: grid; gap: inherit; grid-template-columns: minmax(0, 1fr); }
+.rows > section { margin-block: 0; }
+.rows > section:not([id]) > div { padding: 0; margin: 0; max-width: none; }
+.rows ol li > span, .card a { color: var(--access-ink); }
+.card > strong { color: var(--access-accent); }
+.card :is(h1,h2,h3) {
+  line-height: 1.22;
+  font-family: inherit;
+  font-weight: 700;
+  text-wrap: balance;
+}
+.card h1 { font-size: clamp(2rem, 4.3vw, 3.9rem); margin-block-start: .75rem; }
+.card h2 { font-size: clamp(1.45rem, 2.35vw, 2rem); }
+.card h3 { font-size: 1.125rem; }
+.card p { max-inline-size: 72ch; margin-block-start: 1rem; color: var(--access-muted); }
+.card a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+.path, .actions {
+  display: flex;
+  align-items: center;
+  gap: .5rem 1rem;
+  flex-wrap: wrap;
+}
+.rows [lang="en"] { --font-heading: var(--font-inter, Inter), sans-serif; }
+.path a { min-inline-size: 44px; }
+.path { margin-block-end: 1.25rem; }
+.page[dir="rtl"] .path svg { transform: scaleX(-1); }
+.actions { margin-block-start: 1.5rem; }
+.card .primary {
+  background: var(--access-ink);
+  color: var(--access-surface);
+  min-block-size: 54px;
+  border-radius: var(--access-field-radius);
+  padding: .75rem 1.5rem;
+  text-decoration: none;
+}
+.card a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+.page :is(a, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--access-focus);
+  outline-offset: 3px;
+}
+.items {
+  margin-block-start: 1.5rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1rem;
+}
+.items > div { padding: 1rem; background: var(--access-soft); border-radius: var(--access-field-radius); }
+.statement { width: min(1216px, calc(100% - 2rem)); margin-inline: auto; }
+.statement, .card { scroll-margin-block-start: 6rem; }

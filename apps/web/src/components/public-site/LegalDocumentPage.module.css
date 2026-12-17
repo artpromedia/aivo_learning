@@ -1,0 +1,162 @@
+.reader {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  color: var(--access-ink);
+  font: 400 1rem/1.65 var(--font-inter, Inter), sans-serif;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.125rem;
+  padding: clamp(1rem, 3.4vw, 3rem);
+  border: 1px solid var(--access-line);
+  background: var(--access-surface);
+  border-radius: var(--access-card-radius);
+  box-shadow: var(--access-shadow);
+}
+
+.reader [lang="en"] { --font-heading: var(--font-inter, Inter), sans-serif; }
+
+.reader :is(h1, h2, h3, h4) {
+  font-family: inherit;
+  font-weight: 700;
+  line-height: 1.28;
+  text-wrap: balance;
+  color: inherit;
+}
+
+.reader .title {
+  margin-block: .375rem .75rem;
+  font-size: clamp(1.625rem, 3.2vw, 2.25rem);
+}
+
+.reader a, .index summary {
+  color: var(--access-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.reader a:hover { text-decoration-thickness: 2px; }
+
+.reader :is(a, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--access-focus);
+  outline-offset: 3px;
+}
+
+.reader :is([id], [tabindex]) { scroll-margin-block-start: 6rem; }
+
+.links, .back, .links a, .index a, .changes a {
+  display: flex;
+  align-items: center;
+  min-block-size: 44px;
+  gap: .5rem;
+}
+
+.links {
+  flex-wrap: wrap;
+  gap: .25rem 1rem;
+  color: var(--access-muted);
+}
+
+.links a { min-inline-size: 44px; }
+.links svg, .back svg { flex: none; }
+.links:dir(rtl) svg, .back:dir(rtl) svg { transform: scaleX(-1); }
+.back, .changes a { justify-self: start; }
+
+.links .action {
+  padding: .625rem 1.125rem;
+  border-radius: var(--access-field-radius);
+  background: var(--access-ink);
+  color: var(--access-surface);
+  text-decoration: none;
+}
+
+.index, .changes {
+  padding: .625rem 1rem;
+  border-radius: var(--access-field-radius);
+  background: var(--access-soft);
+}
+
+.index summary {
+  min-block-size: 44px;
+  padding-block: .625rem;
+  cursor: pointer;
+}
+
+.index nav {
+  display: grid;
+  gap: .25rem 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+}
+
+.reader article, .changes, .footer { max-inline-size: 78ch; }
+
+.reader article :is(h2, h3, h4) { margin-block-start: 1.75em; }
+.reader article h2 { font-size: clamp(1.375rem, 2vw, 1.625rem); }
+.reader article h3 { font-size: 1.25rem; }
+.reader article h4 { font-size: 1.125rem; }
+.reader article > * + * { margin-block-start: 1rem; }
+.reader article code { padding-inline: .25rem; background: var(--access-soft); }
+
+.reader :is(ol, ul) {
+  padding-inline-start: 1.5rem;
+  list-style: disc;
+}
+
+.reader ol { list-style-type: decimal; }
+.reader li + li { margin-block-start: .625rem; }
+
+.reader article > div[tabindex] {
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+
+.reader table {
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+
+.reader :is(th, td) {
+  padding: .875rem;
+  border-block-end: 1px solid var(--access-line);
+  vertical-align: top;
+  text-align: start;
+}
+
+.reader thead, .reader tbody tr:nth-child(even) { background: var(--access-soft); }
+
+.reader article > div:not([tabindex]) {
+  border-inline-start: 3px solid var(--access-ink);
+  background: var(--access-soft);
+  padding: 1rem;
+}
+
+.footer {
+  border-block-start: 1px solid var(--access-line);
+  padding-block-start: 1.5rem;
+}
+
+.footer p { margin-block-end: 1.25rem; color: var(--access-muted); }
+.print { display: none; }
+
+@media print {
+  .reader, .card { display: block; }
+  .reader .print {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .75rem;
+    padding-block-end: .5rem;
+    border-block-end: 1px solid var(--access-ink);
+  }
+  .reader :is(.links, .back, .index, .footer, .changes a) { display: none; }
+  .reader .card, .reader article { border: 0; padding: 0; box-shadow: none; }
+  .reader article > div[tabindex] { overflow: visible; }
+  .reader :is(h2, h3, h4) { break-after: avoid; }
+  .reader tr { break-inside: avoid; }
+}

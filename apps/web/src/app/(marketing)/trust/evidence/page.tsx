@@ -1,3 +1,6 @@
+import { PilotSummary } from "@/components/public-site/Experiences";
+import { oneProductPublicSiteEnabled } from "@/lib/one-product/area-flags";
+import { TrustStatement } from "@/components/public-site/TrustStatement";
 import Pilot from "@/components/gate3/Pilot";
 import type { Metadata } from "next";
 import { getTranslations, getLocale } from "next-intl/server";
@@ -18,7 +21,11 @@ export const generateMetadata = (): Promise<Metadata> =>
  * evaluation exists; unmeasured areas say "Not yet measured" rather than
  * rendering an invented figure (§8 honesty strings, §11 claims policy).
  */
-async function EvidenceRows() {
+// Four catalogues translated the capability identifier itself. Keep their
+// titles and descriptions, and pass the stable key to the localized chip.
+const translatedCapability = new Set(["القدرة", "功能", "क्षमता", "recurso"]);
+
+async function EvidenceRows({ publicView = false }: { publicView?: boolean }) {
   const t = await getTranslations("marketing.gtm.trustEvidence");
   const areas = t.raw("areas") as { title: string; body: string; level: EvidenceLevel }[];
   const levels = t.raw("model") as { title: string; body: string }[];
@@ -62,7 +69,7 @@ async function EvidenceRows() {
                   <h3 className="font-body text-base font-extrabold text-ink">{area.title}</h3>
                   <p className="mt-1.5 font-body text-sm leading-relaxed text-muted-strong">{area.body}</p>
                 </div>
-                <EvidenceChip level={area.level} />
+                <EvidenceChip level={publicView && translatedCapability.has(area.level) ? "capability" : area.level} />
               </div>
             ))}
           </div>
@@ -74,6 +81,14 @@ async function EvidenceRows() {
 }
 
 export default async function TrustEvidencePage() {
+  if (oneProductPublicSiteEnabled()) {
+    return (
+      <TrustStatement page="evidence">
+        <PilotSummary locale={await getLocale()} />
+        <EvidenceRows publicView />
+      </TrustStatement>
+    );
+  }
   return (
     <InnerPage ns="trustEvidence" path="/trust/evidence" audience="trust" surface="dark">
       <Pilot locale={await getLocale()} evidenceOnly />
