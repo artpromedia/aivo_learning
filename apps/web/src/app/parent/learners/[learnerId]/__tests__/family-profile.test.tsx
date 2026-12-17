@@ -100,7 +100,8 @@ describe.each(["en", "ar"] as const)("deep-linked family progress in %s", langua
   it.each([false, true])("uses the route learner for both screens and preserves actions (family=%s)", async enabled => {
     locale = language;
     const el = await mount(enabled);
-    await screen.findByTestId("stamp");
+    // The original panel mounts the stamp before the grade strip starts its own read.
+    await screen.findByTestId("level-strip-row-math");
     expect(io.access).toHaveBeenCalledWith(parent, profile.id);
     expect(io.holiday).toHaveBeenCalledWith(parent.tenantId, "holidayPlans");
     for (const read of [io.map, io.learner, io.levels]) {
