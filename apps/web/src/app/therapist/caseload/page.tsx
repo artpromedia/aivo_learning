@@ -13,6 +13,8 @@ import { EmptyState } from "@/components/states/EmptyState";
 import { AccessEndedGate } from "@/components/brain/lens/RoleLens";
 import { endedAccessDecision } from "@/lib/ended-grants";
 import { ProvisioningBadge } from "@/components/therapist/ProvisioningBadge";
+import { useEducatorChoice } from "@/components/teacher/EducatorChoice";
+import { CaseloadWorkspace } from "./CaseloadWorkspace";
 import { CarePage, CarePageHeader } from "@/components/care-workspace/CarePage";
 
 /**
@@ -26,6 +28,7 @@ import { CarePage, CarePageHeader } from "@/components/care-workspace/CarePage";
  * so links people have already shared keep working.
  */
 export default function TherapistCaseloadPage() {
+  const educator = useEducatorChoice();
   const t = useTranslations("therapist.caseload");
   const tr = useTranslations("therapist.clients");
   const tc = useTranslations("common");
@@ -90,6 +93,21 @@ export default function TherapistCaseloadPage() {
           helpLabel={tc("actions.getHelp")}
         />
       </CarePage>
+    );
+  }
+  // Both presentations use the same authorized rows, selection and retry paths.
+  if (educator) {
+    return (
+      <CaseloadWorkspace
+        key={activeContextIdx}
+        rows={rows}
+        description={ctx?.kind === "district" ? t("districtSubtitle") : t("invitedSubtitle")}
+        breakdown={rows.length > 0 && district + priv === rows.length
+          ? tr("subtitle", { count: rows.length, district, private: priv })
+          : undefined}
+        activeLearnerId={activeLearnerId}
+        onSelect={setActiveLearnerId}
+      />
     );
   }
   if (learners.length === 0) {
