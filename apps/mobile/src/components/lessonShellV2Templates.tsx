@@ -383,7 +383,7 @@ export function RunTheStepsNative({
   );
 }
 
-/** 6. fix-the-bug@1 — chooses one faulty instruction and a replacement block. */
+/** 6. fix-the-bug@1 — chooses one faulty instruction (a zone) for the replacement block (the single source). */
 export function FixTheBugNative({
   program,
   replacements,
@@ -716,25 +716,28 @@ export function V2PlacementCarrierAdapter({
           }}
         />
       );
-    case "fix-the-bug@1":
-      if (!sources.length || !zones.length) return <>{fallback}</>;
+    case "fix-the-bug@1": {
+      // As on web: each source is a replacement block and each zone is a
+      // program instruction. The widget places one block, so a scene with
+      // more than one source (each of which must be placed) keeps the
+      // per-item picks, which keep every placement.
+      const block = sources.length === 1 ? sources[0] : undefined;
+      if (!block || !zones.length) return <>{fallback}</>;
       return (
         <FixTheBugNative
-          program={sources}
-          replacements={zones}
-          selectedIndex={Math.max(
-            0,
-            sources.findIndex((s) => currentMap[s.id] !== undefined),
-          )}
-          replacementId={Object.values(currentMap)[0] ?? null}
+          program={zones}
+          replacements={sources}
+          selectedIndex={zones.findIndex((z) => z.id === currentMap[block.id])}
+          replacementId={block.id}
           disabled={disabled}
-          onChange={({ selectedIndex, replacementId }) => {
-            const target = sources[selectedIndex];
-            if (!target || !replacementId) return;
-            emitMap({ [target.id]: replacementId });
+          onChange={({ selectedIndex }) => {
+            const target = zones[selectedIndex];
+            if (!target) return;
+            emitMap({ [block.id]: target.id });
           }}
         />
       );
+    }
     case "echo-the-rhythm@1":
       if (!items.length) return <>{fallback}</>;
       return (

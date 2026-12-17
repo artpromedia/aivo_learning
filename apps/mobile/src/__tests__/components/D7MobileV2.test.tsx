@@ -41,7 +41,9 @@ import {
   TestAndImproveNative,
   ShareOutNative,
   SplitIntoPartsNative,
+  V2PlacementCarrierAdapter,
 } from "@mobile/components/lessonShellV2Templates";
+import { Text } from "react-native";
 import { tutor } from "./band-native-test-utils";
 
 function makeV2Step(overrides: Partial<ClientStep>): ClientStep {
@@ -258,6 +260,63 @@ describe("D7 mobile new native V2 carrier widgets (keyed answer, switch scan, ac
     // Activating the highlighted scan target triggers the widget's onChange via ScanTarget
     fireEvent.press(view.getByTestId("switch-scan-select"));
     expect(onChange.mock.calls.length).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe("D7 mobile fix-the-bug@1 adapter keeps every placement the scene asks for", () => {
+  const program = [{ label: "Move left" }, { label: "Move down" }, { label: "Move up" }];
+  function fixTheBugStep(sources: { label: string }[]): ClientStep {
+    return makeV2Step({
+      activity: { template: { id: "fix-the-bug", version: 1 } },
+      scene: { primitive: "manipulate", sources, zones: program },
+    } as unknown as Partial<ClientStep>);
+  }
+  const emptyPart = { kind: "placement" as const, id: "p1", surfaceId: "s5:scene", operations: [] };
+
+  it("places the single replacement block (the source) on the chosen instruction (a zone)", () => {
+    const onChange = jest.fn();
+    const view = render(
+      <SwitchScanProvider>
+        <V2PlacementCarrierAdapter step={fixTheBugStep([{ label: "Move right" }])} part={emptyPart}
+          disabled={false} onChange={onChange} fallback={<Text testID="fallback-picks">picks</Text>} />
+      </SwitchScanProvider>,
+    );
+    expect(view.queryByTestId("fallback-picks")).toBeNull();
+    // Instructions are the program steps; the block is the replacement. No instruction is preselected.
+    for (const [index, line] of program.entries()) {
+      const chip = view.getByTestId(`v2-bug-line-zone:${index}`);
+      expect(chip.props.accessibilityLabel).toBe(line.label);
+      expect(chip.props.accessibilityState.checked).toBe(false);
+    }
+    expect(view.getByTestId("v2-bug-replace-source:0").props.accessibilityLabel).toBe("Move right");
+    fireEvent.press(view.getByTestId("v2-bug-line-zone:1"));
+    expect(onChange).toHaveBeenCalledWith({
+      ...emptyPart,
+      operations: [{ kind: "place", objectId: "source:0", targetId: "zone:1" }],
+    });
+  });
+
+  it("shows the placed instruction as selected", () => {
+    const view = render(
+      <SwitchScanProvider>
+        <V2PlacementCarrierAdapter step={fixTheBugStep([{ label: "Move right" }])}
+          part={{ ...emptyPart, operations: [{ kind: "place", objectId: "source:0", targetId: "zone:2" }] }}
+          disabled={false} onChange={jest.fn()} />
+      </SwitchScanProvider>,
+    );
+    expect(view.getByTestId("v2-bug-line-zone:2").props.accessibilityState.checked).toBe(true);
+    expect(view.getByTestId("v2-bug-line-zone:0").props.accessibilityState.checked).toBe(false);
+  });
+
+  it("falls back to the per-item picks for a scene with more than one source", () => {
+    const view = render(
+      <SwitchScanProvider>
+        <V2PlacementCarrierAdapter step={fixTheBugStep([{ label: "Move right" }, { label: "Turn" }])} part={emptyPart}
+          disabled={false} onChange={jest.fn()} fallback={<Text testID="fallback-picks">picks</Text>} />
+      </SwitchScanProvider>,
+    );
+    expect(view.getByTestId("fallback-picks")).toBeTruthy();
+    expect(view.queryByTestId("v2-widget-fix-the-bug")).toBeNull();
   });
 });
 
