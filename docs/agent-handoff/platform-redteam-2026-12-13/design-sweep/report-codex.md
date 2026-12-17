@@ -68,3 +68,28 @@ The first typecheck reported two type errors in a test-only async rendering help
 Same four widths and three languages offline. Scratch `capture.sh 2 p2v1` and `measure.sh 2 p2v1` passed 9/9 fixtures and rendered 36/36 layouts. Twenty Spanish breadcrumb targets measured under 44 px. Nine 390 px axe scans found no violations but left the Arabic evidence contrast check incomplete. After the fixes, `run.sh 2 p2v2` and `summary-expanded.py p2v2` passed 9/9 fixtures and 36/36 layouts. All 624 standalone body targets and 864 shell targets met 44 px. The 84 smaller links occur in running text. All 708 body focus outlines were blue. All 156 in-page links resolved. All 12 evidence views exposed the source and full caveats. Nine main-content axe scans at 390 px returned 138 rule passes, no violations and no incomplete rules. The two scratch capture runs each logged 246 key warnings from resolving the async tree. The final statement unit test uses the native stream renderer.
 
 **For the lead** · Please review the change to the governed pilot presentation and track the four source catalogue identifiers. I kept the registry, English-only policy copy and original status model intact. The tests use the actual published markdown and synthetic withheld cases.
+
+## Prompt 3 · Legal documents
+
+Product commit `4f5a095325eaa1e72a96659f8a6384d583229ec7`.
+
+- The route files for `/privacy`, `/terms`, `/cookie`, `/coppa`, `/ferpa`, `/delete-account`, `/accessibility` and `/security` select `LegalDocument.tsx` under the public switch. The two public legal CSS modules and the public `LegalDocumentPage.tsx` adapter provide the cards, scrollable table regions and print layout. The privacy intro and six questions stay behind the publication guard.
+- `LegalDocument.test.tsx` compares off-state HTML, article text, heading order, fragment snapshots, links, claim IDs, effective dates and change records in en and ar. It also checks a publication hold on every page. The policy files, publication rules and shared parser are unchanged.
+
+| Local run | Passed | Failed |
+| --- | ---: | ---: |
+| LegalDocument against original routes | 19 | 21 |
+| LegalDocument with the reader | 40 | 0 |
+| LegalDocument, LegalDocumentPage, legal-publication-guard, legal-publication-metadata and public-site, before and after CSS fixes | 263 per run | 0 |
+| ESLint on the eleven changed TypeScript files | 11 | 0 |
+| Next PostCSS pure module compilation for five Trust and Legal stylesheets | 5 | 0 |
+| Web typecheck, twice | 1 per run | 0 |
+| Design, copy, i18n and logo, twice | 4 per run | 0 |
+
+Design counts were unchanged. Copy had zero failures and i18n zero findings. The existing logo exceptions remain open.
+
+Same offline fixture setup, four widths and three languages. The first `capture.sh 3 p3v1` and `measure.sh 3 p3v1` passed 24/24 fixtures, 96/96 renders, 1,728/1,728 fragments and 3,828/3,828 focus checks. There were 165 table measurements with forced word breaks out of 264. Print included shell controls in 24/24 views and hid the privacy answers. The eight English PDFs had 91 pages.
+
+After the CSS fixes, `run.sh 3 p3v2`, `summary-legal.py` and `legal-final.py` repeated those counts with zero split words, zero page overflow and all 93 overflowing tables in named keyboard-scrollable regions. All 3,036 standalone and 2,304 shell controls met 44 px. The 645 smaller targets were inline prose links. All 24 print views hid shell controls and kept the document header. All 18 localized privacy question and answer pairs matched. `arabic-print.cjs`, `inspect-print.py` and `audit-pdf.py` checked the eight English A4 files (70 pages) and Arabic Terms (18 pages). No blank pages or clipped text. Arabic Terms measured one extra pixel of scroll width in 720 px print emulation with no element overhang or PDF clipping.
+
+**For the lead** · The shared markdown parser displays the leading hash in the privacy annexes heading. I preserved it under the policy and anchor lock. Please review it separately. I did not modify publication records, translate policies or check a physical printer.
