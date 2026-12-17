@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { NextIntlClientProvider, type AbstractIntlMessages } from "next-intl";
+import type { AbstractIntlMessages } from "next-intl";
+import { IntlClientProvider } from "@/i18n/IntlClientProvider";
 import { ArrowRight, ChevronDown, CirclePause, Lightbulb, RotateCcw, UserRound, Volume2 } from "lucide-react";
 import type { ClientStep, TutorShellIdentity } from "@aivo/lesson-shell/client";
 import { ChoiceGrid } from "@/components/learner/lesson-shell/ChoiceGrid";
@@ -103,13 +104,13 @@ export function Preview({ locale, copy, gridMessages }: {
           <h1>{step.prompt}</h1>
           <p>{copy.instructions}</p>
           <div className={styles.line} dir="ltr" ref={line}>
-            <NextIntlClientProvider locale={locale} messages={gridMessages} timeZone="UTC">
+            <IntlClientProvider locale={locale} messages={gridMessages} timeZone="UTC">
               <ChoiceGrid
                 step={step} tutor={tutor} phase="idle" awaitingNext={false}
                 largeText reducedOn={false} unscored initialPicked={selection}
                 onPick={i => { select(i); show(copy.chosen.replace("{point}", copy.points[i])); }}
               />
-            </NextIntlClientProvider>
+            </IntlClientProvider>
           </div>
           <button type="button" className={styles.primary} onClick={() => open("review")}>{copy.review}<ArrowRight aria-hidden /></button>
         </section>
