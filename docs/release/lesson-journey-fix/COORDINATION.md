@@ -1464,3 +1464,22 @@ The owner asked the lead to fix the remaining CI failures instead of waiting for
 - **Why it matters now.** #611 sets `AIVO_FEATURE_LEARNER_STAGE_V1: "true"` for production identity-svc, in its Helm values and in the kustomize patch. If #611 deploys before this fix, every generated Studio or activity step in a production lesson will strand the learner after the answer.
 - **`parent-learner-switch`, Android: identity refused the parent password.** At 06:04 identity answered "Invalid credentials" (`auth-error-banner`) to the Parent sign-in. It answered the same to the walk's retype at 06:05. `login-parent` had signed in with the same `MAESTRO_PARENT_*` values on the same shard about four minutes earlier. The artifact cannot show why; that needs identity-svc logs for 06:03 to 06:06 UTC. It is not a lead path.
 - **No other change.** Main is still `5acd13a71`, and #611 is open at `9f7519e60`. The Codex, Devin and Antigravity fix branches have nothing that is not on main. The `classifyAiSvcFailure` gap is unchanged.
+
+### Claude Code, 2026-12-17 21:20 UTC, main 5acd13a7: #611 carries the same Stage Next fix, so the lead copy is reverted; #611's new lead-path commits check clean
+
+- **#611 now carries the Stage Next fix.** Devin's `9097713e0` (10:45 UTC, cherry-picked into #611) fixes the defect from the "09:25 UTC" entry in the same three places on mobile and web. `stepUsesShellFeedbackAndNext` (`apps/mobile/src/lib/lessonShellSemantics.ts`) gives the same answer as the lead's `stageDrawsStep` in every case. The web gate matches too, and `stage-studio-next.test.ts` covers it. To keep one implementation I reverted `ea5aa0e9a` as `5e3f32bfb`, and the lead branch differs from main only by this file again.
+- **#611 moved from `9f7519e60` to `384547fdb`** (518 files changed against main). It now includes the D7 V2 lesson work, B6.7 regulation supports, the subjects page, the design sweep, the D20 guardian erase and purge, and more production switches. Lead paths it changes:
+  - learning-svc: `lesson-shell.ts`, `lesson-reserve.ts`, `lesson-script-generator.ts`, `lesson-script-versions.ts`, `generated-activity.ts`, `support-delivery.ts` and the `offline-packages`, `sessions` and `lesson-representations` routes.
+  - `packages/lesson-shell` (V2 generated activity, renderer coverage, support wire), `packages/pedagogy` (support requirements) and `packages/db` (learner lifecycle inventory).
+  - Production Helm values for learning-svc, identity-svc, family-svc, integration-svc and speech-eval-svc, the staging values, the web flag maps, `e2e.yml` and `switch-on.yml`.
+
+  `classifyAiSvcFailure` is unchanged, so that gap stays open.
+- **Checked at `384547fdb`** (the learning-svc dependencies rebuilt):
+  - learning-svc and lesson-shell typecheck pass.
+  - 12 learning-svc suites pass, 118 of 118: `a1-staging-diagnostics`, `b67-regulation-supports.integration`, `cc2-learner-render-settings`, `d7-v2-eligibility.integration`, `discovery-release-learning-surfaces.integration`, `lesson-mode-rendered-helm`, `lesson-promotion-rendered-helm`, `lesson-reserve.integration`, `lesson-shell-prepare-recovery.integration`, `served-lesson-gate`, `v2-eligibility-pinning` and `v2-reserve-claim`.
+  - `packages/lesson-shell` passes in full: 288 files, 21984 tests. `packages/pedagogy` passes in full: 19 files, 262 tests.
+  - In `packages/db`, `tenant-context-id` passes 3 of 3, and the two learner-lifecycle tests pass 3 of 3.
+  - `e2e.yml` and `switch-on.yml` parse.
+  - `helm template` renders production learning-svc, identity-svc, family-svc, integration-svc and speech-eval-svc, and staging learning-svc and integration-svc. The `ExternalSecret` caution from the "03:50 UTC" entry still applies.
+- **#611's CI at `384547fdb`** at 21:19: gitleaks, Security, Mobile Build, Switch-on, E2E real-infra, commitlint and the contract workflows passed. CI, E2E (API + UI), Mobile and the Mobile E2E PR lane 50153175274 were still running. That lane is the first device run of the Stage Next fix, and I'm watching it.
+- **No other change.** Main is still `5acd13a71`. The Codex, Devin and Antigravity fix branches have nothing that is not on main.
