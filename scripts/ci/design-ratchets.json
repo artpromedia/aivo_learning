@@ -7,8 +7,12 @@
     "rawColours": 4471
   },
   "strict": {
-    "focus": [],
-    "rawColours": []
+    "focus": [
+      "apps/web/src/components/public-site"
+    ],
+    "rawColours": [
+      "apps/web/src/components/public-site"
+    ]
   },
   "focus": {
     "apps/platform-admin/src/app": 2,
