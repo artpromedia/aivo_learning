@@ -182,19 +182,19 @@
       "flag": "AIVO_FEATURE_TEACHING_PROGRAMS",
       "service": "learning-svc",
       "environment": "production",
-      "value": "false",
+      "value": "true",
       "source": "explicit",
-      "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:215",
-      "effect": "Off: target-bound teaching programs (the only authored path with a misconception branch that re-checks on a FRESH item) are not selected."
+      "where": "infra/helm/aivo-service/values-production-learning-svc.yaml:49",
+      "effect": "On (owner, 17 Dec 2026: \"Turn all switches on\"): target-bound teaching programs (the only authored path with a misconception branch that re-checks on a FRESH item) are selected."
     },
     {
       "flag": "AIVO_FEATURE_TEACHING_PROGRAMS",
       "service": "learning-svc",
       "environment": "staging",
-      "value": "false",
+      "value": "true",
       "source": "explicit",
-      "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:215",
-      "effect": "Off: target-bound teaching programs (the only authored path with a misconception branch that re-checks on a FRESH item) are not selected."
+      "where": "infra/helm/aivo-service/values-staging.yaml:129",
+      "effect": "On (owner, 17 Dec 2026: \"Turn all switches on\"): target-bound teaching programs (the only authored path with a misconception branch that re-checks on a FRESH item) are selected."
     },
     {
       "flag": "AIVO_OPEN_TOPIC_LESSONS",

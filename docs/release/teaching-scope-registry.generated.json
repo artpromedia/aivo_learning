@@ -4,7 +4,7 @@
   "inputs": {
     "workOrderSha256": "7907f35c366c1c45bca314873310ed2596aba635a25997340f6c59f0852ff8f9",
     "workOrderScopeVersion": "2026-11-18.1",
-    "unservedCoverageCellsSha256": "a9c068617cdcccbfcb6cbf6251f57de07dcffbd3889303e98d16bf94e8578703",
+    "unservedCoverageCellsSha256": "33cde8ecf1fd7ed491684c54ad5cf0e68f27e880e5210fea109d8612fde313cb",
     "supportedMatrixSha256": "b7ce1d1741349067a45c48041f67e978f0836607a62b43bda0a61792e0152ca1",
     "supportedMatrixVersion": "2026-10-25.1",
     "servingCeilingSha256": "f7bc730f1dc6b0161f752fdde96bebbe8bc2cef2675176d5e1701c40971fa2db"

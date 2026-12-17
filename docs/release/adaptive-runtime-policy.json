@@ -96,7 +96,7 @@
     "value": "llm_test_bridge",
     "source": "explicit",
     "via": "helm_env",
-    "where": "infra/helm/aivo-service/values-production-learning-svc.yaml:59"
+    "where": "infra/helm/aivo-service/values-production-learning-svc.yaml:68"
    },
    "staging": {
     "value": "llm_test_bridge",
@@ -114,7 +114,7 @@
     "value": "true",
     "source": "explicit",
     "via": "helm_env",
-    "where": "infra/helm/aivo-service/values-production-learning-svc.yaml:61"
+    "where": "infra/helm/aivo-service/values-production-learning-svc.yaml:70"
    },
    "staging": {
     "value": "true",
@@ -126,13 +126,13 @@
     {
      "environment": "production",
      "configMap": "aivo-web-flags",
-     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:173",
+     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:176",
      "value": "false"
     },
     {
      "environment": "staging",
      "configMap": "aivo-web-flags",
-     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:173",
+     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:176",
      "value": "false"
     }
    ]
@@ -169,7 +169,7 @@
     "value": "deny",
     "source": "explicit",
     "via": "helm_env",
-    "where": "infra/helm/aivo-service/values-staging.yaml:146"
+    "where": "infra/helm/aivo-service/values-staging.yaml:155"
    },
    "declaredButNotMounted": []
   },
@@ -211,13 +211,13 @@
     {
      "environment": "production",
      "configMap": "aivo-web-flags",
-     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:141",
+     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:144",
      "value": "false"
     },
     {
      "environment": "staging",
      "configMap": "aivo-web-flags",
-     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:141",
+     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:144",
      "value": "false"
     }
    ]
@@ -227,28 +227,28 @@
    "service": "learning-svc",
    "effect": "off: target-bound teaching programs (the authored path whose misconception branch re-checks on a fresh item) are not selected",
    "production": {
-    "value": "false",
+    "value": "true",
     "source": "explicit",
-    "via": "mounted_configmap",
-    "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:220"
+    "via": "helm_env",
+    "where": "infra/helm/aivo-service/values-production-learning-svc.yaml:49"
    },
    "staging": {
-    "value": "false",
+    "value": "true",
     "source": "explicit",
-    "via": "mounted_configmap",
-    "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:220"
+    "via": "helm_env",
+    "where": "infra/helm/aivo-service/values-staging.yaml:129"
    },
    "declaredButNotMounted": [
     {
      "environment": "production",
      "configMap": "aivo-web-flags",
-     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:142",
+     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:145",
      "value": "false"
     },
     {
      "environment": "staging",
      "configMap": "aivo-web-flags",
-     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:142",
+     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:145",
      "value": "false"
     }
    ]
@@ -258,10 +258,10 @@
    "service": "learning-svc",
    "effect": "off: objective-bound scored lessons (worked model, guided item with reteach, independent check on a fresh item, transfer, reserve recheck and delayed forms) are not selected and their skills keep their studio practice lesson. on: the lesson is selected for its exact skill, and is served as practice only until qualified reviewers approve the current digest of its forms (content review kind scored_lesson_forms)",
    "production": {
-    "value": "false",
+    "value": "true",
     "source": "explicit",
-    "via": "mounted_configmap",
-    "where": "infra/k8s/base/enterprise/feature-flags-configmap.yaml:226"
+    "via": "helm_env",
+    "where": "infra/helm/aivo-service/values-production-learning-svc.yaml:46"
    },
    "staging": {
     "value": "true",
@@ -273,13 +273,13 @@
     {
      "environment": "production",
      "configMap": "aivo-web-flags",
-     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:143",
+     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:146",
      "value": "false"
     },
     {
      "environment": "staging",
      "configMap": "aivo-web-flags",
-     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:143",
+     "where": "infra/k8s/web/base/feature-flags-configmap.yaml:146",
      "value": "false"
     }
    ]
@@ -406,7 +406,7 @@
     "value": "false",
     "source": "explicit",
     "via": "helm_env",
-    "where": "infra/helm/aivo-service/values-staging.yaml:148"
+    "where": "infra/helm/aivo-service/values-staging.yaml:157"
    },
    "declaredButNotMounted": []
   },
@@ -478,7 +478,7 @@
     "value": "deny",
     "source": "explicit",
     "via": "helm_env",
-    "where": "infra/helm/aivo-service/values-staging.yaml:147"
+    "where": "infra/helm/aivo-service/values-staging.yaml:156"
    },
    "declaredButNotMounted": []
   },
