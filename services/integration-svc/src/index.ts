@@ -157,6 +157,24 @@ async function start() {
     run: () => drainLmsPassbackOnce(db, { log: logger as never }),
   });
 
+  // D20 disconnect purge (counsel, 2026-12-15): a disconnected district's
+  // imported data goes when its window ends, 30 days or at once on request.
+  // Always scheduled; the runner does nothing unless
+  // INTEGRATION_DISCONNECT_PURGE_ENABLED is "true". Hourly, so a purge the
+  // district asked for at once is done within the hour.
+  const { runDueIntegrationDisconnectPurges } = await import("./services/disconnect-service.js");
+  startSafeCron({
+    jobName: "integration.disconnect-purge",
+    periodMs: 60 * 60_000,
+    lock: createDrizzleAdvisoryLock(db as never),
+    ledger: createDrizzleLedger(db as never),
+    log: logger,
+    run: async () => {
+      const { processed } = await runDueIntegrationDisconnectPurges(db);
+      return { status: "ok", sent: processed };
+    },
+  });
+
   // SIS import crash-recovery: re-claim and re-run jobs whose runner died
   // mid-flight (stuck in queued/running past the stale cutoff). Idempotent —
   // roster upserts are keyed on a natural sourcedId, so a re-run converges.
