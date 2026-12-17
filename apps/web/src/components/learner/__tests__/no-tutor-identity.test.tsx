@@ -291,6 +291,7 @@ describe("P6 guard — no tutor names or art outside homework help (web)", () =>
         onScratchpad={vi.fn()}
         onAacInput={vi.fn()}
         onSaveExit={vi.fn()}
+        onEmergencyAssist={vi.fn()}
       />,
     );
   });
