@@ -39,7 +39,6 @@ import { CompletionCeremony } from "@mobile/components/learner-stage/MasteryCere
 import { prepareResolverErrorAction } from "@/lib/lesson-shell/useLessonSession";
 import { readTodayStageTarget } from "@/lib/lesson-shell/today-launch";
 import { stepReadAloud } from "@/lib/lesson-shell/read-aloud";
-import { stageDrawsStep } from "@/lib/lesson-shell/stageStepOwnership";
 import { pendingAttemptStore } from "@mobile/lib/pendingAttemptStore";
 import { lessonShellSemanticState } from "@mobile/lib/lessonShellSemantics";
 import { sendLessonShellEventDurable } from "@/lib/api/lesson-shell";
@@ -1436,7 +1435,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
         </Text>
       ) : null}
       {/* task-support@v1 §16: the surface IS the activity; "Got it" would record it as not attempted. */}
-      {stageDrawsStep(session.stagePresentation?.eligible, step) ? <LearnerStageWorkspace authority={session} preferences={stagePreferences} minimumTarget={shellPresentation.vars.hitTarget} /> : isTaskSupportSchema(step.domainTask?.schema) ? null : (() => {
+      {session.stagePresentation?.eligible && !step.subjectResponseKind && !step.studioTask && !step.activity ? <LearnerStageWorkspace authority={session} preferences={stagePreferences} minimumTarget={shellPresentation.vars.hitTarget} /> : isTaskSupportSchema(step.domainTask?.schema) ? null : (() => {
         const stepActivityNode = (
           <StepActivity
             key={`${session.sessionId}:${step.id}`}
@@ -1541,7 +1540,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
               const target = findNodeHandle(subjectInput.current ?? practiceStart.current);
               if (target != null) AccessibilityInfo.setAccessibilityFocus(target);
             }} /> : null;
-    const feedback = stageDrawsStep(session.stagePresentation?.eligible, step) ? null : (
+    const feedback = session.stagePresentation?.eligible && !step.subjectResponseKind ? null : (
       <>
         <AttemptSyncCard
           state={session.attemptSync}
@@ -2003,7 +2002,7 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
     progress: session.step && session.step.kind !== "welcome" && session.lesson ? <Text style={{ color: STAGE.themes[stagePreferences.theme].muted, fontFamily: "DMSans_700Bold", fontSize: 14 }}>{session.stepIndex + 1} / {session.lesson.steps.length}</Text> : null,
     coach: stageCoach,
     exit: <StageAction minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} actionId="exit" label={tFrame("exit")} onPress={exitAndSave}>{tFrame("exit")}</StageAction>,
-    actions: <>{!session.stagePresentation?.eligible && <StageAction focusRef={stageHelpRef} minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} actionId="help" label={tFrame("help")} onPress={() => setSupportOpen(true)}>{tFrame("help")}</StageAction>}{session.awaitingNext && !stageDrawsStep(session.stagePresentation?.eligible, session.step) && session.step?.kind !== "welcome" && <View testID={session.finishArmed ? "lesson-finish-armed" : undefined} collapsable={false}><StageAction minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} actionId="lesson-next" primary label={tFrame("next")} onPress={session.next}>{tFrame("next")}</StageAction></View>}{header}</>,
+    actions: <>{!session.stagePresentation?.eligible && <StageAction focusRef={stageHelpRef} minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} actionId="help" label={tFrame("help")} onPress={() => setSupportOpen(true)}>{tFrame("help")}</StageAction>}{session.awaitingNext && (!session.stagePresentation?.eligible || !!session.step?.subjectResponseKind) && session.step?.kind !== "welcome" && <View testID={session.finishArmed ? "lesson-finish-armed" : undefined} collapsable={false}><StageAction minimumTarget={shellPresentation.vars.hitTarget} preferences={stagePreferences} actionId="lesson-next" primary label={tFrame("next")} onPress={session.next}>{tFrame("next")}</StageAction></View>}{header}</>,
   }} /> : (
     <PhoneLessonFrame
       back={wide ? <BackToHome /> : null}
