@@ -72,7 +72,7 @@
      "value": "llm_test_bridge",
      "source": "explicit",
      "via": "helm_env",
-     "where": "infra/helm/aivo-service/values-production-learning-svc.yaml:54"
+     "where": "infra/helm/aivo-service/values-production-learning-svc.yaml:59"
     }
    },
    {
@@ -82,7 +82,7 @@
      "value": "true",
      "source": "explicit",
      "via": "helm_env",
-     "where": "infra/helm/aivo-service/values-production-learning-svc.yaml:56"
+     "where": "infra/helm/aivo-service/values-production-learning-svc.yaml:61"
     }
    },
    {
@@ -529,7 +529,7 @@
   "docs/release/launch-coverage-matrix.json": "dab7f06b9a5c46f53f9c2783e73509f2d83c001da4fe63e5a2f2d169e5babde1",
   "docs/release/coverage-matrix.json": "5f741cc2723fa6a0e3d70cae61d94b77dd5bda2dc9f1b2175c1c1fb29b1a7f05",
   "docs/release/production-certificate-requirements.json": "919b68d81fa1230bbac672debb522b1ea242d75af1a23788f4cfc16c445ed0b7",
-  "docs/release/adaptive-runtime-policy.json": "823c5ed7762bb98660eeef4acded2591ffcc5b323d089d0c18ef8027f5a0c0b4",
+  "docs/release/adaptive-runtime-policy.json": "211697ead20c5ba42bf03ea5377c3db39283867c301f002489d3f85606fdf92d",
   "packages/item-bank/data/assessment-bank-v3-review/handoff.json": "14045615e03db070094258a653f97a6a9e499220f2ffbb5a9cf9277b5d1a2fb2",
   "docs/assessment/k12-7-placement-inventory.json": "c7ed81637b6004a85dc90c1cc94af3ab5f5250100b18aa98d7c94b1a440d2acf",
   "docs/curriculum/k12-7/work-order/art.json": "83edc3ac734ebfc581a251d89754a3248a22908b16d5c08830af2012fcb862f4",
