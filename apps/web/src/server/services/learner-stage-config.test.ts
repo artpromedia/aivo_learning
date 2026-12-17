@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GET } from "@/app/api/learner/stage-config/route";
 import { getServiceSession } from "@/lib/services/auth";
-import { learnerStageEnabled } from "./learner-stage-config";
+import { learnerExperienceV2Enabled, learnerStageEnabled } from "./learner-stage-config";
 
 vi.mock("@/lib/services/auth", () => ({ getServiceSession: vi.fn() }));
 vi.mock("@aivo/security", async (original) => ({
@@ -14,6 +14,7 @@ const bearer = { ...learner, accessToken: "verified-session-token" };
 beforeEach(() => {
   vi.stubEnv("IDENTITY_SVC_URL", "http://identity.test");
   vi.stubEnv("AIVO_KILL_LEARNER_STAGE_V1", "false");
+  vi.stubEnv("AIVO_KILL_LEARNER_EXPERIENCE_V2", "false");
 });
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 describe("server learner stage configuration", () => {
@@ -36,7 +37,7 @@ describe("server learner stage configuration", () => {
     vi.mocked(getServiceSession).mockResolvedValueOnce(learner);
     expect(await learnerStageEnabled(learner)).toBe(true);
     const response = await GET();
-    expect(await response.json()).toEqual({ learnerStageV1: true });
+    expect(await response.json()).toEqual({ learnerStageV1: true, learnerExperienceV2: false });
     expect(response.headers.get("cache-control")).toBe("no-store");
     expect(fetch).toHaveBeenCalledWith("http://identity.test/api/internal/tenants/a/flags",
       expect.objectContaining({ headers: { "x-internal-key": "test-internal" } }));
@@ -76,5 +77,23 @@ describe("server learner stage configuration", () => {
       vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response));
       expect(await learnerStageEnabled(bearer)).toBe(false);
     }
+  });
+  it("D7-B1: resolves learnerExperienceV2 per learner tenant and fails closed on kill, error, or non-learner", async () => {
+    vi.stubEnv("AIVO_FEATURE_LEARNER_EXPERIENCE_V2", "true");
+    expect(await learnerExperienceV2Enabled(null)).toBe(false);
+    expect(await learnerExperienceV2Enabled({ ...learner, role: "parent" })).toBe(false);
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => ({ flags: { learnerStageV1: true, learnerExperienceV2: true } }) }));
+    expect(await learnerExperienceV2Enabled(bearer)).toBe(true);
+    vi.mocked(getServiceSession).mockResolvedValueOnce(bearer);
+    const res = await GET();
+    expect(await res.json()).toEqual({ learnerStageV1: true, learnerExperienceV2: true });
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    vi.stubEnv("AIVO_KILL_LEARNER_EXPERIENCE_V2", "true");
+    expect(await learnerExperienceV2Enabled(bearer)).toBe(false);
+    vi.stubEnv("AIVO_KILL_LEARNER_EXPERIENCE_V2", "false");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 500 }));
+    expect(await learnerExperienceV2Enabled(bearer)).toBe(false);
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("timeout")));
+    expect(await learnerExperienceV2Enabled(bearer)).toBe(false);
   });
 });
