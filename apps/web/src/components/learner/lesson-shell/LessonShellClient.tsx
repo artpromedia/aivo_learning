@@ -1802,7 +1802,7 @@ export function LessonShellClient({
           field?.focus();
           region?.scrollIntoView?.({ block: "center" });
         }} /> : null}
-      {(view.phase !== "idle" || view.feedback || view.supportNotice) && !isStageStep && !view.stagePresentation?.eligible && !step.evidenceForm && (
+      {(view.phase !== "idle" || view.feedback || view.supportNotice) && !isStageStep && (!view.stagePresentation?.eligible || !!step.studioTask || !!step.activity) && !step.evidenceForm && (
         <div className="mt-4">
           <FeedbackBanner
             phase={view.phase}
@@ -1947,7 +1947,7 @@ export function LessonShellClient({
           exit: <StageAction actionId="lesson-exit" label={tFrame("exit")} disabled={exiting} onPress={() => handleExit()}>{tFrame("exit")}</StageAction>,
           workspace: <>{offlineBanner}{resumedBanner}{agentRefusalBanner}<AssignmentProgress progress={view.entryProgress} /><ClassroomLearnerBanner assignmentId={assignmentId} enabled={classroomLiveSessions} />{canvas}</>,
           coach: agentSupport,
-          actions: <><StageAction actionId="help" label={tFrame("help")} onPress={() => setSupportOpen(true)}>{tFrame("help")}</StageAction>{stageInterestControl}{view.awaitingNext && (!view.stagePresentation?.eligible || !!step.subjectResponseKind) && step.kind !== "welcome" && <StageAction actionId="lesson-next" label={tFrame("next")} primary onPress={() => view.next()}>{tFrame("next")}</StageAction>}<LessonHeader embedded hideSessionState={view.stagePresentation?.eligible && step.domainTask?.schema === "learner-spatial@v1"} tutor={tutor} lessonTitle={lesson.title} stageIndex={view.stageIndex} minutesLeft={minutesLeft} sessionState={sessionState} sessionLabel={sessionChipLabel} onExit={() => void handleExit()} exiting={exiting} soundMuted={sound.muted} onToggleSound={sound.toggle} focusSession={focusSession} learnerId={learnerId} sessionId={view.sessionId} hideCountdown={!!rp?.extraWaitTime} /><AgentStatusLine status={view.agentStatus} reducedMotion={reducedMotion} />{literacyLanguageNote}{languageFallbackLine && <p role="status">{languageFallbackLine}</p>}</>,
+          actions: <><StageAction actionId="help" label={tFrame("help")} onPress={() => setSupportOpen(true)}>{tFrame("help")}</StageAction>{stageInterestControl}{view.awaitingNext && (!view.stagePresentation?.eligible || !!step.subjectResponseKind || !!step.studioTask || !!step.activity) && step.kind !== "welcome" && <StageAction actionId="lesson-next" label={tFrame("next")} primary onPress={() => view.next()}>{tFrame("next")}</StageAction>}<LessonHeader embedded hideSessionState={view.stagePresentation?.eligible && step.domainTask?.schema === "learner-spatial@v1"} tutor={tutor} lessonTitle={lesson.title} stageIndex={view.stageIndex} minutesLeft={minutesLeft} sessionState={sessionState} sessionLabel={sessionChipLabel} onExit={() => void handleExit()} exiting={exiting} soundMuted={sound.muted} onToggleSound={sound.toggle} focusSession={focusSession} learnerId={learnerId} sessionId={view.sessionId} hideCountdown={!!rp?.extraWaitTime} /><AgentStatusLine status={view.agentStatus} reducedMotion={reducedMotion} />{literacyLanguageNote}{languageFallbackLine && <p role="status">{languageFallbackLine}</p>}</>,
         }}
       /> : <>
       <LessonHeader
