@@ -22,6 +22,12 @@ envFrom:
       optional: false
 
 env:
+  # Identity decides the Stage flag returned to web and mobile.
+  AIVO_FEATURE_LEARNER_STAGE_V1: "true"
+  AIVO_FEATURE_LEARNER_PROJECTS_PORTFOLIO: "true"
+  AIVO_FEATURE_LEARNER_VOICE: "true"
+  AIVO_FEATURE_OFFLINE_LEARNING_PACKAGES: "true"
+  AIVO_FEATURE_CLASSROOM_LIVE_SESSIONS: "true"
   WEB_APP_URL: "https://app.aivolearning.com"
   # Staff workforce SSO is OFF: staff sign in with email + password + MFA
   # through admin-login. Only the exact value "true" turns the

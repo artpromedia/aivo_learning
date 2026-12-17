@@ -12,6 +12,9 @@ envFrom:
   - configMapRef:
       name: aivo-enterprise-flags
       optional: false
+env:
+  # Learner goals and support requests, not microphone capture.
+  AIVO_FEATURE_LEARNER_VOICE: "true"
 externalSecrets:
   extraData:
     - secretKey: CLAMAV_HOST

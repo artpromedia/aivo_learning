@@ -197,11 +197,10 @@ test.describe.serial("learner-stage/v1 real authority lane", () => {
       primary: { id: sessionId, title: fixture.lessonTitle, state: "in-progress", target: { kind: "resume", tutorId: "nova", sessionId } }, additional: [], availability: "live" };
     // Today is web-local; its projection references this real service session.
     await page.route("**/api/learn/plan/today", (route) => route.fulfill({ json: { status: "success", data: { state: "live", data: { planId: null, todayTasks }, asOf } } }));
-    // Off unless set. E2E_HOLD_STAGE_CONFIG_MS holds the stage flag read back, so the legacy home is the
-    // one mounted when the plan and the learner profile land: the order behind the `today-tasks`
-    // failures on main (runs 44458464830 and 44549782589), which otherwise depends on timing.
+    // A delayed browser refresh must not cause a flash of the legacy home.
     if (process.env.E2E_HOLD_STAGE_CONFIG_MS) await page.route("**/api/learner/stage-config", async (route) => { await new Promise((resolve) => setTimeout(resolve, Number(process.env.E2E_HOLD_STAGE_CONFIG_MS))); await route.continue(); });
-    await page.goto(`${origin}/learner`);
+    const home = await page.goto(`${origin}/learner`);
+    expect((await home?.text())?.includes('data-testid="today-tasks"'), "Today tasks on first server render").toBe(true);
     await expect(page.getByTestId("today-tasks")).toBeVisible({ timeout: 120_000 });
     journey.action("entry", "open_today");
     journey.reach("entry");

@@ -38,6 +38,11 @@ envFrom:
       optional: false
 
 env:
+  # Project the same lesson tasks as the web lesson shell.
+  AIVO_FEATURE_LEARNER_EXPERIENCE_V2: "true"
+  AIVO_FEATURE_LEARNER_PROJECTS_PORTFOLIO: "true"
+  AIVO_FEATURE_OFFLINE_LEARNING_PACKAGES: "true"
+  AIVO_FEATURE_CLASSROOM_LIVE_SESSIONS: "true"
   NODE_OPTIONS: "--max-old-space-size=1024"
   # TIME-BOXED hosted-vendor test window (owner decisions 2026-11-28 and
   # 2026-12-03): lessons generate through ai-svc's Anthropic test bridge for
@@ -98,6 +103,15 @@ env:
   # the name it reads here so either works. Same in-cluster service and port
   # the chart deploys (http :3000).
   MATH_RECOGNIZER_URL: "http://math-recognizer-svc:3000"
+
+externalSecrets:
+  extraData:
+    - secretKey: AIVO_OFFLINE_MANIFEST_SIGNING_KEY
+      remoteRef: { key: aivo-prod/learning-svc, property: AIVO_OFFLINE_MANIFEST_SIGNING_KEY }
+    - secretKey: AIVO_OFFLINE_MANIFEST_KEY_ID
+      remoteRef: { key: aivo-prod/learning-svc, property: AIVO_OFFLINE_MANIFEST_KEY_ID }
+    - secretKey: AIVO_PORTFOLIO_LINK_SIGNING_KEY
+      remoteRef: { key: aivo-prod/learning-svc, property: AIVO_PORTFOLIO_LINK_SIGNING_KEY }
 
 readinessProbe:
   httpGet:

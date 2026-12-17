@@ -54,6 +54,22 @@ patches:
       # open the /api/__test__ surface on the production web pods.
       - { op: replace, path: /data/WEB_TEST_MODE, value: "0" }
       - { op: replace, path: /data/AIVO_DEPLOY_ENV, value: "production" }
+      # Production design cutover. Keep the learner flags in step with
+      # identity-svc (Stage) and learning-svc (lesson projection).
+      - { op: replace, path: /data/AIVO_FEATURE_ONE_PRODUCT_PUBLIC_SITE, value: "true" }
+      - { op: replace, path: /data/AIVO_FEATURE_ONE_PRODUCT_ACCESS, value: "true" }
+      - { op: replace, path: /data/AIVO_FEATURE_ONE_PRODUCT_FAMILY, value: "true" }
+      - { op: replace, path: /data/AIVO_FEATURE_ONE_PRODUCT_EDUCATOR, value: "true" }
+      - { op: replace, path: /data/AIVO_FEATURE_ONE_PRODUCT_IEP, value: "true" }
+      - { op: replace, path: /data/AIVO_FEATURE_ADMIN_DASHBOARDS_V3, value: "true" }
+      - { op: replace, path: /data/AIVO_FEATURE_ADULT_EXPERIENCE_V2, value: "true" }
+      - { op: replace, path: /data/AIVO_FEATURE_LEARNER_STAGE_V1, value: "true" }
+      - { op: replace, path: /data/AIVO_FEATURE_LEARNER_EXPERIENCE_V2, value: "true" }
+      - { op: add, path: /data/NEXT_PUBLIC_AIVO_UNIFIED_LEARNING_STUDIO, value: "true" }
+      - { op: replace, path: /data/AIVO_FEATURE_LEARNER_PROJECTS_PORTFOLIO, value: "true" }
+      - { op: replace, path: /data/AIVO_FEATURE_LEARNER_VOICE, value: "true" }
+      - { op: replace, path: /data/AIVO_FEATURE_OFFLINE_LEARNING_PACKAGES, value: "true" }
+      - { op: replace, path: /data/AIVO_FEATURE_CLASSROOM_LIVE_SESSIONS, value: "true" }
       # Marketing approval flags for PRODUCTION — this environment's explicit
       # decision (today equal to the base FLAG_DEFAULTS). Flips need the flag
       # owner, and legal sign-off for trust.* / named partners; see

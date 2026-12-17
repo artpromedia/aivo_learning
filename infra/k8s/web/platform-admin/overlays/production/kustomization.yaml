@@ -38,6 +38,8 @@ patches:
       metadata:
         name: web-platform-admin-config
       data:
+        AIVO_PLATFORM_HOME_V3: "true"
+        AIVO_PLATFORM_CONTROL_PLANE_V2: "true"
         PLATFORM_ADMIN_ALLOWED_HOSTS: "admin.aivolearning.com,web-platform-admin.aivo-prod.svc.cluster.local"
         # Cloudflare Access (dashboard-managed application for
         # admin.aivolearning.com, Zero Trust team "aivolearning"). The

@@ -11,3 +11,9 @@ envFrom:
   - configMapRef:
       name: aivo-enterprise-flags
       optional: false
+
+# The shared integration document is extracted into aivo-common-env.
+externalSecrets:
+  extraData:
+    - secretKey: INTEGRATION_TOKEN_ENCRYPTION_KEY
+      remoteRef: { key: aivo-prod/integration-svc, property: INTEGRATION_TOKEN_ENCRYPTION_KEY }
