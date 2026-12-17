@@ -1559,8 +1559,16 @@ export function buildLiveApi(
         // B6.5: account entry v2 closes the public register route (410
         // use_family_signup). A fixture account is then created through the
         // create-only test route, which never changes an account that exists.
+        // The web route keeps the 410 but sanitizes the body to
+        // REGISTER_FAILED / AIVO-AUTH-410 (apps/web/src/app/api/auth/register),
+        // and identity-svc's register answers 410 for nothing else.
         const closedCode = (r.json as { error?: unknown } | null)?.error;
-        if (r.status === 410 && (closedCode === "use_family_signup" || env?.error?.code === "use_family_signup")) {
+        const registerClosed =
+          r.status === 410 &&
+          (closedCode === "use_family_signup" ||
+            env?.error?.code === "use_family_signup" ||
+            (env?.error?.code === "REGISTER_FAILED" && (env.error as { ref?: unknown }).ref === "AIVO-AUTH-410"));
+        if (registerClosed) {
           if (role !== "PARENT" && role !== "TEACHER") {
             throw new Error(`register closed (HTTP 410 use_family_signup) and the fixture register route serves PARENT and TEACHER only, not ${role}`);
           }

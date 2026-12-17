@@ -9594,6 +9594,38 @@ test("B6.5: a register answering 410 use_family_signup creates the account throu
   assert.equal(t.sent.length, 1);
 });
 
+test("B6.5: the web route's sanitized 410 (REGISTER_FAILED, AIVO-AUTH-410) also goes to the fixture register route", async () => {
+  // The shape staging answered on #608's seed-preflight: apps/web/src/app/api/auth/register keeps
+  // the upstream 410 and replaces use_family_signup with its own envelope.
+  const sanitized = (ref = "AIVO-AUTH-410", status = 410) =>
+    json200({ status: "error", error: { code: "REGISTER_FAILED", message: "Registration failed", ref } }, status);
+  const env = { FIXTURE_AUTH_TOKEN: "fixture-secret" };
+  const seen = [];
+  const fixtureRoute = (answer) => (url, init) => {
+    seen.push({ url, body: JSON.parse(String(init?.body ?? "{}")) });
+    return answer.clone();
+  };
+  let t = fakeTransport([sanitized(), fixtureRoute(json200({ userId: "u-1", created: true }, 201))]);
+  assert.equal(await buildLiveApi(BASE, env, t.transport).family.register("p@x.test", "pw", "E2E Parent", "PARENT"), "created");
+  assert.equal(seen[0].url, `${BASE}/api/bff/identity/api/__test__/fixture-register`);
+
+  // the role and fixture-auth guards still hold for the sanitized shape
+  t = fakeTransport([sanitized()]);
+  await assert.rejects(buildLiveApi(BASE, {}, t.transport).family.register("p@x.test", "pw", "E2E Parent", "PARENT"), /^Error: fixture-auth: register closed/);
+  t = fakeTransport([sanitized()]);
+  await assert.rejects(
+    buildLiveApi(BASE, env, t.transport).family.register("c@x.test", "pw", "E2E Caregiver", "CAREGIVER"),
+    /serves PARENT and TEACHER only, not CAREGIVER/,
+  );
+
+  // REGISTER_FAILED with any other status or ref is still an error, never a fallback
+  for (const [ref, status] of [["AIVO-AUTH-400", 410], ["AIVO-AUTH-502", 502], ["AIVO-AUTH-410", 400]]) {
+    t = fakeTransport([sanitized(ref, status)]);
+    await assert.rejects(buildLiveApi(BASE, env, t.transport).family.register("p@x.test", "pw", "E2E Parent", "PARENT"), /register failed: HTTP/);
+    assert.equal(t.sent.length, 1);
+  }
+});
+
 test("B6.5: a register that still works (account entry v2 off) never calls the fixture route", async () => {
   const env = { FIXTURE_AUTH_TOKEN: "fixture-secret" };
   let t = fakeTransport([json200({ status: "success", data: { userId: "u" } }, 201)]);
