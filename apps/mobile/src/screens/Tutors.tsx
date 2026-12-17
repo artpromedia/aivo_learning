@@ -55,15 +55,13 @@ export function Tutors({
   tablet?: boolean;
   subjectsEnabled?: boolean;
 }) {
-  if (subjectsEnabled) {
-    return <SubjectsBrowserNative />;
-  }
-  return <TutorsCatalog tablet={tablet} />;
+  return <TutorsCatalog tablet={tablet} subjectsEnabled={subjectsEnabled} />;
 }
 
-function TutorsCatalog({ tablet }: { tablet?: boolean }) {
+function TutorsCatalog({ tablet, subjectsEnabled = false }: { tablet?: boolean; subjectsEnabled?: boolean }) {
   const { navigate } = useApp();
   const t = useTranslations("learner.stages");
+  const tSubjects = useTranslations("learner.subjects");
   const tSubject = useTranslations("subjectNames");
   const th = useTranslations("learner.lesson.homework");
   const subjectForTutor = (tutorId: string, fallback?: string) => {
@@ -101,6 +99,10 @@ function TutorsCatalog({ tablet }: { tablet?: boolean }) {
   const levelByTutor = React.useMemo(
     () => new Map((levels.status === "success" ? levels.data ?? [] : []).map((l) => [l.tutorSlug, l])),
     [levels.status, levels.data],
+  );
+  const deliveryBandByTutor = React.useMemo(
+    () => new Map([...levelByTutor.entries()].map(([slug, l]) => [slug, l.deliveryBand ?? null])),
+    [levelByTutor],
   );
   // Readiness is scoped to this learner and refreshed when the app resumes.
   const [readinessSnapshot, setReadinessSnapshot] = React.useState<{ learnerId: string; rows: TutorReadiness[] } | null>(null);
@@ -174,8 +176,9 @@ function TutorsCatalog({ tablet }: { tablet?: boolean }) {
     return ordered.length > 0 ? ordered : list;
   }, [tutors, shellRegistry.data]);
 
-  const discTitle =
-    mode === "low_verbal" || mode === "non_verbal"
+  const discTitle = subjectsEnabled
+    ? tSubjects("title")
+    : mode === "low_verbal" || mode === "non_verbal"
       ? t("titleSimple")
       : ageBand === "prek2"
         ? t("titleYoung")
@@ -415,181 +418,209 @@ function TutorsCatalog({ tablet }: { tablet?: boolean }) {
             </View>
           ) : null}
 
-          {/* 3 · Recently visited (W1 §7.3 body §3). */}
-          {!lessonServingPaused && p.showRecentlyVisited && recents.length > 0 ? (
-            <View accessibilityLabel={t("recent")}>
-              <Text style={[s.h3, { fontSize: p.vars.h3 }]}>{t("recent")}</Text>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingBottom: 2 }}>
-                {recents.map((run) => {
-                  const when = relativeDay(run.completedAt ?? run.startedAt, locale);
-                  const recentName = subjectForTutor(run.tutorId, run.subject);
-                  return (
-                    <ScanTarget key={run.id} onActivate={() => openPreview(run.tutorId)} label={recentName} radius={RADIUS.pill}>
-                      <Pressable
-                        onPress={() => openPreview(run.tutorId)}
-                        accessibilityRole="button"
-                        style={s.recentPill}
-                      >
-                        <SubjectIconBox tutorId={run.tutorId} size={36} />
-                        <Text style={s.recentName}>{recentName}</Text>
-                        {when ? <Text style={s.recentWhen}>{when}</Text> : null}
-                      </Pressable>
-                    </ScanTarget>
-                  );
-                })}
-              </ScrollView>
-            </View>
-          ) : null}
-
-          {/* 4 · What do you want to do? (W1 §7.3 body §4). */}
-          {!lessonServingPaused && p.showIntentChips ? (
-            <View accessibilityLabel={t("intentsAria")}>
-              <Text style={[s.h3, { fontSize: p.vars.h3 }]}>{t("intentsTitle")}</Text>
-              <View style={s.chipWrap}>
-                {INTENTS.filter((chip) => orderedTutors.some((tut) => tut.id === chip.tutorId)).map((chip) => {
-                  const shell = getTutorShell(chip.tutorId);
-                  return (
-                    <ScanTarget key={chip.key} onActivate={() => openPreview(chip.tutorId)} label={t(chip.key)} radius={RADIUS.pill}>
-                      <Pressable
-                        onPress={() => openPreview(chip.tutorId)}
-                        accessibilityRole="button"
-                        style={[s.intentChip, { backgroundColor: shell?.tint ?? C.primaryWash, borderColor: shell?.border ?? C.primaryBorderSoft }]}
-                      >
-                        <Icon name="resources" size={18} color={C.ink} strokeWidth={1.75} />
-                        <Text style={s.intentChipText}>{t(chip.key)}</Text>
-                      </Pressable>
-                    </ScanTarget>
-                  );
-                })}
-              </View>
-            </View>
-          ) : null}
-
-          {/* 5 · All subjects (W1 §7.3 body §5). */}
-          {!lessonServingPaused ? <View accessibilityLabel={t("allTutors")}>
-            <View style={s.allHead}>
-              <Text style={[s.h3, { fontSize: p.vars.h3, marginBottom: 0 }]}>{t("allTutors")}</Text>
-              <Text style={s.allCount}>{t("tutorCount", { count: orderedTutors.length })}</Text>
-            </View>
-            {pageNextStep ? (
-              <View style={{ marginTop: 8 }}>
-                <LearnerNextStepNative
-                  outcome={pageNextStep.outcome}
-                  availableActions={["practice", "start_lesson", "check_later", "baseline"]}
-                  onAction={(action) => (action === "baseline" ? navigate("baseline") : openPreview(pageNextStep.tutorId))}
-                  onReadAloud={speak}
+          {subjectsEnabled ? (
+            !lessonServingPaused ? (
+              <>
+                {pageNextStep ? (
+                  <View style={{ marginTop: 8 }}>
+                    <LearnerNextStepNative
+                      outcome={pageNextStep.outcome}
+                      availableActions={["practice", "start_lesson", "check_later", "baseline"]}
+                      onAction={(action) => (action === "baseline" ? navigate("baseline") : openPreview(pageNextStep.tutorId))}
+                      onReadAloud={speak}
+                    />
+                  </View>
+                ) : null}
+                <SubjectsBrowserNative
+                  embedded
+                  gradeBand={gradeBand}
+                  ageBand={ageBand}
+                  deliveryBandByTutor={deliveryBandByTutor}
+                  tutors={orderedTutors}
+                  availability={availability.result}
+                  onOpenPreview={openPreview}
                 />
-              </View>
-            ) : null}
-            {collapsed ? (
-              <View style={{ alignItems: "flex-end", marginTop: 8 }}>
-                <ScanTarget onActivate={() => setAllOpen(true)} label={t("showAll")} radius={RADIUS.pill}>
-                  <Pressable onPress={() => setAllOpen(true)} accessibilityRole="button" testID="tutors-show-all" style={s.outlineBtn}>
-                    <Text style={[s.outlineBtnText, { color: C.primaryDeeper }]}>{t("showAll")}</Text>
-                  </Pressable>
-                </ScanTarget>
-              </View>
-            ) : (
-              <View style={[s.grid, { marginTop: 8 }]}>
-                {orderedTutors.map((tut) => {
-                  const shell = getTutorShell(tut.id);
-                  const locked = !tut.unlocked;
-                  const forYou = readyTutorIds.has(tut.id);
-                  const recent = recentTutorIds.has(tut.id);
-                  const subjectLabel = subjectForTutor(tut.id, tut.subject);
-                  const badge = locked
-                    ? { text: t("badgeAskUnlock"), fg: C.warmInkSoft, bg: C.warmSoftBg }
-                    : forYou
-                      ? { text: t("badgeForYou"), fg: C.primaryDeeper, bg: C.primaryWash }
-                      : recent
-                        ? { text: t("badgeRecent"), fg: C.primaryDeeper, bg: C.primaryWash }
-                        : null;
-                  const ready = locked ? undefined : readinessByTutor.get(tut.id);
-                  const readinessState = ready ? effectiveReadiness(ready) : undefined;
-                  const preparation = ready?.readinessV2?.preparation;
-                  const readinessLine = !ready
-                    ? null
-                    : readinessState === "practice_only"
-                      ? trd("practiceOnly")
-                      : readinessState === "unavailable" || readinessState === "preparing"
-                        ? preparation
-                          ? trd(PREPARATION_STATUS_KEYS[preparation.status])
-                          : trd("notReadyAtLevel")
-                          : ready.nextLessonTitle
-                            ? ready.nextBasis === "learner_evidence"
-                              ? trd("nextLesson", { title: ready.nextLessonTitle })
-                              : trd("startsWith", { title: ready.nextLessonTitle })
-                            : null;
-                  const verb = locked || readinessState === "unavailable"
-                    ? t("verbSeeWhy")
-                    : forYou || recent
-                      ? t("verbJumpBack")
-                      : t("verbMeet", { name: subjectLabel });
-                  const cardLabel = locked
-                    ? t("cardLocked", { name: subjectLabel, subject: subjectLabel })
-                    : t("cardAria", { name: subjectLabel, subject: subjectLabel });
-                  return (
-                    <View key={tut.id} style={{ width: cols === 1 ? "100%" : "31%", gap: 8 }}>
-                    <ScanTarget onActivate={() => openPreview(tut.id)} label={cardLabel} radius={p.vars.radius}>
-                      <Pressable
-                        onPress={() => openPreview(tut.id)}
-                        accessibilityRole="button"
-                        accessibilityLabel={cardLabel}
-                        testID={`tutors-card-${tut.id}`}
-                        style={[
-                          s.card,
-                          s.tutorCard,
-                          { borderRadius: p.vars.radius, width: "100%" },
-                          locked && { backgroundColor: C.warmSoftBg },
-                        ]}
-                      >
-                        <SubjectIconBox tutorId={tut.id} size={56} locked={locked} />
-                        <View style={{ flex: 1, minWidth: 0 }}>
-                          <NativeTutorAvailability result={availability.result} tutorKey={tut.id} />
-                          <View style={s.tutorNameRow}>
-                            <Text style={s.tutorName}>{subjectLabel}</Text>
-                            {badge ? (
-                              <View style={[s.badge, { backgroundColor: badge.bg }]}>
-                                <Text style={[s.badgeText, { color: badge.fg }]}>{badge.text}</Text>
-                              </View>
-                            ) : null}
-                          </View>
-                          {(() => {
-                            const lvl = levelByTutor.get(tut.id);
-                            if (!lvl || locked) return null;
-                            const copy = describeLevel({ deliveryBand: lvl.deliveryBand, gradeBand: lvl.gradeBand }, "learner");
-                            return (
-                              <Text testID={`level-chip-${tut.id}`} style={[s.tutorSubject, { color: lvl.caughtUp ? C.teal : C.primaryDeeper }]} numberOfLines={1}>
-                                {lvl.caughtUp ? `${tr(copy.primary.key, copy.primary.values)} · ${tp("caughtUp")}` : tr(copy.primary.key, copy.primary.values)}
-                              </Text>
-                            );
-                          })()}
-                          <Text style={s.tutorPromise} numberOfLines={2}>{promiseFor(tut.id)}</Text>
-                          {readinessLine ? (
-                            <Text testID={`tutors-card-${tut.id}-readiness-${ready!.readiness}`} style={s.tutorPromise} numberOfLines={2}>
-                              {readinessLine}
-                            </Text>
-                          ) : null}
-                          {/* Semantic entitlement state (WS2): the flows assert
-                              tutors-card-<slug>-unlocked/-locked by id on the
-                              EXISTING verb line — a locked manifest tutor fails
-                              as a named entitlement verdict, never an anonymous
-                              "(Jump back in|Meet .*)" scroll timeout. */}
-                          <Text
-                            testID={tutorCardEntitlementTestId(tut)}
-                            style={[s.tutorVerb, { color: locked ? C.warmInkSoft : shell?.color ?? C.primary }]}
+              </>
+            ) : null
+          ) : (
+            <>
+              {/* 3 · Recently visited (W1 §7.3 body §3). */}
+              {!lessonServingPaused && p.showRecentlyVisited && recents.length > 0 ? (
+                <View accessibilityLabel={t("recent")}>
+                  <Text style={[s.h3, { fontSize: p.vars.h3 }]}>{t("recent")}</Text>
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingBottom: 2 }}>
+                    {recents.map((run) => {
+                      const when = relativeDay(run.completedAt ?? run.startedAt, locale);
+                      const recentName = subjectForTutor(run.tutorId, run.subject);
+                      return (
+                        <ScanTarget key={run.id} onActivate={() => openPreview(run.tutorId)} label={recentName} radius={RADIUS.pill}>
+                          <Pressable
+                            onPress={() => openPreview(run.tutorId)}
+                            accessibilityRole="button"
+                            style={s.recentPill}
                           >
-                            {verb} <Text accessibilityElementsHidden><DirArrow dir="forward" /></Text>
-                          </Text>
-                        </View>
+                            <SubjectIconBox tutorId={run.tutorId} size={36} />
+                            <Text style={s.recentName}>{recentName}</Text>
+                            {when ? <Text style={s.recentWhen}>{when}</Text> : null}
+                          </Pressable>
+                        </ScanTarget>
+                      );
+                    })}
+                  </ScrollView>
+                </View>
+              ) : null}
+
+              {/* 4 · What do you want to do? (W1 §7.3 body §4). */}
+              {!lessonServingPaused && p.showIntentChips ? (
+                <View accessibilityLabel={t("intentsAria")}>
+                  <Text style={[s.h3, { fontSize: p.vars.h3 }]}>{t("intentsTitle")}</Text>
+                  <View style={s.chipWrap}>
+                    {INTENTS.filter((chip) => orderedTutors.some((tut) => tut.id === chip.tutorId)).map((chip) => {
+                      const shell = getTutorShell(chip.tutorId);
+                      return (
+                        <ScanTarget key={chip.key} onActivate={() => openPreview(chip.tutorId)} label={t(chip.key)} radius={RADIUS.pill}>
+                          <Pressable
+                            onPress={() => openPreview(chip.tutorId)}
+                            accessibilityRole="button"
+                            style={[s.intentChip, { backgroundColor: shell?.tint ?? C.primaryWash, borderColor: shell?.border ?? C.primaryBorderSoft }]}
+                          >
+                            <Icon name="resources" size={18} color={C.ink} strokeWidth={1.75} />
+                            <Text style={s.intentChipText}>{t(chip.key)}</Text>
+                          </Pressable>
+                        </ScanTarget>
+                      );
+                    })}
+                  </View>
+                </View>
+              ) : null}
+
+              {/* 5 · All subjects (W1 §7.3 body §5). */}
+              {!lessonServingPaused ? <View accessibilityLabel={t("allTutors")}>
+                <View style={s.allHead}>
+                  <Text style={[s.h3, { fontSize: p.vars.h3, marginBottom: 0 }]}>{t("allTutors")}</Text>
+                  <Text style={s.allCount}>{t("tutorCount", { count: orderedTutors.length })}</Text>
+                </View>
+                {pageNextStep ? (
+                  <View style={{ marginTop: 8 }}>
+                    <LearnerNextStepNative
+                      outcome={pageNextStep.outcome}
+                      availableActions={["practice", "start_lesson", "check_later", "baseline"]}
+                      onAction={(action) => (action === "baseline" ? navigate("baseline") : openPreview(pageNextStep.tutorId))}
+                      onReadAloud={speak}
+                    />
+                  </View>
+                ) : null}
+                {collapsed ? (
+                  <View style={{ alignItems: "flex-end", marginTop: 8 }}>
+                    <ScanTarget onActivate={() => setAllOpen(true)} label={t("showAll")} radius={RADIUS.pill}>
+                      <Pressable onPress={() => setAllOpen(true)} accessibilityRole="button" testID="tutors-show-all" style={s.outlineBtn}>
+                        <Text style={[s.outlineBtnText, { color: C.primaryDeeper }]}>{t("showAll")}</Text>
                       </Pressable>
                     </ScanTarget>
-                    </View>
-                  );
-                })}
-              </View>
-            )}
-          </View> : null}
+                  </View>
+                ) : (
+                  <View style={[s.grid, { marginTop: 8 }]}>
+                    {orderedTutors.map((tut) => {
+                      const shell = getTutorShell(tut.id);
+                      const locked = !tut.unlocked;
+                      const forYou = readyTutorIds.has(tut.id);
+                      const recent = recentTutorIds.has(tut.id);
+                      const subjectLabel = subjectForTutor(tut.id, tut.subject);
+                      const badge = locked
+                        ? { text: t("badgeAskUnlock"), fg: C.warmInkSoft, bg: C.warmSoftBg }
+                        : forYou
+                          ? { text: t("badgeForYou"), fg: C.primaryDeeper, bg: C.primaryWash }
+                          : recent
+                            ? { text: t("badgeRecent"), fg: C.primaryDeeper, bg: C.primaryWash }
+                            : null;
+                      const ready = locked ? undefined : readinessByTutor.get(tut.id);
+                      const readinessState = ready ? effectiveReadiness(ready) : undefined;
+                      const preparation = ready?.readinessV2?.preparation;
+                      const readinessLine = !ready
+                        ? null
+                        : readinessState === "practice_only"
+                          ? trd("practiceOnly")
+                          : readinessState === "unavailable" || readinessState === "preparing"
+                            ? preparation
+                              ? trd(PREPARATION_STATUS_KEYS[preparation.status])
+                              : trd("notReadyAtLevel")
+                              : ready.nextLessonTitle
+                                ? ready.nextBasis === "learner_evidence"
+                                  ? trd("nextLesson", { title: ready.nextLessonTitle })
+                                  : trd("startsWith", { title: ready.nextLessonTitle })
+                                : null;
+                      const verb = locked || readinessState === "unavailable"
+                        ? t("verbSeeWhy")
+                        : forYou || recent
+                          ? t("verbJumpBack")
+                          : t("verbMeet", { name: subjectLabel });
+                      const cardLabel = locked
+                        ? t("cardLocked", { name: subjectLabel, subject: subjectLabel })
+                        : t("cardAria", { name: subjectLabel, subject: subjectLabel });
+                      return (
+                        <View key={tut.id} style={{ width: cols === 1 ? "100%" : "31%", gap: 8 }}>
+                        <ScanTarget onActivate={() => openPreview(tut.id)} label={cardLabel} radius={p.vars.radius}>
+                          <Pressable
+                            onPress={() => openPreview(tut.id)}
+                            accessibilityRole="button"
+                            accessibilityLabel={cardLabel}
+                            testID={`tutors-card-${tut.id}`}
+                            style={[
+                              s.card,
+                              s.tutorCard,
+                              { borderRadius: p.vars.radius, width: "100%" },
+                              locked && { backgroundColor: C.warmSoftBg },
+                            ]}
+                          >
+                            <SubjectIconBox tutorId={tut.id} size={56} locked={locked} />
+                            <View style={{ flex: 1, minWidth: 0 }}>
+                              <NativeTutorAvailability result={availability.result} tutorKey={tut.id} />
+                              <View style={s.tutorNameRow}>
+                                <Text style={s.tutorName}>{subjectLabel}</Text>
+                                {badge ? (
+                                  <View style={[s.badge, { backgroundColor: badge.bg }]}>
+                                    <Text style={[s.badgeText, { color: badge.fg }]}>{badge.text}</Text>
+                                  </View>
+                                ) : null}
+                              </View>
+                              {(() => {
+                                const lvl = levelByTutor.get(tut.id);
+                                if (!lvl || locked) return null;
+                                const copy = describeLevel({ deliveryBand: lvl.deliveryBand, gradeBand: lvl.gradeBand }, "learner");
+                                return (
+                                  <Text testID={`level-chip-${tut.id}`} style={[s.tutorSubject, { color: lvl.caughtUp ? C.teal : C.primaryDeeper }]} numberOfLines={1}>
+                                    {lvl.caughtUp ? `${tr(copy.primary.key, copy.primary.values)} · ${tp("caughtUp")}` : tr(copy.primary.key, copy.primary.values)}
+                                  </Text>
+                                );
+                              })()}
+                              <Text style={s.tutorPromise} numberOfLines={2}>{promiseFor(tut.id)}</Text>
+                              {readinessLine ? (
+                                <Text testID={`tutors-card-${tut.id}-readiness-${ready!.readiness}`} style={s.tutorPromise} numberOfLines={2}>
+                                  {readinessLine}
+                                </Text>
+                              ) : null}
+                              {/* Semantic entitlement state (WS2): the flows assert
+                                  tutors-card-<slug>-unlocked/-locked by id on the
+                                  EXISTING verb line — a locked manifest tutor fails
+                                  as a named entitlement verdict, never an anonymous
+                                  "(Jump back in|Meet .*)" scroll timeout. */}
+                              <Text
+                                testID={tutorCardEntitlementTestId(tut)}
+                                style={[s.tutorVerb, { color: locked ? C.warmInkSoft : shell?.color ?? C.primary }]}
+                              >
+                                {verb} <Text accessibilityElementsHidden><DirArrow dir="forward" /></Text>
+                              </Text>
+                            </View>
+                          </Pressable>
+                        </ScanTarget>
+                        </View>
+                      );
+                    })}
+                  </View>
+                )}
+              </View> : null}
+            </>
+          )}
 
           {/* Homework mode entry · never entitlement-gated (a mode, not a tutor). */}
           <ScanTarget onActivate={() => navigate("homework")} label={th("title")} radius={RADIUS.lg}>
