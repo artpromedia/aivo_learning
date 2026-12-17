@@ -1,0 +1,95 @@
+.page {
+  --focus-ring-color: var(--access-focus);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  overflow-wrap: anywhere;
+}
+.card {
+  min-inline-size: 0;
+  border: 1px solid var(--access-line);
+  border-radius: var(--access-card-radius);
+  background: var(--access-surface);
+  box-shadow: var(--access-shadow);
+}
+.page :is(button, select, input) {
+  min-block-size: max(44px, var(--access-adult-target, 44px));
+  min-inline-size: 44px;
+  gap: .5rem;
+  font-size: 1rem;
+}
+.page :is(input, select, button:not([aria-pressed])) { border-color: var(--access-control); }
+.page :is(button, select, input):focus-visible {
+  outline: 3px solid var(--focus-ring-color);
+  outline-offset: -3px;
+}
+.page button[aria-pressed="true"] {
+  color: var(--access-ink);
+  background: var(--access-soft);
+  border-color: var(--access-ink);
+}
+.page .table button[aria-pressed="true"] { border-color: var(--access-accent); }
+.page svg { flex-shrink: 0; }
+.note {
+  color: var(--access-muted);
+  padding: .75rem 1rem;
+  font-size: max(.875rem, 14px);
+}
+.table td > span { font-size: max(.875rem, 14px); }
+.initials {
+  display: grid;
+  place-items: center;
+  min-inline-size: 2rem;
+  min-block-size: 2rem;
+  border-radius: 50%;
+  background: var(--access-page);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.actions a { text-align: center; }
+@media (min-width: 52rem) and (max-width: 64rem) {
+  .card .table :is(th, td) { min-inline-size: 6rem; padding-inline: .5rem; }
+  .card .table :is(th, td):first-child { min-inline-size: 11rem; }
+  .card .table :is(th, td):last-child { min-inline-size: 9rem; }
+  .card .table :is(button, a) { padding-inline: .5rem; }
+}
+@media (max-width: 52rem) {
+  .table { table-layout: fixed; }
+  .table :is(tr, th, td) {
+    display: block;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    inline-size: 100%;
+  }
+  .table thead th:not(:first-child) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    padding: 0;
+  }
+  .table tbody tr { padding: 1rem; border-block-end: 1px solid var(--access-line); }
+  .table tbody :is(th, td) {
+    border: none;
+    padding: .5rem 0;
+  }
+  .table tbody td {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: .75rem;
+    align-items: center;
+  }
+  .table td::before {
+    content: attr(data-label);
+    color: var(--access-muted);
+    font-weight: 600;
+  }
+}
+@media (forced-colors: active) {
+  .page button[aria-pressed="true"] { outline: 2px solid Highlight; }
+  .table tbody tr { border-block-end: 1px solid CanvasText; }
+}

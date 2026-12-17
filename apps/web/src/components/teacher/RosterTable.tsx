@@ -4,7 +4,8 @@ import { useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import type { RosterStudent } from "@/lib/contracts/types";
 import { AttentionReason, MasteryChip } from "./MasteryChip";
-import styles from "./ClassworkTable.module.css";
+import { WorkspaceTable } from "@/components/adult-workspace/patterns/WorkspaceTable";
+import styles from "@/components/adult-workspace/patterns/WorkspaceTable.module.css";
 
 export function RosterTable({ rows, source, onOpen }: {
   rows: RosterStudent[];
@@ -33,24 +34,22 @@ export function RosterTable({ rows, source, onOpen }: {
       </label>
       <button type="button" onClick={() => { setSearch(""); setFocus(""); }}>{words("reset")}</button>
     </div>
-    <div role="region" aria-label={t("title")} tabIndex={0} className={styles.scroller}>
-      <table className={styles.table} aria-label={t("title")}>
-        <thead><tr>
-          <th scope="col">{t("colStudent")}</th><th scope="col">{words("focus")}</th>
-          <th scope="col">{t("colIep")}</th><th scope="col">{t("colMastery")}</th>
-          <th scope="col">{t("colActive")}</th>
-        </tr></thead>
-        <tbody>{matches.map(row => <tr key={row.id}>
-          <th scope="row">
-            <button type="button" onClick={() => onOpen(row)}><bdi>{row.name}</bdi></button>
-            <div>{source(row.id)}<AttentionReason attention={row.attention} /></div>
-          </th>
-          <td>{row.focus}</td><td>{row.hasIep ? t("iepYes") : t("iepNo")}</td>
-          <td><MasteryChip mastery={row.mastery} pct={row.masteryPct} /></td>
-          <td>{row.lastActive}</td>
-        </tr>)}</tbody>
-      </table>
-    </div>
+    <WorkspaceTable caption={t("title")}>
+      <thead><tr>
+        <th scope="col">{t("colStudent")}</th><th scope="col">{words("focus")}</th>
+        <th scope="col">{t("colIep")}</th><th scope="col">{t("colMastery")}</th>
+        <th scope="col">{t("colActive")}</th>
+      </tr></thead>
+      <tbody>{matches.map(row => <tr key={row.id}>
+        <th scope="row">
+          <button type="button" onClick={() => onOpen(row)}><bdi>{row.name}</bdi></button>
+          <div>{source(row.id)}<AttentionReason attention={row.attention} /></div>
+        </th>
+        <td>{row.focus}</td><td>{row.hasIep ? t("iepYes") : t("iepNo")}</td>
+        <td><MasteryChip mastery={row.mastery} pct={row.masteryPct} /></td>
+        <td>{row.lastActive}</td>
+      </tr>)}</tbody>
+    </WorkspaceTable>
     {!matches.length && <p role="status" className="p-4">{words("noMatches")}</p>}
   </>;
 }

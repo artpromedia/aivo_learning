@@ -12,6 +12,7 @@ import { Avatar } from "@/components/primitives/Avatar";
 import { Badge } from "@/components/primitives/Badge";
 import { Button } from "@/components/primitives/Button";
 import { PermissionDenied } from "@/components/states/PermissionDenied";
+import { FamilyProfileHeader } from "./FamilyProfileHeader";
 import { LearnerTabs } from "@/components/parent/learner-profile/LearnerTabs";
 
 export default async function LearnerProfileLayout({
@@ -75,54 +76,63 @@ export default async function LearnerProfileLayout({
 
   return (
     <div data-testid="learner-detail-root" data-record={learnerId}>
-      <Link
-        href="/parent/home"
-        className="inline-flex items-center gap-1.5 text-sm font-extrabold text-muted"
+      <FamilyProfileHeader
+        learnerId={learnerId}
+        name={[learner.firstName, learner.lastName].filter(Boolean).join(" ")}
+        avatarUrl={learner.avatarUrl}
+        status={learner.status}
+        placement={unknownPlacement ?? tMeta("age", { age: learner.age }) + " · " +
+          (gradeLabel ? gradeLabelText(tMeta, gradeLabel) : "")}
       >
-        <ChevronLeft className="size-4" aria-hidden /> {t("back")}
-      </Link>
-      <div className="mt-3 flex flex-wrap items-center gap-4">
-        {initialsFrom(`${learner.firstName} ${learner.lastName}`) || learner.avatarUrl ? (
-          <Avatar
-            src={learner.avatarUrl}
-            initials={initialsFrom(`${learner.firstName} ${learner.lastName}`)}
-            alt=""
-            size="lg"
-          />
-        ) : (
-          <span className="grid size-[52px] shrink-0 place-items-center rounded-full bg-surface text-ink">
-            <UserRound className="size-6" aria-hidden />
-          </span>
-        )}
-        <div className="flex-1">
-          <div className="flex items-center gap-2.5">
-            <h1 className="font-heading text-2xl font-bold text-ink">
-              {learner.firstName} {learner.lastName}
-            </h1>
-            <Badge tone="success">{t("activeLearning")}</Badge>
-          </div>
-          <div className="mt-0.5  text-muted" data-testid="learner-profile-meta">
-            {unknownPlacement
-              ? `${unknownPlacement} · ${tMeta("streak", { streak: learner.streakDays })}`
-              : knownMeta}
-          </div>
-        </div>
         <Link
-          href={`/parent/learners/${learnerId}/edit`}
-          className="inline-flex items-center rounded-full border border-default bg-card px-4 py-2  font-extrabold text-ink-2 hover:bg-surface"
+          href="/parent/home"
+          className="inline-flex items-center gap-1.5 text-sm font-extrabold text-muted"
         >
-          {t("editProfile")}
+          <ChevronLeft className="size-4" aria-hidden /> {t("back")}
         </Link>
-        {/* Carry the profile's learner into the PIN gate so the greeting and
-            PIN verification target THIS child, not the roster's first entry. */}
-        <Button
-          shape="rounded"
-          size="sm"
-          href={`/onboarding/pin-gate?${new URLSearchParams({ learnerId, name: learner.firstName }).toString()}`}
-        >
-          {t("openLearning")}
-        </Button>
-      </div>
+        <div className="mt-3 flex flex-wrap items-center gap-4">
+          {initialsFrom(`${learner.firstName} ${learner.lastName}`) || learner.avatarUrl ? (
+            <Avatar
+              src={learner.avatarUrl}
+              initials={initialsFrom(`${learner.firstName} ${learner.lastName}`)}
+              alt=""
+              size="lg"
+            />
+          ) : (
+            <span className="grid size-[52px] shrink-0 place-items-center rounded-full bg-surface text-ink">
+              <UserRound className="size-6" aria-hidden />
+            </span>
+          )}
+          <div className="flex-1">
+            <div className="flex items-center gap-2.5">
+              <h1 className="font-heading text-2xl font-bold text-ink">
+                {learner.firstName} {learner.lastName}
+              </h1>
+              <Badge tone="success">{t("activeLearning")}</Badge>
+            </div>
+            <div className="mt-0.5  text-muted" data-testid="learner-profile-meta">
+              {unknownPlacement
+                ? `${unknownPlacement} · ${tMeta("streak", { streak: learner.streakDays })}`
+                : knownMeta}
+            </div>
+          </div>
+          <Link
+            href={`/parent/learners/${learnerId}/edit`}
+            className="inline-flex items-center rounded-full border border-default bg-card px-4 py-2  font-extrabold text-ink-2 hover:bg-surface"
+          >
+            {t("editProfile")}
+          </Link>
+          {/* Carry the profile's learner into the PIN gate so the greeting and
+              PIN verification target THIS child, not the roster's first entry. */}
+          <Button
+            shape="rounded"
+            size="sm"
+            href={`/onboarding/pin-gate?${new URLSearchParams({ learnerId, name: learner.firstName }).toString()}`}
+          >
+            {t("openLearning")}
+          </Button>
+        </div>
+      </FamilyProfileHeader>
 
       <LearnerTabs
         learnerId={learnerId}

@@ -2,6 +2,9 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { PlanSections } from "@/components/family-iep/home/PlanSections";
+import styles from "@/components/family-iep/home/PlanReading.module.css";
+import { iepPresentation } from "@/app/(iep-workspace)/presentation";
 import { NoticeReceipt } from "./NoticeReceipt";
 import {
   decideConsent,
@@ -85,11 +88,18 @@ function PriorConsentRow({ consent }: { consent: ConsentWire }) {
  * excluded by iep-svc's read model itself, not hidden here with CSS
  * (02-roles-and-permissions.md "Parent projection").
  */
-export function FamilyIepCanonical({ learnerId, familyTools }: {
+export function FamilyIepCanonical({ learnerId, familyTools, readingLocale }: {
   learnerId: string;
+  readingLocale?: string;
   familyTools?: (hasSchoolPlan: boolean, versionId?: string) => React.ReactNode;
 }) {
   const tc = useTranslations("familyIep.decide.consent");
+  const home = useTranslations("familyIep.home");
+  const plan = useTranslations("iep.parentReviewCanonical");
+  const presentation = readingLocale ? iepPresentation(readingLocale) : undefined;
+  const title = (name?: string | null) => readingLocale
+    ? (name ? home("titleNamed", { name }) : home("titleNoName"))
+    : (name ? `${name}'s IEP` : "Your child's IEP");
   const errorText = useErrorText();
   const overviewResult = useResult(() => getCanonicalFamilyOverview(learnerId), [learnerId], {
     identity: learnerId,
@@ -164,35 +174,38 @@ export function FamilyIepCanonical({ learnerId, familyTools }: {
     reloadOverview();
   }, [reloadConsents, reloadOverview]);
 
+  if (readingLocale && overviewResult.status === "loading") return <Loading label={home("loading")} />;
   if (overviewResult.status === "loading") return <div className="mx-auto w-full max-w-[1080px] space-y-4 px-4 py-6 sm:px-6 lg:px-8 [--focus-ring-color:var(--action-bg)]"><div aria-hidden className="space-y-3"><div className="h-8 w-2/3 animate-pulse rounded-md bg-slate-100" /><div className="h-40 animate-pulse rounded-md bg-slate-100" /><div className="h-56 animate-pulse rounded-md bg-slate-100" /></div><Loading label="Loading your IEP…" /></div>;
 
+  const pageClass = readingLocale ? "space-y-5" : "mx-auto w-full max-w-[1080px] space-y-5 px-4 py-6 sm:px-6 lg:px-8 [--focus-ring-color:var(--action-bg)]";
   const renderNoPlan = (learnerName?: string | null, hasSchoolPlan = false, notices: FamilyOverviewNoticeWire[] = []) => (
-    <div className="mx-auto w-full max-w-[1080px] space-y-5 px-4 py-6 sm:px-6 lg:px-8 [--focus-ring-color:var(--action-bg)]">
+    <div className={pageClass}>
       <FamilyPageHeader
-        eyebrow={learnerName ?? undefined}
-        title={learnerName ? `${learnerName}'s IEP` : "Your child's IEP"}
-        description="Viewing as: Parent / guardian"
+        eyebrow={readingLocale ? plan("audienceParentGuardian") : learnerName ?? undefined}
+        title={title(learnerName)}
+        description={readingLocale ? undefined : "Viewing as: Parent / guardian"}
       />
       <div data-plan-status="no_plan">
         <EmptyState
-          title="No IEP on file"
-          body="There is no IEP plan recorded for your child yet. When the school team creates one, it will appear here."
+          title={readingLocale ? home("noPlanTitle") : "No IEP on file"}
+          body={readingLocale ? home("noPlanBody") : "There is no IEP plan recorded for your child yet. When the school team creates one, it will appear here."}
         />
       </div>
-      {notices.length > 0 && <FamilyNoticesSection learnerId={learnerId} releasedNotices={notices} refresh={reloadOverview} />}
+      {notices.length > 0 && <FamilyNoticesSection rebuilt={Boolean(readingLocale)} learnerId={learnerId} releasedNotices={notices} refresh={reloadOverview} />}
       {familyTools?.(hasSchoolPlan)}
     </div>
   );
 
   if (overviewResult.status === "error") {
-    if (isCanonicalNotEnabled(overviewResult.error)) return <div className="mx-auto w-full max-w-[1080px] p-4 py-6 [--focus-ring-color:var(--action-bg)]"><NotEnabledState /></div>;
+    const errorClass = readingLocale ? undefined : "mx-auto w-full max-w-[1080px] p-4 py-6 [--focus-ring-color:var(--action-bg)]";
+    if (isCanonicalNotEnabled(overviewResult.error)) return <div className={errorClass}><NotEnabledState /></div>;
     if (isNoPlanError(overviewResult.error)) return renderNoPlan(null);
     return (
-      <div className="mx-auto w-full max-w-[1080px] p-4 py-6 [--focus-ring-color:var(--action-bg)]">
+      <div className={errorClass}>
         <section className="rounded-md border border-subtle bg-card p-5">
           <FamilyCanonicalErrorState
             error={overviewResult.error}
-            fallbackTitle="Could not load the IEP"
+            fallbackTitle={readingLocale ? home("errorTitle") : "Could not load the IEP"}
             onRetry={overviewResult.reload}
           />
         </section>
@@ -210,7 +223,7 @@ export function FamilyIepCanonical({ learnerId, familyTools }: {
 
   const activeVersion = overview.version ? { id: overview.version.id, versionNumber: overview.version.versionNumber } : null;
   const scheduled = overview.scheduledVersion ?? null;
-  const scheduledStart = formatFamilyDate(scheduled?.effectiveStart ?? null, "en");
+  const scheduledStart = formatFamilyDate(scheduled?.effectiveStart ?? null, readingLocale ?? "en");
   const releasedNotices = filterReleasedFamilyNotices(overview.notices);
 
   // A decision renders as made ONLY from the server's response row (merged so
@@ -265,6 +278,7 @@ export function FamilyIepCanonical({ learnerId, familyTools }: {
     await submit(c, () => revokeConsent(c.id, reason), (result) => settle(c, result));
   }
 
+  const PlanBody = readingLocale ? "div" : "main";
   const pendingConsents = (rows ?? []).filter((c) => c.state === "pending");
   const priorConsents = (rows ?? []).filter((c) => c.state !== "pending");
   const hasReplacementUnderReview = overview.consentsPending.length > 0 || pendingConsents.length > 0;
@@ -276,15 +290,16 @@ export function FamilyIepCanonical({ learnerId, familyTools }: {
     ) : null;
 
   return (
-    <div className="mx-auto w-full max-w-[1080px] space-y-5 px-4 py-6 sm:px-6 lg:px-8 [--focus-ring-color:var(--action-bg)]">
+    <div className={pageClass}>
       <FamilyPageHeader
-        eyebrow={overview.learnerName ?? undefined}
-        title={overview.learnerName ? `${overview.learnerName}'s IEP` : "Your child's IEP"}
-        description="Viewing as: Parent / guardian"
+        eyebrow={readingLocale ? plan("audienceParentGuardian") : overview.learnerName ?? undefined}
+        title={title(overview.learnerName)}
+        description={readingLocale ? undefined : "Viewing as: Parent / guardian"}
       />
 
       {planStatus === "in_force" && overview.version ? (
         <VersionBanner
+          presentation={presentation}
           state="active"
           versionNumber={overview.version.versionNumber}
           effectiveStart={overview.version.effectiveStart}
@@ -331,8 +346,12 @@ export function FamilyIepCanonical({ learnerId, familyTools }: {
           </p>
         </div>
       ) : (
-        <EmptyState title="No active plan yet" body="Your child's IEP is being prepared and will appear here once the team shares an active version." />
+        <EmptyState
+          title={readingLocale ? plan("noActivePlanTitle") : "No active plan yet"}
+          body={readingLocale ? plan("noActivePlanBody") : "Your child's IEP is being prepared and will appear here once the team shares an active version."}
+        />
       )}
+      {readingLocale && <PlanSections plane="canonical" />}
       {familyTools?.(true, overview.version?.id)}
 
       {planStatus === "in_force" && scheduled && (
@@ -362,36 +381,42 @@ export function FamilyIepCanonical({ learnerId, familyTools }: {
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-12">
-      <main className="space-y-5 lg:col-span-8">
+      <div className={readingLocale ? styles.columns : "grid gap-6 lg:grid-cols-12"}>
+      <PlanBody className={readingLocale ? "space-y-5" : "space-y-5 lg:col-span-8"}>
       <section aria-labelledby="family-goals-heading" className="flex flex-col gap-2.5">
-        <h2 id="family-goals-heading" className="text-lg font-bold text-ink sm:text-xl">Goals</h2>
+        <h2 id="family-goals-heading" className="text-lg font-bold text-ink sm:text-xl">{readingLocale ? plan("goalsHeading") : "Goals"}</h2>
         {overview.goals.length > 0 ? (
           overview.goals.map((g) => (
             <div key={g.id} className="rounded-input border border-default bg-card p-3.5">
               <div className="text-xs font-extrabold uppercase tracking-wide text-muted">{g.domain}</div>
               <div className="text-sm font-bold text-ink">{g.statement}</div>
               <p className="mt-1.5 text-sm font-semibold text-ink-2">{g.progress}</p>
-              <GoalFreshnessMeta goal={g} />
+              <GoalFreshnessMeta goal={g} locale={readingLocale} />
             </div>
           ))
         ) : (
-          <EmptyState title="No goals yet" body="Goals will appear here in plain language once the team records them." />
+          <EmptyState
+            title={readingLocale ? home("progressEmptyNoGoalsTitle") : "No goals yet"}
+            body={readingLocale ? plan("goalsEmpty") : "Goals will appear here in plain language once the team records them."}
+          />
         )}
       </section>
 
       <section aria-labelledby="family-consent-heading" className="flex flex-col gap-2.5 rounded-md border border-subtle bg-card p-5 sm:p-6">
-        <h2 id="family-consent-heading" className="text-lg font-bold text-ink sm:text-xl">Consent center</h2>
-        {consentsResult.status === "loading" && <Loading label="Loading consent requests…" card={false} />}
+        <h2 id="family-consent-heading" className="text-lg font-bold text-ink sm:text-xl">{readingLocale ? plan("consentHeading") : "Consent center"}</h2>
+        {consentsResult.status === "loading" && <Loading label={readingLocale ? tc("loading") : "Loading consent requests…"} card={false} />}
         {consentsResult.status === "error" && !isCanonicalNotEnabled(consentsResult.error) && (
           <FamilyCanonicalErrorState
             error={consentsResult.error}
-            fallbackTitle="Could not load consent requests"
+            fallbackTitle={readingLocale ? home("docsConsentErrorTitle") : "Could not load consent requests"}
             onRetry={consentsResult.reload}
           />
         )}
         {rows && rows.length === 0 && (
-          <EmptyState title="No consent requests" body="Any consent request from the team will appear here for your decision." />
+          <EmptyState
+            title={readingLocale ? home("docsConsentEmptyTitle") : "No consent requests"}
+            body={readingLocale ? plan("consentEmpty") : "Any consent request from the team will appear here for your decision."}
+          />
         )}
         {pendingConsents.length > 0 && (
           <p className="text-xs text-muted">
@@ -456,12 +481,12 @@ export function FamilyIepCanonical({ learnerId, familyTools }: {
         )}
       </section>
 
-      </main>
-      <aside className="space-y-5 lg:col-span-4">
-      <FamilyNoticesSection learnerId={learnerId} releasedNotices={releasedNotices} refresh={reloadOverview} />
+      </PlanBody>
+      <aside className={readingLocale ? "space-y-5" : "space-y-5 lg:col-span-4"}>
+      <FamilyNoticesSection rebuilt={Boolean(readingLocale)} learnerId={learnerId} releasedNotices={releasedNotices} refresh={reloadOverview} />
 
       <section aria-labelledby="family-meetings-heading" className="flex flex-col gap-2.5">
-        <h2 id="family-meetings-heading" className="text-lg font-bold text-ink sm:text-xl">Meetings</h2>
+        <h2 id="family-meetings-heading" className="text-lg font-bold text-ink sm:text-xl">{readingLocale ? plan("meetingsHeading") : "Meetings"}</h2>
         {overview.meetings.length > 0 ? (
           <ul className="space-y-1.5">
             {overview.meetings.map((m) => (
@@ -472,7 +497,10 @@ export function FamilyIepCanonical({ learnerId, familyTools }: {
             ))}
           </ul>
         ) : (
-          <EmptyState title="No meetings scheduled" body="Upcoming and past meetings will be listed here." />
+          <EmptyState
+            title={readingLocale ? home("docsMeetingsEmptyTitle") : "No meetings scheduled"}
+            body={readingLocale ? plan("meetingsEmpty") : "Upcoming and past meetings will be listed here."}
+          />
         )}
       </section>
       <FamilyAskAgent learnerId={learnerId} baseVersionId={overview.version?.id ?? null} />
@@ -486,12 +514,14 @@ export function FamilyIepCanonical({ learnerId, familyTools }: {
   );
 }
 
-function FamilyNoticesSection({ learnerId, releasedNotices, refresh }: {
-  learnerId: string; releasedNotices: FamilyOverviewNoticeWire[]; refresh: () => void;
+function FamilyNoticesSection({ learnerId, releasedNotices, refresh, rebuilt }: {
+  learnerId: string; releasedNotices: FamilyOverviewNoticeWire[]; refresh: () => void; rebuilt: boolean;
 }) {
+  const home = useTranslations("familyIep.home");
+  const plan = useTranslations("iep.parentReviewCanonical");
   return (
       <section aria-labelledby="family-notices-heading" className="flex flex-col gap-2.5">
-        <h2 id="family-notices-heading" className="text-lg font-bold text-ink sm:text-xl">Notices</h2>
+        <h2 id="family-notices-heading" className="text-lg font-bold text-ink sm:text-xl">{rebuilt ? plan("noticesHeading") : "Notices"}</h2>
         {releasedNotices.length > 0 ? (
           <ul className="space-y-1.5">
             {releasedNotices.map((n) => {
@@ -521,7 +551,10 @@ function FamilyNoticesSection({ learnerId, releasedNotices, refresh }: {
             })}
           </ul>
         ) : (
-          <EmptyState title="No notices yet" body="Notices sent to you will be listed here with their delivery status." />
+          <EmptyState
+            title={rebuilt ? home("docsNoticesEmptyTitle") : "No notices yet"}
+            body={rebuilt ? plan("noticesEmpty") : "Notices sent to you will be listed here with their delivery status."}
+          />
         )}
       </section>
   );

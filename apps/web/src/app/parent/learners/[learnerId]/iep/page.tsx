@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
+import { oneProductIepEnabled } from "@/lib/one-product/area-flags";
 import { isIepCanonicalEnabledForTenant } from "@/server/services/iep/cutover";
 import { ParentIepReview } from "@/components/iep/parent/ParentIepReview";
 
@@ -14,5 +15,5 @@ export default async function ParentIepPage({ params }: { params: Promise<{ lear
   const user = await getCurrentUser();
   if (!user) redirect("/signin");
   if (await isIepCanonicalEnabledForTenant(user.tenantId)) redirect(`/family/${encodeURIComponent(learnerId)}/iep`);
-  return <ParentIepReview learnerId={learnerId} userId={user.id} />;
+  return <ParentIepReview learnerId={learnerId} userId={user.id} rebuilt={await oneProductIepEnabled()} />;
 }

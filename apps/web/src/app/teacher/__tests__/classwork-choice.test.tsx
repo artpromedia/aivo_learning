@@ -63,6 +63,27 @@ describe("educator layout choice in classwork", () => {
     expect(choice.decide).toHaveBeenCalledWith("r1", { decision: "confirmed", score: { correct: true } });
   });
 
+  it.each([false, true])("keeps classwork data and labels scrollable tables when enabled=%s", async (enabled) => {
+    choice.enabled = enabled;
+    for (const page of [await Students(), <Gradebook key="grades" />]) {
+      const view = render(page);
+      expect(view.getByText("Alex Test")).toBeTruthy();
+      expect(view.getAllByText("Reading").length).toBeGreaterThan(0);
+      if (enabled) {
+        const table = view.getByRole("table", { name: "title" });
+        expect(table.querySelector("caption")?.textContent).toBe("title");
+        const region = table.closest('[role="region"]');
+        expect(region?.getAttribute("aria-label")).toBe("title");
+        expect(region?.getAttribute("tabindex")).toBe("0");
+        expect(within(table).getByRole("rowheader", { name: /Alex Test/ })).toBeTruthy();
+      } else {
+        expect(view.queryByRole("table")).toBeNull();
+        expect(view.getByText("colStudent")).toBeTruthy();
+      }
+      view.unmount();
+    }
+  });
+
   it("searches and filters the authorized roster locally and preserves the open action", async () => {
     const view = render(await Students());
     const table = view.getByRole("table");
