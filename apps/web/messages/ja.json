@@ -259,7 +259,25 @@
     "writeMode": "書く",
     "stepTarget": "次の移動先",
     "placeAt": "{target}に置く",
-    "fingerOnly": "指での入力のみです。この端末ではペンと手のひら除去を検証していません。"
+    "fingerOnly": "指での入力のみです。この端末ではペンと手のひら除去を検証していません。",
+    "fraction": {
+      "atStart": "はじめの{object}",
+      "onTarget": "{target}の上の{object}",
+      "srSummary": "全体1: {denom1}等分のうち{placed1}こおいた（{placed1}/{denom1}）。全体2: {denom2}等分のうち{placed2}こおいた（{placed2}/{denom2}）。{coverage} ボードにおいたもの: {board}。",
+      "coverageEqual": "2つの全体は、同じ大きさの全体の同じ量をおおっているよ。",
+      "coverageUnequal": "2つの同じ全体にピースをおいたり直したりして、長さをくらべよう。",
+      "starterSameAmount": "どちらも同じ大きさの全体の同じ量をおおっているよ。",
+      "starterSmallerParts": "部分が小さいから、同じ長さにするにはピースがもっといるよ。",
+      "alignWholes": "2つの同じ全体をそろえよう",
+      "alignedRegion": "そろえた同じ全体のくらべっこ",
+      "compareHint": "2つの同じ全体をくらべよう — クリック、タップ、またはEnter/スペースでピースをおいたり直したりできるよ",
+      "versus": "{left} と {right}",
+      "wholeHeading": "全体{n}（{denom}等分 · {placed}/{denom}おいた）",
+      "wholeGroup": "{denom}等分した全体{n}",
+      "explainLabel": "どうして等しいか説明するか、見せてね",
+      "startersGroup": "説明の書き出し",
+      "explainPlaceholder": "この2つの分数がどうして等しいか、自分のことばで説明してね…"
+    }
   },
   "learnerScaffold": {
     "originalView": "元の表示に戻る",
@@ -295,7 +313,9 @@
     "unreadable": "読み取れませんでした。学習内容はここに残っています。",
     "park": "学習内容を残して表示を変える",
     "parked": "前の学習内容は別に保存されています。",
-    "workspace": "解答スペース"
+    "workspace": "解答スペース",
+    "communicationSymbols": "コミュニケーション記号",
+    "readChoicesAloud": "選択肢を読み上げる"
   },
   "stageAudio": {
     "listenTo": "聞く: {text}",
@@ -2703,7 +2723,8 @@
         "subscriptionAction": "自分の教科へもどる",
         "gradeTitle": "おとなのひと手間が必要だよ",
         "gradeBody": "レッスンを始める前に、おとなが学年を設定する必要があるよ。Aivoアプリで更新してもらってね。",
-        "gradeAction": "もう一度確認"
+        "gradeAction": "もう一度確認",
+        "quotaBodyOn": "今週もよくがんばったね！{day}にまた学習時間がふえるよ。それまで、おちつきコーナーで休んでいてね。"
       },
       "withdrawal": {
         "title": "このレッスンは更新中です",
@@ -2714,7 +2735,9 @@
         "keepSaved": "学習内容は保存されています。",
         "tryUpdated": "学習内容は保存されています。更新されたレッスンを試せます。",
         "teacherReview": "学習内容は保存されています。先生が確認します。"
-      }
+      },
+      "statusComplete": "完了",
+      "beatOf": "ステップ {current}/{total}"
     },
     "specialNeeds": {
       "slp": {
@@ -2996,13 +3019,30 @@
         "parity": "頂点はグリッドにスナップし、計測ツールが値を読み上げます。スイッチ／キーボードで頂点を選択し、矢印キーで移動。ドウェル選択で点を配置します。L4〜L5ではフリーハンドと証明ステップが加わります。",
         "readout": "面積：14cm² ・ 頂角∠71°",
         "shapeLabel": "グリッド上に3つの頂点を持つ三角形",
-        "snapOn": "スナップ：オン"
+        "snapOn": "スナップ：オン",
+        "measure": "面積 {area} · まわりの長さ {perimeter}",
+        "draw": "かく",
+        "angle": "角度",
+        "snap": "ぴったり合わせる",
+        "addPoint": "＋ 点を足す",
+        "pointCount": "{count}/{max}点",
+        "polygonLabel": "方眼の上の{count}こ角がある多角形 — かくモードでは、あいている所をタップすると角を足せるよ。角をドラッグすると形が変わるよ",
+        "pointLabel": "点 {n}/{total} — x {x}、y {y}。矢印キーで動かせるよ。Deleteで消せるよ。",
+        "pointLabelAngle": "点 {n}/{total} — x {x}、y {y}、角度 {angle}度。矢印キーで動かせるよ。Deleteで消せるよ。",
+        "removePoint": "点{n}を消す",
+        "tapCorner": "角をタップすると角度が見られるよ"
       },
       "ink": {
         "canvasLabel": "インクキャンバス、{count}本のストロークを描画済み",
         "hint": "手のひら誤検知防止オン・筆圧感知対応",
         "parity": "スイッチスキャンでストロークのプリセットを切り替え、視線のドウェルでアンカーポイントを配置、キーボードでカーソルを微調整します。スクリーンリーダーは「文字hを描画、2ストローク」と読み上げます。L1〜L2：なぞり書きガイドと寛容なヒット領域、タイマーなし。",
-        "undo": "元に戻す"
+        "undo": "元に戻す",
+        "tool": {
+          "pen": "ペン",
+          "hi": "マーカー",
+          "erase": "消しゴム",
+          "ruler": "じょうぎ"
+        }
       },
       "inputParity": "入力の等価性：",
       "math": {
@@ -3160,7 +3200,8 @@
         },
         "sections": "パート",
         "showTranscript": "ことばをみる",
-        "hideTranscript": "ことばをかくす"
+        "hideTranscript": "ことばをかくす",
+        "listen": "聞く"
       },
       "stages": {
         "ready": "じゅんびしよう",
@@ -3372,7 +3413,10 @@
         "preparingTitle": "このレベルのレッスンはまだありません",
         "preparingSub": "このレベルのレッスンはまだありません。別の教科をえらんで続けよう。",
         "serviceUnavailableTitle": "今はレッスンをひらけません",
-        "serviceUnavailableSub": "何も変わっていないし、何も失われていません — ヘルプと進み具合は保存されています。少ししてからもう一度試してね。"
+        "serviceUnavailableSub": "何も変わっていないし、何も失われていません — ヘルプと進み具合は保存されています。少ししてからもう一度試してね。",
+        "planUpdatedTitle": "学習プランが新しくなったよ",
+        "planUpdatedSub": "ここまでの学習は守られているよ。科目にもどって、次の活動をえらんでね。",
+        "profileUnavailableSub": "いま学習サポートを確認できなかったよ。なにも消えていないから、少ししてからもう一度ためしてね。"
       },
       "unavailable": {
         "padTitle": "ほぞんは今じゅんびできていないみたい",
@@ -3527,7 +3571,46 @@
         "typedSending": "宿題を準備しているよ…",
         "typedSendError": "送れなかったよ。書いた言葉はそのまま残っているから、もう一度送ってみてね。",
         "typedNoQuestion": "その中に問題が見つからなかったよ。言葉を確かめて、もう一度送ってね。",
-        "typedRetry": "もう一度ためす"
+        "typedRetry": "もう一度ためす",
+        "reviewPreviewHeading": "ページから読みとった問題（始める前に文を確認するか直してね）",
+        "reviewPreviewHeadingShort": "ページから読みとった問題",
+        "reviewEditWording": "文を直す",
+        "reviewEditLabel": "問題{n}の文を直す",
+        "reviewSaveWording": "文を保存",
+        "reviewCancelEdit": "キャンセル",
+        "reviewQuestionNum": "問題{n}",
+        "reviewEdited": "直したよ",
+        "reviewChoiceNum": "選択肢{n}",
+        "confirmationCheckbox": "自分のページと合っている",
+        "originalPageAlt": "元の宿題のページ",
+        "openOriginalPdf": "元のPDFをひらく",
+        "originalPageUnavailable": "いま元のページを表示できないよ。",
+        "confirmationSaving": "確認を保存しているよ…",
+        "confirmationContinue": "続ける",
+        "confirmationConfirmAll": "この問題でOK",
+        "confirmationConfirmSelected": "チェックした問題でOK",
+        "confirmationRetry": "もう一度ためす",
+        "confirmationCancelled": "この宿題はキャンセルされたよ。",
+        "confirmError": "その科目を確認できなかったよ。もう一度ためしてね。",
+        "confirmSaveTaskError": "チューター用に宿題を保存できなかったよ。もう一度ためしてね。",
+        "continueLoadError": "保存した宿題をいま読みこめなかったよ。",
+        "continueRetry": "もう一度ためす",
+        "subject_math": "算数・数学",
+        "subject_reading": "読書",
+        "subject_writing": "作文と文法",
+        "subject_science": "理科",
+        "subject_history": "歴史と公民",
+        "subject_geography": "地理と文化",
+        "subject_coding": "プログラミング・情報",
+        "subject_engineering": "エンジニアリング・STEM",
+        "subject_art": "図工・デザイン",
+        "subject_music": "音楽",
+        "subject_speech": "話す・伝える",
+        "subject_world_languages": "外国語",
+        "subject_sel": "気もちと社会性（SEL）",
+        "subject_pe_health": "体育と健康",
+        "subject_life_skills": "生活のスキル",
+        "subject_executive_function": "勉強と計画（実行機能）"
       },
       "a11y": {
         "progressMeter": "スキルのマスター度の進み",
@@ -3936,6 +4019,60 @@
           "fraction": "分数",
           "fractionLabel": "分数テンプレート",
           "backspace": "けす"
+        },
+        "choiceYes": "はい",
+        "choiceNotYet": "まだ",
+        "sayOrTypeAnswer": "答えを言うか、入力してね",
+        "typeYourAnswer": "答えを入力してね",
+        "submitAnswer": "送る",
+        "inkBuilder": {
+          "shape": {
+            "circle": "まる",
+            "square": "しかく",
+            "star": "ほし",
+            "line": "せん",
+            "arrow": "やじるし"
+          },
+          "position": {
+            "left": "左",
+            "center": "まんなか",
+            "right": "右"
+          },
+          "srStrokes": "{count, plural, other {自由にかいた線 #本}}",
+          "srPlaced": "おいたマーカー: {list}",
+          "srMarker": "{position}に{shape}",
+          "srNone": "まだ形のマーカーをおいていないよ",
+          "srDescription": "説明: {text}",
+          "inputMethod": "かきかた",
+          "freeDraw": "自由にかく",
+          "builderToggle": "キーボード・スイッチでつくる",
+          "builderRegion": "キーボード・スイッチでかくツール",
+          "chooseShape": "1. 形のマーカーをえらぶ",
+          "shapeGroup": "形のマーカー",
+          "choosePosition": "2. おく場所をえらぶ",
+          "positionGroup": "マーカーの場所",
+          "place": "{position}に{shape}をおく",
+          "removeLast": "さいごのマーカーを消す",
+          "describeLabel": "絵の説明（なくてもOK）",
+          "describePlaceholder": "かいたものや、マーカーが表しているものを説明してね…"
+        },
+        "fractionModel": {
+          "invalid": "この図は、部分が同じ1つの全体を分けていないので表示できないよ。",
+          "buildFrames": "同じ長さのわくを2つつくろう",
+          "unitsFilled": "（{total}こ中{occupied}こうまった）",
+          "unitsFilledLabel": "{label}: 同じ大きさの{total}こ中{occupied}こうまった",
+          "addPieces": "{label}にピースを足す",
+          "addUnits": "+{units, plural, other {#こ}}",
+          "explore": "モデルを調べよう",
+          "partitionView": "分け方の表示",
+          "originalCuts": "もとの切れ目",
+          "equalParts": "等しい部分",
+          "visualModel": "図のモデル",
+          "circles": "円",
+          "strips": "テープ",
+          "numberLine": "数直線",
+          "tileLabel": "{label}: 1つの全体を{denominator}等分した{numerator}こ分",
+          "ofOneWhole": "1つの全体の"
         }
       },
       "sceneNeedsStage": "このアクティビティは大きなステージで遊ぶよ — この部分はパソコンや大きな画面で開いてね。",
@@ -5274,7 +5411,21 @@
           "balanceTilted": "傾いたはかり",
           "balanceSolution": "はかりの解：x = {solution}",
           "linearFunctionEquation": "一次関数：{equation}",
-          "arrayEquation": "配列：{equation}"
+          "arrayEquation": "配列：{equation}",
+          "models": {
+            "counters": "{left}こと{right}このカウンター",
+            "shapeFacts": "{shape}: 辺{sides}本、頂点{vertices}こ",
+            "stats": "{view}: 平均 {mean}、中央値 {median}",
+            "numberLineRange": "{min}から{max}までの数直線",
+            "placeValue": "位取り {value}",
+            "tapeTotal": "テープ図、合計 {value}",
+            "fractionOperation": "分数の計算 {op}",
+            "revealedResult": "{kind}の{focus}ワークスペース。表示された答え {answer}",
+            "workspaceFor": "{focus}の{kind}ワークスペース",
+            "workspaceForValues": "{focus}の{kind}ワークスペース。値 {facts}",
+            "rowsFilled": "{rows}行中{filled}行",
+            "unsupported": "この算数の場面には対応していないよ"
+          }
         }
       },
       "homeworkStage": {
@@ -5354,6 +5505,58 @@
         "noRushNote": "ゆっくりで大丈夫。このステップは開いたままです。",
         "switchToRemaining": "のこり時間を表示",
         "switchToElapsed": "かかった時間を表示"
+      },
+      "chatPlanUpdated": "学習プランが新しくなったので、このステップではライブチャットをお休みしているよ。レッスンの学習は守られているよ。",
+      "chatCuratedMode": "いまはAIのライブ返答がオフだよ。かわりにレッスンのガイドつきヒントを使っているよ。レッスンの学習は守られているよ。",
+      "chatErrorSafe": "レッスンの学習は守られているよ。このまま続けても、もう一度聞いてもいいよ。",
+      "chatGuidedMode": "ガイドモード",
+      "chatRetryTurn": "もう一度聞く",
+      "game": {
+        "panelLabel": "れんしゅうゲームのラウンド",
+        "roundOf": "ラウンド {current}/{total}",
+        "round": "ゲームのラウンド",
+        "challenge": "れんしゅうチャレンジ",
+        "movesTried": "ためした手: {count}",
+        "target": "目標: {target}",
+        "tiles": "ゲームの手のタイル",
+        "noTimer": "タイマーはないよ。いちばんいい手をえらんで、たしかめてね。",
+        "playMove": "この手にする"
+      },
+      "interest": {
+        "plain": "シンプル",
+        "trains": "電車",
+        "space": "宇宙",
+        "nature": "自然",
+        "sports": "スポーツ",
+        "art": "アート",
+        "toggle": "テーマ: {theme} · すきなことを変える",
+        "menuLabel": "すきなテーマかシンプル表示をえらぶ"
+      },
+      "agentRefusal": {
+        "retryable": "ヘルパーが少し休けいしているよ。学習は守られているよ。このまま続けても、ページを更新してもいいよ。",
+        "planUpdated": "学習プランが新しくなったよ。ここまでの学習は保存されているよ。じゅんびができたら科目にもどってね。",
+        "dismiss": "とじる"
+      },
+      "media": {
+        "lessonMedia": "レッスンのメディア",
+        "captionsTrack": "字幕（{lang}）",
+        "videoError": "動画を読みこめなかったよ。下のテキストを使って続けてね。",
+        "audioError": "音声を読みこめなかったよ。下のテキストを使って続けてね。",
+        "unavailable": "いまメディアファイルを使えないよ。下のテキストを読めるよ。",
+        "visualDescription": "画像の説明:",
+        "captionsAlwaysOn": "字幕: いつもオン",
+        "captionsOn": "字幕: オン",
+        "captionsOff": "字幕: オフ",
+        "hideTranscript": "テキストをかくす",
+        "showTranscript": "テキストを見る",
+        "finished": "おわり",
+        "transcript": "テキスト"
+      },
+      "phaseTrack": {
+        "label": "レッスンの進み具合",
+        "learn": "まなぶ",
+        "practice": "れんしゅうしよう",
+        "check": "たしかめる"
       }
     },
     "scratchPad": {
@@ -6312,7 +6515,13 @@
       "title": "たんけんのじゅんびができたよ",
       "body": "いま知っていることを一緒に見てみよう。ゆっくりで大丈夫。まちがった答えはないよ。",
       "cta": "たんけんをはじめる",
-      "readAloud": "読み上げる"
+      "readAloud": "読み上げる",
+      "myReadiness": "発見のじゅんび状況",
+      "prepared": {
+        "comeBackLater": "あとでもどってきてもいいよ。",
+        "checkAgain": "もう一度たしかめる",
+        "opening": "発見をひらいているよ…"
+      }
     },
     "discoveryProgress": {
       "label": "たんけんのしんちょく",
@@ -6468,7 +6677,131 @@
       "optionalHeading": "その他の教科",
       "homeworkLinkTitle": "宿題サポート",
       "homeworkLinkBody": "授業の質問を持ってきて、一歩ずつ解いていきましょう。",
-      "emptyTopic": "さらにトピックが近日追加されます。"
+      "emptyTopic": "さらにトピックが近日追加されます。",
+      "topics": {
+        "aac": "AAC（補助・代替コミュニケーション）",
+        "algebra-hs": "代数",
+        "ap-statistics": "統計",
+        "argument-rhetoric": "主張と表現の技術",
+        "art-history-culture": "美術の歴史と文化",
+        "articulation-phonology": "ことばの音",
+        "algorithms-programming": "アルゴリズムとプログラミング",
+        "computing-systems": "コンピューターのしくみ",
+        "connections-comparisons-communities": "つながり・くらべ・コミュニティ",
+        "counting-cardinality": "数えることと数",
+        "creative-process": "つくるプロセス",
+        "daily-living": "毎日のくらし",
+        "data-analysis": "データの分析",
+        "defining-problems": "問題をはっきりさせる",
+        "developing-solutions": "解決策を考える",
+        "digital-life": "デジタルのくらし",
+        "dynamics-expression": "強弱と表現",
+        "earth-space-hs": "地球と宇宙のしくみ",
+        "earth-space-science": "地球と宇宙",
+        "engineering-in-science": "ものづくりの設計",
+        "environment-society": "環境と社会",
+        "environmental-science": "環境科学",
+        "everyday-sequencing": "毎日の手順",
+        "expressions-equations": "式と方程式",
+        "expressive-language": "ことばで伝える",
+        "flexible-thinking": "やわらかい考え方",
+        "fractions-decimals": "分数と小数",
+        "functions-8": "関数",
+        "functions-hs": "発展的な関数",
+        "geography-in-social-studies": "場所と地図",
+        "geometry-6-8": "図形と面積",
+        "geometry-hs": "図形の論証",
+        "geometry-k5": "形と図形",
+        "handwriting-transcription": "手書きとタイピング",
+        "human-systems": "地域と人の移動",
+        "impacts-of-computing": "コンピューターのえいきょう",
+        "informational-text": "説明文を読む",
+        "inquiry-and-sources": "問いを立てることと資料",
+        "interpersonal-communication": "会話",
+        "interpretive-listening": "聞く",
+        "interpretive-reading": "ほかの言語で読む",
+        "life-science": "生き物",
+        "measurement-data": "はかることとデータ",
+        "media-making": "作品をつくる",
+        "mental-emotional-health": "健康と心の元気",
+        "motor-skills": "体を動かす力",
+        "movement-concepts": "動きの考え方",
+        "networks-internet": "ネットワークとインターネット",
+        "number-quantity-hs": "数と累乗",
+        "operations-algebraic-thinking": "計算と代数的な考え方",
+        "opinion-argument": "意見と主張",
+        "personal-finance": "お金と貯金",
+        "personal-social-responsibility": "チームワークとフェアプレー",
+        "phonics-word-recognition": "音と文字・単語の読み",
+        "phonological-awareness": "単語の中の音",
+        "physical-science": "物質・光・力",
+        "physical-systems": "地形と天気",
+        "pitch-melody": "音の高さとメロディー",
+        "place-value-base-ten": "十進法の位取り",
+        "places-regions": "場所と地域",
+        "pragmatics-social-communication": "人とのコミュニケーション",
+        "presentational-speaking": "話す",
+        "print-concepts": "本と文字のしくみ",
+        "ratios-proportional-relationships": "比と比例",
+        "receptive-language": "ことばを理解する",
+        "relationship-skills": "人との関係づくり",
+        "responsible-decision-making": "責任ある決め方",
+        "rhythm-meter": "リズムと拍子",
+        "science-practices": "科学の探究",
+        "self-advocacy": "自分の思いを伝える",
+        "self-awareness": "自分を知る",
+        "self-management": "自分を整える",
+        "self-monitoring": "自分をふり返る",
+        "sentence-construction": "文と文法",
+        "simple-machines": "かんたんな機械",
+        "social-awareness": "まわりの人を知る",
+        "statistics-probability-6-8": "データと確率",
+        "statistics-probability-hs": "統計的な推測",
+        "task-initiation": "取りかかる",
+        "testing-optimizing": "ためして改善する",
+        "the-number-system": "数のしくみ",
+        "time-awareness": "時間の感覚",
+        "uses-of-geography": "地図と地理を使う",
+        "working-memory": "ワーキングメモリー",
+        "world-in-spatial-terms": "地図を読む",
+        "biology": "生物",
+        "calculus": "微分積分",
+        "chemistry": "化学",
+        "circuits": "電気回路",
+        "civics": "公民",
+        "color": "色",
+        "community-access": "地域に出かける",
+        "composition": "構成・作曲",
+        "critique": "批評",
+        "culture": "文化",
+        "economics": "経済",
+        "elements-principles": "要素と原理",
+        "fitness": "体力づくり",
+        "fluency": "なめらかさ",
+        "harmony": "和声",
+        "history": "歴史",
+        "informative": "説明する文章",
+        "listening": "聞く",
+        "literature": "文学",
+        "money": "お金",
+        "narrative": "物語",
+        "notation": "楽譜の書き方",
+        "nutrition": "栄養",
+        "organization": "整理整とん",
+        "physics": "物理",
+        "planning": "計画",
+        "portfolio": "ポートフォリオ",
+        "presentational-writing": "発表のための作文",
+        "research": "調べ学習",
+        "revision": "見直し",
+        "safety": "安全",
+        "scripts-writing-systems": "文字と書き方のしくみ",
+        "structures": "構造",
+        "transition": "進路と移行",
+        "vocabulary": "語彙",
+        "vocational-skills": "仕事のスキル",
+        "voice": "声"
+      }
     }
   },
   "parent": {
@@ -25891,7 +26224,24 @@
       "earlierHints": "前のヒント",
       "pickStepToCheck": "確認するステップを1つえらんでね。",
       "invalidWorkStep": "そのステップは確認できないよ。保存したステップをえらんで、もう一度やってみてね。",
-      "hintRequest": "この問題をいっしょに考えてくれる？"
+      "hintRequest": "この問題をいっしょに考えてくれる？",
+      "originalShowing": "プリントの文をそのまま表示中",
+      "originalShowAdapted": "読みやすい表示を見る",
+      "originalShowOriginal": "プリントのもとの文を見る",
+      "artifactHide": "アップロードしたページをかくす",
+      "artifactView": "アップロードしたページを見る",
+      "artifactLoading": "プリントのページを読みこみ中…",
+      "artifactAlt": "アップロードした宿題プリントのページ",
+      "artifactStoredDocument": "アップロードした書類（{mimeType}）は宿題といっしょに保存されているよ。正確な文を見るには上の「プリントのもとの文」を使ってね。",
+      "artifactPreviewUnavailable": "いまプリントの画像を表示できないよ。",
+      "studioStepsLabel": "チューターといっしょに進める宿題のステップ",
+      "studioPhase": {
+        "model": "1. この考え方をまなぶ",
+        "guided": "2. いっしょにやってみる",
+        "attempt": "3. 自分でやってたしかめる"
+      },
+      "studioGuidedCheckpoints": "ガイドつきのチェックポイント",
+      "studioGoAttempt": "自分でやってたしかめる →"
     },
     "ladder": {
       "does": {
@@ -25950,7 +26300,8 @@
       "empty": "この問題について聞いてね — 答えを教えるんじゃなくて、いっしょに考えるよ。",
       "integrityGated": "考えるのはあなた自身でできるよう、より安全な返事に差し替えました。",
       "policyUnavailable": "いつもの安全チェックが使えなかったため、予備のチェックでこの返事を確認しました。",
-      "checkStepMessage": "問題{n}で確認するステップを1つえらんでね：{step}"
+      "checkStepMessage": "問題{n}で確認するステップを1つえらんでね：{step}",
+      "checkMessageNotes": "わたしの手順・メモ: {notes}"
     },
     "breakScreen": {
       "title": "ひと休みしよう",
@@ -26002,6 +26353,13 @@
       "caregiverNoteOpen": "🤝 ケア提供者の方と一緒に：質問を声に出して読み、一緒に取り組んでください。",
       "hearAgain": "🔊 もう一度聞く",
       "answerLabel": "きみの答え"
+    },
+    "paused": {
+      "title": "今月は宿題ヘルパーがお休み中だよ",
+      "body": "学習は保存されていて、いつものレッスンはそのまま使えるよ。毎月のリセット日やプランの内容は、保護者がいつでも確認できるよ。",
+      "backToLessons": "いつものレッスンへ",
+      "close": "メモをここに残す",
+      "bodyWithDate": "学習は保存されていて、いつものレッスンはそのまま使えるよ。宿題ヘルパーの毎月の時間は{date}にリセットされるよ。プランの内容は、保護者がいつでも確認できるよ。"
     }
   },
   "brain": {

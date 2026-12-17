@@ -25,7 +25,7 @@ const harness = vi.hoisted(() => ({
     retryCompletion: vi.fn(),
   },
 }));
-vi.mock("next-intl", () => ({ useTranslations: (ns = "") => {
+vi.mock("next-intl", () => ({ useFormatter: () => ({ dateTime: (d: Date) => d.toISOString() }), useTranslations: (ns = "") => {
   const messages: Record<string, string> = {
     "learner.stage.withdrawal.title": "This lesson is getting a refresh",
     "learner.stage.withdrawal.body": "This lesson is being updated. You can come back to it later.",

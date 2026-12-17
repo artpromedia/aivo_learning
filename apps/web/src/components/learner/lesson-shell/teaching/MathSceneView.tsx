@@ -173,7 +173,7 @@ export function MathSceneView({ kind, state: raw, mini = false, reducedMotion, l
     </>;
   } else if (kind === "count_compare") {
     const state = raw as StateFor<"count_compare">;
-    aria = t("topicModel", { kind: `${state.leftCount} and ${state.rightCount} counters` });
+    aria = t("topicModel", { kind: t("models.counters", { left: state.leftCount, right: state.rightCount }) });
     content = <>
       {[state.leftCount, state.rightCount].map((count, group) => Array.from({ length: count }, (_, i) => {
         const x = 34 + i % 6 * 27 + group * 155;
@@ -185,7 +185,7 @@ export function MathSceneView({ kind, state: raw, mini = false, reducedMotion, l
   } else if (kind === "shape_attributes") {
     const state = raw as StateFor<"shape_attributes">;
     const facts = shapeFacts(state.shape);
-    aria = t("topicModel", { kind: `${state.shape}: ${facts.sides} sides, ${facts.vertices} vertices` });
+    aria = t("topicModel", { kind: t("models.shapeFacts", { shape: state.shape, sides: facts.sides, vertices: facts.vertices }) });
     const points = facts.sides >= 3 && facts.sides < 20
       ? Array.from({ length: facts.sides }, (_, i) => `${svgCoordinate(160 + 58 * Math.cos((i * 2 * Math.PI) / facts.sides - Math.PI / 2))},${svgCoordinate(90 + 58 * Math.sin((i * 2 * Math.PI) / facts.sides - Math.PI / 2))}`).join(" ")
       : "105,50 205,50 205,130 105,130";
@@ -213,7 +213,7 @@ export function MathSceneView({ kind, state: raw, mini = false, reducedMotion, l
   } else if (kind === "data_display") {
     const state = raw as StateFor<"data_display">;
     const stats = dataDisplayStats(state);
-    aria = t("topicModel", { kind: `${state.view}: mean ${stats.mean}, median ${stats.median}` });
+    aria = t("topicModel", { kind: t("models.stats", { view: state.view, mean: stats.mean, median: stats.median }) });
     const values = state.values.slice(0, 12);
     content = <>{values.map((value, i) => <g key={i}><rect x={40 + i * 21} y={145 - Math.min(110, Math.max(3, value * 8))} width="14" height={Math.min(110, Math.max(3, value * 8))} fill={accent} /><text x={47 + i * 21} y="162" textAnchor="middle" fontSize={miniFontSize(9)}>{value}</text></g>)}</>;
   } else if (kind === "pattern") {
@@ -225,22 +225,22 @@ export function MathSceneView({ kind, state: raw, mini = false, reducedMotion, l
     const state = raw as StateFor<"open_line">;
     const result = state.focus === "round" && state.roundTo ? openLineRound(state.start, state.roundTo) : openLineLanding(state);
     const x = (value: number) => 34 + (value - state.min) / (state.max - state.min || 1) * 252;
-    aria = t("topicModel", { kind: `number line from ${state.min} to ${state.max}` });
+    aria = t("topicModel", { kind: t("models.numberLineRange", { min: state.min, max: state.max }) });
     content = <><line x1="34" y1="90" x2="286" y2="90" stroke={ink} strokeWidth="4" />{Array.from({ length: 9 }, (_, i) => { const v = state.min + i * (state.max - state.min) / 8; return <line key={i} x1={x(v)} y1="80" x2={x(v)} y2="100" stroke={muted} />; })}<circle cx={x(state.showLanding ? result : state.start)} cy="90" r="8" fill={accent} />{state.showLanding && <text x={x(result)} y="62" textAnchor="middle" fill={ink}>{result}</text>}</>;
   } else if (kind === "place_value") {
     const state = raw as StateFor<"place_value">;
     const value = placeValueNumber(state.places);
-    aria = t("topicModel", { kind: `place value ${value}` });
+    aria = t("topicModel", { kind: t("models.placeValue", { value }) });
     content = <>{state.places.map((place, i) => <g key={i}><rect x={34 + i * 48} y="48" width="38" height="68" rx="3" fill="var(--teaching-scene-violet-100)" stroke={accent} /><text x={53 + i * 48} y="84" textAnchor="middle" fill={ink} fontSize={miniFontSize(16)}>{place.count}</text><text x={53 + i * 48} y="135" textAnchor="middle" fill={muted} fontSize={miniFontSize(10)}>10^{place.power}</text></g>)}</>;
   } else if (kind === "tape_diagram") {
     const state = raw as StateFor<"tape_diagram">;
     const value = tapeDiagramResult(state);
-    aria = t("topicModel", { kind: `tape diagram total ${value}` });
+    aria = t("topicModel", { kind: t("models.tapeTotal", { value }) });
     content = <><rect x="42" y="52" width="105" height="44" fill="var(--teaching-scene-violet-100)" stroke={accent} strokeWidth="2" /><rect x="147" y="52" width="125" height="44" fill="var(--teaching-scene-violet-200)" stroke={accent} strokeWidth="2" /><text x="94" y="80" textAnchor="middle">{state.a}</text><text x="208" y="80" textAnchor="middle">{state.b}</text><text x="160" y="139" textAnchor="middle" fill={ink}>{state.showResult ? value : "?"}</text></>;
   } else if (kind === "fraction_ops") {
     const state = raw as StateFor<"fraction_ops">;
     const result = fractionOperationResult(state);
-    aria = t("topicModel", { kind: `fraction operation ${state.op}` });
+    aria = t("topicModel", { kind: t("models.fractionOperation", { op: state.op }) });
     content = <><rect x="48" y="55" width="224" height="54" fill="white" stroke={accent} strokeWidth="3" /><line x1="48" y1="82" x2="272" y2="82" stroke={ink} strokeWidth="2" /><text x="160" y="45" textAnchor="middle" fontSize={miniFontSize(18)}>{state.a.numerator}/{state.a.denominator}{state.b ? ` ${state.op} ${state.b.numerator}/${state.b.denominator}` : ""}</text>{state.showResult && <text x="160" y="145" textAnchor="middle">{result.numerator}/{result.denominator}</text>}</>;
   } else if (kind === "area_model") {
     const state = raw as StateFor<"area_model">;
@@ -259,8 +259,10 @@ export function MathSceneView({ kind, state: raw, mini = false, reducedMotion, l
       .map((value) => Array.isArray(value) ? value.flat().join(", ") : String(value))
       .join("; ");
     aria = state.showAnswer === true
-      ? `${kind} ${focus} workspace; revealed result ${String(state.answer ?? "")}`
-      : `${kind} workspace for ${focus}${facts ? `; values ${facts}` : ""}`;
+      ? t("models.revealedResult", { kind, focus, answer: String(state.answer ?? "") })
+      : facts
+        ? t("models.workspaceForValues", { kind, focus, facts })
+        : t("models.workspaceFor", { kind, focus });
     content = <BatchTwoRenderer state={raw} mini={mini} largeText={largeText} />;
   } else if (kind === "array") {
     const state = raw as StateFor<"array">;
@@ -273,10 +275,10 @@ export function MathSceneView({ kind, state: raw, mini = false, reducedMotion, l
     content = <>
       {Array.from({ length: state.rows * cols }, (_, i) => <circle key={i} cx={44 + (i % cols) * Math.min(30, 230 / Math.max(1, cols - 1))} cy={34 + Math.floor(i / cols) * Math.min(25, 120 / Math.max(1, state.rows - 1))} r="7" fill={Math.floor(i / cols) < state.filledRows ? accent : "white"} stroke={ink} strokeWidth="2" data-array-cell={i} />)}
       {state.showEquation && arrayLabel(state) && <text x="160" y="166" textAnchor="middle" fill={accent} fontSize={miniFontSize(17)} fontWeight="700" data-testid="array-equation">{arrayLabel(state)}</text>}
-      <text x="160" y="18" textAnchor="middle" fill={muted} fontSize={miniFontSize(12)} data-filled-cells={dotCount}>{state.filledRows} of {state.rows} rows</text>
+      <text x="160" y="18" textAnchor="middle" fill={muted} fontSize={miniFontSize(12)} data-filled-cells={dotCount}>{t("models.rowsFilled", { filled: state.filledRows, rows: state.rows })}</text>
     </>;
   } else {
-    aria = "Unsupported math scene";
+    aria = t("models.unsupported");
     content = null;
   }
 

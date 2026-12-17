@@ -259,7 +259,25 @@
     "writeMode": "书写",
     "stepTarget": "下一个目标",
     "placeAt": "放在{target}",
-    "fingerOnly": "仅支持手指输入。此设备尚未验证触控笔和防误触功能。"
+    "fingerOnly": "仅支持手指输入。此设备尚未验证触控笔和防误触功能。",
+    "fraction": {
+      "atStart": "开始时的{object}",
+      "onTarget": "{target}上的{object}",
+      "srSummary": "整体 1：{denom1} 等份中放了 {placed1} 份（{placed1}/{denom1}）。整体 2：{denom2} 等份中放了 {placed2} 份（{placed2}/{denom2}）。{coverage} 板上的位置：{board}。",
+      "coverageEqual": "两个整体覆盖了同样大小整体的同样多部分。",
+      "coverageUnequal": "在两个相等的整体上放置或调整小块，比较它们的长度。",
+      "starterSameAmount": "两个都覆盖了同样大小整体的同样多部分。",
+      "starterSmallerParts": "每份更小，所以需要更多小块才能拼出同样的长度。",
+      "alignWholes": "对齐两个相等的整体",
+      "alignedRegion": "对齐的相等整体比较",
+      "compareHint": "比较两个相等的整体——点击、轻触或按 Enter/空格键来放置或调整小块",
+      "versus": "{left} 对比 {right}",
+      "wholeHeading": "整体 {n}（{denom} 等份 · 已放 {placed}/{denom}）",
+      "wholeGroup": "整体 {n} 平均分成 {denom} 份",
+      "explainLabel": "解释或展示它们为什么相等",
+      "startersGroup": "解释的开头句",
+      "explainPlaceholder": "用你自己的话解释这两个分数为什么相等…"
+    }
   },
   "learnerScaffold": {
     "originalView": "返回原来的视图",
@@ -295,7 +313,9 @@
     "unreadable": "我们无法读取。你的学习内容仍在这里。",
     "park": "保留学习内容并更改视图",
     "parked": "之前的学习内容会单独保留。",
-    "workspace": "答题空间"
+    "workspace": "答题空间",
+    "communicationSymbols": "沟通符号",
+    "readChoicesAloud": "朗读选项"
   },
   "stageAudio": {
     "listenTo": "收听：{text}",
@@ -2703,7 +2723,8 @@
         "subscriptionAction": "返回我的学科",
         "gradeTitle": "还差大人的一个小步骤",
         "gradeBody": "开始课程前需要大人设置你的年级。请他们在Aivo应用里更新。",
-        "gradeAction": "再检查一次"
+        "gradeAction": "再检查一次",
+        "quotaBodyOn": "这周你做得太棒了！{day}会开放更多学习时间。等待的时候，你可以在安静角休息一下。"
       },
       "withdrawal": {
         "title": "本课程正在更新",
@@ -2714,7 +2735,9 @@
         "keepSaved": "你的作业已保存。",
         "tryUpdated": "你的作业已保存。你可以尝试更新后的课程。",
         "teacherReview": "你的作业已保存。老师会查看。"
-      }
+      },
+      "statusComplete": "已完成",
+      "beatOf": "第 {current} 步，共 {total} 步"
     },
     "specialNeeds": {
       "slp": {
@@ -2996,13 +3019,30 @@
         "parity": "顶点自动对齐到网格；测量工具会朗读读数。使用开关／键盘选择某个顶点，再用方向键移动；停留选择可放置点。L4–L5 增加了自由绘制和证明步骤。",
         "readout": "面积：14 cm² · ∠ 顶角 71°",
         "shapeLabel": "网格上有三个顶点的三角形",
-        "snapOn": "对齐：开"
+        "snapOn": "对齐：开",
+        "measure": "面积 {area} · 周长 {perimeter}",
+        "draw": "画",
+        "angle": "角度",
+        "snap": "吸附",
+        "addPoint": "＋ 添加点",
+        "pointCount": "{count}/{max} 个点",
+        "polygonLabel": "网格上有 {count} 个顶点的多边形——在画图模式下，轻触空白处添加顶点；拖动顶点改变形状",
+        "pointLabel": "第 {n} 个点，共 {total} 个——x {x}，y {y}。方向键移动它；Delete 删除它。",
+        "pointLabelAngle": "第 {n} 个点，共 {total} 个——x {x}，y {y}，角度 {angle} 度。方向键移动它；Delete 删除它。",
+        "removePoint": "删除第 {n} 个点",
+        "tapCorner": "轻触一个顶点查看它的角度"
       },
       "ink": {
         "canvasLabel": "墨迹画布，已绘制 {count} 笔",
         "hint": "已开启手掌防误触 · 压感笔触",
         "parity": "开关扫描可循环切换笔触预设；眼动停留可放置锚点；键盘可微调光标位置。屏幕阅读器会播报“已绘制字母 h，2 笔”。L1–L2：提供描摹引导和宽容的命中区域，无计时。",
-        "undo": "撤销"
+        "undo": "撤销",
+        "tool": {
+          "pen": "笔",
+          "hi": "荧光笔",
+          "erase": "橡皮",
+          "ruler": "尺子"
+        }
       },
       "inputParity": "输入方式对等：",
       "math": {
@@ -3160,7 +3200,8 @@
         },
         "sections": "部分",
         "showTranscript": "显示文字",
-        "hideTranscript": "隐藏文字"
+        "hideTranscript": "隐藏文字",
+        "listen": "听一听"
       },
       "stages": {
         "ready": "准备好",
@@ -3372,7 +3413,10 @@
         "preparingTitle": "还没有适合你水平的课程",
         "preparingSub": "目前还没有适合你水平的课程。选择其他学科继续学习吧。",
         "serviceUnavailableTitle": "暂时无法打开你的课程",
-        "serviceUnavailableSub": "什么都没变，也什么都没丢——你的帮助和进度都保存着。过一会儿再试试。"
+        "serviceUnavailableSub": "什么都没变，也什么都没丢——你的帮助和进度都保存着。过一会儿再试试。",
+        "planUpdatedTitle": "你的学习计划刚刚更新了",
+        "planUpdatedSub": "你到目前为止的学习都很安全。回到你的科目，选择下一个活动吧。",
+        "profileUnavailableSub": "现在没能检查你的学习支持。什么都没有丢失——过一会儿再试一次吧。"
       },
       "unavailable": {
         "padTitle": "保存功能现在还没准备好",
@@ -3527,7 +3571,46 @@
         "typedSending": "正在准备你的作业…",
         "typedSendError": "没有发送成功。你写的内容还在，可以再试一次。",
         "typedNoQuestion": "我没有在里面找到问题。请检查一下文字，再发送一次。",
-        "typedRetry": "再试一次"
+        "typedRetry": "再试一次",
+        "reviewPreviewHeading": "从你的页面读到的题目（开始前检查或修改文字）",
+        "reviewPreviewHeadingShort": "从你的页面读到的题目",
+        "reviewEditWording": "修改文字",
+        "reviewEditLabel": "修改第 {n} 题的文字",
+        "reviewSaveWording": "保存文字",
+        "reviewCancelEdit": "取消",
+        "reviewQuestionNum": "第 {n} 题",
+        "reviewEdited": "已修改",
+        "reviewChoiceNum": "选项 {n}",
+        "confirmationCheckbox": "和我的页面一致",
+        "originalPageAlt": "原始作业页面",
+        "openOriginalPdf": "打开原始 PDF",
+        "originalPageUnavailable": "你的原始页面预览现在不可用。",
+        "confirmationSaving": "正在保存你的检查…",
+        "confirmationContinue": "继续",
+        "confirmationConfirmAll": "确认这些题目",
+        "confirmationConfirmSelected": "确认勾选的题目",
+        "confirmationRetry": "再试一次",
+        "confirmationCancelled": "这项作业已取消。",
+        "confirmError": "没能确认这个科目。再试一次吧。",
+        "confirmSaveTaskError": "没能为导师保存你的作业。请再试一次。",
+        "continueLoadError": "现在没能加载你保存的作业。",
+        "continueRetry": "再试一次",
+        "subject_math": "数学",
+        "subject_reading": "阅读",
+        "subject_writing": "写作与语法",
+        "subject_science": "科学",
+        "subject_history": "历史与公民",
+        "subject_geography": "地理与文化",
+        "subject_coding": "编程与计算机",
+        "subject_engineering": "工程与 STEM",
+        "subject_art": "美术与设计",
+        "subject_music": "音乐",
+        "subject_speech": "演讲与沟通",
+        "subject_world_languages": "外语",
+        "subject_sel": "情绪与社交情感",
+        "subject_pe_health": "体育与健康",
+        "subject_life_skills": "生活技能",
+        "subject_executive_function": "学习与计划（执行功能）"
       },
       "a11y": {
         "progressMeter": "技能掌握进度",
@@ -3936,6 +4019,60 @@
           "fraction": "分数",
           "fractionLabel": "分数模板",
           "backspace": "退格"
+        },
+        "choiceYes": "是",
+        "choiceNotYet": "还没有",
+        "sayOrTypeAnswer": "说出或输入你的答案",
+        "typeYourAnswer": "输入你的答案",
+        "submitAnswer": "提交",
+        "inkBuilder": {
+          "shape": {
+            "circle": "圆形",
+            "square": "正方形",
+            "star": "星形",
+            "line": "线",
+            "arrow": "箭头"
+          },
+          "position": {
+            "left": "左",
+            "center": "中间",
+            "right": "右"
+          },
+          "srStrokes": "{count, plural, other {# 条自由画线}}",
+          "srPlaced": "已放置的标记：{list}",
+          "srMarker": "{position}的{shape}",
+          "srNone": "还没有放置形状标记",
+          "srDescription": "描述：{text}",
+          "inputMethod": "画画方式",
+          "freeDraw": "自由画",
+          "builderToggle": "键盘和开关绘图工具",
+          "builderRegion": "键盘和开关绘图区",
+          "chooseShape": "1. 选择一个形状标记",
+          "shapeGroup": "形状标记",
+          "choosePosition": "2. 选择放在哪里",
+          "positionGroup": "标记位置",
+          "place": "把{shape}放在{position}",
+          "removeLast": "删除最后一个标记",
+          "describeLabel": "描述你的画（可选）",
+          "describePlaceholder": "描述你画了什么，或你的标记表示什么…"
+        },
+        "fractionModel": {
+          "invalid": "这个图无法显示，因为它的各部分不属于同一个相等的整体。",
+          "buildFrames": "做出两个一样长的框",
+          "unitsFilled": "（已填满 {occupied}/{total} 个单位）",
+          "unitsFilledLabel": "{label}：{total} 个相等单位中已填满 {occupied} 个",
+          "addPieces": "给{label}添加小块",
+          "addUnits": "+{units, plural, other {# 个单位}}",
+          "explore": "探索模型",
+          "partitionView": "分割视图",
+          "originalCuts": "原来的切分",
+          "equalParts": "相等的部分",
+          "visualModel": "图形模型",
+          "circles": "圆形",
+          "strips": "条形",
+          "numberLine": "数轴",
+          "tileLabel": "{label}：把一个整体平均分成 {denominator} 份，取其中 {numerator} 份",
+          "ofOneWhole": "（一个整体）"
         }
       },
       "sceneNeedsStage": "这个活动要在大舞台上进行 — 请在电脑或更大的屏幕上打开来玩这一部分。",
@@ -5274,7 +5411,21 @@
           "balanceTilted": "倾斜的天平",
           "balanceSolution": "天平方程的解：x = {solution}",
           "linearFunctionEquation": "线性函数：{equation}",
-          "arrayEquation": "阵列：{equation}"
+          "arrayEquation": "阵列：{equation}",
+          "models": {
+            "counters": "{left} 个和 {right} 个计数器",
+            "shapeFacts": "{shape}：{sides} 条边，{vertices} 个顶点",
+            "stats": "{view}：平均数 {mean}，中位数 {median}",
+            "numberLineRange": "从 {min} 到 {max} 的数轴",
+            "placeValue": "数位 {value}",
+            "tapeTotal": "条形图，总数 {value}",
+            "fractionOperation": "分数运算 {op}",
+            "revealedResult": "{kind} {focus} 工作区；显示的结果 {answer}",
+            "workspaceFor": "{focus}的{kind}工作区",
+            "workspaceForValues": "{focus}的{kind}工作区；数值 {facts}",
+            "rowsFilled": "{rows} 行中的 {filled} 行",
+            "unsupported": "不支持的数学场景"
+          }
         }
       },
       "homeworkStage": {
@@ -5354,6 +5505,58 @@
         "noRushNote": "慢慢来，这一步一直为你保留。",
         "switchToRemaining": "显示剩余时间",
         "switchToElapsed": "显示已用时间"
+      },
+      "chatPlanUpdated": "你的学习计划刚刚更新了，所以这一步的实时聊天暂停了。你的课程学习很安全。",
+      "chatCuratedMode": "实时 AI 回复现在关闭了——改用课程引导提示。你的课程学习很安全。",
+      "chatErrorSafe": "你的课程学习很安全——你可以继续，也可以再问一次。",
+      "chatGuidedMode": "引导模式",
+      "chatRetryTurn": "再问一次",
+      "game": {
+        "panelLabel": "练习游戏回合",
+        "roundOf": "第 {current} 回合，共 {total} 回合",
+        "round": "游戏回合",
+        "challenge": "练习挑战",
+        "movesTried": "尝试过的步数：{count}",
+        "target": "目标：{target}",
+        "tiles": "游戏走法卡片",
+        "noTimer": "不计时——选出你最好的一步，然后检查一下。",
+        "playMove": "走这一步"
+      },
+      "interest": {
+        "plain": "简洁",
+        "trains": "火车",
+        "space": "太空",
+        "nature": "大自然",
+        "sports": "运动",
+        "art": "艺术",
+        "toggle": "主题：{theme} · 更换兴趣",
+        "menuLabel": "选择兴趣主题或简洁视图"
+      },
+      "agentRefusal": {
+        "retryable": "你的助手正在短暂休息——你的学习很安全。你可以继续，也可以刷新。",
+        "planUpdated": "你的学习计划刚刚更新了。你到目前为止的学习已保存——准备好后回到你的科目吧。",
+        "dismiss": "关闭"
+      },
+      "media": {
+        "lessonMedia": "课程媒体",
+        "captionsTrack": "字幕（{lang}）",
+        "videoError": "视频无法加载。用下面的文字稿继续吧。",
+        "audioError": "音频无法加载。用下面的文字稿继续吧。",
+        "unavailable": "媒体文件现在不可用。你可以阅读下面的文字稿。",
+        "visualDescription": "图片描述：",
+        "captionsAlwaysOn": "字幕：始终开启",
+        "captionsOn": "字幕：开",
+        "captionsOff": "字幕：关",
+        "hideTranscript": "隐藏文字稿",
+        "showTranscript": "显示文字稿",
+        "finished": "已完成",
+        "transcript": "文字稿"
+      },
+      "phaseTrack": {
+        "label": "课程进度",
+        "learn": "学一学",
+        "practice": "练一练",
+        "check": "检查"
       }
     },
     "scratchPad": {
@@ -6312,7 +6515,13 @@
       "title": "探索已准备好",
       "body": "我们来看看你已经会些什么。慢慢来，没有错误的答案。",
       "cta": "开始探索",
-      "readAloud": "朗读"
+      "readAloud": "朗读",
+      "myReadiness": "我的探索准备情况",
+      "prepared": {
+        "comeBackLater": "你可以稍后再回来。",
+        "checkAgain": "再检查一次",
+        "opening": "正在打开你的探索…"
+      }
     },
     "discoveryProgress": {
       "label": "你的探索进度",
@@ -6468,7 +6677,131 @@
       "optionalHeading": "更多学科",
       "homeworkLinkTitle": "作业辅导",
       "homeworkLinkBody": "把课堂上的问题带过来，一步一步解决。",
-      "emptyTopic": "更多主题即将上线。"
+      "emptyTopic": "更多主题即将上线。",
+      "topics": {
+        "aac": "辅助沟通（AAC）",
+        "algebra-hs": "代数",
+        "ap-statistics": "统计",
+        "argument-rhetoric": "论证与修辞",
+        "art-history-culture": "艺术史与文化",
+        "articulation-phonology": "语音",
+        "algorithms-programming": "算法与编程",
+        "computing-systems": "计算机系统",
+        "connections-comparisons-communities": "联系、比较与社区",
+        "counting-cardinality": "数数与数量",
+        "creative-process": "创作过程",
+        "daily-living": "日常生活",
+        "data-analysis": "数据分析",
+        "defining-problems": "明确问题",
+        "developing-solutions": "设计解决方案",
+        "digital-life": "数字生活",
+        "dynamics-expression": "力度与表现",
+        "earth-space-hs": "地球与宇宙系统",
+        "earth-space-science": "地球与宇宙",
+        "engineering-in-science": "工程设计",
+        "environment-society": "环境与社会",
+        "environmental-science": "环境科学",
+        "everyday-sequencing": "日常步骤",
+        "expressions-equations": "式子与方程",
+        "expressive-language": "表达性语言",
+        "flexible-thinking": "灵活思考",
+        "fractions-decimals": "分数与小数",
+        "functions-8": "函数",
+        "functions-hs": "高级函数",
+        "geography-in-social-studies": "地点与地图",
+        "geometry-6-8": "几何与面积",
+        "geometry-hs": "几何推理",
+        "geometry-k5": "图形与几何",
+        "handwriting-transcription": "书写与打字",
+        "human-systems": "社区与迁移",
+        "impacts-of-computing": "计算机的影响",
+        "informational-text": "信息类阅读",
+        "inquiry-and-sources": "提问与资料来源",
+        "interpersonal-communication": "对话",
+        "interpretive-listening": "听力",
+        "interpretive-reading": "用另一种语言阅读",
+        "life-science": "生物",
+        "measurement-data": "测量与数据",
+        "media-making": "创作艺术",
+        "mental-emotional-health": "健康与幸福",
+        "motor-skills": "运动技能",
+        "movement-concepts": "运动概念",
+        "networks-internet": "网络与互联网",
+        "number-quantity-hs": "数与指数",
+        "operations-algebraic-thinking": "运算与代数思维",
+        "opinion-argument": "观点与论证",
+        "personal-finance": "钱与储蓄",
+        "personal-social-responsibility": "团队合作与公平竞赛",
+        "phonics-word-recognition": "拼读与认字",
+        "phonological-awareness": "词语中的声音",
+        "physical-science": "物质、光与力",
+        "physical-systems": "地形与天气",
+        "pitch-melody": "音高与旋律",
+        "place-value-base-ten": "十进制位值",
+        "places-regions": "地点与区域",
+        "pragmatics-social-communication": "社交沟通",
+        "presentational-speaking": "口头表达",
+        "print-concepts": "书和文字是怎么回事",
+        "ratios-proportional-relationships": "比与比例关系",
+        "receptive-language": "理解语言",
+        "relationship-skills": "人际关系技能",
+        "responsible-decision-making": "负责任的决定",
+        "rhythm-meter": "节奏与节拍",
+        "science-practices": "科学探究",
+        "self-advocacy": "为自己发声",
+        "self-awareness": "认识自己",
+        "self-management": "管理自己",
+        "self-monitoring": "自我检查",
+        "sentence-construction": "句子与语法",
+        "simple-machines": "简单机械",
+        "social-awareness": "理解他人",
+        "statistics-probability-6-8": "数据与概率",
+        "statistics-probability-hs": "统计推断",
+        "task-initiation": "开始行动",
+        "testing-optimizing": "测试与改进",
+        "the-number-system": "数系",
+        "time-awareness": "时间感",
+        "uses-of-geography": "使用地图与地理",
+        "working-memory": "工作记忆",
+        "world-in-spatial-terms": "读地图",
+        "biology": "生物学",
+        "calculus": "微积分",
+        "chemistry": "化学",
+        "circuits": "电路",
+        "civics": "公民",
+        "color": "颜色",
+        "community-access": "在社区中出行",
+        "composition": "构图与作曲",
+        "critique": "评析",
+        "culture": "文化",
+        "economics": "经济",
+        "elements-principles": "要素与原理",
+        "fitness": "体能",
+        "fluency": "流畅度",
+        "harmony": "和声",
+        "history": "历史",
+        "informative": "说明性写作",
+        "listening": "听力",
+        "literature": "文学",
+        "money": "钱",
+        "narrative": "叙事",
+        "notation": "记谱",
+        "nutrition": "营养",
+        "organization": "整理",
+        "physics": "物理",
+        "planning": "计划",
+        "portfolio": "作品集",
+        "presentational-writing": "展示性写作",
+        "research": "研究",
+        "revision": "修改",
+        "safety": "安全",
+        "scripts-writing-systems": "文字与书写系统",
+        "structures": "结构",
+        "transition": "过渡与衔接",
+        "vocabulary": "词汇",
+        "vocational-skills": "职业技能",
+        "voice": "嗓音"
+      }
     }
   },
   "parent": {
@@ -25891,7 +26224,24 @@
       "earlierHints": "之前的提示",
       "pickStepToCheck": "选一个你的步骤来检查。",
       "invalidWorkStep": "这一步无法检查。请选择一个已保存的步骤，再试一次。",
-      "hintRequest": "你能帮我一起想想这道题吗？"
+      "hintRequest": "你能帮我一起想想这道题吗？",
+      "originalShowing": "正在显示练习单的原文",
+      "originalShowAdapted": "显示易读版本",
+      "originalShowOriginal": "显示练习单原文",
+      "artifactHide": "隐藏上传的页面",
+      "artifactView": "查看上传的页面",
+      "artifactLoading": "正在加载练习单页面…",
+      "artifactAlt": "上传的作业练习单页面",
+      "artifactStoredDocument": "上传的文件（{mimeType}）已保存在你的作业里；用上面的“练习单原文”查看准确的文字。",
+      "artifactPreviewUnavailable": "练习单图片预览现在不可用。",
+      "studioStepsLabel": "导师带领的作业步骤",
+      "studioPhase": {
+        "model": "1. 学习这个想法",
+        "guided": "2. 一起试试",
+        "attempt": "3. 我来试并检查"
+      },
+      "studioGuidedCheckpoints": "引导策略检查点",
+      "studioGoAttempt": "我来试并检查 →"
     },
     "ladder": {
       "does": {
@@ -25950,7 +26300,8 @@
       "empty": "问我这道题吧——我会帮你想明白，而不是直接给答案。",
       "integrityGated": "我换成了更稳妥的回复，让思考由你自己完成。",
       "policyUnavailable": "平常的安全检查暂时不可用，所以由备用检查审核了这条回复。",
-      "checkStepMessage": "选一个你的步骤，检查第 {n} 题：{step}"
+      "checkStepMessage": "选一个你的步骤，检查第 {n} 题：{step}",
+      "checkMessageNotes": "我的步骤/笔记：{notes}"
     },
     "breakScreen": {
       "title": "休息一下",
@@ -26002,6 +26353,13 @@
       "caregiverNoteOpen": "🤝 照护者陪伴模式：由您把题目读出来，然后一起把它做完。",
       "hearAgain": "🔊 再听一遍",
       "answerLabel": "你的答案"
+    },
+    "paused": {
+      "title": "作业助手本月暂停中",
+      "body": "你的学习已保存，平时的课程仍然开放。家长可以随时查看每月重置日期或套餐选项。",
+      "backToLessons": "去平时的课程",
+      "close": "把笔记留在这里",
+      "bodyWithDate": "你的学习已保存，平时的课程仍然开放。你每月的作业助手时间将在 {date} 重置。家长可以随时查看套餐详情。"
     }
   },
   "brain": {

@@ -195,7 +195,7 @@ export function ExpandedExplanation({
                   }}
                   className="shrink-0 rounded-lg border border-default bg-card px-2.5 py-1 text-xs font-bold text-primary hover:bg-surface"
                 >
-                  Listen
+                  {t("listen")}
                 </button>
               </div>
               {sectionText.description && <p className="mt-1 text-xs text-muted">{sectionText.description}</p>}

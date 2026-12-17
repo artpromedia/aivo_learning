@@ -37,6 +37,11 @@ export function SubjectsBrowser({
   const router = useRouter();
   const t = useTranslations("learner.subjects");
   const tSubject = useTranslations("subjectNames");
+  const topicLabel = (topic: { id: string; label: string }) => {
+    // i18n-dynamic: topic ids come from the generated skill catalogue; t.has guards new slugs.
+    const key = `topics.${topic.id}`;
+    return t.has(key) ? t(key) : topic.label;
+  };
 
   const [selectedSubject, setSelectedSubject] = React.useState<CanonicalSubjectId | null>(null);
   const [selectedTopicId, setSelectedTopicId] = React.useState<string | null>(null);
@@ -125,7 +130,7 @@ export function SubjectsBrowser({
       <header className={styles.header}>
         <h1 ref={headingRef} tabIndex={-1} className={styles.heading}>
           {selectedTopic
-            ? selectedTopic.label
+            ? topicLabel(selectedTopic)
             : selectedSubject
               ? subjectLabel(selectedSubject)
               : t("title")}
@@ -172,7 +177,7 @@ export function SubjectsBrowser({
                 style={{ minHeight: `${T.geometry.target}px` }}
                 onClick={() => setSelectedTopicId(topic.id)}
               >
-                <span>{topic.label}</span>
+                <span>{topicLabel(topic)}</span>
                 <ChevronRight size={20} aria-hidden />
               </button>
             ))}

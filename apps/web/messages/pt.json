@@ -259,7 +259,25 @@
     "writeMode": "Escrever",
     "stepTarget": "Próximo destino",
     "placeAt": "Colocar em {target}",
-    "fingerOnly": "Somente entrada com o dedo. Caneta e rejeição de palma não foram verificadas neste dispositivo."
+    "fingerOnly": "Somente entrada com o dedo. Caneta e rejeição de palma não foram verificadas neste dispositivo.",
+    "fraction": {
+      "atStart": "{object} no início",
+      "onTarget": "{object} em {target}",
+      "srSummary": "Inteiro 1: {placed1} de {denom1} partes iguais colocadas ({placed1}/{denom1}). Inteiro 2: {placed2} de {denom2} partes iguais colocadas ({placed2}/{denom2}). {coverage} Posições no tabuleiro: {board}.",
+      "coverageEqual": "Os dois inteiros cobrem a mesma quantidade do mesmo inteiro.",
+      "coverageUnequal": "Coloque ou mude peças nos dois inteiros iguais para comparar os comprimentos.",
+      "starterSameAmount": "Os dois cobrem a mesma quantidade do mesmo inteiro.",
+      "starterSmallerParts": "As partes são menores, então são precisas mais peças para o mesmo comprimento.",
+      "alignWholes": "Alinhe dois inteiros iguais",
+      "alignedRegion": "Comparação de inteiros iguais alinhados",
+      "compareHint": "Compare dois inteiros iguais — clique, toque ou pressione Enter/Espaço para colocar ou mudar peças",
+      "versus": "{left} x {right}",
+      "wholeHeading": "Inteiro {n} ({denom} partes iguais · {placed}/{denom} colocadas)",
+      "wholeGroup": "Inteiro {n} dividido em {denom} partes iguais",
+      "explainLabel": "Explique ou mostre por que são iguais",
+      "startersGroup": "Começos de frase para explicar",
+      "explainPlaceholder": "Explique com suas palavras por que estas duas frações são iguais…"
+    }
   },
   "learnerScaffold": {
     "originalView": "Voltar à minha visualização original",
@@ -295,7 +313,9 @@
     "unreadable": "Não conseguimos ler isso. Seu trabalho continua aqui.",
     "park": "Manter meu trabalho e mudar a visualização",
     "parked": "Seu trabalho anterior é mantido separadamente.",
-    "workspace": "Espaço de resposta"
+    "workspace": "Espaço de resposta",
+    "communicationSymbols": "Símbolos de comunicação",
+    "readChoicesAloud": "Ler as opções em voz alta"
   },
   "stageAudio": {
     "listenTo": "Ouvir: {text}",
@@ -2703,7 +2723,8 @@
         "subscriptionAction": "Voltar para minhas matérias",
         "gradeTitle": "Falta um passinho de um adulto",
         "gradeBody": "Um adulto precisa definir sua série antes de começar as lições. Peça para atualizar no app Aivo.",
-        "gradeAction": "Verificar de novo"
+        "gradeAction": "Verificar de novo",
+        "quotaBodyOn": "Mandou muito bem esta semana! Você terá mais tempo de aprendizagem em {day}. Enquanto espera, você pode descansar no cantinho da calma."
       },
       "withdrawal": {
         "title": "Esta lição está sendo atualizada",
@@ -2714,7 +2735,9 @@
         "keepSaved": "Seu trabalho está salvo.",
         "tryUpdated": "Seu trabalho está salvo. Você pode experimentar a lição atualizada.",
         "teacherReview": "Seu trabalho está salvo. Um professor vai analisar."
-      }
+      },
+      "statusComplete": "Concluído",
+      "beatOf": "Etapa {current} de {total}"
     },
     "specialNeeds": {
       "slp": {
@@ -2996,13 +3019,30 @@
         "parity": "Os vértices se ajustam à grade; as ferramentas de medição leem os valores em voz alta. Use o seletor ou o teclado para selecionar um vértice e, em seguida, as setas para movê-lo; a seleção por permanência posiciona os pontos. Os níveis L4–L5 adicionam desenho livre + etapas de prova.",
         "readout": "Área: 14 cm² · ∠ ápice 71°",
         "shapeLabel": "Triângulo com três vértices em uma grade",
-        "snapOn": "Ajuste: ativado"
+        "snapOn": "Ajuste: ativado",
+        "measure": "Área {area} · Perímetro {perimeter}",
+        "draw": "Desenhar",
+        "angle": "Ângulo",
+        "snap": "Encaixar",
+        "addPoint": "＋ Adicionar ponto",
+        "pointCount": "{count}/{max} pontos",
+        "polygonLabel": "Polígono com {count} cantos em uma grade — no modo Desenhar, toque em um espaço vazio para adicionar um canto; arraste os cantos para mudar a forma",
+        "pointLabel": "Ponto {n} de {total} — x {x}, y {y}. As setas movem o ponto; Delete remove.",
+        "pointLabelAngle": "Ponto {n} de {total} — x {x}, y {y}, ângulo de {angle} graus. As setas movem o ponto; Delete remove.",
+        "removePoint": "Remover o ponto {n}",
+        "tapCorner": "Toque em um canto para ver o ângulo"
       },
       "ink": {
         "canvasLabel": "Tela de tinta, {count} traços desenhados",
         "hint": "Rejeição de palma ativada · sensível à pressão",
         "parity": "A varredura por seletor percorre as predefinições de traço; a permanência do olhar posiciona pontos de ancoragem; o teclado move o cursor. O leitor de tela anuncia \"desenhou a letra h, 2 traços\". L1–L2: guias de cópia + áreas de toque tolerantes, sem cronômetro.",
-        "undo": "Desfazer"
+        "undo": "Desfazer",
+        "tool": {
+          "pen": "Caneta",
+          "hi": "Marca-texto",
+          "erase": "Borracha",
+          "ruler": "Régua"
+        }
       },
       "inputParity": "Paridade de entrada:",
       "math": {
@@ -3160,7 +3200,8 @@
         },
         "sections": "Partes",
         "showTranscript": "Mostrar o texto",
-        "hideTranscript": "Ocultar o texto"
+        "hideTranscript": "Ocultar o texto",
+        "listen": "Ouvir"
       },
       "stages": {
         "ready": "Prepare-se",
@@ -3372,7 +3413,10 @@
         "preparingTitle": "Ainda não há lição para seu nível",
         "preparingSub": "Ainda não há lição para seu nível. Escolha outra matéria para continuar aprendendo.",
         "serviceUnavailableTitle": "Não foi possível abrir sua lição agora",
-        "serviceUnavailableSub": "Nada mudou e nada se perdeu — seus apoios e seu progresso estão salvos. Tente de novo daqui a pouco."
+        "serviceUnavailableSub": "Nada mudou e nada se perdeu — seus apoios e seu progresso estão salvos. Tente de novo daqui a pouco.",
+        "planUpdatedTitle": "Seu plano de aprendizagem acabou de ser atualizado",
+        "planUpdatedSub": "Seu trabalho até agora está seguro. Volte para suas matérias para escolher sua próxima atividade.",
+        "profileUnavailableSub": "Não conseguimos verificar seus apoios de aprendizagem agora. Nada foi perdido — tente de novo daqui a pouco."
       },
       "unavailable": {
         "padTitle": "Salvar não está pronto agora",
@@ -3527,7 +3571,46 @@
         "typedSending": "Preparando sua lição…",
         "typedSendError": "Não foi enviado. Suas palavras continuam aqui, então você pode tentar de novo.",
         "typedNoQuestion": "Não encontrei uma pergunta nisso. Confira as palavras e envie de novo.",
-        "typedRetry": "Tentar de novo"
+        "typedRetry": "Tentar de novo",
+        "reviewPreviewHeading": "Questões lidas da sua página (confira ou corrija o texto antes de começar)",
+        "reviewPreviewHeadingShort": "Questões lidas da sua página",
+        "reviewEditWording": "Editar texto",
+        "reviewEditLabel": "Corrigir o texto da questão {n}",
+        "reviewSaveWording": "Salvar texto",
+        "reviewCancelEdit": "Cancelar",
+        "reviewQuestionNum": "Questão {n}",
+        "reviewEdited": "Editada",
+        "reviewChoiceNum": "Opção {n}",
+        "confirmationCheckbox": "Isto confere com a minha página",
+        "originalPageAlt": "Página original da lição de casa",
+        "openOriginalPdf": "Abrir o PDF original",
+        "originalPageUnavailable": "A prévia da sua página original não está disponível agora.",
+        "confirmationSaving": "Salvando sua conferência…",
+        "confirmationContinue": "Continuar",
+        "confirmationConfirmAll": "Confirmar estas questões",
+        "confirmationConfirmSelected": "Confirmar as questões marcadas",
+        "confirmationRetry": "Tentar de novo",
+        "confirmationCancelled": "Esta lição de casa foi cancelada.",
+        "confirmError": "Não foi possível confirmar essa matéria. Tente de novo.",
+        "confirmSaveTaskError": "Não foi possível salvar sua lição de casa para o tutor. Tente de novo, por favor.",
+        "continueLoadError": "Não foi possível carregar sua lição de casa salva agora.",
+        "continueRetry": "Tentar de novo",
+        "subject_math": "Matemática",
+        "subject_reading": "Leitura",
+        "subject_writing": "Escrita e gramática",
+        "subject_science": "Ciências",
+        "subject_history": "História e cidadania",
+        "subject_geography": "Geografia e culturas",
+        "subject_coding": "Programação e computação",
+        "subject_engineering": "Engenharia e STEM",
+        "subject_art": "Arte e design",
+        "subject_music": "Música",
+        "subject_speech": "Fala e comunicação",
+        "subject_world_languages": "Línguas estrangeiras",
+        "subject_sel": "Sentimentos e habilidades socioemocionais",
+        "subject_pe_health": "Educação física e saúde",
+        "subject_life_skills": "Habilidades para a vida",
+        "subject_executive_function": "Estudo e planejamento (funções executivas)"
       },
       "a11y": {
         "progressMeter": "Progresso do domínio da habilidade",
@@ -3936,6 +4019,60 @@
           "fraction": "Fração",
           "fractionLabel": "Modelo de fração",
           "backspace": "Apagar"
+        },
+        "choiceYes": "Sim",
+        "choiceNotYet": "Ainda não",
+        "sayOrTypeAnswer": "Fale ou digite sua resposta",
+        "typeYourAnswer": "Digite sua resposta",
+        "submitAnswer": "Enviar",
+        "inkBuilder": {
+          "shape": {
+            "circle": "Círculo",
+            "square": "Quadrado",
+            "star": "Estrela",
+            "line": "Linha",
+            "arrow": "Seta"
+          },
+          "position": {
+            "left": "Esquerda",
+            "center": "Centro",
+            "right": "Direita"
+          },
+          "srStrokes": "{count, plural, one {# traço livre} other {# traços livres}}",
+          "srPlaced": "Marcadores colocados: {list}",
+          "srMarker": "{shape} à {position}",
+          "srNone": "Nenhum marcador de forma colocado ainda",
+          "srDescription": "Descrição: {text}",
+          "inputMethod": "Jeito de desenhar",
+          "freeDraw": "Desenho livre",
+          "builderToggle": "Construtor por teclado e acionador",
+          "builderRegion": "Construtor de desenho por teclado e acionador",
+          "chooseShape": "1. Escolha um marcador de forma",
+          "shapeGroup": "Marcadores de forma",
+          "choosePosition": "2. Escolha onde colocar",
+          "positionGroup": "Posição do marcador",
+          "place": "Colocar {shape} à {position}",
+          "removeLast": "Remover o último marcador",
+          "describeLabel": "Descreva seu desenho (opcional)",
+          "describePlaceholder": "Descreva o que você desenhou ou o que seus marcadores mostram…"
+        },
+        "fractionModel": {
+          "invalid": "Esta imagem não pode ser mostrada porque as partes não compartilham um mesmo inteiro.",
+          "buildFrames": "Monte os dois quadros do mesmo comprimento",
+          "unitsFilled": "({occupied} de {total} unidades preenchidas)",
+          "unitsFilledLabel": "{label}: {occupied} de {total} unidades iguais preenchidas",
+          "addPieces": "Adicionar peças a {label}",
+          "addUnits": "+{units, plural, one {# unidade} other {# unidades}}",
+          "explore": "Explore os modelos",
+          "partitionView": "Visão das partes",
+          "originalCuts": "Cortes originais",
+          "equalParts": "Partes iguais",
+          "visualModel": "Modelo visual",
+          "circles": "Círculos",
+          "strips": "Tiras",
+          "numberLine": "Reta numérica",
+          "tileLabel": "{label}: {numerator} de {denominator} partes iguais de um inteiro",
+          "ofOneWhole": "de um inteiro"
         }
       },
       "sceneNeedsStage": "Esta atividade acontece no Palco grande — abra em um computador ou tela maior para jogar esta parte.",
@@ -5274,7 +5411,21 @@
           "balanceTilted": "Balança inclinada",
           "balanceSolution": "Solução da balança: x = {solution}",
           "linearFunctionEquation": "Função linear: {equation}",
-          "arrayEquation": "Arranjo: {equation}"
+          "arrayEquation": "Arranjo: {equation}",
+          "models": {
+            "counters": "{left} e {right} fichas",
+            "shapeFacts": "{shape}: {sides} lados, {vertices} vértices",
+            "stats": "{view}: média {mean}, mediana {median}",
+            "numberLineRange": "reta numérica de {min} a {max}",
+            "placeValue": "valor posicional {value}",
+            "tapeTotal": "diagrama de barras, total {value}",
+            "fractionOperation": "operação com frações {op}",
+            "revealedResult": "área de trabalho {kind} {focus}; resultado mostrado {answer}",
+            "workspaceFor": "área de trabalho {kind} para {focus}",
+            "workspaceForValues": "área de trabalho {kind} para {focus}; valores {facts}",
+            "rowsFilled": "{filled} de {rows} linhas",
+            "unsupported": "Cena de matemática não compatível"
+          }
         }
       },
       "homeworkStage": {
@@ -5354,6 +5505,58 @@
         "noRushNote": "Sem pressa. Esta etapa continua aberta.",
         "switchToRemaining": "Mostrar tempo restante",
         "switchToElapsed": "Mostrar tempo gasto"
+      },
+      "chatPlanUpdated": "Seu plano de aprendizagem acabou de ser atualizado, então o chat ao vivo está pausado nesta etapa. Seu trabalho da lição está seguro.",
+      "chatCuratedMode": "As respostas de IA ao vivo estão desligadas agora — usando dicas guiadas da lição. Seu trabalho da lição está seguro.",
+      "chatErrorSafe": "Seu trabalho da lição está seguro — você pode continuar ou perguntar de novo.",
+      "chatGuidedMode": "Modo guiado",
+      "chatRetryTurn": "Pergunte de novo",
+      "game": {
+        "panelLabel": "Rodada de prática",
+        "roundOf": "Rodada {current} de {total}",
+        "round": "Rodada do jogo",
+        "challenge": "Desafio de prática",
+        "movesTried": "Jogadas tentadas: {count}",
+        "target": "Meta: {target}",
+        "tiles": "Peças de jogada",
+        "noTimer": "Sem cronômetro — escolha sua melhor jogada e depois confira.",
+        "playMove": "Fazer jogada"
+      },
+      "interest": {
+        "plain": "Simples",
+        "trains": "Trens",
+        "space": "Espaço",
+        "nature": "Natureza",
+        "sports": "Esportes",
+        "art": "Arte",
+        "toggle": "Tema: {theme} · Mudar interesse",
+        "menuLabel": "Escolha um tema de interesse ou a visualização simples"
+      },
+      "agentRefusal": {
+        "retryable": "Seu ajudante está fazendo uma pausa rápida — seu trabalho está seguro. Você pode continuar ou atualizar.",
+        "planUpdated": "Seu plano de aprendizagem acabou de ser atualizado. Seu trabalho até agora está salvo — volte para suas matérias quando estiver pronto.",
+        "dismiss": "Fechar"
+      },
+      "media": {
+        "lessonMedia": "Mídia da lição",
+        "captionsTrack": "Legendas ({lang})",
+        "videoError": "Não foi possível carregar o vídeo. Use a transcrição abaixo para continuar.",
+        "audioError": "Não foi possível carregar o áudio. Use a transcrição abaixo para continuar.",
+        "unavailable": "O arquivo de mídia não está disponível agora. Você pode ler a transcrição abaixo.",
+        "visualDescription": "Descrição visual:",
+        "captionsAlwaysOn": "Legendas: sempre ligadas",
+        "captionsOn": "Legendas: ligadas",
+        "captionsOff": "Legendas: desligadas",
+        "hideTranscript": "Ocultar transcrição",
+        "showTranscript": "Mostrar transcrição",
+        "finished": "Terminado",
+        "transcript": "Transcrição"
+      },
+      "phaseTrack": {
+        "label": "Progresso da lição",
+        "learn": "Aprenda",
+        "practice": "Pratique",
+        "check": "Conferir"
       }
     },
     "scratchPad": {
@@ -6312,7 +6515,13 @@
       "title": "A Descoberta está pronta",
       "body": "Vamos descobrir o que você já sabe. Vá no seu ritmo. Não existem respostas erradas.",
       "cta": "Começar a Descoberta",
-      "readAloud": "Ler em voz alta"
+      "readAloud": "Ler em voz alta",
+      "myReadiness": "Minha preparação para a descoberta",
+      "prepared": {
+        "comeBackLater": "Você pode voltar mais tarde.",
+        "checkAgain": "Verificar de novo",
+        "opening": "Abrindo sua descoberta…"
+      }
     },
     "discoveryProgress": {
       "label": "Seu progresso na Descoberta",
@@ -6468,7 +6677,131 @@
       "optionalHeading": "Mais matérias",
       "homeworkLinkTitle": "Ajuda com tarefas",
       "homeworkLinkBody": "Traga uma dúvida da aula e resolva passo a passo.",
-      "emptyTopic": "Mais temas chegam em breve."
+      "emptyTopic": "Mais temas chegam em breve.",
+      "topics": {
+        "aac": "Comunicação alternativa (CAA)",
+        "algebra-hs": "Álgebra",
+        "ap-statistics": "Estatística",
+        "argument-rhetoric": "Argumentação e retórica",
+        "art-history-culture": "História da arte e cultura",
+        "articulation-phonology": "Sons da fala",
+        "algorithms-programming": "Algoritmos e programação",
+        "computing-systems": "Sistemas de computação",
+        "connections-comparisons-communities": "Conexões, comparações e comunidades",
+        "counting-cardinality": "Contagem e quantidade",
+        "creative-process": "Processo criativo",
+        "daily-living": "Vida diária",
+        "data-analysis": "Análise de dados",
+        "defining-problems": "Definir problemas",
+        "developing-solutions": "Criar soluções",
+        "digital-life": "Vida digital",
+        "dynamics-expression": "Dinâmica e expressão",
+        "earth-space-hs": "Sistemas da Terra e do espaço",
+        "earth-space-science": "Terra e espaço",
+        "engineering-in-science": "Projeto de engenharia",
+        "environment-society": "Meio ambiente e sociedade",
+        "environmental-science": "Ciências ambientais",
+        "everyday-sequencing": "Passos do dia a dia",
+        "expressions-equations": "Expressões e equações",
+        "expressive-language": "Linguagem expressiva",
+        "flexible-thinking": "Pensamento flexível",
+        "fractions-decimals": "Frações e decimais",
+        "functions-8": "Funções",
+        "functions-hs": "Funções avançadas",
+        "geography-in-social-studies": "Lugares e mapas",
+        "geometry-6-8": "Geometria e área",
+        "geometry-hs": "Raciocínio geométrico",
+        "geometry-k5": "Formas e geometria",
+        "handwriting-transcription": "Escrita à mão e digitação",
+        "human-systems": "Comunidades e deslocamentos",
+        "impacts-of-computing": "Impactos da computação",
+        "informational-text": "Leitura informativa",
+        "inquiry-and-sources": "Fazer perguntas e usar fontes",
+        "interpersonal-communication": "Conversa",
+        "interpretive-listening": "Escuta",
+        "interpretive-reading": "Ler em outra língua",
+        "life-science": "Seres vivos",
+        "measurement-data": "Medidas e dados",
+        "media-making": "Fazer arte",
+        "mental-emotional-health": "Saúde e bem-estar",
+        "motor-skills": "Habilidades motoras",
+        "movement-concepts": "Conceitos de movimento",
+        "networks-internet": "Redes e internet",
+        "number-quantity-hs": "Números e expoentes",
+        "operations-algebraic-thinking": "Operações e pensamento algébrico",
+        "opinion-argument": "Opinião e argumento",
+        "personal-finance": "Dinheiro e poupança",
+        "personal-social-responsibility": "Trabalho em equipe e jogo limpo",
+        "phonics-word-recognition": "Fônica e reconhecimento de palavras",
+        "phonological-awareness": "Sons nas palavras",
+        "physical-science": "Matéria, luz e forças",
+        "physical-systems": "Relevo e clima",
+        "pitch-melody": "Altura e melodia",
+        "place-value-base-ten": "Valor posicional na base dez",
+        "places-regions": "Lugares e regiões",
+        "pragmatics-social-communication": "Comunicação social",
+        "presentational-speaking": "Falar em público",
+        "print-concepts": "Como funcionam os livros e a escrita",
+        "ratios-proportional-relationships": "Razões e relações proporcionais",
+        "receptive-language": "Entender a linguagem",
+        "relationship-skills": "Habilidades de relacionamento",
+        "responsible-decision-making": "Tomar decisões responsáveis",
+        "rhythm-meter": "Ritmo e compasso",
+        "science-practices": "Investigação científica",
+        "self-advocacy": "Defender o que eu preciso",
+        "self-awareness": "Autoconhecimento",
+        "self-management": "Autocontrole",
+        "self-monitoring": "Automonitoramento",
+        "sentence-construction": "Frases e gramática",
+        "simple-machines": "Máquinas simples",
+        "social-awareness": "Consciência social",
+        "statistics-probability-6-8": "Dados e probabilidade",
+        "statistics-probability-hs": "Inferência estatística",
+        "task-initiation": "Começar uma tarefa",
+        "testing-optimizing": "Testar e melhorar",
+        "the-number-system": "O sistema numérico",
+        "time-awareness": "Noção de tempo",
+        "uses-of-geography": "Usar mapas e geografia",
+        "working-memory": "Memória de trabalho",
+        "world-in-spatial-terms": "Ler mapas",
+        "biology": "Biologia",
+        "calculus": "Cálculo",
+        "chemistry": "Química",
+        "circuits": "Circuitos",
+        "civics": "Cidadania",
+        "color": "Cor",
+        "community-access": "Circular pela comunidade",
+        "composition": "Composição",
+        "critique": "Crítica",
+        "culture": "Cultura",
+        "economics": "Economia",
+        "elements-principles": "Elementos e princípios",
+        "fitness": "Condicionamento físico",
+        "fluency": "Fluência",
+        "harmony": "Harmonia",
+        "history": "História",
+        "informative": "Textos informativos",
+        "listening": "Escuta",
+        "literature": "Literatura",
+        "money": "Dinheiro",
+        "narrative": "Narrativa",
+        "notation": "Notação musical",
+        "nutrition": "Nutrição",
+        "organization": "Organização",
+        "physics": "Física",
+        "planning": "Planejamento",
+        "portfolio": "Portfólio",
+        "presentational-writing": "Escrita para apresentar",
+        "research": "Pesquisa",
+        "revision": "Revisão",
+        "safety": "Segurança",
+        "scripts-writing-systems": "Escritas e sistemas de escrita",
+        "structures": "Estruturas",
+        "transition": "Transição",
+        "vocabulary": "Vocabulário",
+        "vocational-skills": "Habilidades profissionais",
+        "voice": "Voz"
+      }
     }
   },
   "parent": {
@@ -25891,7 +26224,24 @@
       "earlierHints": "Dicas anteriores",
       "pickStepToCheck": "Escolha um dos seus passos para conferir.",
       "invalidWorkStep": "Esse passo não pode ser conferido. Escolha um passo salvo e tente de novo.",
-      "hintRequest": "Você pode me ajudar a pensar neste exercício?"
+      "hintRequest": "Você pode me ajudar a pensar neste exercício?",
+      "originalShowing": "Mostrando o texto exato da folha",
+      "originalShowAdapted": "Mostrar a leitura adaptada",
+      "originalShowOriginal": "Mostrar o texto original da folha",
+      "artifactHide": "Ocultar a página enviada",
+      "artifactView": "Ver a página enviada",
+      "artifactLoading": "Carregando a página da folha…",
+      "artifactAlt": "Página da folha de lição enviada",
+      "artifactStoredDocument": "O documento enviado ({mimeType}) está salvo na sua tarefa; use “Texto original da folha” acima para ver o texto exato.",
+      "artifactPreviewUnavailable": "A prévia da imagem da folha não está disponível agora.",
+      "studioStepsLabel": "Etapas da lição de casa com o tutor",
+      "studioPhase": {
+        "model": "1. Aprenda esta ideia",
+        "guided": "2. Vamos tentar juntos",
+        "attempt": "3. Minha tentativa e conferência"
+      },
+      "studioGuidedCheckpoints": "Pontos de checagem guiados",
+      "studioGoAttempt": "Minha tentativa e conferência →"
     },
     "ladder": {
       "does": {
@@ -25950,7 +26300,8 @@
       "empty": "Pergunte sobre esta questão — vou ajudar você a descobrir, não só dar respostas.",
       "integrityGated": "Troquei minha resposta por uma mais segura para que o raciocínio continue sendo seu.",
       "policyUnavailable": "A verificação de segurança habitual não estava disponível, então uma verificação reserva conferiu esta resposta.",
-      "checkStepMessage": "Escolha um dos seus passos para conferir na questão {n}: {step}"
+      "checkStepMessage": "Escolha um dos seus passos para conferir na questão {n}: {step}",
+      "checkMessageNotes": "Meus passos/anotações: {notes}"
     },
     "breakScreen": {
       "title": "Fazendo uma pausa",
@@ -26002,6 +26353,13 @@
       "caregiverNoteOpen": "🤝 Guiado pelo cuidador: você lê a questão em voz alta e vocês resolvem juntos.",
       "hearAgain": "🔊 Ouvir de novo",
       "answerLabel": "Sua resposta"
+    },
+    "paused": {
+      "title": "O Ajudante de Lição está pausado neste mês",
+      "body": "Seu trabalho está salvo, e suas lições normais continuam abertas. Um responsável pode ver a data de renovação mensal ou as opções do plano a qualquer momento.",
+      "backToLessons": "Ir para as lições normais",
+      "close": "Manter minhas anotações aqui",
+      "bodyWithDate": "Seu trabalho está salvo, e suas lições normais continuam abertas. Seus minutos mensais do Ajudante de Lição renovam em {date}. Um responsável pode ver os detalhes do plano a qualquer momento."
     }
   },
   "brain": {

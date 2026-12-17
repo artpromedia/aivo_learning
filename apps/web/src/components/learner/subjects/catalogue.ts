@@ -65,101 +65,14 @@ export const DEFAULT_SUBJECTS: readonly CanonicalSubjectId[] = [
   ...DEFAULT_SUPPORT_SUBJECTS,
 ];
 
-/** Plain-language topic area names from D12 (`design/samples/2026-12-clean/d12/subjects.html`). */
-const TOPIC_DISPLAY_NAMES: Record<string, string> = {
-  aac: "AAC communication",
-  "algebra-hs": "Algebra",
-  "ap-statistics": "Statistics",
-  "argument-rhetoric": "Argument and rhetoric",
-  "art-history-culture": "Art history and culture",
-  "articulation-phonology": "Speech sounds",
-  "algorithms-programming": "Algorithms and programming",
-  "computing-systems": "Computing systems",
-  "connections-comparisons-communities": "Connections, comparisons and communities",
-  "counting-cardinality": "Counting and cardinality",
-  "creative-process": "Creative process",
-  "daily-living": "Daily living",
-  "data-analysis": "Data analysis",
-  "defining-problems": "Defining problems",
-  "developing-solutions": "Developing solutions",
-  "digital-life": "Digital life",
-  "dynamics-expression": "Dynamics and expression",
-  "earth-space-hs": "Earth and space systems",
-  "earth-space-science": "Earth and space",
-  "engineering-in-science": "Engineering design",
-  "environment-society": "Environment and society",
-  "environmental-science": "Environmental science",
-  "everyday-sequencing": "Everyday steps",
-  "expressions-equations": "Expressions and equations",
-  "expressive-language": "Expressive language",
-  "flexible-thinking": "Flexible thinking",
-  "fractions-decimals": "Fractions and decimals",
-  "functions-8": "Functions",
-  "functions-hs": "Advanced functions",
-  "geography-in-social-studies": "Places and maps",
-  "geometry-6-8": "Geometry and area",
-  "geometry-hs": "Geometric reasoning",
-  "geometry-k5": "Shapes and geometry",
-  "handwriting-transcription": "Handwriting and typing",
-  "human-systems": "Communities and movement",
-  "impacts-of-computing": "Impacts of computing",
-  "informational-text": "Informational reading",
-  "inquiry-and-sources": "Asking questions and sources",
-  "interpersonal-communication": "Conversation",
-  "interpretive-listening": "Listening",
-  "interpretive-reading": "Reading in another language",
-  "life-science": "Living things",
-  "measurement-data": "Measurement and data",
-  "media-making": "Making art",
-  "mental-emotional-health": "Health and wellbeing",
-  "motor-skills": "Movement skills",
-  "movement-concepts": "Movement concepts",
-  "networks-internet": "Networks and the internet",
-  "number-quantity-hs": "Numbers and exponents",
-  "operations-algebraic-thinking": "Operations and algebraic thinking",
-  "opinion-argument": "Opinion and argument",
-  "personal-finance": "Money and saving",
-  "personal-social-responsibility": "Teamwork and fair play",
-  "phonics-word-recognition": "Phonics and word recognition",
-  "phonological-awareness": "Sounds in words",
-  "physical-science": "Matter, light, and forces",
-  "physical-systems": "Landforms and weather",
-  "pitch-melody": "Pitch and melody",
-  "place-value-base-ten": "Place value in base ten",
-  "places-regions": "Places and regions",
-  "pragmatics-social-communication": "Social communication",
-  "presentational-speaking": "Speaking",
-  "print-concepts": "How books and print work",
-  "ratios-proportional-relationships": "Ratios and proportional relationships",
-  "receptive-language": "Understanding language",
-  "relationship-skills": "Relationship skills",
-  "responsible-decision-making": "Responsible decision-making",
-  "rhythm-meter": "Rhythm and meter",
-  "science-practices": "Science inquiry",
-  "self-advocacy": "Self-advocacy",
-  "self-awareness": "Self-awareness",
-  "self-management": "Self-management",
-  "self-monitoring": "Self-monitoring",
-  "sentence-construction": "Sentences and grammar",
-  "simple-machines": "Simple machines",
-  "social-awareness": "Social awareness",
-  "statistics-probability-6-8": "Data and probability",
-  "statistics-probability-hs": "Statistical inference",
-  "task-initiation": "Getting started",
-  "testing-optimizing": "Testing and improving",
-  "the-number-system": "The number system",
-  "time-awareness": "Time awareness",
-  "uses-of-geography": "Using maps and geography",
-  "working-memory": "Working memory",
-  "world-in-spatial-terms": "Reading maps",
-};
-
-/** Format a catalogue `subDomain` slug into a learner-friendly topic title. */
+/**
+ * Fallback for a catalogue `subDomain` slug. Learner-facing topic titles live in the
+ * message catalogue under `learner.subjects.topics.<slug>` (plain-language D12 names);
+ * this slug form is only used when a new sub-domain has no catalogue entry yet.
+ */
 export function topicDisplayLabel(subDomain: string): string {
-  const mapped = TOPIC_DISPLAY_NAMES[subDomain];
-  if (mapped) return mapped;
   const spaced = subDomain.replace(/-/g, " ").trim();
-  if (!spaced) return "General";
+  if (!spaced) return subDomain;
   return spaced.charAt(0).toUpperCase() + spaced.slice(1);
 }
 

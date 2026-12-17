@@ -259,7 +259,25 @@
     "writeMode": "쓰기",
     "stepTarget": "다음 대상",
     "placeAt": "{target}에 놓기",
-    "fingerOnly": "손가락 입력만 지원합니다. 이 기기에서는 펜과 손바닥 오입력 방지를 검증하지 않았습니다."
+    "fingerOnly": "손가락 입력만 지원합니다. 이 기기에서는 펜과 손바닥 오입력 방지를 검증하지 않았습니다.",
+    "fraction": {
+      "atStart": "처음 {object}",
+      "onTarget": "{target} 위 {object}",
+      "srSummary": "전체 1: {denom1}등분 중 {placed1}개 놓음 ({placed1}/{denom1}). 전체 2: {denom2}등분 중 {placed2}개 놓음 ({placed2}/{denom2}). {coverage} 보드에 놓은 것: {board}.",
+      "coverageEqual": "두 전체가 같은 크기 전체의 같은 양을 덮어요.",
+      "coverageUnequal": "똑같은 두 전체에 조각을 놓거나 고쳐서 길이를 비교해요.",
+      "starterSameAmount": "둘 다 같은 크기 전체의 같은 양을 덮어요.",
+      "starterSmallerParts": "부분이 더 작아서 같은 길이를 만들려면 조각이 더 많이 필요해요.",
+      "alignWholes": "똑같은 두 전체를 나란히 맞춰요",
+      "alignedRegion": "나란히 맞춘 두 전체 비교",
+      "compareHint": "똑같은 두 전체를 비교해요 — 클릭하거나 탭하거나 Enter/스페이스를 눌러 조각을 놓거나 고쳐요",
+      "versus": "{left} 대 {right}",
+      "wholeHeading": "전체 {n} ({denom}등분 · {placed}/{denom} 놓음)",
+      "wholeGroup": "{denom}등분한 전체 {n}",
+      "explainLabel": "왜 같은지 설명하거나 보여 줘요",
+      "startersGroup": "설명 시작 문장",
+      "explainPlaceholder": "이 두 분수가 왜 같은지 내 말로 설명해요…"
+    }
   },
   "learnerScaffold": {
     "originalView": "원래 화면으로 돌아가기",
@@ -295,7 +313,9 @@
     "unreadable": "읽을 수 없었어요. 학습 내용은 여기에 있어요.",
     "park": "학습 내용을 유지하고 보기 변경",
     "parked": "이전 학습 내용은 따로 보관돼요.",
-    "workspace": "답변 공간"
+    "workspace": "답변 공간",
+    "communicationSymbols": "의사소통 기호",
+    "readChoicesAloud": "선택지 소리 내어 읽기"
   },
   "stageAudio": {
     "listenTo": "듣기: {text}",
@@ -2703,7 +2723,8 @@
         "subscriptionAction": "내 과목으로 돌아가기",
         "gradeTitle": "어른의 간단한 한 단계가 필요해요",
         "gradeBody": "수업을 시작하려면 어른이 학년을 설정해야 해요. Aivo 앱에서 업데이트해 달라고 부탁하세요.",
-        "gradeAction": "다시 확인"
+        "gradeAction": "다시 확인",
+        "quotaBodyOn": "이번 주에 정말 잘했어요! {day}에 학습 시간이 더 열려요. 기다리는 동안 차분한 공간에서 쉬어도 돼요."
       },
       "withdrawal": {
         "title": "이 수업은 새롭게 준비 중이에요",
@@ -2714,7 +2735,9 @@
         "keepSaved": "학습 내용이 저장되었어요.",
         "tryUpdated": "학습 내용이 저장되었어요. 업데이트된 수업을 해볼 수 있어요.",
         "teacherReview": "학습 내용이 저장되었어요. 선생님이 확인할 거예요."
-      }
+      },
+      "statusComplete": "완료",
+      "beatOf": "단계 {current}/{total}"
     },
     "specialNeeds": {
       "slp": {
@@ -2996,13 +3019,30 @@
         "parity": "꼭짓점이 격자에 맞춰 붙고, 측정 도구가 값을 소리 내어 읽어 줍니다. 스위치/키보드로 꼭짓점을 선택한 뒤 화살표로 이동하고, 응시 선택으로 점을 배치합니다. L4–L5에서는 자유 그리기와 증명 단계가 추가됩니다.",
         "readout": "넓이: 14cm² · ∠ 꼭짓 71°",
         "shapeLabel": "격자 위에 꼭짓점 세 개가 있는 삼각형",
-        "snapOn": "붙이기: 켜짐"
+        "snapOn": "붙이기: 켜짐",
+        "measure": "넓이 {area} · 둘레 {perimeter}",
+        "draw": "그리기",
+        "angle": "각도",
+        "snap": "맞추기",
+        "addPoint": "＋ 점 추가",
+        "pointCount": "점 {count}/{max}개",
+        "polygonLabel": "모눈 위의 꼭짓점 {count}개인 다각형 — 그리기 모드에서 빈 곳을 탭하면 꼭짓점이 추가돼요. 꼭짓점을 끌어서 모양을 바꿔요",
+        "pointLabel": "점 {n}/{total} — x {x}, y {y}. 화살표 키로 움직이고 Delete로 지워요.",
+        "pointLabelAngle": "점 {n}/{total} — x {x}, y {y}, 각도 {angle}도. 화살표 키로 움직이고 Delete로 지워요.",
+        "removePoint": "점 {n} 지우기",
+        "tapCorner": "꼭짓점을 탭하면 각도를 볼 수 있어요"
       },
       "ink": {
         "canvasLabel": "잉크 캔버스, 획 {count}개 그림",
         "hint": "손바닥 인식 차단 켜짐 · 필압 감지",
         "parity": "스위치 스캔으로 획 프리셋을 순환하고, 시선 응시로 기준점을 배치하며, 키보드로 커서를 미세 이동합니다. 화면 낭독기는 \"h 글자를 그렸어요, 획 2개\"라고 안내합니다. L1–L2: 따라 그리기 가이드와 너그러운 적중 영역, 타이머 없음.",
-        "undo": "실행 취소"
+        "undo": "실행 취소",
+        "tool": {
+          "pen": "펜",
+          "hi": "형광펜",
+          "erase": "지우개",
+          "ruler": "자"
+        }
       },
       "inputParity": "입력 동등성:",
       "math": {
@@ -3160,7 +3200,8 @@
         },
         "sections": "부분",
         "showTranscript": "글 보기",
-        "hideTranscript": "글 숨기기"
+        "hideTranscript": "글 숨기기",
+        "listen": "듣기"
       },
       "stages": {
         "ready": "준비해요",
@@ -3372,7 +3413,10 @@
         "preparingTitle": "아직 이 수준 수업이 없어요",
         "preparingSub": "이 수준에 맞는 수업이 아직 없어요. 다른 과목을 선택해 계속 배워 보세요.",
         "serviceUnavailableTitle": "지금은 수업을 불러올 수 없어요",
-        "serviceUnavailableSub": "바뀐 것도, 잃은 것도 없어요 — 도움과 진행 상황은 저장되어 있어요. 잠시 후 다시 시도해 보세요."
+        "serviceUnavailableSub": "바뀐 것도, 잃은 것도 없어요 — 도움과 진행 상황은 저장되어 있어요. 잠시 후 다시 시도해 보세요.",
+        "planUpdatedTitle": "학습 계획이 방금 업데이트됐어요",
+        "planUpdatedSub": "지금까지 한 공부는 안전해요. 과목으로 돌아가서 다음 활동을 골라요.",
+        "profileUnavailableSub": "지금은 학습 지원을 확인할 수 없었어요. 사라진 건 없어요 — 잠시 후 다시 해 봐요."
       },
       "unavailable": {
         "padTitle": "저장이 아직 준비되지 않았어요",
@@ -3527,7 +3571,46 @@
         "typedSending": "숙제를 준비하고 있어요…",
         "typedSendError": "보내지 못했어요. 쓴 내용은 그대로 있으니 다시 보내 보세요.",
         "typedNoQuestion": "거기서 문제를 찾지 못했어요. 글을 확인하고 다시 보내 주세요.",
-        "typedRetry": "다시 시도"
+        "typedRetry": "다시 시도",
+        "reviewPreviewHeading": "내 페이지에서 읽은 문제 (시작하기 전에 문장을 확인하거나 고쳐요)",
+        "reviewPreviewHeadingShort": "내 페이지에서 읽은 문제",
+        "reviewEditWording": "문장 고치기",
+        "reviewEditLabel": "문제 {n} 문장 고치기",
+        "reviewSaveWording": "문장 저장",
+        "reviewCancelEdit": "취소",
+        "reviewQuestionNum": "문제 {n}",
+        "reviewEdited": "고침",
+        "reviewChoiceNum": "선택지 {n}",
+        "confirmationCheckbox": "내 페이지와 같아요",
+        "originalPageAlt": "원래 숙제 페이지",
+        "openOriginalPdf": "원본 PDF 열기",
+        "originalPageUnavailable": "지금은 원래 페이지 미리보기를 볼 수 없어요.",
+        "confirmationSaving": "확인한 내용을 저장하는 중…",
+        "confirmationContinue": "계속하기",
+        "confirmationConfirmAll": "이 문제들 확인",
+        "confirmationConfirmSelected": "체크한 문제 확인",
+        "confirmationRetry": "다시 해 보기",
+        "confirmationCancelled": "이 숙제는 취소됐어요.",
+        "confirmError": "그 과목을 확인할 수 없었어요. 다시 해 봐요.",
+        "confirmSaveTaskError": "튜터에게 보낼 숙제를 저장할 수 없었어요. 다시 해 봐요.",
+        "continueLoadError": "지금은 저장한 숙제를 불러올 수 없어요.",
+        "continueRetry": "다시 해 보기",
+        "subject_math": "수학",
+        "subject_reading": "읽기",
+        "subject_writing": "쓰기와 문법",
+        "subject_science": "과학",
+        "subject_history": "역사와 시민",
+        "subject_geography": "지리와 문화",
+        "subject_coding": "코딩과 컴퓨터",
+        "subject_engineering": "공학과 STEM",
+        "subject_art": "미술과 디자인",
+        "subject_music": "음악",
+        "subject_speech": "말하기와 소통",
+        "subject_world_languages": "외국어",
+        "subject_sel": "감정과 사회정서",
+        "subject_pe_health": "체육과 건강",
+        "subject_life_skills": "생활 기술",
+        "subject_executive_function": "공부와 계획 (실행 기능)"
       },
       "a11y": {
         "progressMeter": "실력 익히기 진행 상황",
@@ -3936,6 +4019,60 @@
           "fraction": "분수",
           "fractionLabel": "분수 틀",
           "backspace": "지우기"
+        },
+        "choiceYes": "네",
+        "choiceNotYet": "아직이요",
+        "sayOrTypeAnswer": "답을 말하거나 입력해요",
+        "typeYourAnswer": "답을 입력해요",
+        "submitAnswer": "제출",
+        "inkBuilder": {
+          "shape": {
+            "circle": "원",
+            "square": "사각형",
+            "star": "별",
+            "line": "선",
+            "arrow": "화살표"
+          },
+          "position": {
+            "left": "왼쪽",
+            "center": "가운데",
+            "right": "오른쪽"
+          },
+          "srStrokes": "{count, plural, other {자유롭게 그린 선 #개}}",
+          "srPlaced": "놓은 표시: {list}",
+          "srMarker": "{position}에 {shape}",
+          "srNone": "아직 놓은 모양 표시가 없어요",
+          "srDescription": "설명: {text}",
+          "inputMethod": "그리는 방법",
+          "freeDraw": "자유롭게 그리기",
+          "builderToggle": "키보드·스위치 만들기",
+          "builderRegion": "키보드·스위치 그리기 도구",
+          "chooseShape": "1. 모양 표시를 골라요",
+          "shapeGroup": "모양 표시",
+          "choosePosition": "2. 놓을 곳을 골라요",
+          "positionGroup": "표시 위치",
+          "place": "{position}에 {shape} 놓기",
+          "removeLast": "마지막 표시 지우기",
+          "describeLabel": "그림 설명하기 (선택)",
+          "describePlaceholder": "무엇을 그렸는지, 표시가 무엇을 보여 주는지 설명해요…"
+        },
+        "fractionModel": {
+          "invalid": "부분들이 같은 하나의 전체를 나누지 않아서 이 그림을 보여 줄 수 없어요.",
+          "buildFrames": "길이가 같은 틀 두 개를 만들어요",
+          "unitsFilled": "({total}칸 중 {occupied}칸 채움)",
+          "unitsFilledLabel": "{label}: 같은 크기 {total}칸 중 {occupied}칸 채움",
+          "addPieces": "{label}에 조각 더하기",
+          "addUnits": "+{units, plural, other {#칸}}",
+          "explore": "모델 살펴보기",
+          "partitionView": "나눈 모양 보기",
+          "originalCuts": "원래 자른 선",
+          "equalParts": "똑같은 부분",
+          "visualModel": "그림 모델",
+          "circles": "원",
+          "strips": "띠",
+          "numberLine": "수직선",
+          "tileLabel": "{label}: 하나의 전체를 {denominator}등분한 것 중 {numerator}",
+          "ofOneWhole": "하나의 전체 중"
         }
       },
       "sceneNeedsStage": "이 활동은 큰 스테이지에서 해요 — 이 부분은 컴퓨터나 더 큰 화면에서 열어 주세요.",
@@ -5274,7 +5411,21 @@
           "balanceTilted": "기울어진 저울",
           "balanceSolution": "저울 문제의 해: x = {solution}",
           "linearFunctionEquation": "일차 함수: {equation}",
-          "arrayEquation": "배열: {equation}"
+          "arrayEquation": "배열: {equation}",
+          "models": {
+            "counters": "카운터 {left}개와 {right}개",
+            "shapeFacts": "{shape}: 변 {sides}개, 꼭짓점 {vertices}개",
+            "stats": "{view}: 평균 {mean}, 중앙값 {median}",
+            "numberLineRange": "{min}부터 {max}까지 수직선",
+            "placeValue": "자릿값 {value}",
+            "tapeTotal": "띠 그림, 합계 {value}",
+            "fractionOperation": "분수 계산 {op}",
+            "revealedResult": "{kind} {focus} 작업 공간, 보여 준 결과 {answer}",
+            "workspaceFor": "{focus}을(를) 위한 {kind} 작업 공간",
+            "workspaceForValues": "{focus}을(를) 위한 {kind} 작업 공간, 값 {facts}",
+            "rowsFilled": "{rows}줄 중 {filled}줄",
+            "unsupported": "지원하지 않는 수학 장면"
+          }
         }
       },
       "homeworkStage": {
@@ -5354,6 +5505,58 @@
         "noRushNote": "천천히 해도 괜찮아요. 이 단계는 열려 있어요.",
         "switchToRemaining": "남은 시간 보기",
         "switchToElapsed": "보낸 시간 보기"
+      },
+      "chatPlanUpdated": "학습 계획이 방금 업데이트돼서 이 단계에서는 실시간 채팅이 잠시 멈췄어요. 레슨 공부는 안전해요.",
+      "chatCuratedMode": "지금은 실시간 AI 답변이 꺼져 있어요 — 대신 레슨 안내 팁을 쓰고 있어요. 레슨 공부는 안전해요.",
+      "chatErrorSafe": "레슨 공부는 안전해요 — 계속하거나 다시 물어봐도 돼요.",
+      "chatGuidedMode": "안내 모드",
+      "chatRetryTurn": "다시 물어보기",
+      "game": {
+        "panelLabel": "연습 게임 라운드",
+        "roundOf": "라운드 {current}/{total}",
+        "round": "게임 라운드",
+        "challenge": "연습 도전",
+        "movesTried": "시도한 수: {count}",
+        "target": "목표: {target}",
+        "tiles": "게임 수 타일",
+        "noTimer": "타이머는 없어요 — 가장 좋은 수를 고른 다음 확인해요.",
+        "playMove": "이 수 두기"
+      },
+      "interest": {
+        "plain": "기본",
+        "trains": "기차",
+        "space": "우주",
+        "nature": "자연",
+        "sports": "스포츠",
+        "art": "미술",
+        "toggle": "테마: {theme} · 관심사 바꾸기",
+        "menuLabel": "관심 테마나 기본 보기를 골라요"
+      },
+      "agentRefusal": {
+        "retryable": "도우미가 잠깐 쉬고 있어요 — 공부한 건 안전해요. 계속하거나 새로고침해도 돼요.",
+        "planUpdated": "학습 계획이 방금 업데이트됐어요. 지금까지 한 공부는 저장됐어요 — 준비되면 과목으로 돌아가요.",
+        "dismiss": "닫기"
+      },
+      "media": {
+        "lessonMedia": "레슨 미디어",
+        "captionsTrack": "자막 ({lang})",
+        "videoError": "동영상을 불러올 수 없었어요. 아래 스크립트를 보고 계속해요.",
+        "audioError": "오디오를 불러올 수 없었어요. 아래 스크립트를 보고 계속해요.",
+        "unavailable": "지금은 미디어 파일을 쓸 수 없어요. 아래 스크립트를 읽을 수 있어요.",
+        "visualDescription": "그림 설명:",
+        "captionsAlwaysOn": "자막: 항상 켜짐",
+        "captionsOn": "자막: 켜짐",
+        "captionsOff": "자막: 꺼짐",
+        "hideTranscript": "스크립트 숨기기",
+        "showTranscript": "스크립트 보기",
+        "finished": "끝",
+        "transcript": "스크립트"
+      },
+      "phaseTrack": {
+        "label": "레슨 진행 상황",
+        "learn": "배워요",
+        "practice": "연습해요",
+        "check": "확인"
       }
     },
     "scratchPad": {
@@ -6312,7 +6515,13 @@
       "title": "탐험 준비 완료",
       "body": "이미 알고 있는 것을 함께 알아봐요. 천천히 해도 괜찮아요. 틀린 답은 없어요.",
       "cta": "탐험 시작하기",
-      "readAloud": "소리 내어 읽기"
+      "readAloud": "소리 내어 읽기",
+      "myReadiness": "나의 탐색 준비 상태",
+      "prepared": {
+        "comeBackLater": "나중에 다시 와도 돼요.",
+        "checkAgain": "다시 확인하기",
+        "opening": "탐색을 여는 중…"
+      }
     },
     "discoveryProgress": {
       "label": "탐험 진행 상황",
@@ -6468,7 +6677,131 @@
       "optionalHeading": "추가 과목",
       "homeworkLinkTitle": "숙제 도움",
       "homeworkLinkBody": "수업에서 궁금한 문제를 가져와 단계별로 함께 풀어 보세요.",
-      "emptyTopic": "더 많은 주제가 곧 추가됩니다."
+      "emptyTopic": "더 많은 주제가 곧 추가됩니다.",
+      "topics": {
+        "aac": "보완대체의사소통(AAC)",
+        "algebra-hs": "대수",
+        "ap-statistics": "통계",
+        "argument-rhetoric": "논증과 수사",
+        "art-history-culture": "미술사와 문화",
+        "articulation-phonology": "말소리",
+        "algorithms-programming": "알고리즘과 프로그래밍",
+        "computing-systems": "컴퓨팅 시스템",
+        "connections-comparisons-communities": "연결, 비교, 공동체",
+        "counting-cardinality": "수 세기와 개수",
+        "creative-process": "창작 과정",
+        "daily-living": "일상생활",
+        "data-analysis": "데이터 분석",
+        "defining-problems": "문제 정의하기",
+        "developing-solutions": "해결책 만들기",
+        "digital-life": "디지털 생활",
+        "dynamics-expression": "셈여림과 표현",
+        "earth-space-hs": "지구와 우주 시스템",
+        "earth-space-science": "지구와 우주",
+        "engineering-in-science": "공학 설계",
+        "environment-society": "환경과 사회",
+        "environmental-science": "환경 과학",
+        "everyday-sequencing": "일상 단계",
+        "expressions-equations": "식과 방정식",
+        "expressive-language": "표현 언어",
+        "flexible-thinking": "유연한 생각",
+        "fractions-decimals": "분수와 소수",
+        "functions-8": "함수",
+        "functions-hs": "심화 함수",
+        "geography-in-social-studies": "장소와 지도",
+        "geometry-6-8": "도형과 넓이",
+        "geometry-hs": "도형 추론",
+        "geometry-k5": "모양과 도형",
+        "handwriting-transcription": "손글씨와 타자",
+        "human-systems": "공동체와 이동",
+        "impacts-of-computing": "컴퓨팅의 영향",
+        "informational-text": "정보 글 읽기",
+        "inquiry-and-sources": "질문하기와 자료",
+        "interpersonal-communication": "대화",
+        "interpretive-listening": "듣기",
+        "interpretive-reading": "다른 언어로 읽기",
+        "life-science": "생물",
+        "measurement-data": "측정과 데이터",
+        "media-making": "작품 만들기",
+        "mental-emotional-health": "건강과 마음 돌보기",
+        "motor-skills": "움직임 기술",
+        "movement-concepts": "움직임 개념",
+        "networks-internet": "네트워크와 인터넷",
+        "number-quantity-hs": "수와 거듭제곱",
+        "operations-algebraic-thinking": "연산과 대수적 사고",
+        "opinion-argument": "의견과 주장",
+        "personal-finance": "돈과 저축",
+        "personal-social-responsibility": "팀워크와 페어플레이",
+        "phonics-word-recognition": "파닉스와 낱말 알기",
+        "phonological-awareness": "낱말 속 소리",
+        "physical-science": "물질, 빛, 힘",
+        "physical-systems": "지형과 날씨",
+        "pitch-melody": "음높이와 가락",
+        "place-value-base-ten": "십진법의 자릿값",
+        "places-regions": "장소와 지역",
+        "pragmatics-social-communication": "사회적 의사소통",
+        "presentational-speaking": "말하기",
+        "print-concepts": "책과 글자의 원리",
+        "ratios-proportional-relationships": "비와 비례 관계",
+        "receptive-language": "언어 이해하기",
+        "relationship-skills": "관계 기술",
+        "responsible-decision-making": "책임 있는 결정",
+        "rhythm-meter": "리듬과 박자",
+        "science-practices": "과학 탐구",
+        "self-advocacy": "나를 위해 말하기",
+        "self-awareness": "나를 알기",
+        "self-management": "나를 조절하기",
+        "self-monitoring": "나를 점검하기",
+        "sentence-construction": "문장과 문법",
+        "simple-machines": "간단한 기계",
+        "social-awareness": "다른 사람 이해하기",
+        "statistics-probability-6-8": "데이터와 확률",
+        "statistics-probability-hs": "통계적 추론",
+        "task-initiation": "시작하기",
+        "testing-optimizing": "시험하고 고치기",
+        "the-number-system": "수 체계",
+        "time-awareness": "시간 감각",
+        "uses-of-geography": "지도와 지리 활용하기",
+        "working-memory": "작업 기억",
+        "world-in-spatial-terms": "지도 읽기",
+        "biology": "생명 과학",
+        "calculus": "미적분",
+        "chemistry": "화학",
+        "circuits": "전기 회로",
+        "civics": "시민",
+        "color": "색",
+        "community-access": "지역 사회 이용하기",
+        "composition": "구성·작곡",
+        "critique": "비평",
+        "culture": "문화",
+        "economics": "경제",
+        "elements-principles": "요소와 원리",
+        "fitness": "체력",
+        "fluency": "유창성",
+        "harmony": "화성",
+        "history": "역사",
+        "informative": "정보 글",
+        "listening": "듣기",
+        "literature": "문학",
+        "money": "돈",
+        "narrative": "이야기",
+        "notation": "악보 읽고 쓰기",
+        "nutrition": "영양",
+        "organization": "정리하기",
+        "physics": "물리",
+        "planning": "계획하기",
+        "portfolio": "포트폴리오",
+        "presentational-writing": "발표용 글쓰기",
+        "research": "조사하기",
+        "revision": "고쳐 쓰기",
+        "safety": "안전",
+        "scripts-writing-systems": "문자와 표기 체계",
+        "structures": "구조물",
+        "transition": "진로 전환",
+        "vocabulary": "어휘",
+        "vocational-skills": "직업 기술",
+        "voice": "목소리"
+      }
     }
   },
   "parent": {
@@ -25891,7 +26224,24 @@
       "earlierHints": "이전 힌트",
       "pickStepToCheck": "확인할 단계를 하나 골라요.",
       "invalidWorkStep": "그 단계는 확인할 수 없어요. 저장된 단계를 골라 다시 해 보세요.",
-      "hintRequest": "이 문제를 같이 생각해 줄래요?"
+      "hintRequest": "이 문제를 같이 생각해 줄래요?",
+      "originalShowing": "활동지 원래 문장을 보여 주는 중",
+      "originalShowAdapted": "읽기 쉬운 보기로 보기",
+      "originalShowOriginal": "활동지 원래 문장 보기",
+      "artifactHide": "올린 페이지 숨기기",
+      "artifactView": "올린 페이지 보기",
+      "artifactLoading": "활동지 페이지를 불러오는 중…",
+      "artifactAlt": "올린 숙제 활동지 페이지",
+      "artifactStoredDocument": "올린 문서({mimeType})는 숙제에 저장돼 있어요. 정확한 문장을 보려면 위의 ‘활동지 원래 문장’을 사용해요.",
+      "artifactPreviewUnavailable": "지금은 활동지 그림 미리보기를 볼 수 없어요.",
+      "studioStepsLabel": "튜터와 함께하는 숙제 단계",
+      "studioPhase": {
+        "model": "1. 이 생각 배우기",
+        "guided": "2. 함께 해 보기",
+        "attempt": "3. 내가 해 보고 확인하기"
+      },
+      "studioGuidedCheckpoints": "안내 전략 체크포인트",
+      "studioGoAttempt": "내가 해 보고 확인하기 →"
     },
     "ladder": {
       "does": {
@@ -25950,7 +26300,8 @@
       "empty": "이 문제에 대해 물어봐요 — 답만 주지 않고 스스로 알아내게 도와줄게요.",
       "integrityGated": "생각은 네가 직접 할 수 있도록 더 안전한 답변으로 바꿨어.",
       "policyUnavailable": "평소 안전 점검을 쓸 수 없어서 예비 점검으로 이 답변을 확인했어.",
-      "checkStepMessage": "{n}번 문제에서 확인할 단계를 하나 골라요: {step}"
+      "checkStepMessage": "{n}번 문제에서 확인할 단계를 하나 골라요: {step}",
+      "checkMessageNotes": "내 단계/메모: {notes}"
     },
     "breakScreen": {
       "title": "잠깐 쉬는 중",
@@ -26002,6 +26353,13 @@
       "caregiverNoteOpen": "🤝 보호자 함께하기: 보호자가 문제를 소리 내어 읽어 주시고, 함께 풀어 나가요.",
       "hearAgain": "🔊 다시 듣기",
       "answerLabel": "네 답"
+    },
+    "paused": {
+      "title": "이번 달에는 숙제 도우미가 쉬고 있어요",
+      "body": "공부한 건 저장됐고, 평소 레슨은 그대로 열려 있어요. 매달 초기화되는 날짜나 요금제 옵션은 보호자가 언제든 확인할 수 있어요.",
+      "backToLessons": "평소 레슨으로 가기",
+      "close": "메모를 여기 두기",
+      "bodyWithDate": "공부한 건 저장됐고, 평소 레슨은 그대로 열려 있어요. 숙제 도우미 월간 시간은 {date}에 초기화돼요. 요금제 내용은 보호자가 언제든 확인할 수 있어요."
     }
   },
   "brain": {

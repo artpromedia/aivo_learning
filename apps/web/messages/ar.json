@@ -259,7 +259,25 @@
     "writeMode": "كتابة",
     "stepTarget": "الهدف التالي",
     "placeAt": "الوضع في {target}",
-    "fingerOnly": "الإدخال بالإصبع فقط. لم يتم التحقق من القلم وتجاهل راحة اليد على هذا الجهاز."
+    "fingerOnly": "الإدخال بالإصبع فقط. لم يتم التحقق من القلم وتجاهل راحة اليد على هذا الجهاز.",
+    "fraction": {
+      "atStart": "{object} في البداية",
+      "onTarget": "{object} على {target}",
+      "srSummary": "الكل 1: وُضعت {placed1} من {denom1} أجزاء متساوية ({placed1}/{denom1}). الكل 2: وُضعت {placed2} من {denom2} أجزاء متساوية ({placed2}/{denom2}). {coverage} المواضع على اللوحة: {board}.",
+      "coverageEqual": "الكلّان يغطّيان المقدار نفسه من الكل نفسه في الحجم.",
+      "coverageUnequal": "ضع القطع أو عدّلها على الكلَّين المتساويين لتقارن طوليهما.",
+      "starterSameAmount": "كلاهما يغطّي المقدار نفسه من الكل نفسه في الحجم.",
+      "starterSmallerParts": "الأجزاء أصغر، لذلك نحتاج إلى قطع أكثر لنصنع الطول نفسه.",
+      "alignWholes": "حاذِ كلَّين متساويين",
+      "alignedRegion": "مقارنة كلَّين متساويين متحاذيين",
+      "compareHint": "قارن كلَّين متساويين — انقر أو المس أو اضغط Enter/مسافة لوضع القطع أو تعديلها",
+      "versus": "{left} مقابل {right}",
+      "wholeHeading": "الكل {n} ({denom} أجزاء متساوية · وُضع {placed}/{denom})",
+      "wholeGroup": "الكل {n} مقسوم إلى {denom} أجزاء متساوية",
+      "explainLabel": "اشرح أو بيّن لماذا هما متساويان",
+      "startersGroup": "بدايات جمل للشرح",
+      "explainPlaceholder": "اشرح بكلماتك لماذا هذان الكسران متساويان…"
+    }
   },
   "learnerScaffold": {
     "originalView": "العودة إلى طريقة العرض الأصلية",
@@ -295,7 +313,9 @@
     "unreadable": "لم نتمكن من قراءة ذلك. عملك لا يزال هنا.",
     "park": "احتفظ بعملي وغيّر العرض",
     "parked": "عملك السابق محفوظ بشكل منفصل.",
-    "workspace": "مساحة الإجابة"
+    "workspace": "مساحة الإجابة",
+    "communicationSymbols": "رموز التواصل",
+    "readChoicesAloud": "اقرأ الخيارات بصوت عالٍ"
   },
   "stageAudio": {
     "listenTo": "استمع: {text}",
@@ -2703,7 +2723,8 @@
         "subscriptionAction": "العودة إلى موادي",
         "gradeTitle": "خطوة صغيرة من شخص كبير",
         "gradeBody": "يحتاج شخص كبير إلى ضبط صفك الدراسي قبل بدء الدروس. اطلب تحديثه في تطبيق Aivo.",
-        "gradeAction": "تحقق مجددًا"
+        "gradeAction": "تحقق مجددًا",
+        "quotaBodyOn": "عمل رائع هذا الأسبوع! سيُتاح لك وقت تعلّم إضافي يوم {day}. يمكنك أن ترتاح في الركن الهادئ وأنت تنتظر."
       },
       "withdrawal": {
         "title": "يجري تحديث هذا الدرس",
@@ -2714,7 +2735,9 @@
         "keepSaved": "تم حفظ عملك.",
         "tryUpdated": "تم حفظ عملك. يمكنك تجربة الدرس المحدّث.",
         "teacherReview": "تم حفظ عملك. سيطّلع عليه المعلّم."
-      }
+      },
+      "statusComplete": "مكتمل",
+      "beatOf": "الخطوة {current} من {total}"
     },
     "specialNeeds": {
       "slp": {
@@ -2996,13 +3019,30 @@
         "parity": "تلتقط الرؤوس بالشبكة؛ وأدوات القياس تقرأ القيم بصوت عالٍ. استخدم المفتاح/لوحة المفاتيح لتحديد رأس ثم الأسهم لتحريكه؛ والتحديد بالتثبيت يضع النقاط. يضيف المستويان L4–L5 الرسم الحر وخطوات البرهان.",
         "readout": "المساحة: 14 سم² · ∠ القمة 71°",
         "shapeLabel": "مثلث بثلاثة رؤوس على شبكة",
-        "snapOn": "الالتقاط: مُفعَّل"
+        "snapOn": "الالتقاط: مُفعَّل",
+        "measure": "المساحة {area} · المحيط {perimeter}",
+        "draw": "ارسم",
+        "angle": "الزاوية",
+        "snap": "محاذاة",
+        "addPoint": "＋ أضف نقطة",
+        "pointCount": "{count}/{max} نقاط",
+        "polygonLabel": "مضلّع له {count} رؤوس على شبكة — في وضع الرسم، المس مكانًا فارغًا لتضيف رأسًا؛ اسحب الرؤوس لتغيّر الشكل",
+        "pointLabel": "النقطة {n} من {total} — x {x}، y {y}. مفاتيح الأسهم تحرّكها؛ Delete يحذفها.",
+        "pointLabelAngle": "النقطة {n} من {total} — x {x}، y {y}، الزاوية {angle} درجة. مفاتيح الأسهم تحرّكها؛ Delete يحذفها.",
+        "removePoint": "احذف النقطة {n}",
+        "tapCorner": "المس رأسًا لترى زاويته"
       },
       "ink": {
         "canvasLabel": "لوحة الرسم، عدد الضربات المرسومة {count}",
         "hint": "رفض راحة اليد مُفعَّل · حساس للضغط",
         "parity": "يتنقّل مسح المفاتيح بين إعدادات الضربات المسبقة؛ ويضع تثبيت النظر بالعين نقاط الارتساء؛ وتحرّك لوحة المفاتيح المؤشر. ويُعلن قارئ الشاشة \"رسمَ الحرف h، ضربتان.\" المستويان L1–L2: أدلة التتبّع فوق النموذج + مناطق إصابة متسامحة، بدون مؤقّت.",
-        "undo": "تراجع"
+        "undo": "تراجع",
+        "tool": {
+          "pen": "قلم",
+          "hi": "قلم تحديد",
+          "erase": "ممحاة",
+          "ruler": "مسطرة"
+        }
       },
       "inputParity": "تكافؤ الإدخال:",
       "math": {
@@ -3160,7 +3200,8 @@
         },
         "sections": "الأجزاء",
         "showTranscript": "اعرض الكلمات",
-        "hideTranscript": "أخفِ الكلمات"
+        "hideTranscript": "أخفِ الكلمات",
+        "listen": "استمع"
       },
       "stages": {
         "ready": "استعدّ",
@@ -3372,7 +3413,10 @@
         "preparingTitle": "لا يوجد درس لمستواك بعد",
         "preparingSub": "لا يوجد درس لمستواك بعد. اختر مادة أخرى لمواصلة التعلم.",
         "serviceUnavailableTitle": "تعذّر الوصول إلى درسك الآن",
-        "serviceUnavailableSub": "لم يتغير شيء ولم يُفقد شيء — مساعداتك وتقدمك محفوظة. حاول مرة أخرى بعد قليل."
+        "serviceUnavailableSub": "لم يتغير شيء ولم يُفقد شيء — مساعداتك وتقدمك محفوظة. حاول مرة أخرى بعد قليل.",
+        "planUpdatedTitle": "تم تحديث خطة تعلّمك للتو",
+        "planUpdatedSub": "عملك حتى الآن في أمان. ارجع إلى موادك لتختار نشاطك التالي.",
+        "profileUnavailableSub": "لم نتمكن من التحقق من أدوات دعم تعلّمك الآن. لم يضِع شيء — حاول مرة أخرى بعد قليل."
       },
       "unavailable": {
         "padTitle": "الحفظ غير جاهز الآن",
@@ -3527,7 +3571,46 @@
         "typedSending": "نجهّز واجبك…",
         "typedSendError": "لم يُرسَل. كلماتك ما زالت هنا، فيمكنك المحاولة مرة أخرى.",
         "typedNoQuestion": "لم أجد سؤالًا في ذلك. راجع الكلمات، ثم أرسله مرة أخرى.",
-        "typedRetry": "حاول مرة أخرى"
+        "typedRetry": "حاول مرة أخرى",
+        "reviewPreviewHeading": "أسئلة قرأناها من صفحتك (تحقّق من النص أو صحّحه قبل أن تبدأ)",
+        "reviewPreviewHeadingShort": "أسئلة قرأناها من صفحتك",
+        "reviewEditWording": "عدّل النص",
+        "reviewEditLabel": "صحّح نص السؤال {n}",
+        "reviewSaveWording": "احفظ النص",
+        "reviewCancelEdit": "إلغاء",
+        "reviewQuestionNum": "السؤال {n}",
+        "reviewEdited": "تم التعديل",
+        "reviewChoiceNum": "الخيار {n}",
+        "confirmationCheckbox": "هذا يطابق صفحتي",
+        "originalPageAlt": "صفحة الواجب الأصلية",
+        "openOriginalPdf": "افتح ملف PDF الأصلي",
+        "originalPageUnavailable": "معاينة صفحتك الأصلية غير متاحة الآن.",
+        "confirmationSaving": "نحفظ تحقّقك…",
+        "confirmationContinue": "متابعة",
+        "confirmationConfirmAll": "أكّد هذه الأسئلة",
+        "confirmationConfirmSelected": "أكّد الأسئلة المحدّدة",
+        "confirmationRetry": "حاول مرة أخرى",
+        "confirmationCancelled": "تم إلغاء هذا الواجب.",
+        "confirmError": "لم نتمكن من تأكيد هذه المادة. حاول مرة أخرى.",
+        "confirmSaveTaskError": "لم نتمكن من حفظ واجبك للمعلّم. حاول مرة أخرى من فضلك.",
+        "continueLoadError": "لم نتمكن من تحميل واجبك المحفوظ الآن.",
+        "continueRetry": "حاول مرة أخرى",
+        "subject_math": "الرياضيات",
+        "subject_reading": "القراءة",
+        "subject_writing": "الكتابة والقواعد",
+        "subject_science": "العلوم",
+        "subject_history": "التاريخ والتربية المدنية",
+        "subject_geography": "الجغرافيا والثقافات",
+        "subject_coding": "البرمجة وعلوم الحاسوب",
+        "subject_engineering": "الهندسة وSTEM",
+        "subject_art": "الفن والتصميم",
+        "subject_music": "الموسيقى",
+        "subject_speech": "التحدّث والتواصل",
+        "subject_world_languages": "اللغات العالمية",
+        "subject_sel": "المشاعر والمهارات الاجتماعية والعاطفية",
+        "subject_pe_health": "التربية البدنية والصحة",
+        "subject_life_skills": "مهارات الحياة",
+        "subject_executive_function": "الدراسة والتخطيط (الوظائف التنفيذية)"
       },
       "a11y": {
         "progressMeter": "تقدّم إتقان المهارة",
@@ -3936,6 +4019,60 @@
           "fraction": "كسر",
           "fractionLabel": "قالب الكسر",
           "backspace": "مسح"
+        },
+        "choiceYes": "نعم",
+        "choiceNotYet": "ليس بعد",
+        "sayOrTypeAnswer": "قل إجابتك أو اكتبها",
+        "typeYourAnswer": "اكتب إجابتك",
+        "submitAnswer": "أرسل",
+        "inkBuilder": {
+          "shape": {
+            "circle": "دائرة",
+            "square": "مربّع",
+            "star": "نجمة",
+            "line": "خط",
+            "arrow": "سهم"
+          },
+          "position": {
+            "left": "يسار",
+            "center": "وسط",
+            "right": "يمين"
+          },
+          "srStrokes": "{count, plural, zero {لا توجد خطوط للرسم الحر} one {خط واحد للرسم الحر} two {خطّان للرسم الحر} few {# خطوط للرسم الحر} many {# خطًّا للرسم الحر} other {# خط للرسم الحر}}",
+          "srPlaced": "العلامات الموضوعة: {list}",
+          "srMarker": "{shape} في {position}",
+          "srNone": "لم توضع أي علامات أشكال بعد",
+          "srDescription": "الوصف: {text}",
+          "inputMethod": "طريقة الرسم",
+          "freeDraw": "رسم حر",
+          "builderToggle": "أداة لوحة المفاتيح والمفتاح",
+          "builderRegion": "أداة رسم بلوحة المفاتيح والمفتاح",
+          "chooseShape": "1. اختر علامة شكل",
+          "shapeGroup": "علامات الأشكال",
+          "choosePosition": "2. اختر مكان وضعها",
+          "positionGroup": "موضع العلامة",
+          "place": "ضع {shape} في {position}",
+          "removeLast": "احذف آخر علامة",
+          "describeLabel": "صِف رسمتك (اختياري)",
+          "describePlaceholder": "صِف ما رسمته أو ما تُظهره علاماتك…"
+        },
+        "fractionModel": {
+          "invalid": "لا يمكن عرض هذه الصورة لأن أجزاءها لا تشترك في كلٍّ واحد متساوٍ.",
+          "buildFrames": "ابنِ الإطارين بالطول نفسه",
+          "unitsFilled": "(امتلأت {occupied} من {total} وحدات)",
+          "unitsFilledLabel": "{label}: امتلأت {occupied} من {total} وحدات متساوية",
+          "addPieces": "أضف قطعًا إلى {label}",
+          "addUnits": "+{units, plural, zero {# وحدة} one {وحدة واحدة} two {وحدتان} few {# وحدات} many {# وحدة} other {# وحدة}}",
+          "explore": "استكشف النماذج",
+          "partitionView": "عرض الأجزاء",
+          "originalCuts": "التقسيم الأصلي",
+          "equalParts": "أجزاء متساوية",
+          "visualModel": "النموذج المرئي",
+          "circles": "دوائر",
+          "strips": "شرائط",
+          "numberLine": "خط الأعداد",
+          "tileLabel": "{label}: {numerator} من {denominator} أجزاء متساوية من كلٍّ واحد",
+          "ofOneWhole": "من كلٍّ واحد"
         }
       },
       "sceneNeedsStage": "هذا النشاط يُلعب على المسرح الكبير — افتحه على حاسوب أو شاشة أكبر للعب هذا الجزء.",
@@ -5274,7 +5411,21 @@
           "balanceTilted": "ميزان مائل",
           "balanceSolution": "حل الميزان: x = {solution}",
           "linearFunctionEquation": "دالة خطية: {equation}",
-          "arrayEquation": "مصفوفة: {equation}"
+          "arrayEquation": "مصفوفة: {equation}",
+          "models": {
+            "counters": "عدّادات {left} و{right}",
+            "shapeFacts": "{shape}: {sides} أضلاع، {vertices} رؤوس",
+            "stats": "{view}: المتوسط {mean}، الوسيط {median}",
+            "numberLineRange": "خط أعداد من {min} إلى {max}",
+            "placeValue": "القيمة المكانية {value}",
+            "tapeTotal": "مخطط شريطي، المجموع {value}",
+            "fractionOperation": "عملية على الكسور {op}",
+            "revealedResult": "مساحة عمل {kind} {focus}؛ النتيجة المعروضة {answer}",
+            "workspaceFor": "مساحة عمل {kind} لـ {focus}",
+            "workspaceForValues": "مساحة عمل {kind} لـ {focus}؛ القيم {facts}",
+            "rowsFilled": "{filled} من {rows} صفوف",
+            "unsupported": "مشهد رياضيات غير مدعوم"
+          }
         }
       },
       "homeworkStage": {
@@ -5354,6 +5505,58 @@
         "noRushNote": "خذ وقتك. هذه الخطوة تبقى مفتوحة.",
         "switchToRemaining": "إظهار الوقت المتبقي",
         "switchToElapsed": "إظهار الوقت المنقضي"
+      },
+      "chatPlanUpdated": "تم تحديث خطة تعلّمك للتو، لذلك توقّفت الدردشة المباشرة مؤقتًا في هذه الخطوة. عملك في الدرس في أمان.",
+      "chatCuratedMode": "ردود الذكاء الاصطناعي المباشرة متوقفة الآن — نستخدم نصائح الدرس الموجّهة بدلًا منها. عملك في الدرس في أمان.",
+      "chatErrorSafe": "عملك في الدرس في أمان — يمكنك المتابعة أو السؤال مرة أخرى.",
+      "chatGuidedMode": "الوضع الموجّه",
+      "chatRetryTurn": "اسأل مرة أخرى",
+      "game": {
+        "panelLabel": "جولة لعبة تدريبية",
+        "roundOf": "الجولة {current} من {total}",
+        "round": "جولة اللعبة",
+        "challenge": "تحدٍّ تدريبي",
+        "movesTried": "الحركات التي جرّبتها: {count}",
+        "target": "الهدف: {target}",
+        "tiles": "بطاقات الحركات",
+        "noTimer": "لا يوجد مؤقّت — اختر أفضل حركة، ثم تحقّق منها.",
+        "playMove": "العب الحركة"
+      },
+      "interest": {
+        "plain": "بسيط",
+        "trains": "القطارات",
+        "space": "الفضاء",
+        "nature": "الطبيعة",
+        "sports": "الرياضة",
+        "art": "الفن",
+        "toggle": "الموضوع: {theme} · غيّر اهتمامك",
+        "menuLabel": "اختر موضوع اهتمام أو العرض البسيط"
+      },
+      "agentRefusal": {
+        "retryable": "مساعدك يأخذ استراحة قصيرة — عملك في أمان. يمكنك المتابعة أو التحديث.",
+        "planUpdated": "تم تحديث خطة تعلّمك للتو. عملك حتى الآن محفوظ — ارجع إلى موادك عندما تكون مستعدًا.",
+        "dismiss": "إغلاق"
+      },
+      "media": {
+        "lessonMedia": "وسائط الدرس",
+        "captionsTrack": "الترجمة النصية ({lang})",
+        "videoError": "تعذّر تحميل الفيديو. استخدم النص الكامل في الأسفل لتتابع.",
+        "audioError": "تعذّر تحميل الصوت. استخدم النص الكامل في الأسفل لتتابع.",
+        "unavailable": "ملف الوسائط غير متاح الآن. يمكنك قراءة النص الكامل في الأسفل.",
+        "visualDescription": "وصف الصورة:",
+        "captionsAlwaysOn": "الترجمة النصية: مفعّلة دائمًا",
+        "captionsOn": "الترجمة النصية: مفعّلة",
+        "captionsOff": "الترجمة النصية: متوقفة",
+        "hideTranscript": "إخفاء النص الكامل",
+        "showTranscript": "إظهار النص الكامل",
+        "finished": "انتهى",
+        "transcript": "النص الكامل"
+      },
+      "phaseTrack": {
+        "label": "تقدّم الدرس",
+        "learn": "تعلّم",
+        "practice": "تدرَّب",
+        "check": "تحقق"
       }
     },
     "scratchPad": {
@@ -6312,7 +6515,13 @@
       "title": "الاكتشاف جاهز",
       "body": "لنكتشف ما تعرفه بالفعل. خذ وقتك، فلا توجد إجابات خاطئة.",
       "cta": "ابدأ الاكتشاف",
-      "readAloud": "اقرأ بصوت عالٍ"
+      "readAloud": "اقرأ بصوت عالٍ",
+      "myReadiness": "استعدادي للاستكشاف",
+      "prepared": {
+        "comeBackLater": "يمكنك العودة لاحقًا.",
+        "checkAgain": "تحقّق مرة أخرى",
+        "opening": "نفتح الاستكشاف الخاص بك…"
+      }
     },
     "discoveryProgress": {
       "label": "تقدّم الاكتشاف",
@@ -6468,7 +6677,131 @@
       "optionalHeading": "مواد إضافية",
       "homeworkLinkTitle": "مساعدة الواجبات",
       "homeworkLinkBody": "أحضر سؤالًا من الصف وحلّه خطوة بخطوة.",
-      "emptyTopic": "المزيد من المواضيع قريبًا."
+      "emptyTopic": "المزيد من المواضيع قريبًا.",
+      "topics": {
+        "aac": "التواصل المعزِّز والبديل (AAC)",
+        "algebra-hs": "الجبر",
+        "ap-statistics": "الإحصاء",
+        "argument-rhetoric": "الحجة والبلاغة",
+        "art-history-culture": "تاريخ الفن والثقافة",
+        "articulation-phonology": "أصوات الكلام",
+        "algorithms-programming": "الخوارزميات والبرمجة",
+        "computing-systems": "أنظمة الحاسوب",
+        "connections-comparisons-communities": "روابط ومقارنات ومجتمعات",
+        "counting-cardinality": "العدّ والكمية",
+        "creative-process": "العملية الإبداعية",
+        "daily-living": "الحياة اليومية",
+        "data-analysis": "تحليل البيانات",
+        "defining-problems": "تحديد المشكلات",
+        "developing-solutions": "تطوير الحلول",
+        "digital-life": "الحياة الرقمية",
+        "dynamics-expression": "الديناميكيات والتعبير",
+        "earth-space-hs": "أنظمة الأرض والفضاء",
+        "earth-space-science": "الأرض والفضاء",
+        "engineering-in-science": "التصميم الهندسي",
+        "environment-society": "البيئة والمجتمع",
+        "environmental-science": "علوم البيئة",
+        "everyday-sequencing": "خطوات يومية",
+        "expressions-equations": "التعابير والمعادلات",
+        "expressive-language": "اللغة التعبيرية",
+        "flexible-thinking": "التفكير المرن",
+        "fractions-decimals": "الكسور والأعداد العشرية",
+        "functions-8": "الدوال",
+        "functions-hs": "الدوال المتقدمة",
+        "geography-in-social-studies": "الأماكن والخرائط",
+        "geometry-6-8": "الهندسة والمساحة",
+        "geometry-hs": "الاستدلال الهندسي",
+        "geometry-k5": "الأشكال والهندسة",
+        "handwriting-transcription": "الكتابة باليد والطباعة",
+        "human-systems": "المجتمعات والتنقّل",
+        "impacts-of-computing": "آثار الحوسبة",
+        "informational-text": "قراءة النصوص المعلوماتية",
+        "inquiry-and-sources": "طرح الأسئلة والمصادر",
+        "interpersonal-communication": "المحادثة",
+        "interpretive-listening": "الاستماع",
+        "interpretive-reading": "القراءة بلغة أخرى",
+        "life-science": "الكائنات الحية",
+        "measurement-data": "القياس والبيانات",
+        "media-making": "صنع الفن",
+        "mental-emotional-health": "الصحة والعافية",
+        "motor-skills": "المهارات الحركية",
+        "movement-concepts": "مفاهيم الحركة",
+        "networks-internet": "الشبكات والإنترنت",
+        "number-quantity-hs": "الأعداد والأسس",
+        "operations-algebraic-thinking": "العمليات والتفكير الجبري",
+        "opinion-argument": "الرأي والحجة",
+        "personal-finance": "المال والادخار",
+        "personal-social-responsibility": "العمل الجماعي واللعب النظيف",
+        "phonics-word-recognition": "الصوتيات والتعرّف على الكلمات",
+        "phonological-awareness": "الأصوات في الكلمات",
+        "physical-science": "المادة والضوء والقوى",
+        "physical-systems": "التضاريس والطقس",
+        "pitch-melody": "طبقة الصوت واللحن",
+        "place-value-base-ten": "القيمة المكانية في النظام العشري",
+        "places-regions": "الأماكن والمناطق",
+        "pragmatics-social-communication": "التواصل الاجتماعي",
+        "presentational-speaking": "التحدّث",
+        "print-concepts": "كيف تعمل الكتب والكتابة",
+        "ratios-proportional-relationships": "النسب والعلاقات التناسبية",
+        "receptive-language": "فهم اللغة",
+        "relationship-skills": "مهارات العلاقات",
+        "responsible-decision-making": "اتخاذ قرارات مسؤولة",
+        "rhythm-meter": "الإيقاع والميزان",
+        "science-practices": "الاستقصاء العلمي",
+        "self-advocacy": "الدفاع عن احتياجاتي",
+        "self-awareness": "الوعي بالذات",
+        "self-management": "إدارة الذات",
+        "self-monitoring": "مراقبة الذات",
+        "sentence-construction": "الجمل والقواعد",
+        "simple-machines": "الآلات البسيطة",
+        "social-awareness": "الوعي الاجتماعي",
+        "statistics-probability-6-8": "البيانات والاحتمالات",
+        "statistics-probability-hs": "الاستدلال الإحصائي",
+        "task-initiation": "البدء بالمهمة",
+        "testing-optimizing": "الاختبار والتحسين",
+        "the-number-system": "نظام الأعداد",
+        "time-awareness": "الإحساس بالوقت",
+        "uses-of-geography": "استخدام الخرائط والجغرافيا",
+        "working-memory": "الذاكرة العاملة",
+        "world-in-spatial-terms": "قراءة الخرائط",
+        "biology": "الأحياء",
+        "calculus": "التفاضل والتكامل",
+        "chemistry": "الكيمياء",
+        "circuits": "الدوائر الكهربائية",
+        "civics": "التربية المدنية",
+        "color": "اللون",
+        "community-access": "التنقّل في المجتمع",
+        "composition": "التأليف",
+        "critique": "النقد",
+        "culture": "الثقافة",
+        "economics": "الاقتصاد",
+        "elements-principles": "العناصر والمبادئ",
+        "fitness": "اللياقة البدنية",
+        "fluency": "الطلاقة",
+        "harmony": "التناغم",
+        "history": "التاريخ",
+        "informative": "النصوص المعلوماتية",
+        "listening": "الاستماع",
+        "literature": "الأدب",
+        "money": "المال",
+        "narrative": "السرد",
+        "notation": "التدوين الموسيقي",
+        "nutrition": "التغذية",
+        "organization": "التنظيم",
+        "physics": "الفيزياء",
+        "planning": "التخطيط",
+        "portfolio": "ملف الأعمال",
+        "presentational-writing": "الكتابة للعرض",
+        "research": "البحث",
+        "revision": "المراجعة",
+        "safety": "السلامة",
+        "scripts-writing-systems": "الخطوط وأنظمة الكتابة",
+        "structures": "الإنشاءات",
+        "transition": "الانتقال",
+        "vocabulary": "المفردات",
+        "vocational-skills": "المهارات المهنية",
+        "voice": "الصوت"
+      }
     }
   },
   "parent": {
@@ -25891,7 +26224,24 @@
       "earlierHints": "تلميحات سابقة",
       "pickStepToCheck": "اختر إحدى خطواتك للتحقق منها.",
       "invalidWorkStep": "لا يمكن التحقق من هذه الخطوة. اختر خطوة محفوظة وحاول مرة أخرى.",
-      "hintRequest": "هل يمكنك مساعدتي على التفكير في هذه المسألة؟"
+      "hintRequest": "هل يمكنك مساعدتي على التفكير في هذه المسألة؟",
+      "originalShowing": "يظهر النص الدقيق لورقة العمل",
+      "originalShowAdapted": "أظهر نسخة القراءة المبسّطة",
+      "originalShowOriginal": "أظهر النص الأصلي لورقة العمل",
+      "artifactHide": "أخفِ الصفحة المرفوعة",
+      "artifactView": "اعرض الصفحة المرفوعة",
+      "artifactLoading": "جارٍ تحميل صفحة ورقة العمل…",
+      "artifactAlt": "صفحة ورقة الواجب المرفوعة",
+      "artifactStoredDocument": "المستند المرفوع ({mimeType}) محفوظ مع واجبك؛ استخدم «النص الأصلي لورقة العمل» في الأعلى لترى النص الدقيق.",
+      "artifactPreviewUnavailable": "معاينة صورة ورقة العمل غير متاحة الآن.",
+      "studioStepsLabel": "خطوات الواجب مع المعلّم",
+      "studioPhase": {
+        "model": "1. تعلّم هذه الفكرة",
+        "guided": "2. لنحاول معًا",
+        "attempt": "3. محاولتي والتحقق"
+      },
+      "studioGuidedCheckpoints": "محطات إرشادية للاستراتيجية",
+      "studioGoAttempt": "محاولتي والتحقق ←"
     },
     "ladder": {
       "does": {
@@ -25950,7 +26300,8 @@
       "empty": "اسأل عن هذا السؤال — سأساعدك على الفهم، لا أعطيك الإجابات فقط.",
       "integrityGated": "استبدلتُ ردّي بردّ أكثر أمانًا ليبقى التفكير لك.",
       "policyUnavailable": "لم يكن فحص الأمان المعتاد متاحًا، لذلك راجع فحص احتياطي هذا الرد.",
-      "checkStepMessage": "اختر إحدى خطواتك للتحقق منها في السؤال {n}: {step}"
+      "checkStepMessage": "اختر إحدى خطواتك للتحقق منها في السؤال {n}: {step}",
+      "checkMessageNotes": "خطواتي/ملاحظاتي: {notes}"
     },
     "breakScreen": {
       "title": "وقت الاستراحة",
@@ -26002,6 +26353,13 @@
       "caregiverNoteOpen": "🤝 بمرافقة مقدّم الرعاية: اقرأ السؤال بصوت عالٍ واعملا عليه معًا.",
       "hearAgain": "🔊 اسمعه مرة أخرى",
       "answerLabel": "إجابتك"
+    },
+    "paused": {
+      "title": "مساعد الواجبات متوقف مؤقتًا هذا الشهر",
+      "body": "عملك محفوظ، ودروسك العادية ما زالت مفتوحة. يمكن لأحد الوالدين التحقق من موعد التجديد الشهري أو خيارات الخطة في أي وقت.",
+      "backToLessons": "اذهب إلى الدروس العادية",
+      "close": "احتفظ بملاحظاتي هنا",
+      "bodyWithDate": "عملك محفوظ، ودروسك العادية ما زالت مفتوحة. تتجدّد دقائق مساعد الواجبات الشهرية يوم {date}. يمكن لأحد الوالدين التحقق من تفاصيل الخطة في أي وقت."
     }
   },
   "brain": {

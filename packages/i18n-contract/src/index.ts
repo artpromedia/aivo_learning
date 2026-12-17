@@ -1196,6 +1196,25 @@ export const IDENTICAL_ALLOWED: readonly string[] = [
   "AB = AD; ∠BAC = ∠DAC",
   "AC = AC",
   "AC",
+  // Learner screens fixed-English pass: reviewed homographs in the learner interest chips,
+  // geometry tools and subject topic titles (fr: Trains, Nature, Art, Angle, Conversation,
+  // Composition, Critique, Nutrition, Portfolio, Structures, Transition, "Question {n}",
+  // "{count}/{max} points"; de: Algebra, Fitness).
+  "Trains",
+  "Nature",
+  "Art",
+  "Angle",
+  "Conversation",
+  "Composition",
+  "Critique",
+  "Nutrition",
+  "Portfolio",
+  "Structures",
+  "Transition",
+  "Question {n}",
+  "{count}/{max} points",
+  "Algebra",
+  "Fitness",
 ];
 
 /* ============================================================================

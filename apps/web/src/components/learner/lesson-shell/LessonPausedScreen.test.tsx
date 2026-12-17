@@ -1,7 +1,17 @@
-import { renderToStaticMarkup } from "react-dom/server";
+import type { ReactElement } from "react";
+import { renderToStaticMarkup as renderMarkup } from "react-dom/server";
+import { NextIntlClientProvider } from "next-intl";
 import { describe, expect, it, vi } from "vitest";
+import en from "../../../../messages/en.json";
 import { FIXTURE_PREPARE_LESSON_GENERATION_PAUSED } from "@aivo/ui-state-contracts";
 import { LessonPausedScreen } from "./LessonPausedScreen";
+
+const renderToStaticMarkup = (ui: ReactElement) =>
+  renderMarkup(
+    <NextIntlClientProvider locale="en" timeZone="UTC" messages={en as never}>
+      {ui}
+    </NextIntlClientProvider>,
+  );
 
 describe("LessonPausedScreen", () => {
   it("offers resume, retry, and Today actions when the pause fixture has saved work", () => {

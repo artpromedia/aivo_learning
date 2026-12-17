@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import {
   accessibleComparisonDescription,
   checkFractionComparisonModel,
@@ -206,6 +207,8 @@ export function RelationalFractionModel({
   onPlacePiece,
   onUndoPiece,
 }: RelationalFractionModelProps) {
+  const t = useTranslations("learner.lesson.stage.fractionModel");
+  const tCanvas = useTranslations("learnerStageCanvas");
   const uid = React.useId().replace(/:/g, "");
   const [showEqualParts, setShowEqualParts] = React.useState(false);
   const [representation, setRepresentation] = React.useState<ComparisonRepresentation>(model.representation);
@@ -218,7 +221,7 @@ export function RelationalFractionModel({
   if (issues.length > 0) {
     return (
       <div role="alert" data-testid="fraction-model-invalid" className={styles.card}>
-        <p className={styles.caption}>This visual could not be shown because its parts do not share one equal whole.</p>
+        <p className={styles.caption}>{t("invalid")}</p>
       </div>
     );
   }
@@ -240,7 +243,7 @@ export function RelationalFractionModel({
     return (
       <section className={styles.card} data-testid="relational-fraction-wall" aria-label={fullA11y}>
         <div className={styles.header}>
-          <h2 className={styles.title}>Build both equal-length frames</h2>
+          <h2 className={styles.title}>{t("buildFrames")}</h2>
         </div>
         <div className={`${styles.board} ${styles.boardSingle}`}>
           {sides.map(({ key, side, keyClass, fillVar, badge }) => {
@@ -251,7 +254,7 @@ export function RelationalFractionModel({
                   <span className={keyClass}>{badge}</span>
                   <span>{side.label}</span>
                   <span className={styles.caption}>
-                    ({occupied} of {wallState.frameUnits} units filled)
+                    {t("unitsFilled", { occupied, total: wallState.frameUnits })}
                   </span>
                 </div>
                 <StripSvg
@@ -261,10 +264,10 @@ export function RelationalFractionModel({
                   equalNumerator={null}
                   fillVar={fillVar}
                   hatchId={`${uid}-wall-${key}`}
-                  label={`${side.label}: ${occupied} of ${wallState.frameUnits} equal units filled`}
+                  label={t("unitsFilledLabel", { label: side.label, occupied, total: wallState.frameUnits })}
                 />
                 {onPlacePiece && (
-                  <div className={styles.wallControls} role="group" aria-label={`Add pieces to ${side.label}`}>
+                  <div className={styles.wallControls} role="group" aria-label={t("addPieces", { label: side.label })}>
                     {availablePieces.map((units) => (
                       <button
                         key={units}
@@ -279,7 +282,7 @@ export function RelationalFractionModel({
                           })
                         }
                       >
-                        +{units} {units === 1 ? "unit" : "units"}
+                        {t("addUnits", { units })}
                       </button>
                     ))}
                     {onUndoPiece && (
@@ -289,7 +292,7 @@ export function RelationalFractionModel({
                         disabled={side.pieces.length === 0}
                         onClick={() => onUndoPiece(key)}
                       >
-                        Undo
+                        {tCanvas("undo")}
                       </button>
                     )}
                   </div>
@@ -305,28 +308,28 @@ export function RelationalFractionModel({
   return (
     <section className={styles.card} data-testid="relational-fraction-model" aria-label={fullA11y}>
       <div className={styles.header}>
-        <h2 className={styles.title}>Explore the models</h2>
+        <h2 className={styles.title}>{t("explore")}</h2>
         <div className="flex flex-wrap items-center gap-2">
           {!model.independentCheck && (
-            <div className={styles.segmented} role="group" aria-label="Partition view">
+            <div className={styles.segmented} role="group" aria-label={t("partitionView")}>
               <button
                 type="button"
                 aria-pressed={!equalActive}
                 onClick={() => setShowEqualParts(false)}
               >
-                Original cuts
+                {t("originalCuts")}
               </button>
               <button
                 type="button"
                 aria-pressed={equalActive}
                 onClick={() => setShowEqualParts(true)}
               >
-                Equal parts
+                {t("equalParts")}
               </button>
             </div>
           )}
           {allowRepresentationSwitch && (
-            <div className={styles.segmented} role="group" aria-label="Visual model">
+            <div className={styles.segmented} role="group" aria-label={t("visualModel")}>
               {(["area_circle", "strip", "number_line"] as const).map((rep) => (
                 <button
                   key={rep}
@@ -334,7 +337,7 @@ export function RelationalFractionModel({
                   aria-pressed={representation === rep}
                   onClick={() => switchRep(rep)}
                 >
-                  {rep === "area_circle" ? "Circles" : rep === "strip" ? "Strips" : "Number line"}
+                  {rep === "area_circle" ? t("circles") : rep === "strip" ? t("strips") : t("numberLine")}
                 </button>
               ))}
             </div>
@@ -377,7 +380,7 @@ export function RelationalFractionModel({
           ].map(({ operand, eqNum, badge, keyClass, fillVar }) => {
             const shownNum = equalActive ? eqNum : operand.numerator;
             const shownDen = equalActive ? eq.denominator : operand.denominator;
-            const aria = `${operand.label}: ${shownNum} of ${shownDen} equal parts of one whole`;
+            const aria = t("tileLabel", { label: operand.label, numerator: shownNum, denominator: shownDen });
             return (
               <div key={operand.id} className={styles.tile} data-testid={`fraction-tile-${operand.id}`}>
                 <div className={styles.tileHeader}>
@@ -408,7 +411,7 @@ export function RelationalFractionModel({
                 <div className={styles.readout} data-testid={`fraction-readout-${operand.id}`}>
                   {shownNum}/{shownDen}
                 </div>
-                <p className={styles.caption}>of one whole</p>
+                <p className={styles.caption}>{t("ofOneWhole")}</p>
               </div>
             );
           })}
