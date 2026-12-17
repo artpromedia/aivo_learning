@@ -15,15 +15,20 @@
  *   • the footer prints no bare compliance acronym row;
  *   • metadata: noindex,follow with canonical + hreflang alternates.
  */
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { cleanup, fireEvent, render } from "@testing-library/react";
 import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import enMessages from "../../../../messages/en.json";
+import esMessages from "../../../../messages/es.json";
+import arMessages from "../../../../messages/ar.json";
+import { track } from "@/lib/marketing/analytics";
 
-let currentLocale = "en";
+const messages = { en: enMessages, es: esMessages, ar: arMessages };
+let currentLocale: keyof typeof messages = "en";
 
 const lookup = (path: string): unknown =>
-  path.split(".").reduce<unknown>((acc, part) => (acc && typeof acc === "object" ? (acc as Record<string, unknown>)[part] : undefined), enMessages as Record<string, unknown>);
+  path.split(".").reduce<unknown>((acc, part) => (acc && typeof acc === "object" ? (acc as Record<string, unknown>)[part] : undefined), messages[currentLocale] as Record<string, unknown>);
 // Same throwing translator as structured-data-pages.test.tsx, plus the bare
 // `getTranslations()` form the shared SkipLink uses.
 const translator = (ns?: string) => {
@@ -46,7 +51,9 @@ vi.mock("next-intl", () => ({ useLocale: () => currentLocale, useTranslations: (
 vi.mock("next-intl/server", () => ({ getLocale: async () => currentLocale, getTranslations: async (ns?: string) => translator(ns) }));
 vi.mock("next/link", () => ({ default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => <a href={href} {...rest}>{children}</a> }));
 vi.mock("next/image", () => ({
-  default: ({ src, alt, width, height, priority: _priority, ...rest }: { src: string; alt: string; width: number; height: number; priority?: boolean }) => (
+  default: ({ src, alt, width, height, priority: _priority, unoptimized: _unoptimized, ...rest }: {
+    src: string; alt: string; width: number; height: number; priority?: boolean; unoptimized?: boolean;
+  }) => (
     <img src={src} alt={alt} width={width} height={height} {...rest} />
   ),
 }));
@@ -82,7 +89,8 @@ async function resolveAsync(node: React.ReactNode): Promise<React.ReactNode> {
   }
   if (el.props && "children" in el.props) {
     const children = await resolveAsync(el.props.children as React.ReactNode);
-    return React.cloneElement(el, undefined, children);
+    // Keep static JSX children positional as in the other marketing route fixtures.
+    return React.cloneElement(el, undefined, ...(Array.isArray(children) ? children.flat(Infinity) : [children]));
   }
   return el;
 }
@@ -331,5 +339,72 @@ describe("/start campaign landing page", () => {
     const es = await generateMetadata();
     expect(es.alternates?.canonical).toBe(`${SITE_URL}/es/start`);
     expect(es.robots).toEqual({ index: false, follow: true });
+  });
+});
+
+describe("public-site campaign body", () => {
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllEnvs();
+  });
+
+  const hrefs = (main: Element) => Array.from(main.querySelectorAll("a"), a => a.getAttribute("href"));
+  const markers = (main: Element) => Array.from(main.querySelectorAll("[data-testid]"), el => [
+    el.getAttribute("data-testid"), el.getAttribute("data-degraded-reason"),
+  ]);
+  const labels = (main: Element) => Array.from(main.querySelectorAll("h1, h2, h3, a"), el => [el.tagName, text(el)]);
+
+  for (const locale of ["en", "es", "ar"] as const) {
+    it.each([["priced", unusual], ["degraded", degraded]] as const)(
+      `keeps the %s ${locale} campaign's copy, markers and handoffs when switched on`,
+      async (_kind, vm) => {
+        currentLocale = locale;
+        vmMock.mockResolvedValue(vm);
+        vi.stubEnv("AIVO_FEATURE_ONE_PRODUCT_PUBLIC_SITE", "false");
+        const old = must((await renderRoute()).querySelector("main"), "legacy campaign");
+        expect(old.querySelector('[class*="--workspace-warm-"]')).toBeTruthy();
+        expect(hrefs(old)).toEqual([SIGNUP, "/institutions/discovery", SIGNUP]);
+
+        vi.stubEnv("AIVO_FEATURE_ONE_PRODUCT_PUBLIC_SITE", "true");
+        const body = await renderRoute();
+        const main = must(body.querySelector("[data-public-site] main#main"), "public campaign");
+        const page = must(main.querySelector(`[lang="${locale}"]`), "localized campaign");
+        expect(page.getAttribute("dir")).toBe(locale === "ar" ? "rtl" : "ltr");
+        expect(main.querySelector("h1")?.textContent).toBe(messages[locale].marketing.start.hero.title);
+        expect(hrefs(main)).toEqual(hrefs(old));
+        expect(markers(main)).toEqual(markers(old));
+        expect(labels(main)).toEqual(labels(old));
+        expect(text(main)).toEqual(text(old));
+        expect(vmMock).toHaveBeenCalledTimes(2);
+        expect(main.querySelector("[data-marketing-surface], [data-gate3]")).toBeNull();
+        expect(main.querySelector('[class*="--workspace-warm-"]')).toBeNull();
+        expect(main.innerHTML).not.toMatch(/focus(?:-visible)?:(?:ring|outline)-(?:primary|action|ink|violet|purple|brand)|!bg-action/);
+      },
+    );
+  }
+
+  it("keeps campaign attribution and the original event for each rebuilt signup", async () => {
+    vi.stubEnv("AIVO_FEATURE_ONE_PRODUCT_PUBLIC_SITE", "true");
+    vmMock.mockResolvedValue(base);
+    vi.mocked(track).mockClear();
+    const previous = window.location.href;
+    window.history.replaceState({}, "", "/start?utm_source=sample&plan=pro&learner=ignored");
+    try {
+      const { container } = render(<>{await resolveAsync(<StartPage />)}</>);
+      container.addEventListener("click", e => e.preventDefault());
+      for (const place of ["hero", "band"]) {
+        const signup = must(container.querySelector(`[data-testid="start-${place}"] a`), place);
+        expect(signup.getAttribute("href")).toBe(SIGNUP + "&utm_source=sample");
+        fireEvent.click(signup);
+      }
+      expect(vi.mocked(track).mock.calls).toEqual([
+        [{ name: "landing_page_viewed", route: "/start" }],
+        [{ name: "family_signup_started", from: "start_hero" }],
+        [{ name: "family_signup_started", from: "start_band" }],
+      ]);
+      expect(container.querySelector('[class*="--workspace-warm-"]')).toBeNull();
+    } finally {
+      window.history.replaceState({}, "", previous);
+    }
   });
 });

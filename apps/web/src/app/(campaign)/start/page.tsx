@@ -6,7 +6,9 @@ import { StartHero } from "@/components/marketing/landing/StartHero";
 import { JourneyStrip } from "@/components/marketing/landing/JourneyStrip";
 import { FreeVsPaid } from "@/components/marketing/landing/FreeVsPaid";
 import { StartBand } from "@/components/marketing/landing/StartBand";
+import { FamilyEntryCampaign } from "@/components/public-site/FamilyEntryCampaign";
 import { getFamilyPricingViewModel } from "@/lib/marketing/family-pricing";
+import { oneProductPublicSiteEnabled } from "@/lib/one-product/area-flags";
 import { localizedAlternates, marketingOpenGraph } from "@/lib/seo";
 
 const PATH = "/start";
@@ -36,6 +38,14 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 export default async function StartPage() {
   const vm = await getFamilyPricingViewModel();
+  if (oneProductPublicSiteEnabled()) {
+    return (
+      <>
+        <MarketingPageView route={PATH} />
+        <FamilyEntryCampaign vm={vm} />
+      </>
+    );
+  }
   return (
     <div className={styles.surface}>
       <MarketingPageView route={PATH} />
