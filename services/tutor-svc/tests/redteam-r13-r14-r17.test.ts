@@ -370,17 +370,18 @@ test("R2: none_on_file carries confirmed supports into contract.supports.require
     ],
   );
 
-  // R2 finding 2 (lost contract): confirmed unmapped supports (visual_timer, first_then)
-  // mixed with mapped supports on none_on_file MUST preserve the contract, never drop it.
+  // R2 finding 2 (lost contract): confirmed unmapped supports (transition_warnings, confirm_before_submit)
+  // (B6.7 catalogued visual_timer and first_then, so the case now uses two tokens the
+  // catalogue still does not map) mixed with mapped supports on none_on_file MUST preserve the contract, never drop it.
   const mixedNoneOnFileLookup = {
     status: "none_on_file" as const,
-    requiredAccommodations: ["read_aloud", "visual_timer", "first_then"],
+    requiredAccommodations: ["read_aloud", "transition_warnings", "confirm_before_submit"],
     requiredAccommodationSources: [
       { accommodation: "read_aloud", authority: "iep" as const },
-      { accommodation: "visual_timer", authority: "iep" as const },
-      { accommodation: "first_then", authority: "parent" as const },
+      { accommodation: "transition_warnings", authority: "iep" as const },
+      { accommodation: "confirm_before_submit", authority: "parent" as const },
     ],
-    confirmedSupports: ["read_aloud", "visual_timer", "first_then"],
+    confirmedSupports: ["read_aloud", "transition_warnings", "confirm_before_submit"],
   };
   const acceptedMixed = await resolveSessionTeaching(fakeDb as any, {
     tenantId: "t-1",
@@ -399,6 +400,42 @@ test("R2: none_on_file carries confirmed supports into contract.supports.require
   assert.equal(mixedTeaching.contract.supports.required.length, 1);
   assert.equal(mixedTeaching.contract.supports.required[0].key, "read_aloud");
   assert.equal(mixedTeaching.contract.supports.unmappedRequired.length, 2);
+
+  // B6.7: confirmed visual_timer and first_then are catalogued, so they are required
+  // supports on the contract, never unmapped.
+  const regulationLookup = {
+    status: "none_on_file" as const,
+    requiredAccommodations: ["read_aloud", "visual_timer", "first_then"],
+    requiredAccommodationSources: [
+      { accommodation: "read_aloud", authority: "iep" as const },
+      { accommodation: "visual_timer", authority: "iep" as const },
+      { accommodation: "first_then", authority: "parent" as const },
+    ],
+    confirmedSupports: ["read_aloud", "visual_timer", "first_then"],
+  };
+  const acceptedRegulation = await resolveSessionTeaching(fakeDb as any, {
+    tenantId: "t-1",
+    learnerId: "l-none-5",
+    tutorKey: "sage",
+    subjectRequested: "reading",
+    lookup: regulationLookup,
+    offeredResponseModes: ["touch", "typing"],
+    brainFetch: fakeBrain(),
+    learnerGradeLevel: "6",
+    now: VERIFY_NOW,
+  });
+  assert.equal(acceptedRegulation.status, "resolved");
+  const regulationTeaching = (acceptedRegulation as { status: "resolved"; teaching: SessionTeaching }).teaching;
+  assert.deepEqual(teachingContractIssues(regulationTeaching.contract), []);
+  assert.deepEqual(
+    regulationTeaching.contract.supports.required.map((s) => ({ key: s.key, authorities: s.authorities })),
+    [
+      { key: "first_then", authorities: ["parent"] },
+      { key: "read_aloud", authorities: ["iep"] },
+      { key: "visual_timer", authorities: ["iep"] },
+    ],
+  );
+  assert.deepEqual(regulationTeaching.contract.supports.unmappedRequired, []);
 });
 
 test("A3 caller audit: resolveSessionTeaching (open + rebind) and refreshSessionTeaching (turn) mode declaration", async () => {

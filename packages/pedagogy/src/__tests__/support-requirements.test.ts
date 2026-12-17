@@ -424,3 +424,113 @@ describe("authority attribution", () => {
     expect(s.requirements[0]).toMatchObject({ key: "read_aloud", level: "required", authorities: ["iep"], sourceTokens: ["read_aloud"] });
   });
 });
+
+describe("B6.7 regulation supports: first_then and visual_timer", () => {
+  const confirmed = (status: "approved" | "none_on_file" = "approved") =>
+    resolveSupportRequirements({
+      governingProfileStatus: status,
+      required: [
+        { token: "first_then", authority: "iep" },
+        { token: "visual_timer", authority: "parent" },
+      ],
+      measuredConstructs: ["quantitative_reasoning"],
+      offeredResponseMethods: OFFERED,
+    });
+  const instructed = () => served({ renderFlags: { firstThen: true, visualTimer: true } });
+
+  it("the stored tokens and the widget model's labels mean the two catalogue supports", () => {
+    for (const label of ["first_then", "first-then", "first then", "first/then", "firstthen", "First-then board", "first-then strip", "first then board", "first then strip", "First–then board"]) {
+      expect(supportKeyForToken(label), label).toBe("first_then");
+    }
+    for (const label of ["visual_timer", "visual-timer", "Visual timer", "visualtimer", "time timer", "a visual timer"]) {
+      expect(supportKeyForToken(label), label).toBe("visual_timer");
+    }
+    expect(SUPPORT_CATALOG.first_then).toMatchObject({ channel: "renderer", renderFlag: "firstThen", capability: "first_then", equivalents: [], changesConstructs: [] });
+    expect(SUPPORT_CATALOG.visual_timer).toMatchObject({ channel: "renderer", renderFlag: "visualTimer", capability: "visual_timer", equivalents: [], changesConstructs: [] });
+  });
+
+  it("confirmed supports are required on approved and none_on_file plans, never unmapped", () => {
+    for (const status of ["approved", "none_on_file"] as const) {
+      const s = confirmed(status);
+      expect(s.unmappedRequired, status).toEqual([]);
+      expect(s.requirements.map((r) => [r.key, r.level, r.authorities]), status).toEqual([
+        ["visual_timer", "required", ["parent"]],
+        ["first_then", "required", ["iep"]],
+      ]);
+      expect(requiredRenderFlags(s).sort(), status).toEqual(["firstThen", "visualTimer"]);
+    }
+  });
+
+  it("a client that declares both capabilities is ready", () => {
+    const r = evaluateSupportReadiness({
+      supports: confirmed(),
+      served: instructed(),
+      clientCapabilities: { first_then: true, visual_timer: true },
+    });
+    expect(r.status).toBe("ready");
+    expect(r.supports.map((s) => [s.key, s.state, s.verification])).toEqual([
+      ["visual_timer", "available", "client_declared"],
+      ["first_then", "available", "client_declared"],
+    ]);
+  });
+
+  it("an older client that does not declare them is refused, never served without the support", () => {
+    for (const caps of [null, {}, { tts: true }]) {
+      const r = evaluateSupportReadiness({ supports: confirmed(), served: instructed(), clientCapabilities: caps });
+      expect(r.status, JSON.stringify(caps)).toBe("blocked_recoverable");
+      expect(r.reasonCodes).toContain("client_capability_missing");
+      expect(r.reasonCodes).not.toContain("client_capability_undeclared");
+      expect(r.supports.every((s) => s.state === "unavailable" && s.reasonCode === "client_capability_missing")).toBe(true);
+      expect(r.recoveryActions).toEqual(["retry", "save_and_exit"]);
+      expect(r.check).toMatchObject({ verdict: "fail" });
+    }
+  });
+
+  it("one declared and one missing still refuses, naming only the missing one", () => {
+    const r = evaluateSupportReadiness({ supports: confirmed(), served: instructed(), clientCapabilities: { first_then: true } });
+    expect(r.status).toBe("blocked_recoverable");
+    expect(r.check.note).toContain("visual_timer");
+    expect(r.check.note).not.toContain("first_then");
+  });
+
+  it("an adult attestation is no equivalent: the proposal names none", () => {
+    const r = evaluateSupportReadiness({
+      supports: confirmed(),
+      served: instructed(),
+      clientCapabilities: { first_then: false, visual_timer: false },
+      adultAttestations: ["first_then", "visual_timer"],
+    });
+    expect(r.status).toBe("blocked_recoverable");
+  });
+
+  it("a served profile without the flags is undeliverable even on a capable client", () => {
+    const r = evaluateSupportReadiness({ supports: confirmed(), served: served(), clientCapabilities: { first_then: true, visual_timer: true } });
+    expect(r.status).toBe("blocked_recoverable");
+    expect(r.reasonCodes).toContain("required_support_undeliverable");
+  });
+
+  it("only these two treat an undeclared capability as missing: read-aloud stays recorded", () => {
+    const s = resolveSupportRequirements({
+      governingProfileStatus: "approved",
+      required: [{ token: "read_aloud", authority: "iep" }],
+      measuredConstructs: ["quantitative_reasoning"],
+      offeredResponseMethods: OFFERED,
+    });
+    const r = evaluateSupportReadiness({ supports: s, served: served({ renderFlags: { readAloudAuto: true } }), clientCapabilities: {} });
+    expect(r.status).toBe("ready_unverified");
+    const mustDeclare = Object.values(SUPPORT_CATALOG).filter((d) => d.undeclaredCapabilityIsMissing === true).map((d) => d.key).sort();
+    expect(mustDeclare).toEqual(["first_then", "visual_timer"]);
+  });
+
+  it("a learner-selected or recommended support never blocks on an older client", () => {
+    const s = resolveSupportRequirements({
+      governingProfileStatus: "approved",
+      required: [],
+      learnerPreferences: [{ token: "visual_timer", preference: "on" }],
+      measuredConstructs: ["quantitative_reasoning"],
+      offeredResponseMethods: OFFERED,
+    });
+    const r = evaluateSupportReadiness({ supports: s, served: instructed(), clientCapabilities: {} });
+    expect(r.status).not.toBe("blocked_recoverable");
+  });
+});

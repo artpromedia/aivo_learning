@@ -100,6 +100,10 @@ export const SUPPORT_KEYS = [
   // SUPPORT_TOKENS added this round, in the contract's order.
   "dyslexia_font",
   "low_stimulation",
+  // B6.7 (Gate B, regulation-supports delivery): the next two contract
+  // tokens, in the contract's order.
+  "visual_timer",
+  "first_then",
 ] as const;
 export type SupportKey = (typeof SUPPORT_KEYS)[number];
 
@@ -120,6 +124,11 @@ export const CLIENT_CAPABILITIES = [
   "aac",
   "keyboard",
   "video_playback",
+  // B6.7: the client mounts the regulation-support widgets
+  // (@aivo/learner-ui regulation supports). Only a client that declares
+  // these renders them; an undeclared one is treated as unable.
+  "first_then",
+  "visual_timer",
 ] as const;
 export type ClientCapability = (typeof CLIENT_CAPABILITIES)[number];
 
@@ -138,7 +147,9 @@ export type SupportRenderFlag =
   | "switchScan"
   | "voiceSupport"
   | "dyslexiaFont"
-  | "lowStimulation";
+  | "lowStimulation"
+  | "firstThen"
+  | "visualTimer";
 
 /**
  * An approved equivalent route for a support whose primary route is
@@ -159,6 +170,12 @@ export interface SupportDefinition {
   responseMethod: string | null;
   /** Capability the PRIMARY route needs on the client; null = server-side only. */
   capability: ClientCapability | null;
+  /**
+   * B6.7: an undeclared `capability` counts as missing, not unknown. Set
+   * only where a client that predates the support cannot render it at all,
+   * so an older app is refused rather than served without the support.
+   */
+  undeclaredCapabilityIsMissing?: true;
   equivalents: readonly SupportEquivalent[];
   /** Constructs whose elicited demand this support changes. */
   changesConstructs: readonly LearningConstruct[];
@@ -457,6 +474,40 @@ export const SUPPORT_CATALOG: Readonly<Record<SupportKey, SupportDefinition>> = 
     equivalents: [],
     changesConstructs: [],
     label: "Quiet, low-stimulation screens",
+  },
+  // B6.7: a non-pressuring visual countdown. It never fails, locks or
+  // penalises a step when the time passes; content and demand unchanged.
+  visual_timer: {
+    key: "visual_timer",
+    tokens: ["visual_timer", "visualtimer", "time_timer", "a_visual_timer"],
+    channel: "renderer",
+    renderFlag: "visualTimer",
+    responseMethod: null,
+    capability: "visual_timer",
+    undeclaredCapabilityIsMissing: true,
+    equivalents: [],
+    changesConstructs: [],
+    label: "Visual timer",
+  },
+  // B6.7: a first-then strip showing what comes now and what comes next.
+  first_then: {
+    key: "first_then",
+    tokens: [
+      "first_then",
+      "firstthen",
+      "first_then_board",
+      "first_then_strip",
+      // "First–then board" with an en dash normalizes to this.
+      "firstthen_board",
+    ],
+    channel: "renderer",
+    renderFlag: "firstThen",
+    responseMethod: null,
+    capability: "first_then",
+    undeclaredCapabilityIsMissing: true,
+    equivalents: [],
+    changesConstructs: [],
+    label: "First, then",
   },
 };
 
@@ -911,7 +962,9 @@ function evaluateOne(
       if (!def.capability) {
         return { ...base, state: "available", route: "primary", verification: "server_instructed", reasonCode: null };
       }
-      const declared = caps ? caps[def.capability] : undefined;
+      const stated = caps ? caps[def.capability] : undefined;
+      // B6.7: for a support an older client cannot render, silence is "no".
+      const declared = stated === undefined && def.undeclaredCapabilityIsMissing ? false : stated;
       if (declared === true) {
         return { ...base, state: "available", route: "primary", verification: "client_declared", reasonCode: null };
       }

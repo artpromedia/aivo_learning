@@ -227,6 +227,9 @@ export function servedSupportFacts(args: {
       voiceSupport: rp.voiceSupport,
       dyslexiaFont: rp.dyslexiaFont === true,
       lowStimulation: rp.lowStimulation === true,
+      // B6.7: the regulation-support widgets.
+      firstThen: rp.firstThen === true,
+      visualTimer: rp.visualTimer === true,
     },
     // The lesson shell accepts every response method on every step (D1);
     // a method switch never changes scoring.

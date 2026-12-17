@@ -128,6 +128,9 @@ export function supportProfileAccommodations(profile: unknown): string[] {
     ["sign_language", modes.includes("sign")],
     ["reduced_motion", sensory.photosensitive === true || sensory.lowStimulation === true],
     ["movement_breaks", regulation.includes("movement_break")],
+    // B6.7: the two regulation supports the lesson widgets render.
+    ["first_then", regulation.includes("first_then")],
+    ["visual_timer", regulation.includes("visual_timer")],
   ];
   return pairs.filter(([, requested]) => requested).map(([name]) => name);
 }

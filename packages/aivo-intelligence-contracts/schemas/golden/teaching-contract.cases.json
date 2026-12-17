@@ -1873,7 +1873,7 @@
     },
     {
       "id": "none-on-file-mixed-mapped-and-unmapped",
-      "description": "No approved profile on file, confirmed mapped (read_aloud) and unmapped (visual_timer, first_then) supports carried together.",
+      "description": "No approved profile on file, confirmed mapped (read_aloud) and unmapped (transition_warnings, confirm_before_submit) supports carried together.",
       "contract": {
         "contractVersion": "teaching-contract/1",
         "links": {
@@ -1946,8 +1946,8 @@
             }
           ],
           "unmappedRequired": [
-            "unmapped:53003abdb679b02c",
-            "unmapped:5ea4209c7c052678"
+            "unmapped:2cdd695db14b9529",
+            "unmapped:d4ea04fa1e0e6a02"
           ],
           "floor": {
             "maxChoices": null,
@@ -1955,13 +1955,110 @@
             "examplesRequired": null,
             "scaffold": null
           },
-          "fingerprint": "sha256:20d12f162254681266220629fe0e7b4389bbab1eb5f37d7e6169a43cb2528fe4"
+          "fingerprint": "sha256:0b1f30108694a4d60e5a745a099b0bf1bc4e93d2cb6ce2798ba977f00df595d1"
         },
         "scoring": {
           "mode": "unavailable",
           "reason": "objective_unbound"
         },
-        "digest": "sha256:ae082f49854c5ba3ef15994abeb7ecdaaf961b7112ed7942289a0433cb9465b4"
+        "digest": "sha256:d9a1d02205e892a720a2def292754236008d21df7b2b491104360d4fe0b2b55b"
+      }
+    },
+    {
+      "id": "none-on-file-regulation-supports",
+      "description": "B6.7: no approved profile on file, confirmed visual_timer (iep) and first_then (parent) are required supports, none unmapped.",
+      "contract": {
+        "contractVersion": "teaching-contract/1",
+        "links": {
+          "instructionalContextFingerprint": "sha256:2b28a8bf308037edb268f5af16f76b5a542bfc23cb3d1f21d0104ee9d5e9ed7c",
+          "lessonInstructionContractDigest": null
+        },
+        "subject": {
+          "id": "math",
+          "requested": "math",
+          "source": "request",
+          "tutorKey": "nova"
+        },
+        "grade": {
+          "enrolled": "2",
+          "enrolledSource": "learner_record",
+          "delivery": "2",
+          "deliverySource": "enrolled_grade_policy",
+          "readingDemand": null,
+          "presentation": "2"
+        },
+        "course": null,
+        "objective": {
+          "kind": "none",
+          "targetObjectiveId": null,
+          "standardCode": null,
+          "framework": null,
+          "jurisdiction": null,
+          "packId": null,
+          "packVersion": null,
+          "sourceDigest": null,
+          "prerequisiteId": null,
+          "returnToTargetId": null,
+          "individualizedAuthority": null
+        },
+        "placement": {
+          "state": "not_assessed",
+          "independentBand": null,
+          "supportedBand": null,
+          "sufficiency": "not_assessed",
+          "assessedAt": null
+        },
+        "priorResponse": null,
+        "language": {
+          "requestedInstruction": null,
+          "actualInstruction": "en",
+          "requestedResponse": null,
+          "actualResponse": "en",
+          "fallbackReason": null,
+          "englishProficiency": null
+        },
+        "communication": {
+          "method": null,
+          "allowedResponseModes": []
+        },
+        "plan": {
+          "status": "none_on_file",
+          "revisionId": null,
+          "profileVersion": null,
+          "resolvedAt": "2026-11-19T09:00:00Z",
+          "maxAgeSeconds": 300
+        },
+        "supports": {
+          "required": [
+            {
+              "key": "first_then",
+              "authorities": [
+                "parent"
+              ],
+              "enforcement": "client_acknowledged"
+            },
+            {
+              "key": "visual_timer",
+              "authorities": [
+                "iep"
+              ],
+              "enforcement": "client_acknowledged"
+            }
+          ],
+          "unmappedRequired": [],
+          "floor": {
+            "maxChoices": null,
+            "languageComplexity": null,
+            "examplesRequired": null,
+            "scaffold": null
+          },
+          "fingerprint": "sha256:b8cb1f33b6acb4e90f5a320a7921467cd92465f70e9e9518b6dd1730eb2c6761"
+        },
+        "scoring": {
+          "mode": "unavailable",
+          "reason": "objective_unbound"
+        },
+        "digest": "sha256:8eb8f41b7e15a17fda550f6f91801da247899e2b3a8d7151d10270668d1591dd"
       }
     }
   ],
