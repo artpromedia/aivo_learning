@@ -433,6 +433,9 @@ const PREPARE_DROPPABLE_CAPABILITIES: ReadonlySet<string> = new Set([
   // supports, so it cannot have required them.
   "first_then",
   "visual_timer",
+  // D7-B2: a service built before D7 can only serve V1. The two keys go together.
+  "learner_experience_v2",
+  "supported_activity_contract",
 ]);
 
 /** Downgrade only the renderer and widget flags explicitly rejected by an older service.
@@ -461,10 +464,22 @@ export function capabilitiesWithoutRejected<T extends Record<string, unknown>>(
   if (!Array.isArray(keys) || !keys.length || new Set(keys).size !== keys.length) return null;
   const capabilities: Record<string, unknown> = { ...input };
   for (const key of keys as unknown[]) {
-    if (typeof key !== "string" || !droppable.has(key) || capabilities[key] !== true) return null;
-    delete capabilities[key];
+    if (typeof key !== "string" || !droppable.has(key) || !declared(key, (input as Record<string, unknown>)[key])) return null;
+    for (const partner of CAPABILITY_GROUPS[key] ?? [key]) delete capabilities[partner];
   }
   return capabilities as T;
+}
+
+/** Keys that are only meaningful together: dropping one drops the whole group. */
+const V2_EXPERIENCE_KEYS = ["learner_experience_v2", "supported_activity_contract"] as const;
+const CAPABILITY_GROUPS: Readonly<Record<string, readonly string[]>> = {
+  learner_experience_v2: V2_EXPERIENCE_KEYS,
+  supported_activity_contract: V2_EXPERIENCE_KEYS,
+};
+
+/** Was this key actually declared by the client (so dropping it is a real downgrade)? */
+function declared(key: string, value: unknown): boolean {
+  return key === "supported_activity_contract" ? value === "v2" : value === true;
 }
 
 /** Older services can serve authored lessons. Accept their lesson content only with

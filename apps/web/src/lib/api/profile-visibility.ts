@@ -62,7 +62,13 @@ export async function reconcileLessonSupports(
   return jsonCall<SupportReconcileResponse>(path, { ...body, clientCapabilities: older }, "POST", "SUPPORT");
 }
 
-const RECONCILE_DROPPABLE_CAPABILITIES: ReadonlySet<string> = new Set(["first_then", "visual_timer"]);
+const RECONCILE_DROPPABLE_CAPABILITIES: ReadonlySet<string> = new Set([
+  "first_then",
+  "visual_timer",
+  // D7-B2: dropped together with their partner key by capabilitiesWithoutRejected.
+  "learner_experience_v2",
+  "supported_activity_contract",
+]);
 
 type ExpandedExplanationWire =
   | ExpandedExplainerDescriptor
