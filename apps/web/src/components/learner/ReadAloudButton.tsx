@@ -38,7 +38,9 @@ export function ReadAloudButton({
       style={{
         width: size,
         height: size,
-        border: "1.5px solid var(--learner-warm-control-border)",
+        minWidth: size >= 64 ? "var(--stage-geometry-target, 64px)" : size,
+        minHeight: size >= 64 ? "var(--stage-geometry-target, 64px)" : size,
+        border: "1.5px solid var(--stage-color-border, var(--learner-warm-control-border))",
         fontSize: size >= 64 ? 26 : 19,
         opacity: unavailable ? 0.6 : 1,
       }}

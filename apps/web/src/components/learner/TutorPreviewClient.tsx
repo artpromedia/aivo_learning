@@ -31,9 +31,8 @@ import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { LearnerUiIcon } from "@/components/learner/LearnerUiIcon";
-import { TutorAvatar as SharedTutorAvatar } from "@/components/brand/TutorAvatar";
+import { SubjectIcon } from "@/components/learner/stage/SubjectIcon";
 import { getTutorShell, type ShellArchetype } from "@aivo/lesson-shell/client";
-import { TutorAvatar } from "@aivo/learner-ui";
 import * as api from "@/lib/api";
 import {
   getLearnerInterests,
@@ -345,7 +344,7 @@ export function TutorPreviewClient({ learnerId, tutorId, sessionUserId }: { lear
               <span aria-hidden>←</span>
             </Link>
             <span className="text-sm font-extrabold uppercase tracking-[0.04em]" style={{ color: "var(--learner-warm-ink-soft)" }}>
-              {shell.name} · {subjectLabel}
+              {subjectLabel}
             </span>
           </div>
 
@@ -353,21 +352,19 @@ export function TutorPreviewClient({ learnerId, tutorId, sessionUserId }: { lear
             className="flex flex-col items-center gap-3 bg-white px-6 py-[30px] text-center"
             style={{ borderRadius: 8, border: "1px solid var(--learner-warm-card-border)" }}
           >
-            <TutorAvatar
-              name={shell.name}
-              src={`/images/tutors/${tutorId}.png`}
-              tintColor={shell.tint}
-              size={96}
-              locked
-              lockBadgeLabel={t("badgeAskUnlock")}
-            />
+            <span
+              aria-hidden
+              className="flex size-24 items-center justify-center rounded-2xl border border-subtle bg-surface text-ink"
+            >
+              <SubjectIcon tutorId={tutorId} className="size-12" />
+            </span>
             {askState === "idle" && (
               <>
                 <h1 className="font-heading text-2xl font-semibold" style={{ color: "var(--learner-warm-ink)" }}>
-                  {t("lockedNotInPlan", { name: shell.name })}
+                  {t("lockedNotInPlan", { name: subjectLabel })}
                 </h1>
                 <p className="max-w-[400px] text-base font-semibold leading-relaxed" style={{ color: "var(--learner-warm-ink-soft)" }}>
-                  {t("lockedExpansion", { name: shell.name, subject: subjectLabel })}
+                  {t("lockedExpansion", { name: subjectLabel, subject: subjectLabel })}
                 </p>
                 <div className="mt-1 flex flex-wrap justify-center gap-2.5">
                   <button
@@ -514,9 +511,14 @@ export function TutorPreviewClient({ learnerId, tutorId, sessionUserId }: { lear
             className="flex flex-col items-start gap-3 p-[26px]"
             style={{ background: `linear-gradient(140deg, ${shell.tint}, var(--brand-wash) 60%, #FFFFFF)` }}
           >
-            <TutorAvatar name={shell.name} src={`/images/tutors/${tutorId}.png`} tintColor={shell.tint} size={110} />
+            <span
+              aria-hidden
+              className="flex size-24 items-center justify-center rounded-2xl border border-subtle bg-white text-ink"
+            >
+              <SubjectIcon tutorId={tutorId} className="size-12" />
+            </span>
             <h1 className="font-heading text-3xl font-semibold" style={{ color: "var(--learner-warm-ink)" }}>
-              {shell.name}
+              {subjectLabel}
             </h1>
             <span
               className="rounded-full px-3 py-1 text-xs font-extrabold uppercase"
@@ -721,7 +723,7 @@ function CapabilityTile({ emoji, avatarSlug, title, body }: { emoji?: string; av
         border: "1px solid var(--learner-warm-soft-border)",
       }}
     >
-      {avatarSlug ? <SharedTutorAvatar slug={avatarSlug} size={24} /> : <span aria-hidden className="text-xl">{emoji}</span>}
+      {avatarSlug ? <SubjectIcon tutorId={avatarSlug} className="size-6" /> : <span aria-hidden className="text-xl">{emoji}</span>}
       <span className="text-sm font-extrabold" style={{ color: "var(--learner-warm-ink)" }}>
         {title}
       </span>

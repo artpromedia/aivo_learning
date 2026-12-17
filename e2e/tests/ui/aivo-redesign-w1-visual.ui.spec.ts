@@ -236,7 +236,7 @@ test.describe("aivo redesign W1 visual matrix", () => {
             .locator('a[href="/learner/stage/nova"]')
             .filter({ has: page.locator('[data-testid="lesson-start-cta"][data-cta-kind="continue"]') });
           await continueCard.waitFor({ state: "visible", timeout: 45_000 });
-          await expect(continueCard).toContainText("Nova · Comparing fractions");
+          await expect(continueCard).toContainText("Math · Comparing fractions");
           await availabilityFixture?.settled;
         } else {
           await page.getByTestId("plan-card-resume").waitFor({
@@ -245,7 +245,7 @@ test.describe("aivo redesign W1 visual matrix", () => {
           });
           const resumeCard = page.getByTestId("plan-card-resume");
           await expect(resumeCard).toContainText(/finish what you started/i);
-          await expect(resumeCard).toContainText("Nova");
+          await expect(resumeCard).toContainText("Math");
           await expect(resumeCard).toContainText("Comparing fractions");
           await expect(resumeCard.getByRole("link", { name: "Resume" })).toBeVisible();
           await expect(page.locator("[data-primary-action]")).toHaveCount(1);

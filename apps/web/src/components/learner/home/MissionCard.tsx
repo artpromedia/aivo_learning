@@ -39,7 +39,10 @@ import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { Lightbulb, Play, Sparkles } from "lucide-react";
 import { getTutorShell } from "@aivo/lesson-shell/client";
-import { SessionChip, TutorAvatar } from "@aivo/learner-ui";
+import { SessionChip } from "@aivo/learner-ui";
+import { SubjectIcon } from "@/components/learner/stage/SubjectIcon";
+import { subjectKeyForTutor } from "@/components/learner/stage/subject-identity";
+import { subjectDisplayName } from "@/lib/subjects/canonical";
 import type { MissionDTO, MissionWhyKey } from "@/lib/api/learner-home";
 import { trackLearnerEvent } from "@/lib/learner-analytics";
 import { cn } from "@/lib/cn";
@@ -82,7 +85,6 @@ export const MISSION_KIND_EVENT_ID = {
   chooseTutor: "choose_tutor",
 } as const;
 
-const tutorName = (slug: string) => getTutorShell(slug)?.name ?? slug;
 const tutorTint = (slug: string) => getTutorShell(slug)?.tint ?? "var(--brand-wash)";
 
 /**
@@ -109,6 +111,7 @@ export function MissionCard({
   offline = false,
 }: MissionCardProps) {
   const t = useTranslations("learner.home");
+  const tSubject = useTranslations("subjectNames");
   const format = useFormatter();
   const headingId = React.useId();
   const whyReported = React.useRef(false);
@@ -121,7 +124,8 @@ export function MissionCard({
   const safeUnknown = p.mode === "safe_unknown";
 
   const slug = mission.tutorSlug;
-  const tutor = slug ? tutorName(slug) : null;
+  const rawSubject = slug ? (subjectKeyForTutor(slug) ?? getTutorShell(slug)?.subject ?? null) : null;
+  const tutor = rawSubject ? subjectDisplayName(rawSubject, tSubject) : null;
 
   const step = mission.currentStepIndex;
   const total = mission.totalSteps;
@@ -201,12 +205,13 @@ export function MissionCard({
     >
       <div className={cn("flex gap-4", safeUnknown ? "flex-col items-center text-center" : "items-start")}>
         {slug && (
-          <TutorAvatar
-            name={tutor ?? slug}
-            src={`/images/tutors/${slug}.png`}
-            tintColor={tutorTint(slug)}
-            size={safeUnknown ? 88 : p.vars.tutorAvatar}
-          />
+          <span
+            aria-hidden
+            className="flex shrink-0 items-center justify-center rounded-xl border border-subtle bg-surface text-ink"
+            style={{ width: safeUnknown ? 88 : p.vars.tutorAvatar, height: safeUnknown ? 88 : p.vars.tutorAvatar }}
+          >
+            <SubjectIcon tutorId={slug} className="size-8" />
+          </span>
         )}
         <div className={cn("min-w-0", safeUnknown ? "w-full" : "flex-1")}>
           <div

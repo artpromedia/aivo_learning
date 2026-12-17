@@ -24,7 +24,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { X } from "lucide-react";
 import type { TutorShellIdentity } from "@aivo/lesson-shell/client";
-import { TutorAvatar } from "@/components/brand/TutorAvatar";
+import { SubjectIcon } from "@/components/learner/stage/SubjectIcon";
 import { AnnounceOnce, UnavailableCard } from "@aivo/learner-ui";
 import { cn } from "@/lib/cn";
 import {
@@ -134,7 +134,7 @@ export function DomainSurfaceSlot({
           style={{ background: tutor.tint, border: `1px solid ${tutor.border}` }}
           aria-hidden
         >
-          <TutorAvatar slug={tutor.slug} size={44} />
+          <SubjectIcon tutorId={tutor.slug} className="size-6" />
         </span>
         <h2 className="min-w-0 flex-1 truncate font-heading text-lg font-bold" style={{ color: tutorInk(tutor) }}>
           {shellName}

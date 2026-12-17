@@ -43,6 +43,7 @@ describe("resolveEnterpriseFlags", () => {
       learnerExperienceV2: false,
       adultExperienceV2: false,
       learnerStageV1: false,
+      learnerSubjectsV1: false,
       problemSessionLedger: false,
       tutorSurfaceProtocol: false,
       profileRecommendationsV2: false,

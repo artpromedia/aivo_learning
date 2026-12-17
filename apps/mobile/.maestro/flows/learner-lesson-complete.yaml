@@ -55,19 +55,19 @@ tags:
     id: "nav-tab-tutors"
 # Discovery loaded: the screen title is always at the top of the viewport.
 - extendedWaitUntil:
-    visible: "Choose a tutor"
+    visible: "Choose a subject"
     timeout: 20000
-# SCROLL to "All tutors", never a bare visibility wait: a learner with a
+# SCROLL to "All subjects", never a bare visibility wait: a learner with a
 # resumable session gets the Continue-with card stacked above Made-for-you,
-# Recently-visited and the want-to-do chips, which pushes "All tutors" below
+# Recently-visited and the want-to-do chips, which pushes "All subjects" below
 # the fold — off-screen means absent from the a11y tree (the same run-185
 # offscreen class the tutor-card scroll below already handles). Run
 # 33544063573 failed exactly here: the staging learner carried the session an
 # earlier timed-out walk abandoned, discovery grew the Continue-with card,
-# and the entry wait died at 20s while "All tutors" sat one screen down.
+# and the entry wait died at 20s while "All subjects" sat one screen down.
 - scrollUntilVisible:
     element:
-      text: "All tutors"
+      text: "All subjects"
     direction: DOWN
     timeout: 20000
     centerElement: true

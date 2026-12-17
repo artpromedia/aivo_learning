@@ -23,7 +23,6 @@ import { useTranslations } from "next-intl";
 import type { ClientSceneSpec } from "@aivo/content-pack/client";
 import type { TutorShellIdentity } from "@aivo/lesson-shell/client";
 import { REGISTER_PROFILES, registerFallbackForContentBand, type AgeBand } from "@aivo/learner-ui/presentation";
-import { TutorAvatar } from "@/components/brand/TutorAvatar";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING, ringStyle } from "../../lesson-shell/identity";
 import type { SupportLadder } from "./useSupportLadder";
@@ -293,10 +292,14 @@ export function AngleTool({ scene, register, tutor, awaitingNext, sound, ladder 
                   boxShadow: "0 8px 16px rgba(2,6,23,.32)",
                 }}
               >
-                <TutorAvatar slug={tutor.slug} size={quiet ? 44 : 60} />
-              </span>
-              <span className="font-heading text-sm font-semibold" style={{ color: "rgba(255,255,255,.85)" }}>
-                {tutor.name}
+                <img
+                  src="/assets/cloud-coach.png"
+                  alt=""
+                  aria-hidden
+                  width={quiet ? 44 : 60}
+                  height={quiet ? 44 : 60}
+                  className="rounded-full object-contain"
+                />
               </span>
             </div>
             <div className="mb-2.5 flex flex-col items-start gap-2">

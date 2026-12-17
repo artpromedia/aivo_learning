@@ -1,0 +1,214 @@
+.root {
+  max-width: 960px;
+  margin-inline: auto;
+  padding: var(--stage-geometry-inset, 24px);
+  color: var(--stage-color-ink);
+  display: flex;
+  flex-direction: column;
+  gap: var(--stage-geometry-gap, 16px);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--stage-type-todayTitle, 2rem);
+  line-height: var(--stage-type-todayTitleLine, 1.2);
+  font-weight: 700;
+  color: var(--stage-color-ink);
+  overflow-wrap: anywhere;
+}
+
+.subtitle {
+  margin: 0;
+  font-size: var(--stage-type-control, 1.0625rem);
+  line-height: var(--stage-type-controlLine, 1.4);
+  color: var(--stage-color-muted);
+}
+
+.sectionHeading {
+  margin: 8px 0 0;
+  font-size: var(--stage-type-control, 1.0625rem);
+  line-height: var(--stage-type-controlLine, 1.4);
+  font-weight: 700;
+  color: var(--stage-color-muted);
+}
+
+.subjectGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+  gap: var(--stage-geometry-gap, 16px);
+}
+
+.topicGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--stage-geometry-gap, 16px);
+}
+
+.skillList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stage-geometry-gap, 16px);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tileButton {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: max(var(--stage-geometry-target, 64px), 112px);
+  min-width: var(--stage-geometry-target, 64px);
+  padding: 18px;
+  border-radius: var(--radius-xl, 20px);
+  border: 1.5px solid var(--stage-color-border);
+  background: var(--stage-color-card);
+  color: var(--stage-color-ink);
+  text-align: start;
+  cursor: pointer;
+  box-shadow: var(--shadow-card);
+  transition: border-color 150ms ease, transform 150ms ease;
+}
+
+.tileButton:hover {
+  border-color: var(--stage-color-accent);
+  transform: translateY(-1px);
+}
+
+.tileButton:focus-visible,
+.topicButton:focus-visible,
+.homeworkLink:focus-visible {
+  outline: var(--stage-geometry-focusWidth, 3px) solid var(--stage-color-accent);
+  outline-offset: var(--stage-geometry-focusOffset, 2px);
+}
+
+.iconBadge {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-lg, 14px);
+  background: var(--stage-color-background);
+  color: var(--stage-color-ink);
+  flex-shrink: 0;
+}
+
+.tileLabelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  font-size: var(--stage-type-control, 1.0625rem);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.topicButton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: var(--stage-geometry-target, 64px);
+  min-width: var(--stage-geometry-target, 64px);
+  padding: 16px 18px;
+  border-radius: var(--radius-xl, 18px);
+  border: 1.5px solid var(--stage-color-border);
+  background: var(--stage-color-card);
+  color: var(--stage-color-ink);
+  font-size: var(--stage-type-control, 1.0625rem);
+  font-weight: 700;
+  text-align: start;
+  cursor: pointer;
+  box-shadow: var(--shadow-card);
+}
+
+.topicButton:hover {
+  border-color: var(--stage-color-accent);
+}
+
+.skillCard {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px;
+  border-radius: var(--radius-xl, 20px);
+  border: 1.5px solid var(--stage-color-border);
+  background: var(--stage-color-card);
+  box-shadow: var(--shadow-card);
+}
+
+.skillCopy {
+  flex: 1 1 280px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.skillTitle {
+  margin: 0;
+  font-size: var(--stage-type-prompt, 1.25rem);
+  line-height: var(--stage-type-promptLine, 1.35);
+  font-weight: 700;
+  color: var(--stage-color-ink);
+}
+
+.skillSummary {
+  margin: 0;
+  font-size: var(--stage-type-control, 1.0625rem);
+  line-height: var(--stage-type-controlLine, 1.45);
+  color: var(--stage-color-muted);
+}
+
+.backRow {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.homeworkLink {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: var(--stage-geometry-target, 64px);
+  padding: 16px 20px;
+  border-radius: var(--radius-xl, 20px);
+  border: 1.5px solid var(--stage-color-border);
+  background: var(--stage-color-card);
+  color: var(--stage-color-ink);
+  text-decoration: none;
+  box-shadow: var(--shadow-card);
+}
+
+.homeworkTitle {
+  display: block;
+  font-size: var(--stage-type-control, 1.0625rem);
+  font-weight: 700;
+  color: var(--stage-color-ink);
+}
+
+.homeworkBody {
+  display: block;
+  font-size: 0.9375rem;
+  color: var(--stage-color-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tileButton {
+    transition: none;
+  }
+  .tileButton:hover {
+    transform: none;
+  }
+}

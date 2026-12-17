@@ -59,7 +59,9 @@ import {
 } from "@/lib/api/learner-notify";
 import { C, FONT, GRADIENT_CTA, RADIUS, shadow, shadowPurple } from "@mobile/theme";
 import { ScanControlBar, ScanModalScope, ScanTarget } from "@mobile/components/SwitchScan";
-import { TutorTile } from "@mobile/components/TutorTile";
+import { SubjectIconBox } from "@mobile/components/learner-stage/SubjectIconNative";
+import { subjectKeyForTutor } from "@/components/learner/stage/subject-identity";
+import { subjectDisplayName } from "@/lib/subjects/canonical";
 import { useTranslations } from "@mobile/i18n";
 import { useLearnerProfile } from "@mobile/learnerProfile";
 import { useAnnounce } from "@mobile/lib/useAnnounce";
@@ -163,6 +165,9 @@ export interface LessonShellHeaderProps {
 export function LessonShellHeader({ tutor, narrow, sessionState, sessionLabel, onExit, exiting, children }: LessonShellHeaderProps) {
   const t = useTranslations("learner.lesson");
   const tBrand = useTranslations("brand");
+  const tSubject = useTranslations("subjectNames");
+  const rawSubject = subjectKeyForTutor(tutor.slug) ?? tutor.subject ?? "";
+  const subjectLabel = rawSubject ? subjectDisplayName(rawSubject, tSubject) : "";
   const brandLogo = (
     <Image
       source={AIVO_LOGO}
@@ -193,7 +198,7 @@ export function LessonShellHeader({ tutor, narrow, sessionState, sessionLabel, o
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
           <View style={w.headerBrandGroup}>
             {brandLogo}
-            <TutorTile tutorId={tutor.slug} size={42} tintOverride={tutor.tint} />
+            <SubjectIconBox subjectKey={rawSubject} tutorId={tutor.slug} size={42} />
           </View>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
             {children}
@@ -202,7 +207,7 @@ export function LessonShellHeader({ tutor, narrow, sessionState, sessionLabel, o
           </View>
         </View>
         <View testID="lesson-header-phone-heading-row" style={{ alignItems: "center", justifyContent: "center" }}>
-          <Text style={[w.headerName, { textAlign: "center" }]} numberOfLines={1}>{tutor.name}</Text>
+          <Text style={[w.headerName, { textAlign: "center" }]} numberOfLines={1}>{subjectLabel}</Text>
         </View>
       </View>
     );
@@ -210,15 +215,10 @@ export function LessonShellHeader({ tutor, narrow, sessionState, sessionLabel, o
   return (
     <View style={w.header}>
       {brandLogo}
-      <TutorTile tutorId={tutor.slug} size={46} tintOverride={tutor.tint} />
+      <SubjectIconBox subjectKey={rawSubject} tutorId={tutor.slug} size={46} />
       <View style={{ flex: 1, minWidth: 0 }}>
         <View style={w.headerNameRow}>
-          <Text style={w.headerName} numberOfLines={1}>{tutor.name}</Text>
-          {tutor.subject ? (
-            <View style={[w.subjectPill, { backgroundColor: tutor.tint }]}>
-              <Text style={[w.subjectPillText, { color: tutor.color }]}>{tutor.subject}</Text>
-            </View>
-          ) : null}
+          <Text style={w.headerName} numberOfLines={1}>{subjectLabel}</Text>
         </View>
         {tutor.promise ? (
           <Text style={w.headerPromise} numberOfLines={1}>{tutor.promise}</Text>
@@ -1075,13 +1075,13 @@ export interface PreSymbolicLessonProps {
  */
 export function PreSymbolicLesson({ tutor, speak, onTileEvent, onHelp, onBreak }: PreSymbolicLessonProps) {
   const t = useTranslations("learner.lesson.presym");
+  const tSubject = useTranslations("subjectNames");
+  const rawSubject = subjectKeyForTutor(tutor.slug) ?? tutor.subject ?? "";
+  const subjectLabel = rawSubject ? subjectDisplayName(rawSubject, tSubject) : "";
   const mapped = PRESYM_TILES[tutor.slug];
-  // The LOCALIZED word (learner.lesson.presym.tiles.<slug>) is what renders
-  // AND what speaks, one string, one voice. A tutor outside the map falls
-  // back to its own name/emoji rather than inventing a word.
   const tile = mapped
     ? { emoji: mapped.emoji, word: t(`tiles.${tutor.slug}`) }
-    : { emoji: tutor.emoji, word: tutor.name };
+    : { emoji: tutor.emoji, word: subjectLabel };
   const tapsRef = React.useRef(0);
 
   const onTile = () => {
@@ -1093,8 +1093,8 @@ export function PreSymbolicLesson({ tutor, speak, onTileEvent, onHelp, onBreak }
   return (
     <View style={w.presymRoot} testID="lesson-presym-root">
       <View style={w.presymHeader}>
-        <TutorTile tutorId={tutor.slug} size={72} tintOverride={tutor.tint} />
-        <Text style={w.presymName} numberOfLines={1}>{tutor.name}</Text>
+        <SubjectIconBox subjectKey={rawSubject} tutorId={tutor.slug} size={72} />
+        <Text style={w.presymName} numberOfLines={1}>{subjectLabel}</Text>
         <ScanTarget onActivate={() => speak(tile.word)} label={t("hearIt")} radius={32}>
           <Pressable
             onPress={() => speak(tile.word)}

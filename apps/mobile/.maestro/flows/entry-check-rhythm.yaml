@@ -30,7 +30,7 @@ tags:
     id: "nav-tab-tutors"
 - scrollUntilVisible:
     element:
-      text: "All tutors"
+      text: "All subjects"
     direction: DOWN
     timeout: 20000
 - runFlow:

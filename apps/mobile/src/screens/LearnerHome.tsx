@@ -18,7 +18,7 @@ import { HolidayTodayCard } from "@mobile/components/HolidayTodayCard";
 import { DiscoveryReadyCard } from "@mobile/components/DiscoveryReadyCard";
 import { Button as PreparationButton } from "@mobile/preparation/Parts";
 import { speak } from "@mobile/speak";
-import { TutorTileBox } from "@mobile/components/TutorTile";
+import { SubjectIconBox } from "@mobile/components/learner-stage/SubjectIconNative";
 import { AssignedToYou } from "@mobile/components/assignedToYou";
 import { Skeleton } from "@mobile/components/StateKit";
 import {
@@ -321,7 +321,7 @@ function LearnerHomeBody({ tablet }: { tablet?: boolean }) {
                     testID={`home-rec-${run.tutorId}`}
                     style={[s.card, s.recCard, { borderRadius: approvedRadius(p.vars.radius) }]}
                   >
-                    <TutorTileBox tutorKey={run.tutorId} size={52} />
+                    <SubjectIconBox tutorId={run.tutorId} size={52} />
                     <View style={{ flex: 1, minWidth: 0 }}>
                       <Text style={s.recTitle} numberOfLines={2}>{run.title}</Text>
                       <Text style={s.recWhy} numberOfLines={2}>{getTutorShell(run.tutorId)?.promise ?? tt(`subjects.${run.subject}`)}</Text>
@@ -430,7 +430,7 @@ function MissionCard({
     >
       <View accessibilityElementsHidden style={[s.missionAccent, { backgroundColor: accent }]} />
       <View style={{ flexDirection: "row", gap: 14 }}>
-        {run ? <TutorTileBox tutorKey={run.tutorId} size={p.vars.tutorAvatar} /> : null}
+        {run ? <SubjectIconBox tutorId={run.tutorId} size={p.vars.tutorAvatar} /> : null}
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={[s.kicker, { color: accent }]}>{t(resume ? "missionKickerResume" : "missionKickerNew")}</Text>
           <Text style={[s.h2, { fontSize: approvedFontSize(p.vars.h2) }]}>{run ? run.title : t("mission.pickTutor")}</Text>
@@ -710,7 +710,7 @@ function SafeUnknownHome({
       </View>
 
       <View style={[s.card, s.safeMissionCard]}>
-        {run ? <TutorTileBox tutorKey={run.tutorId} size={84} /> : null}
+        {run ? <SubjectIconBox tutorId={run.tutorId} size={84} /> : null}
         <Text style={[s.h2, { fontSize: 22, textAlign: "center" }]}>
           {run ? run.title : t("mission.pickTutor")}
         </Text>
@@ -850,7 +850,7 @@ function PreSymbolicHome({
       >
         <Pressable onPress={onStart} accessibilityRole="button" testID="home-presym-cta" style={s.ctaWrap}>
           <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.presymCta}>
-            {missionRun ? <TutorTileBox tutorKey={missionRun.tutorId} size={96} /> : null}
+            {missionRun ? <SubjectIconBox tutorId={missionRun.tutorId} size={96} /> : null}
             <Text style={s.presymCtaText}>
               {missionRun ? t("presymPlay", { tutor: tutorName }) : t("mission.pickTutorCta")}
             </Text>

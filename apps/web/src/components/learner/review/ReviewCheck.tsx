@@ -22,7 +22,9 @@ import { nextReviewLabelKey } from "@aivo/adaptive-states";
 import { fetchReviewCheck, submitReviewResponse } from "@/lib/api/adaptive-plan";
 import { useReceiptToast } from "@/components/adaptive/ReceiptToast";
 import { StateChip } from "@/components/adaptive/StateChip";
-import { TutorAvatar } from "@/components/brand/TutorAvatar";
+import { SubjectIcon } from "@/components/learner/stage/SubjectIcon";
+import { subjectKeyForTutor } from "@/components/learner/stage/subject-identity";
+import { subjectDisplayName } from "@/lib/subjects/canonical";
 
 type Phase =
   | { step: "question"; attempt: number; submitting: boolean }
@@ -37,6 +39,7 @@ const CHIP_KEY: Record<ReviewOutcome, string> = {
 
 export function ReviewCheck({ checkId }: { checkId: string }) {
   const t = useTranslations("learner.review");
+  const tSubject = useTranslations("subjectNames");
   const { show } = useReceiptToast();
   const [envelope, setEnvelope] = useState<SourceEnvelope<ReviewCheckVM> | null>(null);
   const [phase, setPhase] = useState<Phase>({ step: "question", attempt: 1, submitting: false });
@@ -89,6 +92,8 @@ export function ReviewCheck({ checkId }: { checkId: string }) {
   }
 
   const alreadyAnswered = check.answered && phase.step === "question";
+  const rawSubject = check.tutor.subjectKey ?? subjectKeyForTutor(check.tutor.id) ?? check.tutor.subjectLabel;
+  const subjectLabel = rawSubject ? subjectDisplayName(rawSubject, tSubject) : "";
 
   return (
     <section className="mx-auto max-w-2xl">
@@ -99,15 +104,14 @@ export function ReviewCheck({ checkId }: { checkId: string }) {
         <header className="mb-4 flex items-center gap-3">
           <span
             aria-hidden
-            className="flex h-10 w-10 items-center justify-center rounded-xl text-xl"
-            style={{ backgroundColor: check.tutor.tint }}
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-subtle bg-surface text-ink"
           >
-            <TutorAvatar slug={check.tutor.id} size={24} />
+            <SubjectIcon subjectKey={rawSubject} tutorId={check.tutor.id} className="h-5 w-5" />
           </span>
           <div className="flex-1">
             <p className="text-xs font-extrabold uppercase tracking-[0.12em] text-amber-700">
-              {t("kicker")} · {check.tutor.name}
-              {check.tutor.subjectLabel ? " · " + check.tutor.subjectLabel : ""}
+              {t("kicker")}
+              {subjectLabel ? " · " + subjectLabel : ""}
             </p>
             <p className="text-xs font-bold text-slate-600">
               {t("learnedAgo", { days: check.delayDays, minutes: check.estMinutes })}

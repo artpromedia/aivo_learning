@@ -53,11 +53,11 @@ onFlowComplete:
 - tapOn:
     id: "nav-tab-tutors"
 - extendedWaitUntil:
-    visible: "Choose a tutor"
+    visible: "Choose a subject"
     timeout: 20000
 - scrollUntilVisible:
     element:
-      text: "All tutors"
+      text: "All subjects"
     direction: DOWN
     timeout: 20000
     centerElement: true

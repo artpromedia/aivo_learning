@@ -10,12 +10,28 @@ import type { TodayTasksProps } from "@/lib/today-task-props";
 import { HELP_HREF } from "@/lib/help";
 import { useLocale, useTranslations } from "@mobile/i18n";
 import { RADIUS, FONT } from "@mobile/theme";
-import { TodayTutorArt } from "./TodayTutorArt";
 import { StageAudioButtonNative } from "./StageAudioControlsNative";
 import { sharedNativeStageAudio } from "./nativeMediaPort";
 import { Icon } from "@mobile/icons";
 import { StageAction } from "./StageAction.native";
 import { useParentalGate } from "@mobile/components/ParentalGate";
+
+const TUTOR_SUBJECT_ICON: Record<string, string> = {
+  nova: "hash",
+  sage: "resources",
+  spark: "brain",
+  chrono: "syllabus",
+  pixel: "code",
+  echo: "mic",
+  harmony: "heart",
+  atlas: "globe",
+  cadence: "music",
+  vigor: "activity",
+  lingua: "globe",
+  forge: "wrench",
+  compass: "compass",
+  muse: "palette",
+};
 
 const TODAY_AUDIO_STAGE = { sessionId: "today", problemId: "primary", revision: 0 };
 export function TodayTasks({ vm, onActivate, onTaskFocus, onRefresh, onChoose, choices, choiceBusy, pending, loading, failure, workAttention, syncPending, onRetrySync, minimumTarget = 56, pictureFirst, theme = "light", band = "middle", reducedMotion = true, secondary, onNavigate, offlineReserve, role }: Omit<TodayTasksProps, "secondary"> & {
@@ -50,7 +66,16 @@ export function TodayTasks({ vm, onActivate, onTaskFocus, onRefresh, onChoose, c
   const visibleAdditional = (vm?.additional ?? []).filter((task) => !stopping || task.state !== "completed");
   const spoken = useReserve ? offlineReserve.title : disposition === "finished" ? t("finished") : disposition === "deferred" ? t("deferred") : primary?.title ?? t("title");
   const date = vm?.civilDay ? new Intl.DateTimeFormat(locale, { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(`${vm.civilDay}T12:00:00Z`)) : null;
-  const artwork = (task: TodayTask, size: number) => "tutorId" in task.target ? <TodayTutorArt tutorId={task.target.tutorId} size={size} /> : <Icon name={task.target.kind === "calm" ? "calm" : "resources"} size={size} color={palette.ink} />;
+  const artwork = (task: TodayTask, size: number) => {
+    const iconName = "tutorId" in task.target
+      ? (TUTOR_SUBJECT_ICON[task.target.tutorId] ?? "resources")
+      : task.target.kind === "discovery"
+        ? "compass"
+        : task.target.kind === "calm"
+          ? "calm"
+          : "resources";
+    return <Icon name={iconName} size={Math.min(size, 48)} color={palette.ink} />;
+  };
   const preferences = { theme, band, reducedMotion, quiet: true, soundEnabled: false, hapticsEnabled: false, dir: locale === "ar" ? "rtl" as const : "ltr" as const };
   const label = (task: TodayTask) => task.target.kind === "resume" ? t("resume") : task.target.kind === "choice" ? t("choose") : t("start");
   const canStart = (task: TodayTask) => (task.state === "ready" || task.state === "in-progress") && vm?.availability !== "cached" && vm?.availability !== "unavailable";

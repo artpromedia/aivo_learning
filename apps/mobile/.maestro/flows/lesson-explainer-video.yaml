@@ -28,7 +28,7 @@ tags:
 - tapOn:
     id: "nav-tab-tutors"
 - extendedWaitUntil:
-    visible: "All tutors"
+    visible: "All subjects"
     timeout: 20000
 - runFlow:
     when:

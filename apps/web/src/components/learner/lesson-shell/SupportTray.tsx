@@ -248,7 +248,7 @@ export function SupportTray({
     { id: "show_differently", icon: "repeat", label: t("showDifferently"), sub: t("showDifferentlySub"), onPress: onAnotherWay },
     { id: "hint", icon: "lightbulb", label: t("hint"), sub: t("hintSub"), onPress: onHint },
     { id: "scratchpad", icon: "pencil", label: t("scratchpad"), sub: t("scratchpadSub"), onPress: onScratchpad },
-    { id: "ask_tutor", icon: "message", label: t("askTutor", { tutor: tutor.name }), sub: t("askTutorSub"), onPress: onAskTutor },
+    { id: "ask_tutor", icon: "message", label: t("askTutor"), sub: t("askTutorSub"), onPress: onAskTutor },
     { id: "break", icon: "waves", label: t("takeBreak"), sub: t("takeBreakSub"), onPress: onBreak },
     ...(onRepeat ? [{ id: "repeat" as const, icon: "repeat" as const, label: t("repeat"), sub: t("repeatSub"), onPress: onRepeat }] : []),
     { id: "aac_input", icon: "language", label: t("aacInput"), sub: t("aacInputSub"), onPress: onAacInput },
@@ -273,7 +273,7 @@ export function SupportTray({
         headerLabel={t("hintHeader", { n: Math.min(hintCount, hintsTotal || hintCount), total: hintsTotal || hintCount })}
         hintText={revealedHints[hintCount - 1] ?? ""}
         nextLabel={t("nextHint")}
-        finalLabel={t("reviewWithTutor", { tutor: tutor.name })}
+        finalLabel={t("reviewWithTutor")}
         onNext={onHint}
         onFinal={onAskTutor}
       />
@@ -388,8 +388,8 @@ export function SupportTray({
     >
       {supportNotice.kind === "none_available"
         ? supportNotice.control === "hint"
-          ? t("hintUnavailable", { tutor: tutor.name })
-          : t("anotherWayUnavailable", { tutor: tutor.name })
+          ? t("hintUnavailable")
+          : t("anotherWayUnavailable")
         : t(supportNotice.kind)}
     </p>
   ) : null;

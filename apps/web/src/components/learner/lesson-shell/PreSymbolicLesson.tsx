@@ -22,7 +22,9 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import type { TutorShellIdentity } from "@aivo/lesson-shell/client";
-import { TutorAvatar } from "@aivo/learner-ui";
+import { SubjectIcon } from "@/components/learner/stage/SubjectIcon";
+import { subjectKeyForTutor } from "@/components/learner/stage/subject-identity";
+import { subjectDisplayName } from "@/lib/subjects/canonical";
 import { cn } from "@/lib/cn";
 import { openHelp } from "@/lib/help";
 import { FOCUS_RING } from "./identity";
@@ -74,7 +76,10 @@ export function PreSymbolicLesson({
   const t = useTranslations("learner.lesson.presym");
   const tSupport = useTranslations("learner.lesson.support");
   const tFocus = useTranslations("learner.focus");
-  const tile = PRESYM_TILES[tutor.slug] ?? { emoji: tutor.emoji, word: tutor.name };
+  const tSubject = useTranslations("subjectNames");
+  const rawSubject = subjectKeyForTutor(tutor.slug) ?? tutor.subject ?? "";
+  const subjectLabel = rawSubject ? subjectDisplayName(rawSubject, tSubject) : "";
+  const tile = PRESYM_TILES[tutor.slug] ?? { emoji: tutor.emoji, word: subjectLabel };
   const [taps, setTaps] = React.useState(0);
 
   const onTile = () => {
@@ -90,9 +95,14 @@ export function PreSymbolicLesson({
       style={{ background: "var(--learner-warm-page)" }}
     >
       <div className="flex items-center gap-4">
-        <TutorAvatar name={tutor.name} src={`/images/tutors/${tutor.slug}.png`} tintColor={tutor.tint} size={72} />
+        <span
+          aria-hidden
+          className="flex size-[72px] shrink-0 items-center justify-center rounded-2xl border border-subtle bg-surface text-ink"
+        >
+          <SubjectIcon subjectKey={rawSubject} tutorId={tutor.slug} className="size-9" />
+        </span>
         <h1 className="flex-1 font-heading text-2xl font-semibold" style={{ color: "var(--learner-warm-ink)" }}>
-          {tutor.name}
+          {subjectLabel}
         </h1>
       </div>
 

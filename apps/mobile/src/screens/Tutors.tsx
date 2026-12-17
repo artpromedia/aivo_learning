@@ -16,7 +16,6 @@ import { Icon } from "@mobile/icons";
 import { useTranslations, useLocale } from "@mobile/i18n";
 import { relativeDay } from "@mobile/presentation";
 import { speak } from "@mobile/speak";
-import { TutorTileBox } from "@mobile/components/TutorTile";
 import { EmptyState } from "@mobile/components/StateKit";
 import { effectiveReadiness, getTutorReadiness, PREPARATION_STATUS_KEYS, type TutorReadiness } from "@/lib/api/tutor-readiness";
 import { learnerHomePresentation } from "@/components/home/contract";
@@ -29,6 +28,10 @@ import { registerForGrade, resolveLearnerOutcome } from "@/lib/lesson-shell/lear
 import { ScanTarget } from "@mobile/components/SwitchScan";
 import { DirArrow } from "@mobile/components/DirArrow";
 import { CloudCoachArt } from "@mobile/components/CloudCoachArt";
+import { SubjectIconBox } from "@mobile/components/learner-stage/SubjectIconNative";
+import { SubjectsBrowserNative } from "@mobile/components/learner-stage/SubjectsBrowserNative";
+import { subjectKeyForTutor } from "@/components/learner/stage/subject-identity";
+import { subjectDisplayName } from "@/lib/subjects/canonical";
 import { useLearnerProfile } from "@mobile/learnerProfile";
 
 /** W1 §7.3.4 · intent chip → canonical tutor (same deterministic mapping as
@@ -45,26 +48,28 @@ const INTENTS: { key: string; emoji: string; tutorId: string }[] = [
   { key: "intentArt", emoji: "🎨", tutorId: "muse" },
 ];
 
-/**
- * Tutor discovery · Aivo redesign W1 §7.3, the native twin of web
- * /learner/stages (StagesClient). Section order matches the prototype:
- * Continue-with → Made for you today → Recently visited → intent chips →
- * All tutors (collapsible per the shared presentation contract; the ?all=1
- * route intent always opens the full catalog).
- *
- * Truthfulness rules:
- *   · The tutor list is the server's entitlement read ordered by the
- *     backend-authoritative shell registry · never a hand-written list.
- *   · "For you" badges come from REAL ready lesson runs; "Recent" from real
- *     run history. No invented recommendation reasons.
- *   · Registry failure renders the truthful recovery card (retry + the real
- *     last-attempt time), never a fabricated catalog.
- */
-export function Tutors({ tablet }: { tablet?: boolean }) {
+export function Tutors({
+  tablet,
+  subjectsEnabled = process.env.EXPO_PUBLIC_AIVO_FEATURE_LEARNER_SUBJECTS_V1 === "true",
+}: {
+  tablet?: boolean;
+  subjectsEnabled?: boolean;
+}) {
+  if (subjectsEnabled) {
+    return <SubjectsBrowserNative />;
+  }
+  return <TutorsCatalog tablet={tablet} />;
+}
+
+function TutorsCatalog({ tablet }: { tablet?: boolean }) {
   const { navigate } = useApp();
   const t = useTranslations("learner.stages");
-  const tt = useTranslations("tutors");
+  const tSubject = useTranslations("subjectNames");
   const th = useTranslations("learner.lesson.homework");
+  const subjectForTutor = (tutorId: string, fallback?: string) => {
+    const raw = subjectKeyForTutor(tutorId) ?? fallback ?? getTutorShell(tutorId)?.subject ?? tutorId;
+    return subjectDisplayName(raw, tSubject);
+  };
   // Rec verbs are shared with the home "Made for you" cards (learner.home.*).
   const tHome = useTranslations("learner.home");
   const { locale } = useLocale();
@@ -181,11 +186,52 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
   // recCount 0 means ZERO cards (the old Math.max(…, 1) padding is retired
   // with the redesign), and recommendation content renders only when the
   // profile is actually known: safe_unknown and cached_safe both suppress it
-  // because identity integrity is not confirmed (D0).
-  const madeForYou =
-    resolution.state === "known" && !lessonServingPaused
-      ? lessonRuns.filter((r) => r.status === "ready" && r !== inProgress).slice(0, p.recCount)
-      : [];
+  // because identity integrity is not confirmed (D0). Deduplicate by subject
+  // and title so repeated ready runs for the same subject never duplicate cards (P5).
+  const madeForYou = React.useMemo(() => {
+    if (resolution.state !== "known" || lessonServingPaused) return [];
+    const seenSubject = new Set<string>();
+    const seenTitle = new Set<string>();
+    const out: LessonRun[] = [];
+    for (const r of lessonRuns) {
+      if (r.status !== "ready" || r === inProgress) continue;
+      const subjectId = subjectKeyForTutor(r.tutorId) ?? r.tutorId;
+      const titleKey = (r.title ?? "").trim().toLowerCase();
+      if (seenSubject.has(subjectId) || (titleKey && seenTitle.has(titleKey))) continue;
+      seenSubject.add(subjectId);
+      if (titleKey) seenTitle.add(titleKey);
+      out.push(r);
+      if (out.length >= p.recCount) break;
+    }
+    return out;
+  }, [resolution.state, lessonServingPaused, lessonRuns, inProgress, p.recCount]);
+
+  // P5: render at most ONE LearnerNextStepNative for the whole page instead of
+  // repeating one under every subject card.
+  const pageNextStep = React.useMemo(() => {
+    const priority: Record<string, number> = {
+      unavailable: 1,
+      limited_evidence: 2,
+      bridge: 3,
+      phase: 4,
+      interrupted: 5,
+      prek_not_observed: 6,
+    };
+    const reg = registerForGrade(gradeBand);
+    let best: { tutorId: string; outcome: ReturnType<typeof resolveLearnerOutcome>; rank: number } | null = null;
+    for (const tut of orderedTutors) {
+      if (!tut.unlocked) continue;
+      const r = readinessByTutor.get(tut.id);
+      if (!r?.readinessV2) continue;
+      const outcome = resolveLearnerOutcome({ readiness: r.readinessV2, register: reg });
+      if (outcome.kind === "ready") continue;
+      const rank = priority[outcome.kind] ?? 99;
+      if (!best || rank < best.rank) {
+        best = { tutorId: tut.id, outcome, rank };
+      }
+    }
+    return best;
+  }, [orderedTutors, readinessByTutor, gradeBand]);
 
   const remaining = usage.data?.remainingSeconds;
   const remainingLabel =
@@ -308,7 +354,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
               <Text style={[s.h3, { fontSize: p.vars.h3 }]}>{t("continueWith")}</Text>
               <ScanTarget
                 onActivate={() => continueRun(inProgress)}
-                label={`${getTutorShell(inProgress.tutorId)?.name ?? inProgress.tutorId} · ${inProgress.title}`}
+                label={`${subjectForTutor(inProgress.tutorId, inProgress.subject)} · ${inProgress.title}`}
                 radius={p.vars.radius}
               >
                 <Pressable
@@ -317,10 +363,10 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
                   testID="tutors-continue"
                   style={[s.card, s.continueCard, { borderRadius: p.vars.radius }]}
                 >
-                  <TutorTileBox tutorKey={inProgress.tutorId} size={56} />
+                  <SubjectIconBox tutorId={inProgress.tutorId} size={56} />
                   <View style={{ flex: 1, minWidth: 0 }}>
                     <Text style={s.continueTitle} numberOfLines={2}>
-                      {getTutorShell(inProgress.tutorId)?.name ?? inProgress.tutorId} · {inProgress.title}
+                      {subjectForTutor(inProgress.tutorId, inProgress.subject)} · {inProgress.title}
                     </Text>
                     <Text style={s.continueMeta}>{t("continueMeta")}</Text>
                   </View>
@@ -353,10 +399,10 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
                         testID={`tutors-made-${run.tutorId}`}
                         style={[s.card, s.madeCard, { borderRadius: p.vars.radius, width: "100%" }]}
                       >
-                        <TutorTileBox tutorKey={run.tutorId} size={52} />
+                        <SubjectIconBox tutorId={run.tutorId} size={52} />
                         <View style={{ flex: 1, minWidth: 0 }}>
                           <Text style={s.madeTitle} numberOfLines={2}>{run.title}</Text>
-                          <Text style={s.madeWhy} numberOfLines={2}>{promiseFor(run.tutorId)}</Text>
+                          <Text style={s.madeWhy} numberOfLines={2}>{subjectForTutor(run.tutorId, run.subject)}</Text>
                           <Text style={[s.madeVerb, { color: shell?.color ?? C.primary }]}>
                             {tHome(recVerbKey(run.tutorId))} <Text accessibilityElementsHidden><DirArrow dir="forward" /></Text>
                           </Text>
@@ -376,7 +422,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingBottom: 2 }}>
                 {recents.map((run) => {
                   const when = relativeDay(run.completedAt ?? run.startedAt, locale);
-                  const recentName = getTutorShell(run.tutorId)?.name ?? run.tutorId;
+                  const recentName = subjectForTutor(run.tutorId, run.subject);
                   return (
                     <ScanTarget key={run.id} onActivate={() => openPreview(run.tutorId)} label={recentName} radius={RADIUS.pill}>
                       <Pressable
@@ -384,7 +430,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
                         accessibilityRole="button"
                         style={s.recentPill}
                       >
-                        <TutorTileBox tutorKey={run.tutorId} size={36} />
+                        <SubjectIconBox tutorId={run.tutorId} size={36} />
                         <Text style={s.recentName}>{recentName}</Text>
                         {when ? <Text style={s.recentWhen}>{when}</Text> : null}
                       </Pressable>
@@ -409,7 +455,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
                         accessibilityRole="button"
                         style={[s.intentChip, { backgroundColor: shell?.tint ?? C.primaryWash, borderColor: shell?.border ?? C.primaryBorderSoft }]}
                       >
-                        <Icon name="tutor" size={18} color={C.ink} strokeWidth={1.75} />
+                        <Icon name="resources" size={18} color={C.ink} strokeWidth={1.75} />
                         <Text style={s.intentChipText}>{t(chip.key)}</Text>
                       </Pressable>
                     </ScanTarget>
@@ -419,12 +465,22 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
             </View>
           ) : null}
 
-          {/* 5 · All tutors (W1 §7.3 body §5). */}
+          {/* 5 · All subjects (W1 §7.3 body §5). */}
           {!lessonServingPaused ? <View accessibilityLabel={t("allTutors")}>
             <View style={s.allHead}>
               <Text style={[s.h3, { fontSize: p.vars.h3, marginBottom: 0 }]}>{t("allTutors")}</Text>
               <Text style={s.allCount}>{t("tutorCount", { count: orderedTutors.length })}</Text>
             </View>
+            {pageNextStep ? (
+              <View style={{ marginTop: 8 }}>
+                <LearnerNextStepNative
+                  outcome={pageNextStep.outcome}
+                  availableActions={["practice", "start_lesson", "check_later", "baseline"]}
+                  onAction={(action) => (action === "baseline" ? navigate("baseline") : openPreview(pageNextStep.tutorId))}
+                  onReadAloud={speak}
+                />
+              </View>
+            ) : null}
             {collapsed ? (
               <View style={{ alignItems: "flex-end", marginTop: 8 }}>
                 <ScanTarget onActivate={() => setAllOpen(true)} label={t("showAll")} radius={RADIUS.pill}>
@@ -440,7 +496,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
                   const locked = !tut.unlocked;
                   const forYou = readyTutorIds.has(tut.id);
                   const recent = recentTutorIds.has(tut.id);
-                  const subjectLabel = tt(`subjects.${tut.subject}`);
+                  const subjectLabel = subjectForTutor(tut.id, tut.subject);
                   const badge = locked
                     ? { text: t("badgeAskUnlock"), fg: C.warmInkSoft, bg: C.warmSoftBg }
                     : forYou
@@ -451,7 +507,6 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
                   const ready = locked ? undefined : readinessByTutor.get(tut.id);
                   const readinessState = ready ? effectiveReadiness(ready) : undefined;
                   const preparation = ready?.readinessV2?.preparation;
-                  const outcome = ready?.readinessV2 ? resolveLearnerOutcome({ readiness: ready.readinessV2, register: registerForGrade(gradeBand) }) : null;
                   const readinessLine = !ready
                     ? null
                     : readinessState === "practice_only"
@@ -469,10 +524,10 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
                     ? t("verbSeeWhy")
                     : forYou || recent
                       ? t("verbJumpBack")
-                      : t("verbMeet", { name: tut.name });
+                      : t("verbMeet", { name: subjectLabel });
                   const cardLabel = locked
-                    ? t("cardLocked", { name: tut.name, subject: subjectLabel })
-                    : t("cardAria", { name: tut.name, subject: subjectLabel });
+                    ? t("cardLocked", { name: subjectLabel, subject: subjectLabel })
+                    : t("cardAria", { name: subjectLabel, subject: subjectLabel });
                   return (
                     <View key={tut.id} style={{ width: cols === 1 ? "100%" : "31%", gap: 8 }}>
                     <ScanTarget onActivate={() => openPreview(tut.id)} label={cardLabel} radius={p.vars.radius}>
@@ -488,18 +543,17 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
                           locked && { backgroundColor: C.warmSoftBg },
                         ]}
                       >
-                        <TutorTileBox tutorKey={tut.id} size={56} locked={locked} />
+                        <SubjectIconBox tutorId={tut.id} size={56} locked={locked} />
                         <View style={{ flex: 1, minWidth: 0 }}>
                           <NativeTutorAvailability result={availability.result} tutorKey={tut.id} />
                           <View style={s.tutorNameRow}>
-                            <Text style={s.tutorName}>{tut.name}</Text>
+                            <Text style={s.tutorName}>{subjectLabel}</Text>
                             {badge ? (
                               <View style={[s.badge, { backgroundColor: badge.bg }]}>
                                 <Text style={[s.badgeText, { color: badge.fg }]}>{badge.text}</Text>
                               </View>
                             ) : null}
                           </View>
-                          <Text style={[s.tutorSubject, { color: shell?.color ?? C.primary }]} numberOfLines={1}>{subjectLabel}</Text>
                           {(() => {
                             const lvl = levelByTutor.get(tut.id);
                             if (!lvl || locked) return null;
@@ -530,7 +584,6 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
                         </View>
                       </Pressable>
                     </ScanTarget>
-                    {outcome && outcome.kind !== "ready" && <LearnerNextStepNative outcome={outcome} availableActions={["practice", "start_lesson", "check_later", "baseline"]} onAction={(action) => action === "baseline" ? navigate("baseline") : openPreview(tut.id)} onReadAloud={speak} />}
                     </View>
                   );
                 })}
