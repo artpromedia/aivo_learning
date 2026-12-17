@@ -211,11 +211,10 @@ for (const vp of VIEWPORTS) {
         .toHaveAttribute("data-initials", "MC");
     }
     await page.screenshot({ path: path.join(OUT, `01-today-plan-${vp.name}.png`), fullPage: true });
-    if (vp.name === "1440") {
-      await page.getByTestId("plan-card-review").getByRole("button", { name: "Why this next?" }).click();
-      await expect(page.getByRole("dialog", { name: "Why this next" })).toBeVisible();
-      await page.screenshot({ path: path.join(OUT, `02-why-this-drawer-${vp.name}.png`), fullPage: true });
-    }
+    // The learner home carries no planner rationale (learner design sweep D9): the
+    // per-card "Why this next?" is gone; adults read it in the family view.
+    await expect(page.getByTestId("plan-card-review")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Why this next?" })).toHaveCount(0);
     await context.close();
   });
 }
