@@ -1440,3 +1440,27 @@ The owner asked the lead to fix the remaining CI failures instead of waiting for
 - **Scheduled Mobile E2E 49969611367** (main `5acd13a7`) failed in `seed-preflight` on the same check, with all 27 aliases ready. This time math, science and social_studies were `resolver_unavailable`; in the two runs before it, math, reading and science were. Since the set of subjects moves between runs, the resolver call looks slow or failing for some subjects each time, not refusing one subject for good. It is still a brain-svc and family-svc item.
 - **Production Certificate (P11)** 49969034365 and 49972574236 failed on main. The certificate for `0c29185c` is HOLD, with 4 of 24 satisfied, 10 HOLD and 10 BLOCKED_REAL_ENV, and there is no operator evidence directory. That is release evidence for the owner, not a code failure.
 - **No other change.** Main is still `5acd13a71`. The Codex, Devin and Antigravity fix branches have nothing that is not on main. The `classifyAiSvcFailure` gap is unchanged.
+
+### Claude Code, 2026-12-17 09:25 UTC, main 5acd13a7: #611's Mobile E2E lane reached the lesson walk, and the Stage frame drew no Next after a Studio answer (fixed on the lead branch); parent sign-in refused
+
+- **#611's Mobile E2E PR lane 49981263730** passed `seed-preflight`. It is the first device run on staging with the learner Stage switch on that reached the lesson walk. Antigravity's `71377beda` (2026-12-15) adapted the flows to the Stage layout and checked them in a simulator. On Android shard 1, `login-parent`, `login-learner` and `android-back-navigation` passed, and `parent-learner-switch` and `learner-lesson-complete` failed. On iOS, `learner-lesson-complete` failed after 18 m 54 s.
+- **`learner-lesson-complete`, Android and iOS: a product defect, not the walk.** The Android debug artifact shows the sequence:
+  - Step 2 of 8 was a generated Studio mark task. The walk's Studio helper scrolled up to `studio-option-0`, tapped it, then tapped `studio-send`. The helper's fallback block covers options that start off screen, so the helper needs no change.
+  - The shell root then went to `lesson-root-feedback`. The tree held no `lesson-next` and no `feedback-*` control. `stage-submit` read "Check my answer" and was disabled.
+  - The walk made 40 passes with nothing to tap. After about three minutes the idle check-in (`idle-check-in-prompt`) covered the screen.
+- **Cause.** For a Studio task or generated activity, the lesson shell keeps its own surface inside the Stage frame. `TutorStage.tsx` already keeps `LearnerStageWorkspace` off those steps. Two other rules did not follow it:
+  - The shell feedback was `null` whenever the Stage presentation was eligible and the step was not a subject response.
+  - The docked `lesson-next` rendered only when the presentation was ineligible or the step was a subject response.
+
+  The Stage's own `stage-submit` becomes Next only on a Stage outcome, and a shell answer never produces one. So after a Studio answer a learner had no Next anywhere, and could only save and exit. `LessonShellClient.tsx` on the web uses the same two rules. I have not seen the web fail, because the web end-to-end tests do not walk a generated Studio step.
+- **Fix, `ea5aa0e9a` on `ccr-586d77dd-r9ib4p`.** `stageDrawsStep` (`apps/web/src/lib/lesson-shell/stageStepOwnership.ts`) is now the one rule for the Stage workspace, the shell feedback and the docked Next. Mobile (`TutorStage`) and web (`LessonShellClient`) both use it. A Studio task or generated activity now gets the shell feedback and the docked `lesson-next`, as a subject response already did. Web subject-response steps keep their inline feedback. Checks:
+  - `stageStepOwnership.test.ts` passes 5 of 5.
+  - The web `lesson-shell`, `stage` and `lib/lesson-shell` suites pass: 200 files, 3529 tests.
+  - 11 mobile component suites (tutor screen, Stage host, Studio, lesson shell) pass: 173 tests. Running them needed `npm ci` in `apps/mobile`, because `expo-video` was missing from this container.
+  - The mobile typecheck passes. The web typecheck has one error, in a stale generated `.next/types/validator.ts` that names a deleted page, and none in source.
+  - ESLint is clean on the changed files. The two `TutorStage` hook warnings were already there.
+
+  No screen-level test renders `TutorStage` with the Stage switch on, so the wiring itself has not run in a test. A Mobile E2E run against this commit would show it, and that run needs the owner's say-so. `apps/mobile` and `apps/web` are Antigravity's, so this needs their review.
+- **Why it matters now.** #611 sets `AIVO_FEATURE_LEARNER_STAGE_V1: "true"` for production identity-svc, in its Helm values and in the kustomize patch. If #611 deploys before this fix, every generated Studio or activity step in a production lesson will strand the learner after the answer.
+- **`parent-learner-switch`, Android: identity refused the parent password.** At 06:04 identity answered "Invalid credentials" (`auth-error-banner`) to the Parent sign-in. It answered the same to the walk's retype at 06:05. `login-parent` had signed in with the same `MAESTRO_PARENT_*` values on the same shard about four minutes earlier. The artifact cannot show why; that needs identity-svc logs for 06:03 to 06:06 UTC. It is not a lead path.
+- **No other change.** Main is still `5acd13a71`, and #611 is open at `9f7519e60`. The Codex, Devin and Antigravity fix branches have nothing that is not on main. The `classifyAiSvcFailure` gap is unchanged.
