@@ -34318,6 +34318,9 @@
       "chooseTemplate": "Escolha um modelo",
       "questionPrompt": "Que pergunta você quer explorar?",
       "createProject": "Criar projeto",
+      "waysToShow": "Formas de mostrar seu trabalho",
+      "waysToShowHint": "Escolha um ponto de partida para ver como você pode mostrar seu trabalho.",
+      "templateSubjects": "Matérias: {subjects}",
       "startFailed": "Ainda não foi possível iniciar seu projeto.",
       "goToPortfolio": "Ir para meu portfólio",
       "myProjects": "Meus projetos",
@@ -34328,10 +34331,21 @@
       },
       "unsupportedMode": "{mode}: ainda não disponível para este projeto",
       "responseModes": {
+        "writing": "Escrita",
         "drawing": "Desenho",
+        "diagram": "Diagrama",
         "audio": "Áudio",
-        "text": "Texto",
-        "photo": "Foto"
+        "photo_of_physical_work": "Foto do meu trabalho",
+        "selection": "Escolher entre opções",
+        "aac": "Símbolos (CAA)",
+        "scribed": "Um adulto escreve as minhas palavras"
+      },
+      "withAdult": "com um adulto",
+      "methodNote": {
+        "aac_with_adult": "Um adulto pode ajudar a preparar seus símbolos. Eles são suas próprias palavras.",
+        "scribed_with_adult": "Um adulto escreve suas próprias palavras. O trabalho continua sendo seu.",
+        "audio_private": "As gravações ficam privadas. Adicione um rótulo curto para que um adulto possa dar um retorno.",
+        "photo_private": "As fotos ficam privadas até você compartilhá-las no seu portfólio."
       },
       "milestones": "Etapas",
       "done": "Concluído",
@@ -34390,7 +34404,8 @@
         "pending_validation": "Verificando a foto",
         "processing": "Verificando a foto",
         "ready": "Pronta",
-        "rejected": "Esta foto ainda não pode ser usada"
+        "rejected": "Esta foto ainda não pode ser usada",
+        "deleted": "Esta foto foi removida"
       },
       "goalReport": {
         "title": "Objetivos deste projeto",
@@ -34469,6 +34484,25 @@
         "preferences": "Do que gosto",
         "helpfulSupport": "O que me ajuda",
         "requests": "Com o que eu gostaria de ajuda"
+      },
+      "requestKeys": {
+        "more_time": "Mais tempo",
+        "read_aloud": "Leia para mim",
+        "show_me_first": "Mostre para mim primeiro",
+        "break_it_down": "Dividir em passos menores",
+        "quiet_space": "Um lugar tranquilo para trabalhar",
+        "movement_break": "Uma pausa para me mexer",
+        "check_in_with_me": "Venha ver como estou indo",
+        "fewer_items": "Menos perguntas de cada vez",
+        "use_pictures": "Usar imagens",
+        "use_aac": "Usar meus símbolos (CAA)",
+        "type_instead_of_write": "Digitar em vez de escrever à mão",
+        "talk_instead_of_write": "Falar em vez de escrever",
+        "work_with_partner": "Trabalhar com um colega",
+        "work_alone": "Trabalhar sozinho",
+        "less_reading_aloud_in_class": "Ler menos em voz alta na aula",
+        "no_timer": "Sem cronômetro",
+        "own_words": "Com minhas próprias palavras"
       },
       "removeChip": "Remover {chip}",
       "addToField": "Adicionar a {field}",
@@ -34579,7 +34613,8 @@
         "offer_hint": "Dar uma dica",
         "take_break": "Fazer uma pausa",
         "hand_back": "Devolver o dispositivo",
-        "request_support": "Pedir apoio"
+        "request_support": "Pedir apoio",
+        "resume_coaching": "Retomar o acompanhamento"
       },
       "observationTitle": "Observação rápida",
       "observation": {

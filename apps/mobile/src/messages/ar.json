@@ -4222,5 +4222,33 @@
       "loadFailed": "تعذّر علينا التحقق من مساعدة الواجب لـ {name} الآن.",
       "retry": "حاول مرة أخرى"
     }
+  },
+  "evidenceForm": {
+    "title": "أرني طريقة عملك",
+    "optional": "اختياري",
+    "unitHint": "الوحدة: {unit}",
+    "lower": "الحد الأدنى لـ {field}",
+    "upper": "الحد الأعلى لـ {field}",
+    "row": "الصف {number}",
+    "column": "العمود {number}",
+    "cell": "{row}، {column}",
+    "moveUp": "انقل {label} إلى الأعلى",
+    "moveDown": "انقل {label} إلى الأسفل",
+    "moveUpShort": "تحريك للأعلى",
+    "moveDownShort": "تحريك للأسفل",
+    "saving": "جارٍ حفظ عملك…",
+    "submitting": "جارٍ إرسال عملك…",
+    "savedKeepGoing": "تم الحفظ. لنكمل.",
+    "addMore": "أضف المزيد قليلًا إلى {field}",
+    "nothingScored": "لم يتم تقييم أي شيء.",
+    "savedComeBack": "تم الحفظ. سنعود إلى هذا لاحقًا.",
+    "formRequired": "استخدم النموذج لتوضيح طريقة عملك.",
+    "workSavedUnmarked": "تم حفظ عملك. لن يتم اعتباره إجابة خاطئة.",
+    "independentRecorded": "تم تسجيل العمل المستقل.",
+    "workRecorded": "تم تسجيل عملك.",
+    "yourWork": "عملك",
+    "revise": "راجع",
+    "submit": "إرسال العمل",
+    "next": "التالي"
   }
 }

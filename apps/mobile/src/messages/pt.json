@@ -4222,5 +4222,33 @@
       "loadFailed": "Não conseguimos verificar a Ajuda com o dever para {name} agora.",
       "retry": "Tentar de novo"
     }
+  },
+  "evidenceForm": {
+    "title": "Mostre seu trabalho",
+    "optional": "Opcional",
+    "unitHint": "Unidade: {unit}",
+    "lower": "Limite inferior de {field}",
+    "upper": "Limite superior de {field}",
+    "row": "Linha {number}",
+    "column": "Coluna {number}",
+    "cell": "{row}, {column}",
+    "moveUp": "Mover {label} para cima",
+    "moveDown": "Mover {label} para baixo",
+    "moveUpShort": "Mover para cima",
+    "moveDownShort": "Mover para baixo",
+    "saving": "Salvando seu trabalho…",
+    "submitting": "Enviando seu trabalho…",
+    "savedKeepGoing": "Salvo. Vamos continuar.",
+    "addMore": "Acrescente um pouco a {field}",
+    "nothingScored": "Nada foi avaliado.",
+    "savedComeBack": "Salvo. Voltaremos a isso.",
+    "formRequired": "Use o formulário para mostrar seu trabalho.",
+    "workSavedUnmarked": "Seu trabalho está salvo. Ele não será marcado como errado.",
+    "independentRecorded": "Trabalho independente registrado.",
+    "workRecorded": "Seu trabalho foi registrado.",
+    "yourWork": "seu trabalho",
+    "revise": "Revisar",
+    "submit": "Enviar trabalho",
+    "next": "Próximo"
   }
 }

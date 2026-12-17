@@ -34370,6 +34370,9 @@
       "chooseTemplate": "Choose a template",
       "questionPrompt": "What question do you want to explore?",
       "createProject": "Create project",
+      "waysToShow": "Ways to show your work",
+      "waysToShowHint": "Choose a starting point to see the ways you can show your work.",
+      "templateSubjects": "Subjects: {subjects}",
       "startFailed": "We couldn’t start your project yet.",
       "goToPortfolio": "Go to my portfolio",
       "myProjects": "My projects",
@@ -34380,10 +34383,21 @@
       },
       "unsupportedMode": "{mode}: not available for this project yet",
       "responseModes": {
+        "writing": "Writing",
         "drawing": "Drawing",
+        "diagram": "Diagram",
         "audio": "Audio",
-        "text": "Text",
-        "photo": "Photo"
+        "photo_of_physical_work": "Photo of my work",
+        "selection": "Choosing from options",
+        "aac": "Symbols (AAC)",
+        "scribed": "A grown-up writes my words"
+      },
+      "withAdult": "with a grown-up",
+      "methodNote": {
+        "aac_with_adult": "A grown-up can help set up your symbols. They are your own words.",
+        "scribed_with_adult": "A grown-up writes down your own words. The work stays yours.",
+        "audio_private": "Recordings stay private. Add a short label so a grown-up can give feedback.",
+        "photo_private": "Photos stay private until you share them in your portfolio."
       },
       "milestones": "Milestones",
       "done": "Done",
@@ -34442,7 +34456,8 @@
         "pending_validation": "Checking the photo",
         "processing": "Checking the photo",
         "ready": "Ready",
-        "rejected": "This photo can’t be used yet"
+        "rejected": "This photo can’t be used yet",
+        "deleted": "This photo was removed"
       },
       "goalReport": {
         "title": "Goals in this project",
@@ -34521,6 +34536,25 @@
         "preferences": "Things I like",
         "helpfulSupport": "What helps me",
         "requests": "What I’d like help with"
+      },
+      "requestKeys": {
+        "more_time": "More time",
+        "read_aloud": "Read it to me",
+        "show_me_first": "Show me first",
+        "break_it_down": "Break it into smaller steps",
+        "quiet_space": "A quiet place to work",
+        "movement_break": "A movement break",
+        "check_in_with_me": "Check in with me",
+        "fewer_items": "Fewer questions at a time",
+        "use_pictures": "Use pictures",
+        "use_aac": "Use my symbols (AAC)",
+        "type_instead_of_write": "Type instead of writing",
+        "talk_instead_of_write": "Talk instead of writing",
+        "work_with_partner": "Work with a partner",
+        "work_alone": "Work on my own",
+        "less_reading_aloud_in_class": "Less reading aloud in class",
+        "no_timer": "No timer",
+        "own_words": "In my own words"
       },
       "removeChip": "Remove {chip}",
       "addToField": "Add to {field}",
@@ -34631,7 +34665,8 @@
         "offer_hint": "Offer a hint",
         "take_break": "Take a break",
         "hand_back": "Hand the device back",
-        "request_support": "Ask for support"
+        "request_support": "Ask for support",
+        "resume_coaching": "Resume coaching"
       },
       "observationTitle": "Quick observation",
       "observation": {

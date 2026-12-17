@@ -4222,5 +4222,33 @@
       "loadFailed": "我们现在无法检查 {name} 的作业帮助。",
       "retry": "重试"
     }
+  },
+  "evidenceForm": {
+    "title": "展示你的思路",
+    "optional": "可选",
+    "unitHint": "单位：{unit}",
+    "lower": "{field}下限",
+    "upper": "{field}上限",
+    "row": "第{number}行",
+    "column": "第{number}列",
+    "cell": "{row}，{column}",
+    "moveUp": "将{label}上移",
+    "moveDown": "将{label}下移",
+    "moveUpShort": "上移",
+    "moveDownShort": "下移",
+    "saving": "正在保存你的作业…",
+    "submitting": "正在提交你的作业…",
+    "savedKeepGoing": "已保存。继续吧。",
+    "addMore": "再补充一些{field}",
+    "nothingScored": "没有任何内容被评分。",
+    "savedComeBack": "已保存。我们之后再回来看看。",
+    "formRequired": "请使用表格展示你的思路。",
+    "workSavedUnmarked": "你的作业已保存，不会被标记为错误。",
+    "independentRecorded": "已记录独立完成的作业。",
+    "workRecorded": "已记录你的作业。",
+    "yourWork": "你的作业",
+    "revise": "修改",
+    "submit": "提交作业",
+    "next": "下一步"
   }
 }

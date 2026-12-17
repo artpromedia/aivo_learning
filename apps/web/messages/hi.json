@@ -34318,6 +34318,9 @@
       "chooseTemplate": "टेम्पलेट चुनें",
       "questionPrompt": "आप किस सवाल की खोज करना चाहते हैं?",
       "createProject": "प्रोजेक्ट बनाएँ",
+      "waysToShow": "अपना काम दिखाने के तरीके",
+      "waysToShowHint": "शुरुआती बिंदु चुनें और देखें कि आप अपना काम कैसे दिखा सकते हैं।",
+      "templateSubjects": "विषय: {subjects}",
       "startFailed": "आपका प्रोजेक्ट अभी शुरू नहीं हो पाया।",
       "goToPortfolio": "मेरे पोर्टफ़ोलियो पर जाएँ",
       "myProjects": "मेरे प्रोजेक्ट",
@@ -34328,10 +34331,21 @@
       },
       "unsupportedMode": "{mode}: इस प्रोजेक्ट के लिए अभी उपलब्ध नहीं",
       "responseModes": {
+        "writing": "लेखन",
         "drawing": "चित्र",
+        "diagram": "आरेख",
         "audio": "ऑडियो",
-        "text": "टेक्स्ट",
-        "photo": "फ़ोटो"
+        "photo_of_physical_work": "मेरे काम की फ़ोटो",
+        "selection": "विकल्पों में से चुनना",
+        "aac": "प्रतीक (AAC)",
+        "scribed": "कोई बड़ा मेरे शब्द लिखता है"
+      },
+      "withAdult": "किसी बड़े के साथ",
+      "methodNote": {
+        "aac_with_adult": "कोई बड़ा आपके प्रतीक तैयार करने में मदद कर सकता है। ये आपके अपने शब्द हैं।",
+        "scribed_with_adult": "कोई बड़ा आपके अपने शब्द लिखता है। काम आपका ही रहता है।",
+        "audio_private": "रिकॉर्डिंग निजी रहती हैं। एक छोटा लेबल जोड़ें ताकि कोई बड़ा प्रतिक्रिया दे सके।",
+        "photo_private": "फ़ोटो तब तक निजी रहती हैं जब तक आप उन्हें अपने पोर्टफ़ोलियो में साझा नहीं करते।"
       },
       "milestones": "चरण",
       "done": "हो गया",
@@ -34390,7 +34404,8 @@
         "pending_validation": "फ़ोटो जाँची जा रही है",
         "processing": "फ़ोटो जाँची जा रही है",
         "ready": "तैयार",
-        "rejected": "इस फ़ोटो का अभी उपयोग नहीं किया जा सकता"
+        "rejected": "इस फ़ोटो का अभी उपयोग नहीं किया जा सकता",
+        "deleted": "यह फ़ोटो हटा दी गई है"
       },
       "goalReport": {
         "title": "इस प्रोजेक्ट के लक्ष्य",
@@ -34469,6 +34484,25 @@
         "preferences": "मुझे क्या पसंद है",
         "helpfulSupport": "मेरे लिए क्या मददगार है",
         "requests": "मुझे किसमें मदद चाहिए"
+      },
+      "requestKeys": {
+        "more_time": "ज़्यादा समय",
+        "read_aloud": "मुझे पढ़कर सुनाओ",
+        "show_me_first": "पहले मुझे दिखाओ",
+        "break_it_down": "इसे छोटे-छोटे चरणों में बाँटो",
+        "quiet_space": "काम करने के लिए शांत जगह",
+        "movement_break": "हिलने-डुलने का ब्रेक",
+        "check_in_with_me": "बीच-बीच में मुझसे पूछते रहो",
+        "fewer_items": "एक बार में कम प्रश्न",
+        "use_pictures": "चित्रों का उपयोग",
+        "use_aac": "मेरे प्रतीकों (AAC) का उपयोग",
+        "type_instead_of_write": "हाथ से लिखने के बजाय टाइप करना",
+        "talk_instead_of_write": "लिखने के बजाय बोलना",
+        "work_with_partner": "किसी साथी के साथ काम करना",
+        "work_alone": "अकेले काम करना",
+        "less_reading_aloud_in_class": "कक्षा में कम ज़ोर से पढ़ना",
+        "no_timer": "टाइमर नहीं",
+        "own_words": "मेरे अपने शब्दों में"
       },
       "removeChip": "{chip} हटाएँ",
       "addToField": "{field} में जोड़ें",
@@ -34579,7 +34613,8 @@
         "offer_hint": "संकेत दें",
         "take_break": "विराम लें",
         "hand_back": "डिवाइस वापस दें",
-        "request_support": "सहायता माँगें"
+        "request_support": "सहायता माँगें",
+        "resume_coaching": "कोचिंग फिर से शुरू करें"
       },
       "observationTitle": "छोटा अवलोकन",
       "observation": {

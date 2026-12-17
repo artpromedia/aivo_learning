@@ -1,4 +1,5 @@
 import * as React from "react";
+import { coLearningActionKey } from "@/i18n/enum-message-keys";
 import { View } from "react-native";
 import { Text } from "../components/ApprovedType";
 import { useApp } from "@mobile/AppContext";
@@ -240,7 +241,7 @@ function SessionContent({ id, featureAvailable }: { id: string; featureAvailable
             {coach?.options.filter((option) => option.available).map((option) => (
               <MobileButton
                 key={option.action}
-                label={t(`coLearning.option.${option.action === "request_human_support" ? "request_support" : option.action}`)}
+                label={t(`coLearning.option.${coLearningActionKey(option.action)}`)}
                 onPress={() => void sendCoLearningAction(id, option.action, coach.version, coach.currentStep?.stepId).then((r) => {
                   if (r.ok) void load();
                   else if (r.kind === "unavailable") setRuntimeAvailable(false);

@@ -4222,5 +4222,33 @@
       "loadFailed": "Nous n’avons pas pu vérifier l’Aide aux devoirs pour {name} pour le moment.",
       "retry": "Réessayer"
     }
+  },
+  "evidenceForm": {
+    "title": "Montre ton travail",
+    "optional": "Facultatif",
+    "unitHint": "Unité : {unit}",
+    "lower": "Borne inférieure de {field}",
+    "upper": "Borne supérieure de {field}",
+    "row": "Ligne {number}",
+    "column": "Colonne {number}",
+    "cell": "{row}, {column}",
+    "moveUp": "Déplacer {label} vers le haut",
+    "moveDown": "Déplacer {label} vers le bas",
+    "moveUpShort": "Monter",
+    "moveDownShort": "Descendre",
+    "saving": "Enregistrement de ton travail…",
+    "submitting": "Envoi de ton travail…",
+    "savedKeepGoing": "Enregistré. Continuons.",
+    "addMore": "Ajoute encore un peu à {field}",
+    "nothingScored": "Rien n’a été évalué.",
+    "savedComeBack": "Enregistré. Nous y reviendrons.",
+    "formRequired": "Utilise le formulaire pour montrer ton travail.",
+    "workSavedUnmarked": "Ton travail est enregistré. Il ne sera pas marqué comme faux.",
+    "independentRecorded": "Travail autonome enregistré.",
+    "workRecorded": "Ton travail est enregistré.",
+    "yourWork": "ton travail",
+    "revise": "Réviser",
+    "submit": "Envoyer le travail",
+    "next": "Suivant"
   }
 }

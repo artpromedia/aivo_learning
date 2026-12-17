@@ -4222,5 +4222,33 @@
       "loadFailed": "No pudimos comprobar Ayuda con la tarea para {name} en este momento.",
       "retry": "Intentar de nuevo"
     }
+  },
+  "evidenceForm": {
+    "title": "Muestra tu trabajo",
+    "optional": "Opcional",
+    "unitHint": "Unidad: {unit}",
+    "lower": "Límite inferior de {field}",
+    "upper": "Límite superior de {field}",
+    "row": "Fila {number}",
+    "column": "Columna {number}",
+    "cell": "{row}, {column}",
+    "moveUp": "Mover {label} arriba",
+    "moveDown": "Mover {label} abajo",
+    "moveUpShort": "Mover arriba",
+    "moveDownShort": "Mover abajo",
+    "saving": "Guardando tu trabajo…",
+    "submitting": "Enviando tu trabajo…",
+    "savedKeepGoing": "Guardado. Sigamos.",
+    "addMore": "Añade un poco más a {field}",
+    "nothingScored": "No se calificó nada.",
+    "savedComeBack": "Guardado. Volveremos a esto.",
+    "formRequired": "Usa el formulario para mostrar tu trabajo.",
+    "workSavedUnmarked": "Tu trabajo está guardado. No se marcará como incorrecto.",
+    "independentRecorded": "Trabajo independiente registrado.",
+    "workRecorded": "Tu trabajo está registrado.",
+    "yourWork": "tu trabajo",
+    "revise": "Revisar",
+    "submit": "Enviar trabajo",
+    "next": "Siguiente"
   }
 }

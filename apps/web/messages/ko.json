@@ -34318,6 +34318,9 @@
       "chooseTemplate": "템플릿 선택",
       "questionPrompt": "어떤 질문을 탐구하고 싶나요?",
       "createProject": "프로젝트 만들기",
+      "waysToShow": "작품을 보여 주는 방법",
+      "waysToShowHint": "시작점을 고르면 작품을 보여 주는 방법을 볼 수 있어요.",
+      "templateSubjects": "과목: {subjects}",
       "startFailed": "아직 프로젝트를 시작하지 못했어요.",
       "goToPortfolio": "내 포트폴리오로 이동",
       "myProjects": "내 프로젝트",
@@ -34328,10 +34331,21 @@
       },
       "unsupportedMode": "{mode}: 이 프로젝트에서는 아직 사용할 수 없어요",
       "responseModes": {
+        "writing": "글쓰기",
         "drawing": "그림",
+        "diagram": "도표",
         "audio": "오디오",
-        "text": "텍스트",
-        "photo": "사진"
+        "photo_of_physical_work": "내 작품 사진",
+        "selection": "보기에서 고르기",
+        "aac": "상징(AAC)",
+        "scribed": "어른이 내 말을 적어 줘요"
+      },
+      "withAdult": "어른과 함께",
+      "methodNote": {
+        "aac_with_adult": "어른이 상징 준비를 도와줄 수 있어요. 상징은 바로 내 말이에요.",
+        "scribed_with_adult": "어른이 내 말을 그대로 적어 줘요. 작품은 여전히 내 거예요.",
+        "audio_private": "녹음은 비공개로 보관돼요. 어른이 의견을 줄 수 있도록 짧은 설명을 붙여 주세요.",
+        "photo_private": "사진은 포트폴리오에서 공유하기 전까지 비공개예요."
       },
       "milestones": "단계",
       "done": "완료",
@@ -34390,7 +34404,8 @@
         "pending_validation": "사진 확인 중",
         "processing": "사진 확인 중",
         "ready": "준비됨",
-        "rejected": "이 사진은 아직 사용할 수 없어요"
+        "rejected": "이 사진은 아직 사용할 수 없어요",
+        "deleted": "이 사진은 삭제되었어요"
       },
       "goalReport": {
         "title": "이 프로젝트의 목표",
@@ -34469,6 +34484,25 @@
         "preferences": "내가 좋아하는 것",
         "helpfulSupport": "도움이 되는 지원",
         "requests": "도움이 필요한 것"
+      },
+      "requestKeys": {
+        "more_time": "시간이 더 필요해요",
+        "read_aloud": "읽어 주세요",
+        "show_me_first": "먼저 보여 주세요",
+        "break_it_down": "더 작은 단계로 나눠 주세요",
+        "quiet_space": "조용한 곳에서 하고 싶어요",
+        "movement_break": "몸을 움직이는 쉬는 시간",
+        "check_in_with_me": "중간에 저를 확인해 주세요",
+        "fewer_items": "한 번에 문제를 적게",
+        "use_pictures": "그림을 사용해요",
+        "use_aac": "내 상징(AAC)을 사용해요",
+        "type_instead_of_write": "손으로 쓰는 대신 타자로",
+        "talk_instead_of_write": "쓰는 대신 말로",
+        "work_with_partner": "짝과 함께 해요",
+        "work_alone": "혼자 해요",
+        "less_reading_aloud_in_class": "수업 중에 소리 내어 읽기를 줄여요",
+        "no_timer": "타이머 없이",
+        "own_words": "내 말로"
       },
       "removeChip": "{chip} 삭제",
       "addToField": "{field}에 추가",
@@ -34579,7 +34613,8 @@
         "offer_hint": "힌트 주기",
         "take_break": "쉬기",
         "hand_back": "기기 돌려주기",
-        "request_support": "지원 요청하기"
+        "request_support": "지원 요청하기",
+        "resume_coaching": "코칭 다시 시작"
       },
       "observationTitle": "간단한 관찰",
       "observation": {

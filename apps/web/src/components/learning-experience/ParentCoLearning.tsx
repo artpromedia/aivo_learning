@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { coLearningActionKey } from "@/i18n/enum-message-keys";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -81,7 +82,8 @@ function errorCode(result: Result<unknown>): string {
 }
 
 function actionLabel(action: CoachView["options"][number]["action"]): string {
-  return action === "request_human_support" ? "request_support" : action;
+  // One mapping for web, mobile and the registry test (src/i18n/server-enum-keys.ts).
+  return coLearningActionKey(action);
 }
 
 function nextActionLabel(action: string): string {

@@ -34318,6 +34318,9 @@
       "chooseTemplate": "اختر قالبًا",
       "questionPrompt": "ما السؤال الذي تريد استكشافه؟",
       "createProject": "إنشاء مشروع",
+      "waysToShow": "طرق لإظهار عملك",
+      "waysToShowHint": "اختر نقطة بداية لترى كيف يمكنك إظهار عملك.",
+      "templateSubjects": "المواد: {subjects}",
       "startFailed": "لم نتمكن من بدء مشروعك بعد.",
       "goToPortfolio": "الانتقال إلى ملف إنجازي",
       "myProjects": "مشاريعي",
@@ -34328,10 +34331,21 @@
       },
       "unsupportedMode": "{mode}: غير متاح لهذا المشروع بعد",
       "responseModes": {
+        "writing": "الكتابة",
         "drawing": "الرسم",
+        "diagram": "مخطط",
         "audio": "الصوت",
-        "text": "النص",
-        "photo": "الصورة"
+        "photo_of_physical_work": "صورة لعملي",
+        "selection": "الاختيار من بين خيارات",
+        "aac": "الرموز (التواصل البديل)",
+        "scribed": "شخص بالغ يكتب كلماتي"
+      },
+      "withAdult": "مع شخص بالغ",
+      "methodNote": {
+        "aac_with_adult": "يمكن لشخص بالغ مساعدتك في إعداد رموزك. إنها كلماتك أنت.",
+        "scribed_with_adult": "يكتب شخص بالغ كلماتك أنت. ويبقى العمل عملك.",
+        "audio_private": "تبقى التسجيلات خاصة. أضف وصفًا قصيرًا ليتمكن شخص بالغ من إبداء ملاحظاته.",
+        "photo_private": "تبقى الصور خاصة حتى تشاركها في ملف أعمالك."
       },
       "milestones": "المراحل",
       "done": "تم",
@@ -34390,7 +34404,8 @@
         "pending_validation": "جارٍ التحقق من الصورة",
         "processing": "جارٍ التحقق من الصورة",
         "ready": "جاهزة",
-        "rejected": "لا يمكن استخدام هذه الصورة بعد"
+        "rejected": "لا يمكن استخدام هذه الصورة بعد",
+        "deleted": "تمت إزالة هذه الصورة"
       },
       "goalReport": {
         "title": "أهداف هذا المشروع",
@@ -34469,6 +34484,25 @@
         "preferences": "الأشياء التي أحبها",
         "helpfulSupport": "ما يساعدني",
         "requests": "ما أريد المساعدة فيه"
+      },
+      "requestKeys": {
+        "more_time": "وقت إضافي",
+        "read_aloud": "اقرأه لي",
+        "show_me_first": "أرني أولًا",
+        "break_it_down": "قسّمه إلى خطوات أصغر",
+        "quiet_space": "مكان هادئ للعمل",
+        "movement_break": "استراحة للحركة",
+        "check_in_with_me": "تابع معي",
+        "fewer_items": "أسئلة أقل في كل مرة",
+        "use_pictures": "استخدام الصور",
+        "use_aac": "استخدام رموزي (التواصل البديل)",
+        "type_instead_of_write": "الكتابة على لوحة المفاتيح بدلًا من الكتابة باليد",
+        "talk_instead_of_write": "التحدث بدلًا من الكتابة",
+        "work_with_partner": "العمل مع زميل",
+        "work_alone": "العمل بمفردي",
+        "less_reading_aloud_in_class": "قراءة أقل بصوت عالٍ في الصف",
+        "no_timer": "بدون مؤقت",
+        "own_words": "بكلماتي الخاصة"
       },
       "removeChip": "إزالة {chip}",
       "addToField": "إضافة إلى {field}",
@@ -34579,7 +34613,8 @@
         "offer_hint": "قدّم تلميحًا",
         "take_break": "خذ استراحة",
         "hand_back": "أعد الجهاز",
-        "request_support": "اطلب الدعم"
+        "request_support": "اطلب الدعم",
+        "resume_coaching": "استئناف التوجيه"
       },
       "observationTitle": "ملاحظة سريعة",
       "observation": {

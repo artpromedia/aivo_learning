@@ -4222,5 +4222,33 @@
       "loadFailed": "Wir konnten die Hausaufgabenhilfe für {name} gerade nicht prüfen.",
       "retry": "Erneut versuchen"
     }
+  },
+  "evidenceForm": {
+    "title": "Zeig deinen Lösungsweg",
+    "optional": "Freiwillig",
+    "unitHint": "Einheit: {unit}",
+    "lower": "Untergrenze {field}",
+    "upper": "Obergrenze {field}",
+    "row": "Zeile {number}",
+    "column": "Spalte {number}",
+    "cell": "{row}, {column}",
+    "moveUp": "{label} nach oben verschieben",
+    "moveDown": "{label} nach unten verschieben",
+    "moveUpShort": "Nach oben",
+    "moveDownShort": "Nach unten",
+    "saving": "Deine Arbeit wird gespeichert…",
+    "submitting": "Deine Arbeit wird gesendet…",
+    "savedKeepGoing": "Gespeichert. Weiter geht's.",
+    "addMore": "Ergänze noch etwas bei {field}",
+    "nothingScored": "Es wurde nichts bewertet.",
+    "savedComeBack": "Gespeichert. Wir kommen darauf zurück.",
+    "formRequired": "Zeig deinen Lösungsweg im Formular.",
+    "workSavedUnmarked": "Deine Arbeit ist gespeichert. Sie wird nicht als falsch gewertet.",
+    "independentRecorded": "Selbstständige Arbeit erfasst.",
+    "workRecorded": "Deine Arbeit wurde erfasst.",
+    "yourWork": "deiner Arbeit",
+    "revise": "Überarbeiten",
+    "submit": "Arbeit senden",
+    "next": "Weiter"
   }
 }

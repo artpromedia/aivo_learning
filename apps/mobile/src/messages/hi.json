@@ -4222,5 +4222,33 @@
       "loadFailed": "हम अभी {name} के लिए होमवर्क में मदद की जाँच नहीं कर सके।",
       "retry": "फिर से कोशिश करें"
     }
+  },
+  "evidenceForm": {
+    "title": "अपना काम दिखाएँ",
+    "optional": "वैकल्पिक",
+    "unitHint": "इकाई: {unit}",
+    "lower": "{field} की निचली सीमा",
+    "upper": "{field} की ऊपरी सीमा",
+    "row": "पंक्ति {number}",
+    "column": "स्तंभ {number}",
+    "cell": "{row}, {column}",
+    "moveUp": "{label} को ऊपर ले जाएँ",
+    "moveDown": "{label} को नीचे ले जाएँ",
+    "moveUpShort": "ऊपर ले जाएँ",
+    "moveDownShort": "नीचे ले जाएँ",
+    "saving": "आपका काम सहेजा जा रहा है…",
+    "submitting": "आपका काम भेजा जा रहा है…",
+    "savedKeepGoing": "सहेज लिया। आगे बढ़ें।",
+    "addMore": "{field} में थोड़ा और जोड़ें",
+    "nothingScored": "कुछ भी स्कोर नहीं किया गया।",
+    "savedComeBack": "सहेज लिया। हम इस पर फिर आएँगे।",
+    "formRequired": "अपना काम दिखाने के लिए फ़ॉर्म का उपयोग करें।",
+    "workSavedUnmarked": "आपका काम सहेजा गया है। इसे गलत नहीं माना जाएगा।",
+    "independentRecorded": "स्वतंत्र काम दर्ज किया गया।",
+    "workRecorded": "आपका काम दर्ज किया गया।",
+    "yourWork": "आपका काम",
+    "revise": "संशोधित करें",
+    "submit": "काम भेजें",
+    "next": "आगे"
   }
 }

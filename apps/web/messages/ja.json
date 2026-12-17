@@ -34318,6 +34318,9 @@
       "chooseTemplate": "テンプレートを選ぶ",
       "questionPrompt": "どんな疑問を探ってみたいですか？",
       "createProject": "プロジェクトを作成",
+      "waysToShow": "作品の見せ方",
+      "waysToShowHint": "スタート地点を選ぶと、作品の見せ方がわかります。",
+      "templateSubjects": "教科：{subjects}",
       "startFailed": "まだプロジェクトを開始できませんでした。",
       "goToPortfolio": "ポートフォリオへ",
       "myProjects": "自分のプロジェクト",
@@ -34328,10 +34331,21 @@
       },
       "unsupportedMode": "{mode}：このプロジェクトではまだ利用できません",
       "responseModes": {
+        "writing": "書く",
         "drawing": "絵",
+        "diagram": "図",
         "audio": "音声",
-        "text": "テキスト",
-        "photo": "写真"
+        "photo_of_physical_work": "作品の写真",
+        "selection": "選択肢から選ぶ",
+        "aac": "シンボル（AAC）",
+        "scribed": "大人がわたしの言葉を書く"
+      },
+      "withAdult": "大人といっしょに",
+      "methodNote": {
+        "aac_with_adult": "大人がシンボルの準備を手伝えます。シンボルはあなた自身の言葉です。",
+        "scribed_with_adult": "大人があなた自身の言葉を書きとります。作品はあなたのものです。",
+        "audio_private": "録音は非公開です。大人がコメントできるように、短いラベルをつけましょう。",
+        "photo_private": "写真は、ポートフォリオで共有するまで非公開です。"
       },
       "milestones": "マイルストーン",
       "done": "完了",
@@ -34390,7 +34404,8 @@
         "pending_validation": "写真を確認中",
         "processing": "写真を確認中",
         "ready": "準備完了",
-        "rejected": "この写真はまだ使用できません"
+        "rejected": "この写真はまだ使用できません",
+        "deleted": "この写真は削除されました"
       },
       "goalReport": {
         "title": "このプロジェクトの目標",
@@ -34469,6 +34484,25 @@
         "preferences": "好きなこと",
         "helpfulSupport": "役に立つサポート",
         "requests": "助けてほしいこと"
+      },
+      "requestKeys": {
+        "more_time": "もっと時間がほしい",
+        "read_aloud": "読み上げてほしい",
+        "show_me_first": "先にやって見せてほしい",
+        "break_it_down": "小さなステップに分けてほしい",
+        "quiet_space": "静かな場所で取り組みたい",
+        "movement_break": "体を動かす休けい",
+        "check_in_with_me": "ときどき様子を見てほしい",
+        "fewer_items": "一度に出る問題を少なく",
+        "use_pictures": "絵を使いたい",
+        "use_aac": "自分のシンボル（AAC）を使いたい",
+        "type_instead_of_write": "手書きのかわりにタイピング",
+        "talk_instead_of_write": "書くかわりに話す",
+        "work_with_partner": "だれかといっしょに取り組みたい",
+        "work_alone": "ひとりで取り組みたい",
+        "less_reading_aloud_in_class": "授業で音読を少なく",
+        "no_timer": "タイマーなし",
+        "own_words": "自分の言葉で"
       },
       "removeChip": "{chip}を削除",
       "addToField": "{field}に追加",
@@ -34579,7 +34613,8 @@
         "offer_hint": "ヒントを出す",
         "take_break": "休憩する",
         "hand_back": "端末を返す",
-        "request_support": "サポートを依頼"
+        "request_support": "サポートを依頼",
+        "resume_coaching": "コーチングを再開"
       },
       "observationTitle": "簡単な記録",
       "observation": {

@@ -130,3 +130,63 @@ export function _resetCatalogFallbacks(): void {
   ring.length = 0;
   listeners.clear();
 }
+
+/**
+ * A message that could not be resolved at render time (design sweep P1).
+ * Production renders nothing for it (./missing-message.ts) and records the
+ * key PATH and the next-intl error code here: never the message value or its
+ * arguments. Each key is reported once per process, and the ring is bounded.
+ */
+export interface MissingMessageEvent {
+  key: string;
+  code: string;
+  at: string;
+}
+
+const missingRing: MissingMessageEvent[] = [];
+const missingSeen = new Set<string>();
+const missingListeners = new Set<(event: MissingMessageEvent) => void>();
+const MISSING_SEEN_MAX = 500;
+
+/** Record one unresolved message key. Never throws. */
+export function recordMissingMessage(event: Omit<MissingMessageEvent, "at">): MissingMessageEvent | null {
+  try {
+    if (missingSeen.has(event.key)) return null;
+    if (missingSeen.size < MISSING_SEEN_MAX) missingSeen.add(event.key);
+    const recorded: MissingMessageEvent = { key: event.key, code: event.code, at: new Date().toISOString() };
+    missingRing.push(recorded);
+    if (missingRing.length > RING_MAX) missingRing.shift();
+    for (const listener of missingListeners) {
+      try {
+        listener(recorded);
+      } catch {
+        /* a bad listener never breaks the render */
+      }
+    }
+    // eslint-disable-next-line no-console
+    console.warn(`[i18n] missing message ${recorded.key} (${recorded.code})`);
+    return recorded;
+  } catch {
+    return null;
+  }
+}
+
+/** Unresolved keys recorded so far, oldest first. */
+export function recentMissingMessages(): readonly MissingMessageEvent[] {
+  return missingRing;
+}
+
+/** Subscribe to future unresolved keys (the analytics sink attaches here). */
+export function onMissingMessage(listener: (event: MissingMessageEvent) => void): () => void {
+  missingListeners.add(listener);
+  return () => {
+    missingListeners.delete(listener);
+  };
+}
+
+/** Test/reset hook. */
+export function _resetMissingMessages(): void {
+  missingRing.length = 0;
+  missingSeen.clear();
+  missingListeners.clear();
+}
