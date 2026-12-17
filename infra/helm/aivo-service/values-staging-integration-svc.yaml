@@ -9,3 +9,10 @@ envFrom:
   - configMapRef:
       name: aivo-enterprise-flags
       optional: false
+
+env:
+  # D20 disconnect purge (owner, 17 Dec 2026: "Approve purge line"). Counsel's
+  # condition is met (both guardian tables in export and erase). A disconnected
+  # district's imported data goes 30 days after disconnect, or at once when the
+  # district asks; integration.disconnect-purge runs hourly.
+  INTEGRATION_DISCONNECT_PURGE_ENABLED: "true"
