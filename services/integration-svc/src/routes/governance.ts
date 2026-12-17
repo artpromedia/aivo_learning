@@ -233,7 +233,17 @@ const EXPORT_FIELDS = {
  * Rows of the same provider student whose learner link was already cleared
  * (`learner_id` is set null when a learner row is deleted) go too.
  */
-async function eraseGuardianRecords(db: Database, uid: string) {
+export async function eraseGuardianRecords(db: Database, uid: string) {
+  // One transaction: the unlinked rows are found by the provider student ids
+  // on the linked rows, so if the unlinked delete fails the linked delete
+  // rolls back with it and a retry still finds the ids.
+  return db.transaction(async (tx) => eraseGuardianRecordsIn(tx, uid));
+}
+
+async function eraseGuardianRecordsIn(
+  db: Pick<Database, "delete">,
+  uid: string,
+): Promise<{ notices: number; contacts: number }> {
   const notices = await db
     .delete(integrationFamilyNotices)
     .where(eq(integrationFamilyNotices.learnerId, uid))

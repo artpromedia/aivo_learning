@@ -25,7 +25,7 @@ import {
   integrationFamilyNotices,
   rosterGuardianContacts,
 } from "@aivo/db";
-import { registerGovernanceRoutes } from "../routes/governance.js";
+import { eraseGuardianRecords, registerGovernanceRoutes } from "../routes/governance.js";
 import {
   disconnectIntegrationConnection,
   runDueIntegrationDisconnectPurges,
@@ -164,6 +164,56 @@ describe("D20 guardian contacts and family notices: learner export and erase, di
         await app.close();
         if (prevKey === undefined) delete process.env.INTERNAL_SERVICE_KEY;
         else process.env.INTERNAL_SERVICE_KEY = prevKey;
+        await closeDb();
+      }
+    },
+  );
+
+  it.skipIf(SKIP)(
+    "real Postgres: a failed unlinked-row delete rolls back the linked delete, and a retry removes both",
+    async () => {
+      const db = createDb(DATABASE_URL!);
+      const suffix = crypto.randomUUID().slice(0, 8);
+      try {
+        const a = await seedTenant(db, "fa", suffix);
+        // The third delete is the unlinked-row delete (notices, linked rows, unlinked rows).
+        const failing = {
+          transaction: (cb: (tx: any) => Promise<unknown>) =>
+            (db as any).transaction((tx: any) => {
+              let deletes = 0;
+              const proxy = new Proxy(tx, {
+                get(target, key) {
+                  if (key === "delete") {
+                    return (table: unknown) => {
+                      deletes += 1;
+                      if (deletes === 3) throw new Error("injected unlinked-row delete failure");
+                      return target.delete(table);
+                    };
+                  }
+                  const value = target[key];
+                  return typeof value === "function" ? value.bind(target) : value;
+                },
+              });
+              return cb(proxy);
+            }),
+        };
+        await expect(eraseGuardianRecords(failing as any, a.maya.id)).rejects.toThrow(/injected/);
+
+        const rows = async () =>
+          db.select().from(rosterGuardianContacts).where(eq(rosterGuardianContacts.tenantId, a.tenant.id));
+        const notices = async () =>
+          db.select().from(integrationFamilyNotices).where(eq(integrationFamilyNotices.tenantId, a.tenant.id));
+        // Nothing was committed: Maya's linked row still carries the student id.
+        expect(await rows()).toHaveLength(3);
+        expect(await notices()).toHaveLength(2);
+
+        const retry = await eraseGuardianRecords(db as any, a.maya.id);
+        expect(retry).toEqual({ notices: 1, contacts: 2 });
+        const left = await rows();
+        expect(left.map((r: any) => r.externalStudentId)).toEqual(["stu-leo"]);
+        expect(left[0].learnerId).toBe(a.leo.id);
+        expect((await notices()).map((n: any) => n.learnerId)).toEqual([a.leo.id]);
+      } finally {
         await closeDb();
       }
     },
