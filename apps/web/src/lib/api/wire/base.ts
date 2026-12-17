@@ -37,15 +37,38 @@ export function setAuthHeaderProvider(provider: () => AuthHeaders): void {
 /**
  * RT-27: optional 401 recovery. Mobile installs a single-flight token refresh
  * here; when set, a 401 awaits it once and the request is retried once with
- * fresh headers. Web leaves it unset, so its behaviour is unchanged.
+ * fresh headers.
+ *
+ * Web in the browser falls back to re-minting the short-lived `aivo_session`
+ * cookie from the still-live Clerk session through the session bridge. The
+ * cookie expires ~20 min after the last full page load, and client pages that
+ * sit open longer (onboarding forms) would otherwise 401 on their next write.
  */
 export type UnauthorizedHandler = () => Promise<boolean>;
 let unauthorizedHandler: UnauthorizedHandler | null = null;
 export function setUnauthorizedHandler(handler: UnauthorizedHandler | null): void {
   unauthorizedHandler = handler;
 }
+
+let webRefreshInFlight: Promise<boolean> | null = null;
+export function refreshWebSession(): Promise<boolean> {
+  webRefreshInFlight ??= fetch("/api/auth/clerk/session", {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "content-type": "application/json" },
+    body: "{}",
+  })
+    .then((res) => res.ok)
+    .catch(() => false)
+    .finally(() => {
+      webRefreshInFlight = null;
+    });
+  return webRefreshInFlight;
+}
+
 export function currentUnauthorizedHandler(): UnauthorizedHandler | null {
-  return unauthorizedHandler;
+  if (unauthorizedHandler) return unauthorizedHandler;
+  return CLIENT_SURFACE === "web" && typeof window !== "undefined" ? refreshWebSession : null;
 }
 
 /**
