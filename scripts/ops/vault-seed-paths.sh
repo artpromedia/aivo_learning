@@ -254,6 +254,14 @@ shape_ok() { # field value  -> 0 ok / 1 reject (reason printed, value not)
         ;;
       esac
       ;;
+    INTEGRATION_TOKEN_ENCRYPTION_KEY)
+      # services/integration-svc/src/lib/credentials.ts: 32 bytes, as 64 hex
+      # characters or 44-character base64.
+      if ! printf '%s' "${value}" | grep -Eq '^([0-9a-fA-F]{64}|[A-Za-z0-9+/]{43}=)$'; then
+        say "REJECT" "${field}" "(must be 32 bytes: 64 hex or 44-char base64 — refusing)"
+        return 1
+      fi
+      ;;
     FCM_SERVICE_ACCOUNT_JSON)
       printf '%s' "${value}" | python3 -c 'import json,sys; json.load(sys.stdin)' 2>/dev/null || {
         say "REJECT" "${field}" "(not valid JSON)"
@@ -556,6 +564,29 @@ seed_field integration LTI_TARGET_ORIGIN_ALLOWLIST operator required
 # Schoology connections). Empty = Schoology not configured.
 seed_field integration SCHOOLOGY_CLIENT_ID operator-or-empty optional
 seed_field integration SCHOOLOGY_CLIENT_SECRET operator-or-empty optional
+
+# --- integration-svc and learning-svc (production only) ---------------------------
+# Service-only documents the production charts project by remoteRef
+# (values-production-integration-svc.yaml, values-production-learning-svc.yaml).
+# A missing field stops the deploy at the Secret readiness check, so each is
+# required in production. None is generated here:
+#   - INTEGRATION_TOKEN_ENCRYPTION_KEY decrypts provider tokens already stored;
+#     supply the key the service runs with today, never a fresh one.
+#   - The offline manifest signing key (Ed25519 PKCS#8 PEM) and its key ID are
+#     a pair that learners' devices verify against.
+#   - AIVO_PORTFOLIO_LINK_SIGNING_KEY is an independent HMAC key; generated
+#     when absent, like the other hex32 fields, and never overwritten.
+if [ "${ENVIRONMENT}" = "production" ]; then
+  ensure_doc integration-svc
+  put_doc_metadata integration-svc "Integrations" "provider-token-encryption"
+  seed_field integration-svc INTEGRATION_TOKEN_ENCRYPTION_KEY operator required
+
+  ensure_doc learning-svc
+  put_doc_metadata learning-svc "Learning" "offline-and-portfolio-signing"
+  seed_field learning-svc AIVO_OFFLINE_MANIFEST_SIGNING_KEY operator required
+  seed_field learning-svc AIVO_OFFLINE_MANIFEST_KEY_ID operator required
+  seed_field learning-svc AIVO_PORTFOLIO_LINK_SIGNING_KEY hex32 required
+fi
 
 # --- security (SEC-001) -------------------------------------------------------------
 # Required by the matrix in production only, but generation is free — seed it

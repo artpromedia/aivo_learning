@@ -245,7 +245,7 @@ for a controller that a `run:` step started directly and that is waiting out
   `scripts/ci/stop-lease-processes.mjs`. It takes the registered processes
   that are still alive and whose command line still names the registered
   script, freezes them and everything they started, kills them, and waits
-  until they are gone. Then the step releases as before; release is by owner,
+  for them to go, for at most 10 seconds. Then the step releases as before; release is by owner,
   so it also releases what a stopped process had taken. Nothing else is
   killed: not a process outside the registry and its descendants, not a pid
   that now runs another program, not the step's own ancestors.
@@ -255,7 +255,11 @@ for a controller that a `run:` step started directly and that is waiting out
   has no such file).
 - **Not covered.** A job that GitHub ends before its release step runs (the
   5-minute cancellation limit, a lost runner) still leaves its leases to
-  expire. A converge in another workflow has no such stop.
+  expire. A converge in another workflow has no such stop. The wait is
+  bounded: a process still alive after 10 seconds is named as a survivor and
+  the script exits 1, but the release step ignores that exit (`|| true`) and
+  releases anyway, so a finished release step does not prove that every
+  registered process stopped. Its log line does.
 
 `scripts/ci/__tests__/stop-lease-processes.test.mjs` cancels a real flow
 step the way GitHub does and runs each release step from the workflow file.

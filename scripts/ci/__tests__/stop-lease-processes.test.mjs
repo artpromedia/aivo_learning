@@ -478,9 +478,17 @@ test("the real flow runner, gate and controller write themselves into the job's 
   job.watched.push(runner.pid);
 
   const registry = path.join(job.temp, "fixture-lease-processes");
+  // Only whole `<pid>.json` entries count; anything else is not registered yet.
   const entries = () =>
     fs.existsSync(registry)
-      ? fs.readdirSync(registry).map((name) => JSON.parse(fs.readFileSync(path.join(registry, name), "utf8")))
+      ? fs.readdirSync(registry).flatMap((name) => {
+          if (!/^\d+\.json$/.test(name)) return [];
+          try {
+            return [JSON.parse(fs.readFileSync(path.join(registry, name), "utf8"))];
+          } catch {
+            return [];
+          }
+        })
       : [];
   const roles = () => entries().map((e) => e.role).sort();
   const expected = ["exclusive-gate", "fixture-controller", "flow-runner"];

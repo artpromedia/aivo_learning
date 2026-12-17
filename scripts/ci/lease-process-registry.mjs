@@ -24,7 +24,7 @@
  * directory) nothing is written. Registering never throws: a process that
  * cannot write its entry runs exactly as it did before.
  */
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 export const REGISTRY_DIRNAME = "fixture-lease-processes";
@@ -50,7 +50,11 @@ export function registerLeaseProcess(role, { env = process.env, pid = process.pi
     if (!dir || !marker) return null;
     mkdirSync(dir, { recursive: true });
     const file = path.join(dir, `${pid}.json`);
-    writeFileSync(file, `${JSON.stringify({ pid, role, marker, startedAt: new Date().toISOString() })}\n`);
+    // Written under a temporary name and renamed into place, so a reader sees
+    // either no entry or the whole entry, never a half-written one.
+    const partial = `${file}.${process.pid}.tmp`;
+    writeFileSync(partial, `${JSON.stringify({ pid, role, marker, startedAt: new Date().toISOString() })}\n`);
+    renameSync(partial, file);
     process.once("exit", () => {
       try {
         rmSync(file, { force: true });

@@ -490,6 +490,8 @@ describe("PR1 coverage: .jsx pages, comms-svc email routes and flag-backed claim
   const prodFlags = () => ({
     "infra/k8s/base/enterprise/feature-flags-configmap.yaml": readFileSync(join(ROOT, "infra/k8s/base/enterprise/feature-flags-configmap.yaml"), "utf8"),
     "infra/helm/aivo-service/values-production-learning-svc.yaml": readFileSync(join(ROOT, "infra/helm/aivo-service/values-production-learning-svc.yaml"), "utf8"),
+    "infra/k8s/web/base/feature-flags-configmap.yaml": readFileSync(join(ROOT, "infra/k8s/web/base/feature-flags-configmap.yaml"), "utf8"),
+    "infra/k8s/web/overlays/production/kustomization.yaml": readFileSync(join(ROOT, "infra/k8s/web/overlays/production/kustomization.yaml"), "utf8"),
   });
   const JSX_PAGE = "apps/web/src/components/marketing/approved-family/pages/Probe.jsx";
 
@@ -506,16 +508,21 @@ describe("PR1 coverage: .jsx pages, comms-svc email routes and flag-backed claim
     assert.ok(report.findings.some((f) => f.file === route), JSON.stringify(report.findings));
   });
 
-  // The offline cases set the production learning-svc value themselves, so they
-  // test the gate and not whatever production carries today.
+  // The offline cases set the production learning-svc value and the production
+  // web overlay value themselves, so they test the gate and not whatever
+  // production carries today. The web base ConfigMap ships the flag off.
   const LEARNING_VALUES = "infra/helm/aivo-service/values-production-learning-svc.yaml";
-  const withOfflinePackages = (value) => {
+  const WEB_OVERLAY = "infra/k8s/web/overlays/production/kustomization.yaml";
+  const OFFLINE_OP = /^(\s*-\s*\{\s*op:\s*)(?:replace|add)(\s*,\s*path:\s*\/data\/AIVO_FEATURE_OFFLINE_LEARNING_PACKAGES\s*,\s*value:\s*)"[^"]*"/m;
+  const withOfflinePackages = (value, { web = value } = {}) => {
     const flags = prodFlags();
     const text = flags[LEARNING_VALUES];
     const line = `  AIVO_FEATURE_OFFLINE_LEARNING_PACKAGES: "${value}"`;
     flags[LEARNING_VALUES] = /^\s+AIVO_FEATURE_OFFLINE_LEARNING_PACKAGES:.*$/m.test(text)
       ? text.replace(/^\s+AIVO_FEATURE_OFFLINE_LEARNING_PACKAGES:.*$/m, line)
       : text.replace(/^env:\s*$/m, `env:\n${line}`);
+    assert.match(flags[WEB_OVERLAY], OFFLINE_OP, "the production web overlay sets the offline flag");
+    flags[WEB_OVERLAY] = flags[WEB_OVERLAY].replace(OFFLINE_OP, `$1replace$2"${web}"`);
     return flags;
   };
   const OFFLINE_CLAIM = "export const P = () => <p>Lessons work fully offline.</p>;\n";
@@ -529,6 +536,12 @@ describe("PR1 coverage: .jsx pages, comms-svc email routes and flag-backed claim
   test("the same offline claim is not flagged once offline packages are on in production", () => {
     const { report } = runGate(fixtureRoot({ plant: { ...withOfflinePackages("true"), [JSX_PAGE]: OFFLINE_CLAIM } }));
     assert.ok(!report.findings.some((f) => /offline-learning-packages/.test(f.message)), JSON.stringify(report.findings));
+  });
+
+  test("the offline claim FAILS while the production web overlay keeps offline packages off, even with learning-svc on", () => {
+    const { code, report } = runGate(fixtureRoot({ plant: { ...withOfflinePackages("true", { web: "false" }), [JSX_PAGE]: OFFLINE_CLAIM } }));
+    assert.equal(code, 1);
+    assert.ok(report.findings.some((f) => /offline-learning-packages/.test(f.message)), JSON.stringify(report.findings));
   });
 
   test("an ungated 'Aivo Pad includes Focus' FAILS; the same copy on a listed gated surface passes", () => {
