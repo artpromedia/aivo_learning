@@ -425,10 +425,33 @@ export function rejectHomeworkIntake(intakeId: string): Promise<Result<{ intakeI
   );
 }
 
-/** Downgrade only the renderer flags explicitly rejected by an older service.
+/** Capability keys a client may drop, once, when an older learning-svc rejects them by name. */
+const PREPARE_DROPPABLE_CAPABILITIES: ReadonlySet<string> = new Set([
+  "evidence_form",
+  "generated_actions",
+  // B6.7: a service built before the regulation-support widgets has no such
+  // supports, so it cannot have required them.
+  "first_then",
+  "visual_timer",
+]);
+
+/** Downgrade only the renderer and widget flags explicitly rejected by an older service.
  * Keep unrelated support requirements and the original preparation key. */
 function legacyCapabilities(error: Result<PrepareLessonResponse>["error"], input?: ClientCapabilities) {
-  const details = error?.details;
+  return capabilitiesWithoutRejected(error, input, PREPARE_DROPPABLE_CAPABILITIES);
+}
+
+/**
+ * The declared capabilities minus the keys an older service rejected as
+ * unrecognised, or null when the refusal is anything else or names a key
+ * outside `droppable` (a support capability is never silently dropped).
+ */
+export function capabilitiesWithoutRejected<T extends Record<string, boolean | undefined>>(
+  error: { code?: string; details?: Record<string, unknown> } | undefined,
+  input: T | undefined,
+  droppable: ReadonlySet<string>,
+): T | null {
+  const details = error?.details as { code?: unknown; httpStatus?: unknown; issues?: unknown } | undefined;
   if (!input || error?.code !== "SVC_400" || details?.code !== "invalid_client_capabilities" ||
       (details.httpStatus !== undefined && details.httpStatus !== 400)) return null;
   const issues = details.issues;
@@ -436,12 +459,12 @@ function legacyCapabilities(error: Result<PrepareLessonResponse>["error"], input
       !Array.isArray(issues[0].path) || issues[0].path.length !== 0) return null;
   const keys: unknown = issues[0].keys;
   if (!Array.isArray(keys) || !keys.length || new Set(keys).size !== keys.length) return null;
-  const capabilities: ClientCapabilities & { generated_actions?: boolean } = { ...input };
+  const capabilities: Record<string, boolean | undefined> = { ...input };
   for (const key of keys as unknown[]) {
-    if ((key !== "evidence_form" && key !== "generated_actions") || capabilities[key] !== true) return null;
+    if (typeof key !== "string" || !droppable.has(key) || capabilities[key] !== true) return null;
     delete capabilities[key];
   }
-  return capabilities;
+  return capabilities as T;
 }
 
 /** Older services can serve authored lessons. Accept their lesson content only with

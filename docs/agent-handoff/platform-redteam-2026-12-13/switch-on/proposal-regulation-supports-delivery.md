@@ -1,6 +1,13 @@
 # Gate B Proposal (B6.7): Regulation Supports Delivery (`visual_timer` and `first_then`)
 
-**Status:** Proposed (not built; awaiting owner Gate B approval; joint proposal by Devin & Antigravity)
+**Status:** Approved by the owner and built by the lead (17 Dec 2026), branch `claude/b67-regulation-supports`, both halves. Joint proposal by Devin & Antigravity.
+
+**As built, where it differs from or adds to the text below:**
+- `first_then` moved up beside `visual_timer` in the contract's `SUPPORT_TOKENS` so pedagogy's keys stay a prefix of it. Order only.
+- For these two supports only, an undeclared capability counts as missing (`undeclaredCapabilityIsMissing`). Every other support still records an undeclared capability without blocking.
+- No adult-provided equivalent: an adult attestation does not stand in, as the proposal names none. Recovery actions are `retry` and `save_and_exit`.
+- The refusal is the existing `support_unavailable` state. An app built before this change shows the copy it already ships ("A tool that helps you learn ... isn't working here right now ... A grown-up can help, then try again"). It cannot show new "update the app" wording, because that copy would have to be in the old build.
+- Rollout safety: a new client that meets a learning-svc built before this change drops only `first_then` and `visual_timer`, once, when that service rejects them by name, on prepare and on reconcile. That service has no such supports, so it cannot have required them.
 **Authors:** Devin (catalogue, `brain-svc`, `lesson-shell`, `learning-svc`) & Antigravity (web/mobile renderers, client capability declaration, older-app compatibility, and served-session-to-widget tests)
 **Date:** 2026-12-16
 **Related:** Close-out **A3** point 2 (`closeout/prompt-devin.md`), Close-out **G1** (`closeout/prompt-antigravity.md`), Owner Gate **B6.7** (`switch-on/owner-gates.md`), R2 / D22 clinical lead rule (required confirmed supports must be delivered or the session must be refused with a clear adult-facing explanation)
