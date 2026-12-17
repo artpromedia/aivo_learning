@@ -16,7 +16,7 @@ export function detectClientCapabilities(): ClientCapabilities {
   // never declared these, and the server refuses it a learner whose plan
   // requires either. Kept a literal: the e2e probe's drift guard reads it.
   if (typeof navigator !== "undefined" && navigator.product === "ReactNative") {
-    return { tts: true, audio_output: true, captions: true, keyboard: true, evidence_form: true, first_then: true, visual_timer: true };
+    return { tts: true, audio_output: true, captions: true, keyboard: true, evidence_form: true, first_then: true, visual_timer: true, learner_experience_v2: true, supported_activity_contract: "v2" };
   }
   if (typeof window === "undefined" || typeof document === "undefined" || typeof document.createElement !== "function") return {};
   // B6.7: LessonShellClient mounts both regulation widgets, classic and stage.

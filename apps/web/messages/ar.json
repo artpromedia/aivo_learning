@@ -5362,6 +5362,15 @@
         "noRushNote": "خذ وقتك. هذه الخطوة تبقى مفتوحة.",
         "switchToRemaining": "إظهار الوقت المتبقي",
         "switchToElapsed": "إظهار الوقت المنقضي"
+      },
+      "beats": {
+        "start": "البداية",
+        "watch": "شاهد",
+        "together": "معاً",
+        "my_turn": "دورك",
+        "extra": "تدريب",
+        "show": "اعرض",
+        "progress": "تقدّم الدرس: {beat}"
       }
     },
     "scratchPad": {

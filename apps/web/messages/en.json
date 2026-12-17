@@ -9487,6 +9487,15 @@
         "noRushNote": "Take your time. This step stays open.",
         "switchToRemaining": "Show time left",
         "switchToElapsed": "Show time spent"
+      },
+      "beats": {
+        "start": "Start",
+        "watch": "Watch",
+        "together": "Together",
+        "my_turn": "Your turn",
+        "extra": "Practice",
+        "show": "Show",
+        "progress": "Lesson progress: {beat}"
       }
     },
     "scratchPad": {

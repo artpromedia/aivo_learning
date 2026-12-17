@@ -5362,6 +5362,15 @@
         "noRushNote": "Prends ton temps. Cette étape reste ouverte.",
         "switchToRemaining": "Voir le temps restant",
         "switchToElapsed": "Voir le temps écoulé"
+      },
+      "beats": {
+        "start": "Début",
+        "watch": "Regarder",
+        "together": "Ensemble",
+        "my_turn": "À ton tour",
+        "extra": "Entraînement",
+        "show": "Montrer",
+        "progress": "Progression de la leçon : {beat}"
       }
     },
     "scratchPad": {

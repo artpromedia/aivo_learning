@@ -1996,7 +1996,19 @@ function LessonTutorStage({ tutorId }: { tutorId?: string }) {
         </Text>
       </View>
     ),
-    phaseTrack: <StagePhaseTrackNative stageIndex={session.stageIndex} theme={stagePreferences.theme} />,
+    phaseTrack: (
+      <StagePhaseTrackNative
+        stageIndex={session.stageIndex}
+        theme={stagePreferences.theme}
+        experienceVersion={
+          (session as { experienceVersion?: string }).experienceVersion === "v2" ||
+          (session.step?.activity as { contractVersion?: string } | undefined)?.contractVersion === "generated-activity/v2"
+            ? "v2"
+            : "v1"
+        }
+        slotId={session.step?.id ?? null}
+      />
+    ),
     prompt: <Text accessibilityRole="header" style={{ fontFamily: "Manrope_700Bold", fontSize: stagePreferences.band === "early" ? STAGE.type.earlyPrompt : STAGE.type.prompt, lineHeight: stagePreferences.band === "early" ? STAGE.type.earlyPromptLine : STAGE.type.promptLine, color: STAGE.themes[stagePreferences.theme].ink }}>{session.step?.kind === "welcome" ? tutorName : session.step?.prompt}</Text>,
     workspace: column,
     progress: session.step && session.step.kind !== "welcome" && session.lesson ? <Text style={{ color: STAGE.themes[stagePreferences.theme].muted, fontFamily: "DMSans_700Bold", fontSize: 14 }}>{session.stepIndex + 1} / {session.lesson.steps.length}</Text> : null,

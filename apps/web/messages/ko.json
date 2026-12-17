@@ -5362,6 +5362,15 @@
         "noRushNote": "천천히 해도 괜찮아요. 이 단계는 열려 있어요.",
         "switchToRemaining": "남은 시간 보기",
         "switchToElapsed": "보낸 시간 보기"
+      },
+      "beats": {
+        "start": "시작",
+        "watch": "보기",
+        "together": "함께하기",
+        "my_turn": "내 차례",
+        "extra": "연습",
+        "show": "보여주기",
+        "progress": "수업 진행: {beat}"
       }
     },
     "scratchPad": {
