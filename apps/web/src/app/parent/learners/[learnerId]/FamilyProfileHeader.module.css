@@ -1,0 +1,57 @@
+.profile {
+  font-size: max(1rem, 16px);
+  color: var(--access-ink);
+  overflow-wrap: anywhere;
+}
+.profile > a {
+  margin-block-end: .75rem;
+}
+.profile :focus-visible {
+  outline: 3px solid var(--focus-ring-color);
+  outline-offset: 3px;
+}
+.profile:dir(rtl) > a svg {
+  transform: scaleX(-1);
+}
+.header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  background: var(--access-surface);
+  border: 1px solid var(--access-line);
+  border-radius: var(--access-card-radius);
+}
+.identity {
+  flex: 1 1 14rem;
+  min-inline-size: 0;
+}
+.identity h1 {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 750;
+  line-height: 1.25;
+}
+.meta {
+  font-size: max(.875rem, 14px);
+  color: var(--access-muted);
+  margin-block-start: .375rem;
+}
+.meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  vertical-align: middle;
+}
+.meta svg {
+  flex-shrink: 0;
+}
+/* The existing section chooser immediately follows the switched header. */
+.profile + div :is(label, select, [role="tab"]) {
+  font-size: max(1rem, 16px);
+}
+.profile + div :is(select, [role="tab"]):focus-visible {
+  outline: 3px solid var(--focus-ring-color);
+  outline-offset: 3px;
+  box-shadow: none;
+}

@@ -9,14 +9,14 @@
   max-inline-size: 80rem;
   margin-inline: auto;
 }
-.page h1 { font-size: clamp(1.75rem, 3vw, 2.25rem); line-height: 1.2; font-weight: 750; }
+.page h1, .title { font-size: clamp(1.75rem, 3vw, 2.25rem); line-height: 1.2; font-weight: 750; }
 .scope, .score { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
 .scope { margin-block-start: .625rem; }
 .scope a { display: inline-flex; align-items: center; min-block-size: 44px; color: var(--access-accent); font-weight: 700; }
 .scope a:hover { text-decoration: underline; }
 .page :focus-visible { outline: 3px solid var(--focus-ring-color); outline-offset: 3px; }
 .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); }
-.grid h2 { display: flex; align-items: center; gap: .625rem; font-size: 1.25rem; font-weight: 700; }
+.grid :is(h2, h3) { display: flex; align-items: center; gap: .625rem; font-size: 1.25rem; font-weight: 700; }
 .score { font-weight: 700; }
 .score bdi { font-size: 1.25rem; }
 .meta { margin-block-start: .5rem; color: var(--access-muted); font-size: .875rem; }
@@ -27,7 +27,10 @@
 .grid th > span { display: flex; align-items: center; gap: .625rem; }
 .grid td { text-align: end; font-weight: 700; padding-inline-start: .625rem; }
 .page [role="alert"] > div { flex-wrap: wrap; }
-.page [data-testid="level-vs-grade-strip"] :is(th,td,p) { font-size: .875rem; text-align: start; }
+.page [data-testid="level-vs-grade-strip"] :is(th, td, p, td div, [data-caught-up] > span, a) {
+  font-size: max(.875rem, 14px);
+  text-align: start;
+}
 .page [data-testid="level-vs-grade-strip"] table { min-inline-size: 0; }
 .page [data-testid="level-vs-grade-strip"] :is(th, td) { padding-inline: 0 .375rem; }
 .page [data-testid="level-vs-grade-strip"] th { letter-spacing: normal; text-transform: none; }
