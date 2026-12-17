@@ -1,0 +1,58 @@
+# Design sweep, 2026-12-17: off-brand public pages and learner glitches
+
+The owner asked for this after seeing production with the switches on:
+- `/trust/ai-governance` is off the chosen brand direction;
+- `/learner/projects` shows key paths such as `learningExperience.projects.responseModes.writing`;
+- the learner home shows plan and adult state;
+- `/learner/stages` is the 14-tutor roster, although learning is now organised by subject (D12).
+
+The sweep read the code on `claude/611-switch-on` and changed nothing. The public pages were also checked on production with read-only requests.
+
+| File | What it covers | Prompts |
+| --- | --- | --- |
+| `public-site-brand.md` | The 70 public page files: 11 redesigned, 22 live in English with the ai-governance look, 5 on old templates, 32 live only under a locale prefix (`/es/careers` and others), 2 small leaks | 0 to 10 |
+| `learner-glitches.md` | Missing message keys, raw identifiers, the projects dump, the learner home, the Learn page, tutor names outside homework help (D12), old components on switched-on learner pages | P1 to P7 |
+
+## Why each problem happens
+
+- **ai-governance and 58 other public pages.**
+  - `AIVO_FEATURE_ONE_PRODUCT_PUBLIC_SITE` swaps only the header and footer. A page body changes only where that page checks the flag itself, and 11 do.
+  - ai-governance still renders `components/gate3/PublicPages.tsx`: cream and sage bands, green Manrope headings, purple Georgia italic.
+  - `(approved-marketing)` is the older cream site, not the new direction.
+  - The new direction is in `components/public-site/*`: cool `#F9F8FE` page, white cards, ink `#28233F` text and buttons, violet for brand moments, blue focus, Inter. Sources: D1, D11 and D15, and `one-product/BRIEF.md`.
+- **Key paths on the projects page.**
+  - The server sends 8 response methods (`writing`, `drawing`, `diagram`, `photo_of_physical_work`, `audio`, `selection`, `aac`, `scribed`). The messages have keys for only drawing, audio, text and photo, in every locale.
+  - next-intl has no fallback set up, so production prints the key path.
+  - The card also prints the raw subject key and every subject × method pair: 16 × 8 = 128 lines.
+  - Voice request values (17) and the photo state `deleted` have no keys either.
+- **The learner home.**
+  - It is the legacy home (`TodayScreen`), not the Stage home. `TodayGate` falls back to it whenever the learner-stage check is false: a Clerk, LTI or impersonation session, a failed or slow flag read, or a tenant flag that is off.
+  - The 30-second poll turns any failed read into false, so the home can change design during a session.
+  - It shows the planner's own state ("may be incomplete", "Check the plan again", "How Aivo made this plan") and the Discovery review wording hard-coded in English (`composer.ts:1003-1011`). It also shows tutor names and art.
+- **The Learn page.**
+  - `/learner/stages` renders `StagesClient` with no switch in front of it.
+  - A subject-first Learn page does not exist yet: Codex CX3-5 and Antigravity AG3-1 are unbuilt, and the server half, DV2-8, is held at Gate B.
+  - The mobile equivalent is `Tutors.tsx`.
+  - Tutor names or art appear in 40+ places outside homework help, including the new Stage home and the in-lesson chat.
+
+## Prompt order
+
+1. Public prompt 0 (one CSS change that removes the cream override under the new shell), learner P1 (a test that every value the server sends has a key in every locale) and P2 (projects page): the biggest visible wins, small and contained.
+2. Learner P4 (home), P6 (tutor names guard) and P3 (voice), then public prompts 1 to 6 and 8 (rebuild the page groups behind the flag).
+3. Learner P5 (Subjects Learn page), P7, and public prompt 7 (locale redirects): these wait on the owner's answers below.
+4. Public prompt 9 (guards in CI) is the lead's.
+
+The prompts name an agent. Where a prompt names Codex, the owner earlier asked for Codex's work to be reassigned when it is slow; Devin can take any of them. Every prompt branches from `claude/611-switch-on`, pushes to the agent's own branch, opens no pull request, runs no Actions, changes no flag or copy, and reports to the lead.
+
+## Questions for the owner (recommendations from the lead)
+
+1. **Projects, portfolio and voice are on in production.** D12 item 6 says they stay off. Commit `3374e0801` (the #611 switch lines) turns `AIVO_FEATURE_LEARNER_PROJECTS_PORTFOLIO` and `AIVO_FEATURE_LEARNER_VOICE` on. Recommendation: turn both off in production until P2 and P3 land, and keep D12's four destinations. This is a production line, so the owner makes the change.
+2. **The learner switches before B6.7 is deployed.** B6.6's condition is that no learner switch goes on until B6.7 ships. B6.7 is built on `claude/611-switch-on` but not deployed. D7 is approved but not built, and C3 / D4 and C2 are open. Recommendation, unchanged: `AIVO_FEATURE_LEARNER_STAGE_V1` and `AIVO_FEATURE_LEARNER_EXPERIENCE_V2` off in production until those are met.
+3. **A fallback that never prints a key path** (P1). Recommendation: approve. A missing key shows the English text, or nothing, and logs the key.
+4. **A new flag `AIVO_FEATURE_LEARNER_SUBJECTS_V1`, default off**, so the client-only Subjects page (P5) can replace the tutor roster. Recommendation: approve. The server projection (DV2-8) stays a separate Gate B line.
+5. **Public pages with no approved sample** (trust sub-pages, legal, about, contact, blog, Aivo Pad, partners, `/start`). Recommendation: build them from the approved shell and patterns now, rather than wait for new samples.
+6. **Violet or ink buttons on `/start` and Aivo Pad.** Recommendation: ink, as D1 says for adult actions; the prompts leave one constant to flip.
+7. **Aivo Pad colour values.** The hex values that are device finishes shown to buyers are content. Recommendation: keep them.
+8. **Trust sub-pages.** Recommendation: keep them as separate pages, so no URL changes.
+9. **English-only trust and legal copy.** Recommendation: translate it into the ten locales, as a follow-up after the redesign.
+10. **The redirects under locale prefixes** (public prompt 7, a route change). Recommendation: approve. Today `/es/careers` and 31 other locale URLs still serve the old site.
