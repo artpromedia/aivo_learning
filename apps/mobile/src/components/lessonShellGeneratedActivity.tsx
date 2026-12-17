@@ -21,6 +21,7 @@ import type { ResponseMethod } from "@aivo/lesson-shell/client";
 import {
   GeneratedPicks, GeneratedSymbolAnswer, generatedModes, responseStarter, structuredResponse, textEquivalent,
 } from "./GeneratedResponseControls";
+import { V2PlacementCarrierAdapter } from "./lessonShellV2Templates";
 import { Action, StudioActionScanContext, type StudioActionScanWrapper } from "../../../../packages/studio-slices/src/native/StudioUI";
 
 export interface GeneratedWorkspaceProps {
@@ -487,8 +488,31 @@ function ActivityEditorNative(props: GeneratedWorkspaceProps) {
     {modes.length > 1 ? <View accessibilityRole="radiogroup" accessibilityLabel={t("responseModes")} style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
       {modes.map((item) => <Action key={item} testID={`activity-mode-${item}`} selected={mode === item} onPress={() => setMode(item)}>{t(`mode.${item}`)}</Action>)}
     </View> : null}
-    {controls ? <GeneratedPicks groups={controls.groups} disabled={busy || awaitingNext}
-      onChange={(part) => setParts([part])} /> : parts.map((part) => {
+    {controls ? (
+      parts[0]?.kind === "placement"
+        ? (
+          <V2PlacementCarrierAdapter
+            step={step}
+            part={parts[0]}
+            disabled={busy || awaitingNext}
+            onChange={(part) => setParts([part])}
+            fallback={
+              <GeneratedPicks
+                groups={controls.groups}
+                disabled={busy || awaitingNext}
+                onChange={(part) => setParts([part])}
+              />
+            }
+          />
+        )
+        : (
+          <GeneratedPicks
+            groups={controls.groups}
+            disabled={busy || awaitingNext}
+            onChange={(part) => setParts([part])}
+          />
+        )
+    ) : parts.map((part) => {
       if (part.kind !== "typed_step" && part.kind !== "edit") {
         return <View key={part.id} accessibilityRole="summary"><Text>{t("starterUnsupported")}</Text><Text>{JSON.stringify(part)}</Text></View>;
       }

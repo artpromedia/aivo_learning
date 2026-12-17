@@ -5354,6 +5354,15 @@
         "noRushNote": "ゆっくりで大丈夫。このステップは開いたままです。",
         "switchToRemaining": "のこり時間を表示",
         "switchToElapsed": "かかった時間を表示"
+      },
+      "beats": {
+        "start": "はじめる",
+        "watch": "みる",
+        "together": "いっしょに",
+        "my_turn": "じぶんのばん",
+        "extra": "れんしゅう",
+        "show": "みせる",
+        "progress": "レッスンの進み具合：{beat}"
       }
     },
     "scratchPad": {

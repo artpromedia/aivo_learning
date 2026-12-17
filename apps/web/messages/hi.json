@@ -5354,6 +5354,15 @@
         "noRushNote": "आराम से समय लें। यह चरण खुला रहेगा।",
         "switchToRemaining": "बाकी समय दिखाएं",
         "switchToElapsed": "बीता समय दिखाएं"
+      },
+      "beats": {
+        "start": "शुरू करें",
+        "watch": "देखें",
+        "together": "साथ में",
+        "my_turn": "आपकी बारी",
+        "extra": "अभ्यास",
+        "show": "दिखाएँ",
+        "progress": "पाठ की प्रगति: {beat}"
       }
     },
     "scratchPad": {

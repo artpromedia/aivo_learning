@@ -5354,6 +5354,15 @@
         "noRushNote": "Sem pressa. Esta etapa continua aberta.",
         "switchToRemaining": "Mostrar tempo restante",
         "switchToElapsed": "Mostrar tempo gasto"
+      },
+      "beats": {
+        "start": "Início",
+        "watch": "Ver",
+        "together": "Juntos",
+        "my_turn": "Sua vez",
+        "extra": "Praticar",
+        "show": "Mostrar",
+        "progress": "Progresso da lição: {beat}"
       }
     },
     "scratchPad": {

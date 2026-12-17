@@ -5354,6 +5354,15 @@
         "noRushNote": "慢慢来，这一步一直为你保留。",
         "switchToRemaining": "显示剩余时间",
         "switchToElapsed": "显示已用时间"
+      },
+      "beats": {
+        "start": "开始",
+        "watch": "观看",
+        "together": "一起做",
+        "my_turn": "轮到你",
+        "extra": "练习",
+        "show": "展示",
+        "progress": "课程进度：{beat}"
       }
     },
     "scratchPad": {
