@@ -3225,7 +3225,8 @@
         "together": "いっしょに",
         "my_turn": "わたしの番",
         "extra": "練習する",
-        "show": "見せる"
+        "show": "見せる",
+        "progress": "レッスンの進み具合：{beat}"
       },
       "stageOf": "ステージ {current}／{total}",
       "stepOf": "ステップ {current}／{total}",

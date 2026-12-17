@@ -7183,9 +7183,9 @@
         "snap": "Snap",
         "addPoint": "＋ Add point",
         "pointCount": "{count}/{max} points",
-        "polygonLabel": "Polygon with {count} corners on a grid — in Draw mode, tap empty space to add a corner; drag corners to reshape",
-        "pointLabel": "Point {n} of {total} — x {x}, y {y}. Arrow keys move it; Delete removes it.",
-        "pointLabelAngle": "Point {n} of {total} — x {x}, y {y}, angle {angle} degrees. Arrow keys move it; Delete removes it.",
+        "polygonLabel": "Polygon with {count} corners on a grid. In Draw mode, tap empty space to add a corner; drag corners to reshape",
+        "pointLabel": "Point {n} of {total}: x {x}, y {y}. Arrow keys move it; Delete removes it.",
+        "pointLabelAngle": "Point {n} of {total}: x {x}, y {y}, angle {angle} degrees. Arrow keys move it; Delete removes it.",
         "removePoint": "Remove point {n}",
         "tapCorner": "Tap a corner to see its angle"
       },
@@ -7350,7 +7350,8 @@
         "together": "Together",
         "my_turn": "My turn",
         "extra": "Practice",
-        "show": "Show"
+        "show": "Show",
+        "progress": "Lesson progress: {beat}"
       },
       "stageOf": "Stage {current} of {total}",
       "stepOf": "Step {current} of {total}",
@@ -7549,7 +7550,7 @@
         "serviceUnavailableSub": "Nothing has changed and nothing is lost. your supports and your progress are saved. Try again in a little while.",
         "planUpdatedTitle": "Your learning plan was just updated",
         "planUpdatedSub": "Your work so far is safe. Head back to your subjects to pick your next activity.",
-        "profileUnavailableSub": "Your learning supports couldn't be checked right now. Nothing was lost — try again in a moment."
+        "profileUnavailableSub": "Your learning supports couldn't be checked right now. Nothing was lost. Try again in a moment."
       },
       "unavailable": {
         "padTitle": "Saving isn't ready right now",
@@ -9640,8 +9641,8 @@
         "switchToElapsed": "Show time spent"
       },
       "chatPlanUpdated": "Your learning plan was just updated, so live chat paused for this step. Your lesson work is safe.",
-      "chatCuratedMode": "Live AI replies are off right now — using guided lesson tips instead. Your lesson work is safe.",
-      "chatErrorSafe": "Your lesson work is safe — you can keep going or try asking again.",
+      "chatCuratedMode": "Live AI replies are off right now, so you'll get guided lesson tips instead. Your lesson work is safe.",
+      "chatErrorSafe": "Your lesson work is safe. You can keep going or try asking again.",
       "chatGuidedMode": "Guided mode",
       "chatRetryTurn": "Try asking again",
       "game": {
@@ -9652,7 +9653,7 @@
         "movesTried": "Moves tried: {count}",
         "target": "Target: {target}",
         "tiles": "Game move tiles",
-        "noTimer": "No timer — pick your best move, then check it.",
+        "noTimer": "No timer. Pick your best move, then check it.",
         "playMove": "Play move"
       },
       "interest": {
@@ -9666,8 +9667,8 @@
         "menuLabel": "Choose interest theme or plain view"
       },
       "agentRefusal": {
-        "retryable": "Your helper is taking a quick pause — your work is safe. You can keep going or refresh.",
-        "planUpdated": "Your learning plan was just updated. Your work so far is saved — head back to your subjects when you're ready.",
+        "retryable": "Your helper is taking a quick pause. Your work is safe. You can keep going or refresh.",
+        "planUpdated": "Your learning plan was just updated. Your work so far is saved, so head back to your subjects when you're ready.",
         "dismiss": "Dismiss"
       },
       "media": {

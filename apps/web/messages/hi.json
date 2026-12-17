@@ -3225,7 +3225,8 @@
         "together": "साथ में",
         "my_turn": "मेरी बारी",
         "extra": "अभ्यास करें",
-        "show": "दिखाएँ"
+        "show": "दिखाएँ",
+        "progress": "पाठ की प्रगति: {beat}"
       },
       "stageOf": "चरण {current}, कुल {total} में से",
       "stepOf": "कदम {current}, कुल {total} में से",

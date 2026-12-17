@@ -3225,7 +3225,8 @@
         "together": "معًا",
         "my_turn": "دوري",
         "extra": "أتدرّب",
-        "show": "أعرض"
+        "show": "أعرض",
+        "progress": "تقدّم الدرس: {beat}"
       },
       "stageOf": "المرحلة {current} من {total}",
       "stepOf": "الخطوة {current} من {total}",

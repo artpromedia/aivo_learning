@@ -3225,7 +3225,8 @@
         "together": "Ensemble",
         "my_turn": "À mon tour",
         "extra": "Je m’entraîne",
-        "show": "Je montre"
+        "show": "Je montre",
+        "progress": "Progression de la leçon : {beat}"
       },
       "stageOf": "Partie {current} sur {total}",
       "stepOf": "Étape {current} sur {total}",

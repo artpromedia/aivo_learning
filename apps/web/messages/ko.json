@@ -3225,7 +3225,8 @@
         "together": "함께 하기",
         "my_turn": "내 차례",
         "extra": "연습하기",
-        "show": "보여 주기"
+        "show": "보여 주기",
+        "progress": "수업 진행: {beat}"
       },
       "stageOf": "{total}단계 중 {current}단계",
       "stepOf": "{total}걸음 중 {current}걸음",

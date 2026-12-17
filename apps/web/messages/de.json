@@ -3225,7 +3225,8 @@
         "together": "Zusammen",
         "my_turn": "Ich bin dran",
         "extra": "Üben",
-        "show": "Zeigen"
+        "show": "Zeigen",
+        "progress": "Lektionsfortschritt: {beat}"
       },
       "stageOf": "Abschnitt {current} von {total}",
       "stepOf": "Schritt {current} von {total}",
