@@ -1339,3 +1339,16 @@ The owner asked the lead to fix the remaining CI failures instead of waiting for
   These are web and e2e paths that go with the switch-on work (B6.5). I have not changed them.
 - **Still open, now on main.** `classifyAiSvcFailure` matches `test_bridge_validation_failed` only as an `error.code` (`lesson-script-generator.ts:446`), so a test-bridge validation refusal is still `ai_unreachable` and still ends a reserve fill. See the "2026-12-16 06:50 UTC" entry. No branch or open PR fixes it.
 - **Teammates.** The Codex, Devin and Antigravity fix branches have nothing that is not on main. The integration branch has nothing that is not on main.
+
+### Claude Code, 2026-12-17 00:20 UTC, main 0c29185c: #608 merged; its learning-svc change checks clean; main's CI and build are queued
+
+- **#608** (the other lead, `claude/fixture-register-route`) merged at 23:17 (main `0c29185c5`). One commit is in lead paths: `87bb53cd3` lets `/api/__test__/lesson-reserve-depth` take `rejectionsSince` and answer `recentRejections`. These are the rejected red-team verdicts for E2E fixture learners, with codes and up to three 200-character quotes. The fixture controller writes them to `journey-fixture-diagnostics.json` as `reserveRejections`. This answers the reserve-refill half of the "reviewer quotes never reach staging" item in the 21:30 entry. A prepare refusal seen through the BFF still carries no quotes, which is as designed.
+- **The rest of #608** is outside lead paths: the identity-svc fixture register route (B6.5), the pause on intervener and school-nurse provisioning, the web query-string fix, and the E2E fixes for the one-product invitation card and the visible learner name.
+- **Checked on the lead branch after merging main.** No package or lockfile changed.
+  - learning-svc typecheck passes.
+  - `src/routes/__tests__/test-helpers`, `fixture-diagnostics-gate`, `a1-staging-diagnostics`, `lesson-gate-refusal`, `served-lesson-gate`, `lesson-reserve.integration`, `lesson-shell-prepare-recovery.integration` and `lesson-script-generator` against local Postgres: 137 of 137.
+  - `scripts/__tests__/staging-fixture-controller.test.mjs`: 316 of 316.
+- **Runs on `0c29185c`.** CI 49929983006 and Build & Publish 49929983018 were still queued at 00:15. I'm watching for the staging deploy after them.
+- **Open PR #609** (`claude/register-closed-410`, the other lead) changes only `scripts/ops/staging-fixture-controller*.mts` and its test. It has nothing in lead paths.
+- **Still open, unchanged.** `classifyAiSvcFailure` matches `test_bridge_validation_failed` only as an `error.code` (`lesson-script-generator.ts:446`). See the "2026-12-16 06:50 UTC" entry.
+- **Teammates.** The Codex, Devin and Antigravity fix branches have nothing that is not on main.
