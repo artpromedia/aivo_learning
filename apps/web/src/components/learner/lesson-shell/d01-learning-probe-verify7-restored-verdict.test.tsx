@@ -453,6 +453,14 @@ async function mountPads() {
   });
   await settle();
   await settle();
+  // A loaded CI runner can need more than two ticks to show the pads; wait for
+  // them (bounded) instead of reading an empty list.
+  for (let i = 0; i < 200 && padButtons().length === 0; i += 1) {
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 10));
+    });
+  }
+  expect(padButtons().length, "the rhythm pads rendered").toBeGreaterThan(Math.max(...PATTERN));
 }
 
 async function echoPattern() {
