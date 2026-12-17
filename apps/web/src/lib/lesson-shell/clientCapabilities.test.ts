@@ -52,11 +52,15 @@ describe("D7 web negotiation", () => {
     }
   });
 
-  it("never opts a native client into the web build", () => {
+  // The native build declares the pair for its own renderer catalogue (all 31 servable
+  // templates, covered by apps/mobile D7MobileV2.test.tsx), not from the web catalogue.
+  it("a native client declares the pair from its own build, together and exactly", () => {
     vi.stubGlobal("navigator", { product: "ReactNative" });
     for (const caps of [detectClientCapabilities(), prepareClientCapabilities()]) {
-      expect(caps).not.toHaveProperty("learner_experience_v2");
-      expect(caps).not.toHaveProperty("supported_activity_contract");
+      expect(caps.learner_experience_v2).toBe(true);
+      expect(caps.supported_activity_contract).toBe("v2");
+      expect(caps).not.toHaveProperty("video_playback");
+      expect(caps).not.toHaveProperty("speech_recognition");
     }
   });
 });
