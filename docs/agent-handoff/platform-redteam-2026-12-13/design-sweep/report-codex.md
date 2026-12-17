@@ -93,3 +93,39 @@ Same offline fixture setup, four widths and three languages. The first `capture.
 After the CSS fixes, `run.sh 3 p3v2`, `summary-legal.py` and `legal-final.py` repeated those counts with zero split words, zero page overflow and all 93 overflowing tables in named keyboard-scrollable regions. All 3,036 standalone and 2,304 shell controls met 44 px. The 645 smaller targets were inline prose links. All 24 print views hid shell controls and kept the document header. All 18 localized privacy question and answer pairs matched. `arabic-print.cjs`, `inspect-print.py` and `audit-pdf.py` checked the eight English A4 files (70 pages) and Arabic Terms (18 pages). No blank pages or clipped text. Arabic Terms measured one extra pixel of scroll width in 720 px print emulation with no element overhang or PDF clipping.
 
 **For the lead** · The shared markdown parser displays the leading hash in the privacy annexes heading. I preserved it under the policy and anchor lock. Please review it separately. I did not modify publication records, translate policies or check a physical printer.
+
+## Prompt 6 · Family entry and campaign
+
+Product commit `eb25f18d0b965dbc4cc1849eae7df1f30ab6a313`.
+
+- The route files for `/families/get-started`, `/families/recover` and `/families/welcome-back` select `FamilyEntry.tsx`. They reuse the approved family styles and add `FamilyEntry.module.css`. Recovery keeps only sign-in and status. Returning families get sign-in and a recovery link. Neither route reads an offer.
+- `FamilyEntryJourney.tsx` lays out the same six catalogue steps, served display prices, free chip, unavailable state, synthetic profile and handoff. The original journey and CTA components embed the earlier focus utilities. I left those modules intact and used a separate public template with the same catalogue, pricing adapter, profile example and structured data. `FamilyEntry.test.tsx` compares all four bodies to their originals with real en, es and ar translations, including text, headings, JSON-LD, data attributes and ordered links.
+- `/start` selects `FamilyEntryCampaign.tsx` inside the page. The two body buttons use one value in `FamilyEntryCampaign.module.css`, `--campaign-action: var(--access-ink)`. The synthetic art, noindex setting, catalogue checks, separate school destination and Free plan parameter remain. I extended the existing campaign test with real locale fixtures, both choices, price and degraded cases and click events. No existing assertions were removed or relaxed.
+- `FamilyEntrySignup.tsx` uses the existing campaign query allowlist after hydration and the consent-aware analytics function with the original three placements. It accepts the server's signup URL for get-started. `FamilyEntrySignup.test.tsx` checks those handoffs and that the click still navigates. The server URL test reproduced a difference when the client build host differed from the server.
+
+| Local run | Passed | Failed |
+| --- | ---: | ---: |
+| FamilyEntry against the four original routes | 12 | 12 |
+| start-page against original campaign, twice as the comparison was expanded | 10 per run | 7 per run |
+| FamilyEntrySignup before creating the component | 0 | 1 import failure |
+| FamilyEntrySignup using original CTA styles | 0 | 3 |
+| FamilyEntrySignup with the ink link | 3 | 0 |
+| FamilyEntry and get-started-page | 61 | 0 |
+| start-page and CampaignCta, off and on | 21 per run | 0 |
+| get-started-page and start-page, on | 54 | 0 |
+| FamilyEntry, start-page, get-started-page, CampaignCta, event-schema and public-site | 354 | 0 |
+| FamilyEntrySignup including the server URL case before correction | 3 | 1 |
+| get-started-page, start-page and FamilyEntrySignup after correction, on | 58 | 0 |
+| Same full selection after correction | 355 | 0 |
+| ESLint on three campaign files twice, eight family files and all eleven together | 3, 3, 8, 11 | 0 |
+| Next PostCSS pure module compilation on seven Trust, Legal and FamilyEntry stylesheets | 7 | 0 |
+| Web typecheck, twice | 1 per run | 0 |
+| Design, copy, i18n and logo, twice | 4 per run | 0 |
+
+On runs used `set -a`, sourced `scripts/ci/switch-on/switches-on.env`, then `set +a`. The design ledger held at 1,045 focus utilities and 4,421 raw colours. Copy had zero failures, i18n zero findings, and the logo exceptions remain with the lead.
+
+Before the server URL adjustment, `capture.sh 6 p6v1`, `measure.sh 6 p6v1` and `summary-family.py p6v1` passed 18/18 offline fixtures and 72/72 layouts in en, es and ar at the same four widths. These used unusual synthetic prices and unavailable plans. All 84 currency occurrences fit on one line, including the Arabic views, and no price appeared in an unavailable view. All 288 body and 1,266 shell targets met 44 px. All body focus outlines were blue, all 144 filled body actions were ink, and all 24 campaign hero images loaded locally. At 390 px, 18 main and six campaign masthead axe scans gave 214 rule passes with zero violations or incomplete rules. No live campaign or analytics requests.
+
+**For the lead** · The existing top-bar campaign link in the shared PublicSite still includes the legacy utility class through CampaignCta. All 24 rendered campaign header links had an ink background, blue 3 px focus and the Free parameter. I left the shared header alone. If the owner changes Q2, review the header alongside the body constant. Please keep the public journey and original template in sync if the step slots change. No physical devices or full Next server were exercised in the sweep.
+
+During testing the lead branch moved to `f2092ae5`. Its changes since the sweep base shared no file paths with this branch. All results use the base at checkout. The lead handles integration.
