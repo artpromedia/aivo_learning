@@ -1,9 +1,4 @@
-import { enterpriseFeatureFlags } from "@aivo/feature-flags";
-/**
- * GET /api/lesson-shell/:sessionId — fetch a lesson-shell session (script +
- * durable state). Mirrors learning-svc's session read shape.
- */
-import { learnerProjectors } from "@aivo/lesson-shell/server";
+import { isSessionExperienceV2, learnerProjectors } from "@aivo/lesson-shell/server";
 import { authorize, ok, fail, guard } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
 import { assertCanReadLearner } from "@/server/core/scope";
@@ -33,7 +28,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ session
       mode: row.mode,
       // Learner-facing read: the stored copy keeps its keys, the wire never does
       // (A06); reducedChoices subsets travel only under that render flag (C03).
-      lesson: learnerProjectors(enterpriseFeatureFlags.learnerExperienceV2).lesson(shellData.lesson, shellData.renderProfile),
+      lesson: learnerProjectors(isSessionExperienceV2(shellData)).lesson(shellData.lesson, shellData.renderProfile),
       renderProfile: shellData.renderProfile,
       stepIndex: shellData.state.stepIndex,
       shellState: pickShellState(shellData.state),

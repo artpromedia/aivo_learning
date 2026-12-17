@@ -1,4 +1,4 @@
-import { enterpriseFeatureFlags } from "@aivo/feature-flags";
+import { isSessionExperienceV2 } from "@aivo/lesson-shell/server";
 /**
  * P4 (D01 handoff) — `representation.v1`:
  *
@@ -654,7 +654,7 @@ export function registerLessonRepresentationRoutes(
         resolved.step,
         outcome.presentation,
         scope.shell.renderProfile,
-        enterpriseFeatureFlags.learnerExperienceV2,
+        isSessionExperienceV2(scope.shell),
       );
       const delivery = {
         revisionId: randomUUID(),

@@ -69,6 +69,43 @@
 import { createHash, randomUUID } from "node:crypto";
 import { and, eq, sql } from "drizzle-orm";
 import {
+  GENERATED_ACTIVITY_CONTRACT_VERSION_V2,
+  selectionSlotCount,
+  validateV2SelectionCap,
+  type ExperienceVersion,
+  type LessonActivityPlan,
+} from "@aivo/lesson-shell/server";
+
+/**
+ * D7-B4: Whether a cached/reserve row's activity plan is valid for Learner
+ * Experience V2 (contractVersion === "generated-activity/v2" and <= 2 selection
+ * slots with no planner-disabled tags). Existing V1 rows are never mutated or
+ * trimmed in place.
+ */
+export function reserveRowEligibleForV2(row: {
+  activityPlan?: { contractVersion?: string; slots: LessonActivityPlan["slots"] } | null;
+} | null | undefined): boolean {
+  const plan = row?.activityPlan;
+  if (!plan || plan.contractVersion !== GENERATED_ACTIVITY_CONTRACT_VERSION_V2) {
+    return false;
+  }
+  return selectionSlotCount(plan) <= 2 && validateV2SelectionCap(plan).length === 0;
+}
+
+/**
+ * D7-B4: When a V2 learner falls back to an approved V1 reserve row (because
+ * fresh V2 generation is unavailable), pin the session to "v1" rather than
+ * trimming or mutating the reserve row.
+ */
+export function resolveReserveExperienceVersion(
+  requested: ExperienceVersion,
+  reserveRow: { activityPlan?: { contractVersion?: string; slots: LessonActivityPlan["slots"] } | null } | null | undefined,
+): ExperienceVersion {
+  if (requested !== "v2") return "v1";
+  if (!reserveRow) return "v2";
+  return reserveRowEligibleForV2(reserveRow) ? "v2" : "v1";
+}
+import {
   brainStates,
   breakCovering,
   isTenantContextId,

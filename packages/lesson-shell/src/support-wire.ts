@@ -45,23 +45,91 @@ import {
  *     and symbol responses to generated prompts, including switch scanning.
  *     This declaration does not verify delivery of any accommodation.
  */
-export const CLIENT_RENDERER_CAPABILITIES = ["evidence_form", "generated_actions"] as const;
+export const CLIENT_RENDERER_CAPABILITIES = [
+  "evidence_form",
+  "generated_actions",
+  "learner_experience_v2",
+] as const;
 export type ClientRendererCapability = (typeof CLIENT_RENDERER_CAPABILITIES)[number];
 
 /** Capabilities a client may declare on prepare/reconcile (absent = undeclared). */
 export const clientCapabilitiesSchema = z
-  .object(
-    Object.fromEntries([...CLIENT_CAPABILITIES, ...CLIENT_RENDERER_CAPABILITIES].map((c) => [c, z.boolean().optional()])) as Record<
+  .object({
+    ...(Object.fromEntries([...CLIENT_CAPABILITIES, ...CLIENT_RENDERER_CAPABILITIES].map((c) => [c, z.boolean().optional()])) as Record<
       ClientCapability | ClientRendererCapability,
       z.ZodOptional<z.ZodBoolean>
-    >,
-  )
+    >),
+    supported_activity_contract: z.enum(["v1", "v2"]).optional(),
+  })
   .strict();
 export type ClientCapabilities = z.infer<typeof clientCapabilitiesSchema>;
 
 /** Did the client declare that it renders an evidence form? Undeclared is no. */
 export function clientRendersEvidenceForm(capabilities: unknown): boolean {
   return !!capabilities && typeof capabilities === "object" && (capabilities as Record<string, unknown>).evidence_form === true;
+}
+
+/** Did the client declare that it can render Learner Experience V2? Undeclared is no (fail closed to V1). */
+export function clientSupportsLearnerExperienceV2(capabilities: unknown): boolean {
+  return !!capabilities && typeof capabilities === "object" && (capabilities as Record<string, unknown>).learner_experience_v2 === true;
+}
+
+export type ExperienceVersion = "v1" | "v2";
+
+export interface ExperienceResolutionInput {
+  tenantEnabled: boolean;
+  killSwitchActive: boolean;
+  clientCapabilities: unknown;
+  isHomework?: boolean;
+}
+
+export interface ExperienceResolution {
+  experienceVersion: ExperienceVersion;
+  activityContractVersion: "generated-activity/v1" | "generated-activity/v2";
+}
+
+/**
+ * D7-B2: Server-resolved eligibility decision for Learner Experience V2.
+ * Fails closed to V1 whenever the tenant flag is off, the kill switch is active,
+ * the client omits `learner_experience_v2: true`, or the lesson is homework mode.
+ */
+export function resolveExperienceVersion(input: ExperienceResolutionInput): ExperienceResolution {
+  if (
+    input.tenantEnabled === true &&
+    !input.killSwitchActive &&
+    !input.isHomework &&
+    clientSupportsLearnerExperienceV2(input.clientCapabilities)
+  ) {
+    return {
+      experienceVersion: "v2",
+      activityContractVersion: "generated-activity/v2",
+    };
+  }
+  return {
+    experienceVersion: "v1",
+    activityContractVersion: "generated-activity/v1",
+  };
+}
+
+/**
+ * D7-B2: Read the pinned `experienceVersion` from a lessonShell object or a
+ * sessionData record (`sessionData.lessonShell`). Defaults to `"v1"` when
+ * absent on pre-existing rows so mid-lesson flag flips never mutate an active session.
+ */
+export function pinnedExperienceVersion(shellOrSessionData: unknown): ExperienceVersion {
+  if (!shellOrSessionData || typeof shellOrSessionData !== "object") return "v1";
+  const record = shellOrSessionData as Record<string, unknown>;
+  if (record.experienceVersion === "v2") return "v2";
+  if (record.experienceVersion === "v1") return "v1";
+  const nested = record.lessonShell;
+  if (nested && typeof nested === "object" && (nested as Record<string, unknown>).experienceVersion === "v2") {
+    return "v2";
+  }
+  return "v1";
+}
+
+export function isSessionExperienceV2(shellOrSessionData: unknown): boolean {
+  return pinnedExperienceVersion(shellOrSessionData) === "v2";
 }
 
 /** One support as the learner client sees it. */

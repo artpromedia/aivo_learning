@@ -82,6 +82,8 @@ export async function resolveWebLearnerId(
   return row?.id ?? learnerId;
 }
 
+import { shouldWriteMasteryObservation, type ActivityScoringV2 } from "@aivo/lesson-shell";
+
 export async function writeMasteryToWebStore(
   dbLike: DbLike,
   log: LogLike,
@@ -90,8 +92,14 @@ export async function writeMasteryToWebStore(
     learnerId: string;
     /** Raw masteryUpdates from session completion (key → score). */
     updates: Record<string, number>;
+    /** D7-B6: Optional tutor/scoring guard; suppresses mastery writes for Muse or keyed_no_mastery. */
+    tutorSlug?: string | null;
+    scoring?: ActivityScoringV2;
   },
 ): Promise<WebMasteryMovement[]> {
+  if (!shouldWriteMasteryObservation(input.scoring ?? "keyed", input.tutorSlug)) {
+    return [];
+  }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const db = dbLike as any;
   const movements: WebMasteryMovement[] = [];

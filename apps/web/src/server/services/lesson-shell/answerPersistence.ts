@@ -295,8 +295,12 @@ export function answerReceiptFor(
 }
 
 /** Project stored steps with the same learner contract for fresh answers and retries. */
-export function projectAnswerReplacements(steps: Step[], renderProfile: ShellSessionData["renderProfile"]) {
-  return learnerProjectors(enterpriseFeatureFlags.learnerExperienceV2).steps(steps, renderProfile);
+export function projectAnswerReplacements(
+  steps: Step[],
+  renderProfile: ShellSessionData["renderProfile"],
+  experienceV2: boolean = enterpriseFeatureFlags.learnerExperienceV2,
+) {
+  return learnerProjectors(experienceV2).steps(steps, renderProfile);
 }
 
 /**

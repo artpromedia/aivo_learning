@@ -1393,3 +1393,139 @@ def build_learner_profile_block(
             "example or a story. Never change the task, the numbers or the objective for it."
         )
     return "\n".join(lines)
+
+
+# ---------------------------------------------------------------------------
+# D7 (DV2-7): generated-activity/v2 contract & validators (V1 stays untouched)
+# ---------------------------------------------------------------------------
+
+GENERATED_ACTIVITY_CONTRACT_VERSION_V2 = "generated-activity/v2"
+V2_MAX_SELECTION_SLOTS = 2
+
+V2_NEW_TEMPLATE_TAGS: tuple[str, ...] = (
+    "split-into-parts@1",
+    "share-out@1",
+    "place-on-a-line@1",
+    "build-from-pieces@1",
+    "highlight-in-passage@1",
+    "act-in-scene@1",
+    "run-the-steps@1",
+    "fix-the-bug@1",
+    "echo-the-rhythm@1",
+    "find-on-map@1",
+    "plan-a-route@1",
+    "test-and-improve@1",
+    "plan-the-steps@1",
+    "first-then@1",
+    "listen-and-say@1",
+    "move-along@1",
+    "make-and-describe@1",
+    "teach-it-back@1",
+)
+
+V2_RETAINED_V2_TAGS: tuple[str, ...] = (
+    "choose-answer@2",
+    "work-it-together@2",
+    "sort-into-groups@2",
+    "put-in-order@2",
+    "draw-to-show@2",
+    "find-the-evidence@2",
+    "predict-first@2",
+    "read-the-results@2",
+    "explain-your-thinking@2",
+    "build-the-model@2",
+    "look-back@2",
+)
+
+V2_PLANNER_DISABLED_TAGS: frozenset[str] = frozenset(
+    {
+        "build-from-pieces@1",
+        "plan-the-steps@1",
+        "first-then@1",
+        "choose-answer@2",
+        "work-it-together@2",
+        "build-the-model@2",
+        "find-the-evidence@2",
+        "explain-your-thinking@2",
+        "draw-to-show@2",
+    }
+)
+
+_V2_SELECTION_IDS: frozenset[str] = frozenset(
+    {"choose-answer", "work-it-together", "find-the-evidence", "predict-first", "read-the-results"}
+)
+
+
+def validate_v2_plan(slots: list[dict]) -> list[str]:
+    """D7-B3/D7-B4: Reject V2 plans with > 2 selection slots or planner-disabled tags."""
+    problems: list[str] = []
+    sel_count = 0
+    for slot in slots:
+        tpl = slot.get("template")
+        if not isinstance(tpl, dict):
+            continue
+        tid = tpl.get("id")
+        ver = tpl.get("version")
+        tag = f"{tid}@{ver}"
+        if tag in V2_PLANNER_DISABLED_TAGS:
+            problems.append(f"slot {slot.get('id', '?')} uses planner-disabled tag {tag}")
+        if tid in _V2_SELECTION_IDS:
+            sel_count += 1
+    if sel_count > V2_MAX_SELECTION_SLOTS:
+        problems.append(f"V2 plan exceeds two-selection-slot cap ({sel_count} > {V2_MAX_SELECTION_SLOTS})")
+    return problems
+
+
+def validate_spark_k5_predict_first_v2(
+    *, band: str, tutor_slug: str, objects: list[str], zones: list[str], scoring: str
+) -> list[str]:
+    """D7-B5: predict-first@2 K-5 Spark inquiry constraint."""
+    problems: list[str] = []
+    if scoring != "unscored":
+        problems.append("predict-first@2 must be unscored")
+    if band == "k5":
+        if tutor_slug != "spark":
+            problems.append(f"predict-first@2 in k5 is restricted to spark (got {tutor_slug})")
+        if len(objects) != 1:
+            problems.append(f"predict-first@2 in k5 requires 1 object (got {len(objects)})")
+        if len(zones) != 2:
+            problems.append(f"predict-first@2 in k5 requires 2 zones (got {len(zones)})")
+    return problems
+
+
+def validate_spark_k5_read_the_results_v2(
+    *, band: str, tutor_slug: str, readings: list[int], unit: str, question: str
+) -> list[str]:
+    """D7-B5: read-the-results@2 K-5 Spark/Nova constraint with unique extremum."""
+    problems: list[str] = []
+    if not unit or not unit.strip():
+        problems.append("read-the-results@2 requires a shared unit")
+    if band == "k5":
+        if tutor_slug not in ("spark", "nova"):
+            problems.append(f"read-the-results@2 in k5 is restricted to spark or nova (got {tutor_slug})")
+        if not (2 <= len(readings) <= 4):
+            problems.append(f"read-the-results@2 in k5 requires 2-4 readings (got {len(readings)})")
+        max_val = 20 if tutor_slug == "nova" else 10
+        for r in readings:
+            if not isinstance(r, int) or isinstance(r, bool) or r < 0 or r > max_val:
+                problems.append(f"reading {r} out of range [0, {max_val}] for {tutor_slug}")
+        if len(readings) >= 2:
+            ext = max(readings) if question == "highest" else min(readings)
+            if sum(1 for r in readings if r == ext) != 1:
+                problems.append(f"read-the-results@2 requires a unique {question} reading")
+    return problems
+
+
+def validate_muse_step_v2(*, tutor_slug: str, slot_id: str, scoring: str, mastery_delta: int) -> list[str]:
+    """D7-B6: Muse keyed_no_mastery / zero mastery_delta rule."""
+    problems: list[str] = []
+    if scoring == "keyed_no_mastery" and mastery_delta != 0:
+        problems.append(f"keyed_no_mastery requires mastery_delta == 0 (got {mastery_delta})")
+    if tutor_slug == "muse":
+        if mastery_delta != 0:
+            problems.append(f"Muse steps must have mastery_delta == 0 (got {mastery_delta})")
+        if slot_id != "s7" and scoring != "unscored":
+            problems.append(f"Muse slot {slot_id} must be unscored (got {scoring})")
+        if slot_id == "s7" and scoring == "keyed":
+            problems.append("Muse s7 must not use keyed scoring")
+    return problems

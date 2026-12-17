@@ -186,6 +186,9 @@ import {
   HOMEWORK_SHELL,
   clientCapabilitiesSchema,
   clientRendersEvidenceForm,
+  isSessionExperienceV2,
+  resolveExperienceVersion,
+  type ExperienceVersion,
   type LearnerWorkReceipt,
   type Lesson,
   type LessonShellState,
@@ -689,6 +692,9 @@ export interface ShellSessionData {
     renderProfile: RenderProfile;
     adaptation: TutorAdaptationProfile;
     tutorSlug: TutorKey;
+    /** D7-B2: Pinned at prepare so mid-lesson flag flips never change an active session. */
+    experienceVersion?: ExperienceVersion;
+    activityContractVersion?: "generated-activity/v1" | "generated-activity/v2";
     mode: "lesson" | "homework";
     templateId: string;
     lessonVersion: number;
@@ -2467,7 +2473,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         return {
           status: "ready" as const,
           sessionId: replaySession.id,
-          lesson: learnerProjectors(enterpriseFeatureFlags.learnerExperienceV2).lesson(
+          lesson: learnerProjectors(isSessionExperienceV2(replaySession.shell)).lesson(
             await withholdWholeLearnerStepsResolved(
               db,
               await hydrate(storedLessonFor(replaySession.shell, learningRouteLog.logger, "replay")),
@@ -2689,7 +2695,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           : "ready";
       return state(targetStatus, {
         sessionId: existing.id,
-        lesson: learnerProjectors(enterpriseFeatureFlags.learnerExperienceV2).lesson(
+        lesson: learnerProjectors(isSessionExperienceV2(existingShell)).lesson(
           await withholdWholeLearnerStepsResolved(
             db,
             await hydrate(storedLessonFor(existingShell, learningRouteLog.logger, "reuse")),
@@ -3576,7 +3582,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         return state(servedStatus, {
           ...(placementDeferral ? { placementDeferral: placementDeferralWire(placementDeferral) } : {}),
           sessionId: row.id,
-          lesson: learnerProjectors(enterpriseFeatureFlags.learnerExperienceV2).lesson(
+          lesson: learnerProjectors(isSessionExperienceV2(resumed)).lesson(
             await withholdWholeLearnerStepsResolved(
               db,
               await hydrate(storedLessonFor(resumed, learningRouteLog.logger, "resume")),
@@ -6641,6 +6647,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       ...(choiceShuffle ? { choiceShuffle: choiceShuffle.receipt } : {}),
     }) };
 
+    const experienceResolution = resolveExperienceVersion({
+      tenantEnabled: await isTenantFlagEnabled(db, tenantId, "learnerExperienceV2"),
+      killSwitchActive: process.env.AIVO_KILL_LEARNER_EXPERIENCE_V2 === "true",
+      clientCapabilities,
+      isHomework: mode === "homework",
+    });
+
     const sessionData: ShellSessionData = {
       lessonShell: {
         lesson: composed.lesson,
@@ -6648,6 +6661,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         renderProfile: servedRenderProfile,
         adaptation,
         tutorSlug,
+        experienceVersion: experienceResolution.experienceVersion,
+        activityContractVersion: experienceResolution.activityContractVersion,
         mode,
         templateId: composed.templateId,
         lessonVersion: composed.lessonVersion,
@@ -7508,7 +7523,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // ever receives the projection (A06). Same rule on resume and GET.
       // The render profile decides per learner whether the reducedChoices
       // subsets travel (C03): they are an accommodation, not a hint.
-      lesson: learnerProjectors(enterpriseFeatureFlags.learnerExperienceV2).lesson(
+      lesson: learnerProjectors(isSessionExperienceV2(sessionData.lessonShell)).lesson(
         await withholdWholeLearnerStepsResolved(
           db,
           await hydrate(composed.lesson),
@@ -7893,7 +7908,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         meterLabel: identity.meterLabel, shellName: identity.shellName,
       },
       sessionId: existing.id,
-      lesson: learnerProjectors(enterpriseFeatureFlags.learnerExperienceV2).lesson(
+      lesson: learnerProjectors(isSessionExperienceV2(existingShell)).lesson(
         await withholdWholeLearnerStepsResolved(
           db,
           await hydrate(storedLessonFor(existingShell, learningRouteLog.logger, "reuse")),
@@ -9148,7 +9163,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             // verdict the server reached from the stored (keyed) step.
             reveal: outcome.result === "support" ? revealFor(step) : null,
             replacementSteps: replacementSteps
-              ? learnerProjectors(enterpriseFeatureFlags.learnerExperienceV2).steps(
+              ? learnerProjectors(isSessionExperienceV2(current)).steps(
                   await withholdWholeLearnerStepListResolved(tx, replacementSteps, servePolicy, {
                     locale: wholeLearnerSessionLocale(nextLesson, locked.qualityGateResult),
                   }),
@@ -9534,7 +9549,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               support: decision.supportText ? { kind: prior.action, text: decision.supportText } : null,
               replacementSteps:
                 prior.disposition === "inserted" && startIdx >= 0
-                  ? learnerProjectors(enterpriseFeatureFlags.learnerExperienceV2).steps(
+                  ? learnerProjectors(isSessionExperienceV2(shellData)).steps(
                       await withholdWholeLearnerStepListResolved(
                         tx,
                         shellData.lesson.steps.slice(startIdx),
@@ -9655,7 +9670,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           learnerStagePatch,
           support: supportText ? { kind: decision.action, text: supportText } : null,
           replacementSteps: remaining
-            ? learnerProjectors(enterpriseFeatureFlags.learnerExperienceV2).steps(
+            ? learnerProjectors(isSessionExperienceV2(shellData)).steps(
                 await withholdWholeLearnerStepListResolved(
                   tx,
                   remaining,
@@ -11551,7 +11566,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       status: row.status,
       tutorSlug: shellData.tutorSlug,
       mode: shellData.mode,
-      lesson: learnerProjectors(enterpriseFeatureFlags.learnerExperienceV2).lesson(
+      lesson: learnerProjectors(isSessionExperienceV2(shellData)).lesson(
         await withholdWholeLearnerStepsResolved(
           db,
           await hydrate(shellData.lesson),
@@ -12147,7 +12162,7 @@ async function replayCommittedAttempt(
   }
   const replacementSteps =
     adjustRow && stepIndex >= 0 && result !== "incorrect"
-      ? learnerProjectors(enterpriseFeatureFlags.learnerExperienceV2).steps(
+      ? learnerProjectors(isSessionExperienceV2(current)).steps(
           await withholdWholeLearnerStepListResolved(
             tx,
             lesson.steps.slice(stepIndex + 1),
