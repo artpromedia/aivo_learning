@@ -1373,3 +1373,12 @@ The owner asked the lead to fix the remaining CI failures instead of waiting for
 - **#609 merged** (main `5acd13a71`). It changes only the fixture controller. The lead branch merged it; `staging-fixture-controller.test.mjs` passes 317 of 317. Nothing in lead paths changed since the "00:20 UTC" entry.
 - **Still open, unchanged.** `classifyAiSvcFailure` matches `test_bridge_validation_failed` only as an `error.code` (`lesson-script-generator.ts:446`). See the "2026-12-16 06:50 UTC" entry.
 - **Teammates.** The Codex, Devin and Antigravity fix branches have nothing that is not on main.
+
+### Claude Code, 2026-12-17 02:30 UTC, main 5acd13a7: Mobile E2E 49955945162 stopped at seed-preflight on learner ONE's curriculum sources again
+
+- **Mobile E2E 49955945162** was the exact-release lane for `0c29185c`, dispatched by deploy 49944144948. It failed in `seed-preflight` at 02:07, so every build, device and certification job was skipped.
+  - The fixture converge was ready, with 27 of 27 required aliases verified.
+  - One health check failed: `learner ONE effective curriculum sources are not degraded`. The route answered HTTP 200 with `degraded=true`, and math, reading and science were all `resolver_unavailable`.
+  - Scheduled run 49711986523 on `0345ef40` failed the same check with the same three subjects. That makes two runs in a row, for every subject the learner has.
+- **What it points at.** family-svc reports `resolver_unavailable` when its call to brain-svc `GET /api/brain/:id/curriculum-context` does not answer usably within 4 s (`curriculum-context-client.ts`). Devin's Wave 1 report (DV1-5, `6a61c33cb`) says a `resolver_unavailable` without a timeout or budget reason "would point at brain-svc availability rather than budget". The other lead's `evidence/mobile-e2e.md` §2.4 gives the fix direction: brain-svc's `curriculum_context_resolved` logs and `brain_curriculum_degradations_total` on staging. Neither file is a lead path, and the cause needs staging logs, so I have not changed anything.
+- **No other change.** Main is still `5acd13a71`. The Codex, Devin and Antigravity fix branches have nothing that is not on main. The `classifyAiSvcFailure` gap is unchanged.
