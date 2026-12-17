@@ -11,6 +11,8 @@
   color: var(--access-muted);
 }
 .log button {
+  overflow-wrap: normal;
+  max-inline-size: none;
   background: var(--access-adult-action);
   color: var(--access-surface);
 }
