@@ -1,6 +1,9 @@
 import createNextIntlPlugin from "next-intl/plugin";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from "@aivo/i18n-contract";
+
+const NON_DEFAULT_LOCALE_SEGMENT = `:locale(${SUPPORTED_LOCALES.filter((l) => l !== DEFAULT_LOCALE).join("|")})`;
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -73,12 +76,11 @@ const nextConfig = {
     return config;
   },
   async redirects() {
-    return [
-      // The onboarding help landing maps to the new Getting Started category.
-      { source: "/help/onboarding", destination: `${HELP_CENTER_URL}/getting-started`, permanent: HELP_REDIRECTS_PERMANENT },
-      // Everything else under /help (including /help itself) maps 1:1 to the help center.
-      { source: "/help/:path*", destination: `${HELP_CENTER_URL}/:path*`, permanent: HELP_REDIRECTS_PERMANENT },
-      // Public routes. Resolve the schools pricing query before the family default.
+    // Public routes. Resolve the schools pricing query before the family default.
+    // Single source of truth: every rule below is emitted both unprefixed (English)
+    // and prefixed for every non-default locale in SUPPORTED_LOCALES so `/<locale>/<path>`
+    // redirects before middleware can rewrite it to a retired page.
+    const PUBLIC_MARKETING_REDIRECTS = [
       { source: "/accessibility", destination: "/trust/accessibility", permanent: true },
       { source: "/careers", destination: "/about#careers", permanent: true },
       { source: "/case-study", destination: "/family-experiences", permanent: true },
@@ -122,6 +124,21 @@ const nextConfig = {
       { source: "/testimonials", destination: "/family-experiences", permanent: true },
       { source: "/virtual-brain", destination: "/platform#learner-profile", permanent: true },
       { source: "/why-aivo", destination: "/about#why", permanent: true },
+    ];
+
+    const LOCALE_MARKETING_REDIRECTS = PUBLIC_MARKETING_REDIRECTS.map((rule) => ({
+      ...rule,
+      source: `/${NON_DEFAULT_LOCALE_SEGMENT}${rule.source}`,
+      destination: `/:locale${rule.destination}`,
+    }));
+
+    return [
+      // The onboarding help landing maps to the new Getting Started category.
+      { source: "/help/onboarding", destination: `${HELP_CENTER_URL}/getting-started`, permanent: HELP_REDIRECTS_PERMANENT },
+      // Everything else under /help (including /help itself) maps 1:1 to the help center.
+      { source: "/help/:path*", destination: `${HELP_CENTER_URL}/:path*`, permanent: HELP_REDIRECTS_PERMANENT },
+      ...PUBLIC_MARKETING_REDIRECTS,
+      ...LOCALE_MARKETING_REDIRECTS,
       // District breadcrumbs name the district itself; its home is the overview.
       // A redirect, not an index page: every top-level admin page must sit in
       // the admin navigation (scripts/check-admin-e2e-wiring.mjs), and the

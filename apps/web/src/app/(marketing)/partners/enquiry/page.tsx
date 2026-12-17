@@ -1,4 +1,6 @@
 import Institutions from "@/components/gate3/Institutions";
+import { PartnersEnquiry } from "@/components/public-site/Partners";
+import { oneProductPublicSiteEnabled } from "@/lib/one-product/area-flags";
 import type { Metadata } from "next";
 import { getTranslations, getLocale } from "next-intl/server";
 import { gtmMetadata, GtmStructuredData } from "@/components/marketing/gtm/GtmSubPage";
@@ -57,6 +59,14 @@ async function EnquiryBand() {
 }
 
 export default async function PartnerEnquiryPage() {
+  if (oneProductPublicSiteEnabled()) {
+    return (
+      <>
+        <GtmStructuredData ns="enquiry" path="/partners/enquiry" />
+        {await PartnersEnquiry()}
+      </>
+    );
+  }
   const locale = await getLocale();
   if (locale === "en") return <><GtmStructuredData ns="enquiry" path="/partners/enquiry" /><Institutions path="/partners/enquiry" locale={locale} /></>;
   return (

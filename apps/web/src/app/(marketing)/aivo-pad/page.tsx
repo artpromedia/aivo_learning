@@ -1,4 +1,6 @@
 import Platform from "@/components/gate3/Platform";
+import { PadOverview } from "@/components/public-site/PadPages";
+import { oneProductPublicSiteEnabled } from "@/lib/one-product/area-flags";
 import { MarketingSurface } from "@/components/marketing/inner-pages/MarketingSurface";
 import * as React from "react";
 import type { Metadata } from "next";
@@ -141,6 +143,7 @@ export default async function AivoPadPage() {
     faqSchema(faq),
   ];
 
+  if (oneProductPublicSiteEnabled()) return <><JsonLd graph={graph} />{await PadOverview()}</>;
   const locale = await getLocale();
   if (locale === "en") return <><JsonLd graph={graph} /><Platform path="/aivo-pad" locale={locale} /></>;
   return (

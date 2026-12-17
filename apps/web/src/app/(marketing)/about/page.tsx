@@ -1,4 +1,6 @@
 import { About } from "@/components/gate3/PublicPages";
+import { CompanyAbout } from "@/components/public-site/CompanyAbout";
+import { oneProductPublicSiteEnabled } from "@/lib/one-product/area-flags";
 import { MarketingSurface } from "@/components/marketing/inner-pages/MarketingSurface";
 import * as React from "react";
 import type { Metadata } from "next";
@@ -64,6 +66,7 @@ export default async function AboutPage() {
     breadcrumbSchema([{ name: tc("home"), path: "/" }, { name: t("breadcrumb"), path: PATH }]),
   ];
 
+  if (oneProductPublicSiteEnabled()) return <><JsonLd graph={graph} />{await CompanyAbout()}</>;
   const locale = await getLocale();
   if (locale === "en") return <><JsonLd graph={graph} /><About /></>;
   return (

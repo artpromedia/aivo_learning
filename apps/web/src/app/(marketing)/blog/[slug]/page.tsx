@@ -1,4 +1,6 @@
 import { MarketingSurface } from "@/components/marketing/inner-pages/MarketingSurface";
+import { BlogArticle } from "@/components/public-site/BlogPages";
+import { oneProductPublicSiteEnabled } from "@/lib/one-product/area-flags";
 import * as React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -73,6 +75,15 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       { name: post.title, path },
     ]),
   ];
+
+  if (oneProductPublicSiteEnabled()) {
+    return (
+      <>
+        <JsonLd graph={graph} />
+        {await BlogArticle({ post, body })}
+      </>
+    );
+  }
 
   return (
     <MarketingSurface variant="article">
