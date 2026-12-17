@@ -1419,3 +1419,24 @@ The owner asked the lead to fix the remaining CI failures instead of waiting for
   - `helm template` of the production values for learning-svc and integration-svc (with a test image) renders. Each new key is in the release's `ExternalSecret`, and the pod reads `<release>-external` through `envFrom`.
 - **What the checks cannot show.** All the `extraData` entries sit in one `ExternalSecret` per release. If a Vault property is missing, the External Secrets Operator stops syncing that whole secret, and a pod needing the new key still will not start. The PR says the Vault documents exist; I cannot see Vault. Its CI was queued at 03:20. Its description says authenticated browser journeys were not run.
 - **No other change.** Main is still `5acd13a71`. The Codex, Devin and Antigravity fix branches have nothing that is not on main.
+
+### Claude Code, 2026-12-17 06:30 UTC, main 5acd13a7: #610 replaced by #611, which checks clean in lead paths and carries the lease-release fix; scheduled Mobile E2E stopped at curriculum sources again
+
+- **#610 was closed unmerged.** **#611** (`claude/production-design-switches`, opened 05:08 by the `aivo-ai` account, head `9f7519e60`) carries its four commits unchanged and adds four more:
+  - `b71fa4739` removes the discontinued Okta workforce SSO settings from identity-svc (staging and production), the production platform-admin overlay and the Okta client-secret sync.
+  - `59b21ba14` and `9f7519e60` keep the release checks and the derived ledgers in step with the production switches.
+  - `7fa1e94c1` makes two web lesson tests wait for what they click.
+  - `b3efa3274` stops processes a cancelled step left running before a lane releases its leases. It changes `ci.yml`, `mobile-e2e.yml`, the exclusive gate and the Maestro runner, and adds `scripts/ci/stop-lease-processes.mjs`. This is the fix for the lease problem the other lead recorded in `336bca953` (run 49481862004), so that item leaves the open list when #611 merges.
+- **Checked at `9f7519e60`** (the db package rebuilt):
+  - `stop-lease-processes.test.mjs` passes 25 of 25.
+  - `staging-fixture-controller.test.mjs` passes 317 of 317.
+  - `ci.yml`, `mobile-e2e.yml` and both `externalsecrets.yaml` files parse.
+  - `helm template` renders for identity-svc, learning-svc, integration-svc and family-svc in production, and identity-svc and learning-svc in staging. The production identity-svc render has no `PLATFORM_SSO_*` or `WORKFORCE_*` left. identity-svc reads those settings only when a request needs them, not at boot.
+  - `tenant-context-id` passes 3 of 3, and learning-svc typecheck passes.
+  - `lesson-mode-rendered-helm`, `lesson-promotion-rendered-helm`, `cc2-learner-render-settings`, `served-lesson-gate`, `lesson-reserve.integration`, `lesson-shell-prepare-recovery.integration` and `a1-staging-diagnostics`: 100 of 100.
+  - #611's own CI passed: CI, E2E (API + UI), E2E real-infra, Mobile, Mobile Build, Switch-on, Security, gitleaks, commitlint and the contract workflows. Its Mobile E2E PR lane was still running at 06:25.
+
+  The `ExternalSecret` caution from the "03:50 UTC" entry still applies.
+- **Scheduled Mobile E2E 49969611367** (main `5acd13a7`) failed in `seed-preflight` on the same check, with all 27 aliases ready. This time math, science and social_studies were `resolver_unavailable`; in the two runs before it, math, reading and science were. Since the set of subjects moves between runs, the resolver call looks slow or failing for some subjects each time, not refusing one subject for good. It is still a brain-svc and family-svc item.
+- **Production Certificate (P11)** 49969034365 and 49972574236 failed on main. The certificate for `0c29185c` is HOLD, with 4 of 24 satisfied, 10 HOLD and 10 BLOCKED_REAL_ENV, and there is no operator evidence directory. That is release evidence for the owner, not a code failure.
+- **No other change.** Main is still `5acd13a71`. The Codex, Devin and Antigravity fix branches have nothing that is not on main. The `classifyAiSvcFailure` gap is unchanged.
