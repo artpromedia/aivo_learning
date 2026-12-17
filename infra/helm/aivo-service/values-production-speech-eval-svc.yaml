@@ -11,3 +11,8 @@ envFrom:
   - configMapRef:
       name: aivo-enterprise-flags
       optional: false
+
+env:
+  # Every switch on, owner 17 Dec 2026: "Turn all switches on". Each has a kill
+  # switch, AIVO_KILL_<name without AIVO_FEATURE_>.
+  AIVO_FEATURE_STAGE_REAL_SPEECH_CAPTURE: "true"

@@ -119,6 +119,15 @@ env:
   AIVO_FEATURE_FOCUS_IOS_SHIELDS: "false"
   AIVO_FEATURE_FOCUS_ANDROID_PINNING: "false"
   AIVO_FEATURE_FOCUS_MANAGED_ANDROID: "false"
+  # Every switch on, owner 17 Dec 2026: "Turn all switches on". Each has a kill
+  # switch, AIVO_KILL_<name without AIVO_FEATURE_>.
+  AIVO_FEATURE_LESSON_EXPLAINER_STORYBOARD_PILOT: "true"
+  AIVO_FEATURE_WHY_LESSON_PANEL: "true"
+  AIVO_FEATURE_DISTRICT_READINESS_CENTER: "true"
+  AIVO_FEATURE_TEACHER_WILL_TEACH_PREVIEW: "true"
+  AIVO_FEATURE_CO_LEARNING_COACH: "true"
+  AIVO_FEATURE_TEACHING_PROGRAMS: "true"
+  AIVO_FEATURE_CURRICULUM_PARENT_HOMESCHOOL: "true"
   # ===========================================================================
   # K12-7 open item A10 — staging mirrors production's draft and fail-closed
   # policy. Unset, each of these three resolves by NODE_ENV and only

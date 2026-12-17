@@ -70,6 +70,18 @@ patches:
       - { op: replace, path: /data/AIVO_FEATURE_LEARNER_VOICE, value: "true" }
       - { op: replace, path: /data/AIVO_FEATURE_OFFLINE_LEARNING_PACKAGES, value: "true" }
       - { op: replace, path: /data/AIVO_FEATURE_CLASSROOM_LIVE_SESSIONS, value: "true" }
+      # Every switch on, owner 17 Dec 2026: "Turn all switches on".
+      - { op: replace, path: /data/AIVO_FEATURE_STAGE_REAL_SPEECH_CAPTURE, value: "true" }
+      - { op: replace, path: /data/AIVO_FEATURE_GENERATED_LESSONS, value: "true" }
+      - { op: replace, path: /data/AIVO_FEATURE_LESSON_EXPLAINERS, value: "true" }
+      - { op: replace, path: /data/AIVO_FEATURE_SESSION_UNIQUE_EXPLAINERS, value: "true" }
+      - { op: replace, path: /data/AIVO_FEATURE_LESSON_EXPLAINER_STORYBOARD_PILOT, value: "true" }
+      - { op: replace, path: /data/AIVO_FEATURE_SCORED_LESSONS, value: "true" }
+      - { op: replace, path: /data/AIVO_FEATURE_WHY_LESSON_PANEL, value: "true" }
+      - { op: replace, path: /data/AIVO_FEATURE_DISTRICT_READINESS_CENTER, value: "true" }
+      - { op: replace, path: /data/AIVO_FEATURE_TEACHER_WILL_TEACH_PREVIEW, value: "true" }
+      - { op: replace, path: /data/AIVO_FEATURE_CO_LEARNING_COACH, value: "true" }
+      - { op: replace, path: /data/AIVO_FEATURE_TEACHING_PROGRAMS, value: "true" }
       # Marketing approval flags for PRODUCTION — this environment's explicit
       # decision (today equal to the base FLAG_DEFAULTS). Flips need the flag
       # owner, and legal sign-off for trust.* / named partners; see

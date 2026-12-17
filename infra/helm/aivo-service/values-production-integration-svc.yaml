@@ -12,6 +12,12 @@ envFrom:
       name: aivo-enterprise-flags
       optional: false
 
+env:
+  # Every switch on, owner 17 Dec 2026: "Turn all switches on". Each has a kill
+  # switch, AIVO_KILL_<name without AIVO_FEATURE_>.
+  AIVO_FEATURE_WHY_LESSON_PANEL: "true"
+  AIVO_FEATURE_DISTRICT_READINESS_CENTER: "true"
+  AIVO_FEATURE_TEACHER_WILL_TEACH_PREVIEW: "true"
 # The shared integration document is extracted into aivo-common-env.
 externalSecrets:
   extraData:
