@@ -41,7 +41,11 @@ def test_v2_selection_cap_and_disabled_tags():
         "checkSlotId": "s7",
         "slots": ok_slots,
     }
-    assert validate_activity_plan(v2_plan) == []
+    # The contract names split-into-parts@1 and share-out@1, but this build has
+    # no prompt rules or example for them: the plan is refused, not crashed on.
+    problems = validate_activity_plan(v2_plan)
+    assert any("split-into-parts@1" in p and "not held by this build" in p for p in problems)
+    assert any("share-out@1" in p and "not held by this build" in p for p in problems)
 
     bad_cap = [*ok_slots, {"id": "s6", "kind": "mcq", "stage": "practice", "role": "practice", "template": {"id": "choose-answer", "version": 1}}]
     assert any("selection" in p for p in validate_activity_plan({**v2_plan, "slots": bad_cap}))

@@ -427,10 +427,12 @@ def validate_activity_plan(plan: Any) -> list[str]:
         tag = template_tag(slot.get("template"))
         template = TEMPLATES.get(tag or "")
         if template is None:
-            if is_v2 and tag in _V2_ALL_TAGS:
-                if tag in V2_PLANNER_DISABLED_TAGS:
-                    problems.append(f"slot {ident}: template {tag!r} is disabled from V2 planner output")
+            if is_v2 and tag in V2_PLANNER_DISABLED_TAGS:
+                problems.append(f"slot {ident}: template {tag!r} is disabled from V2 planner output")
                 continue
+            # A V2 tag is in the contract, but this build holds no prompt rules
+            # or example for it: refuse it here (fail closed, 422) instead of
+            # failing inside the prompt builder.
             problems.append(f"slot {ident}: template {tag!r} is not held by this build")
             continue
         if slot.get("kind") != template["kind"]:
