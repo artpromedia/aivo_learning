@@ -101,6 +101,8 @@ export const MOBILE_STAGE_CLIENT_CAPABILITIES = Object.freeze({
   captions: true,
   keyboard: true,
   evidence_form: true,
+  first_then: true,
+  visual_timer: true,
 });
 
 /** OPT_IN_PREPARE_STATUSES (packages/lesson-shell/src/types.ts) + "preparing" (prepareLessonShell acceptPreparing). */

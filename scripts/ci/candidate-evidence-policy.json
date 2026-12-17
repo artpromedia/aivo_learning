@@ -652,6 +652,7 @@
                 "tests/b18-studio-model-constraints.integration.test.ts": 3,
                 "tests/b23-honest-grade-serving.integration.test.ts": 5,
                 "tests/b3-concept-intake.integration.test.ts": 5,
+                "tests/b67-regulation-supports.integration.test.ts": 3,
                 "tests/banked-domain-answer-route.test.ts": 3,
                 "tests/bk-f2-readable-skills.test.ts": 7,
                 "tests/bx03-intake-open-topic.integration.test.ts": 4,

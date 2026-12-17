@@ -141,7 +141,7 @@ test("the probe's request is the mobile stage's fresh prepare (drift guard again
     learnerId: LEARNER,
     tutorSlug: "nova",
     mode: "lesson",
-    clientCapabilities: { tts: true, audio_output: true, captions: true, keyboard: true, evidence_form: true },
+    clientCapabilities: { tts: true, audio_output: true, captions: true, keyboard: true, evidence_form: true, first_then: true, visual_timer: true },
     acceptsStatuses: ["placement_deferred", "resume_unavailable", "preparing"],
     startFresh: true,
   });

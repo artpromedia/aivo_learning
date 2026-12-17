@@ -2196,6 +2196,11 @@
           "minCases": 7
         },
         {
+          "file": "tests/b67-regulation-supports.integration.test.ts",
+          "shard": 3,
+          "minCases": 3
+        },
+        {
           "file": "tests/r15-k-photo-erasure.test.ts",
           "shard": 2,
           "minCases": 1
