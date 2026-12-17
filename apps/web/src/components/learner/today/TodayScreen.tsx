@@ -211,7 +211,7 @@ export function TodayScreen({
               {t("progress", { done, total })}
             </p>
           )}
-          <ReadAloudButton label={t("readAloud")} text={greeting + ". " + subline} />
+          <ReadAloudButton label={t("readAloud")} text={greeting + ". " + subline} size={targetPx} />
         </div>
       </header>
       <CapabilityLinks learnerId={learnerId} flags={learningExperienceFlags} />

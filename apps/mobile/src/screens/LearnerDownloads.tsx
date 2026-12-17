@@ -33,8 +33,20 @@ import {
 } from "@mobile/lib/learning-experience/persistence";
 import { hashOfflinePackageFile, nativeOfflinePackageFileSystem } from "@mobile/lib/learning-experience/nativeFileSystem";
 import { productionManifestSignatureVerifier } from "@mobile/lib/learning-experience/manifestSignatureVerifier";
+import { LEARNER_STAGE_TOKENS as T } from "@aivo/design-tokens";
+import { StageAction } from "@mobile/components/learner-stage/StageAction.native";
 import { Notice, lxStyles as styles } from "@mobile/components/learning-experience/ui";
-import { MobileButton, MobileCard, MobileHeader, MobileListRow, MobileThemeProvider } from "@mobile/components/mobile-foundation";
+import { MobileCard, MobileHeader, MobileListRow, MobileThemeProvider } from "@mobile/components/mobile-foundation";
+
+const STAGE_PREFS = {
+  theme: "light" as const,
+  band: "middle" as const,
+  reducedMotion: false,
+  quiet: false,
+  soundEnabled: true,
+  hapticsEnabled: false,
+  dir: "ltr" as const,
+};
 
 /** Offline packages for the learner app (web /learner/downloads — app-only on the web side). */
 export function LearnerDownloads() {
@@ -266,7 +278,13 @@ export function LearnerDownloadsLifecycle({ verifier }: { verifier?: ManifestSig
   };
   return (
     <MobileThemeProvider tone="learner">
-      <ScrollView contentContainerStyle={styles.page} testID="learner-downloads-root">
+      <ScrollView
+        contentContainerStyle={[
+          styles.page,
+          { backgroundColor: T.themes.light.background, gap: T.geometry.gap, padding: T.geometry.compactInset, flexGrow: 1 },
+        ]}
+        testID="learner-downloads-root"
+      >
         <MobileHeader title={screenTitle} />
         {!learnerId ? (
           <MobileCard title={actionText("mobileFoundation.permissionTitle")}>
@@ -283,7 +301,15 @@ export function LearnerDownloadsLifecycle({ verifier }: { verifier?: ManifestSig
         ) : errors.catalog ? (
           <MobileCard title={actionText("mobileFoundation.unavailableTitle")} testID="learner-downloads-unavailable">
             <Text style={styles.body}>{t("offline.needsConnection")}</Text>
-            <MobileButton label={actionText("mobileFoundation.retry")} onPress={() => void loadCatalog()} variant="outline" />
+            <StageAction
+              actionId="learner-downloads-retry"
+              label={actionText("mobileFoundation.retry")}
+              minimumTarget={T.geometry.target}
+              preferences={STAGE_PREFS}
+              onPress={() => void loadCatalog()}
+            >
+              {actionText("mobileFoundation.retry")}
+            </StageAction>
           </MobileCard>
         ) : catalogLoaded && packages.length === 0 ? (
           <MobileCard title={actionText("mobileFoundation.emptyTitle")} testID="learner-downloads-empty">
@@ -322,12 +348,19 @@ export function LearnerDownloadsLifecycle({ verifier }: { verifier?: ManifestSig
                 : t("offline.needsConnection")}
           </Notice>
           : null}
-        {canVerify && status?.state !== "ready" ? <MobileButton
-          label={status?.state === "interrupted" ? actionText("common.actions.tryAgain") : actionText("common.actions.download")}
-          onPress={() => void download(item)}
-          loading={status?.state === "downloading"}
-          testID={`offline-download-${item.packageId}`}
-        /> : null}
+        {canVerify && status?.state !== "ready" ? (
+          <StageAction
+            actionId={`offline-download-${item.packageId}`}
+            label={status?.state === "interrupted" ? actionText("common.actions.tryAgain") : actionText("common.actions.download")}
+            primary
+            busy={status?.state === "downloading"}
+            minimumTarget={T.geometry.target}
+            preferences={STAGE_PREFS}
+            onPress={() => void download(item)}
+          >
+            {status?.state === "interrupted" ? actionText("common.actions.tryAgain") : actionText("common.actions.download")}
+          </StageAction>
+        ) : null}
       </MobileCard>;
         }) : null}
         {learnerId && offlineAvailable && !catalogDisabled ? deviceReady.map((record) => <MobileCard key={`device-${record.packageId}`} style={styles.card} title={record.manifest.objectives.map((objective) => objective.label).join(", ") || record.packageId} testID={`offline-device-package-${record.packageId}`}>
