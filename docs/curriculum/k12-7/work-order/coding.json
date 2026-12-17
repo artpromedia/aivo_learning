@@ -14185,7 +14185,7 @@
         "locale": "en",
         "passedCompletenessGate": true,
         "gate": "AIVO_FEATURE_SCORED_LESSONS",
-        "gateOpenInCommittedConfig": false,
+        "gateOpenInCommittedConfig": true,
         "review": {
          "kind": "scored_lesson_forms",
          "key": "pixel.debug-boundary-error",
@@ -14226,7 +14226,7 @@
         "locale": "en",
         "passedCompletenessGate": true,
         "gate": "AIVO_FEATURE_SCORED_LESSONS",
-        "gateOpenInCommittedConfig": false,
+        "gateOpenInCommittedConfig": true,
         "review": {
          "kind": "scored_lesson_forms",
          "key": "pixel.debug-boundary-error.v2",
@@ -14261,14 +14261,14 @@
         ]
        }
       ],
-      "eligibleToServe": false,
+      "eligibleToServe": true,
       "gate": [
        "AIVO_LESSON_SCRIPT_MODE = authored_only",
        "instruction-contract enforcement = record",
        "a lesson is selected for the learner's objective: target first, then a bridge skill, then a practice lesson for the exact skill"
       ],
-      "heldBy": "the scored lesson's rollout gate is off in the committed configuration and its forms have no review of record",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "practice_only",
       "evidenceNote": "with the gate on the scored lesson is served as practice only until both reviewer groups approve the current digest; with it off the skill keeps its studio practice lesson",
       "responseMethods": [
        "Keyboard or touch selection of contrasting test pairs and repaired conditions",

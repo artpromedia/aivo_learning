@@ -14,21 +14,21 @@ An objective reachable only through the agentic tutor plan is `model_required`: 
 
 | Platform | Inventoried | Statically validated | Gap | Model required | No route | Witnessed |
 |---|---|---|---|---|---|---|
-| web | 4428 | 638 | 0 | 3790 | 0 | 0 |
-| ios | 4428 | 638 | 0 | 3790 | 0 | 0 |
-| android | 4428 | 638 | 0 | 3790 | 0 | 0 |
+| web | 4428 | 638 | 4 | 3786 | 0 | 0 |
+| ios | 4428 | 638 | 4 | 3786 | 0 | 0 |
+| android | 4428 | 638 | 4 | 3786 | 0 | 0 |
 
 ## By subject (web; native identical except witnessed)
 
 | Subject | Objectives | Validated | Gap | Model required | Witnessed web / iOS / Android |
 |---|---|---|---|---|---|
 | art | 235 | 32 | 0 | 203 | 0 / 0 / 0 |
-| coding | 132 | 28 | 0 | 104 | 0 / 0 / 0 |
+| coding | 132 | 28 | 1 | 103 | 0 / 0 / 0 |
 | engineering | 116 | 19 | 0 | 97 | 0 / 0 / 0 |
-| executive-function | 196 | 28 | 0 | 168 | 0 / 0 / 0 |
+| executive-function | 196 | 28 | 1 | 167 | 0 / 0 / 0 |
 | geography | 252 | 43 | 0 | 209 | 0 / 0 / 0 |
 | life | 292 | 32 | 0 | 260 | 0 / 0 / 0 |
-| math | 549 | 74 | 0 | 475 | 0 / 0 / 0 |
+| math | 549 | 74 | 2 | 473 | 0 / 0 / 0 |
 | music | 234 | 36 | 0 | 198 | 0 / 0 / 0 |
 | physical-education | 208 | 26 | 0 | 182 | 0 / 0 / 0 |
 | reading | 397 | 64 | 0 | 333 | 0 / 0 / 0 |
@@ -41,7 +41,9 @@ An objective reachable only through the agentic tutor plan is `model_required`: 
 
 ## Gaps
 
-No static gaps on any model-free route.
+| Gap | web | iOS | Android |
+|---|---|---|---|
+| `template_not_composable_statically:scored_lesson` | 4 | 4 | 4 |
 
 Gap codes: `k_type_falls_back_to_narration` (an activity type the kindergarten projection does not know becomes a no-response narration step), `k_interaction_unrendered`, `unknown_activity_fallback` (the platform shows the generic "continue" card), `generic_teach_card` (a teach step with no studio attached), `no_learner_action`, `gate_closed` (feature gate off in committed config), `template_not_composable_statically`, `template_does_not_bind_objective_skill`, `compose_failed`, `observer_surface_missing`.
 

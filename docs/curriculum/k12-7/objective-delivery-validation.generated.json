@@ -2,7 +2,7 @@
  "schema": "aivo.objective-delivery-validation/1",
  "note": "Static delivery validation with generation OFF. Witnessed counts only passed signed-in client receipts. model_required objectives have no lesson without a served model and are not counted as valid.",
  "inputs": {
-  "workOrderManifestSha256": "7907f35c366c1c45bca314873310ed2596aba635a25997340f6c59f0852ff8f9",
+  "workOrderManifestSha256": "c1cb5ffc039848323462fb5f2b62f0a6386e28198b5e9a76a8174f044abceb05",
   "rendererSources": {
    "apps/web/src/components/learner/lesson-shell/StepActivity.tsx": "388d0a270c4f188309eb606d1e4d620f2689b78277ac9d5145ec964ad8817431",
    "apps/mobile/src/components/lessonShell.tsx": "b2287e5a81ce4bb026f5272c7b92b84bd8858426edb380aa4a1193a81b3b5226",
@@ -158,24 +158,24 @@
   "web": {
    "inventoried": 4428,
    "validated": 638,
-   "gap": 0,
-   "model_required": 3790,
+   "gap": 4,
+   "model_required": 3786,
    "no_route": 0,
    "witnessed": 0
   },
   "ios": {
    "inventoried": 4428,
    "validated": 638,
-   "gap": 0,
-   "model_required": 3790,
+   "gap": 4,
+   "model_required": 3786,
    "no_route": 0,
    "witnessed": 0
   },
   "android": {
    "inventoried": 4428,
    "validated": 638,
-   "gap": 0,
-   "model_required": 3790,
+   "gap": 4,
+   "model_required": 3786,
    "no_route": 0,
    "witnessed": 0
   }
@@ -211,24 +211,24 @@
    "web": {
     "inventoried": 132,
     "validated": 28,
-    "gap": 0,
-    "model_required": 104,
+    "gap": 1,
+    "model_required": 103,
     "no_route": 0,
     "witnessed": 0
    },
    "ios": {
     "inventoried": 132,
     "validated": 28,
-    "gap": 0,
-    "model_required": 104,
+    "gap": 1,
+    "model_required": 103,
     "no_route": 0,
     "witnessed": 0
    },
    "android": {
     "inventoried": 132,
     "validated": 28,
-    "gap": 0,
-    "model_required": 104,
+    "gap": 1,
+    "model_required": 103,
     "no_route": 0,
     "witnessed": 0
    }
@@ -263,24 +263,24 @@
    "web": {
     "inventoried": 196,
     "validated": 28,
-    "gap": 0,
-    "model_required": 168,
+    "gap": 1,
+    "model_required": 167,
     "no_route": 0,
     "witnessed": 0
    },
    "ios": {
     "inventoried": 196,
     "validated": 28,
-    "gap": 0,
-    "model_required": 168,
+    "gap": 1,
+    "model_required": 167,
     "no_route": 0,
     "witnessed": 0
    },
    "android": {
     "inventoried": 196,
     "validated": 28,
-    "gap": 0,
-    "model_required": 168,
+    "gap": 1,
+    "model_required": 167,
     "no_route": 0,
     "witnessed": 0
    }
@@ -341,24 +341,24 @@
    "web": {
     "inventoried": 549,
     "validated": 74,
-    "gap": 0,
-    "model_required": 475,
+    "gap": 2,
+    "model_required": 473,
     "no_route": 0,
     "witnessed": 0
    },
    "ios": {
     "inventoried": 549,
     "validated": 74,
-    "gap": 0,
-    "model_required": 475,
+    "gap": 2,
+    "model_required": 473,
     "no_route": 0,
     "witnessed": 0
    },
    "android": {
     "inventoried": 549,
     "validated": 74,
-    "gap": 0,
-    "model_required": 475,
+    "gap": 2,
+    "model_required": 473,
     "no_route": 0,
     "witnessed": 0
    }
@@ -598,7 +598,13 @@
    }
   }
  },
- "gapIndex": {},
+ "gapIndex": {
+  "template_not_composable_statically:scored_lesson": {
+   "web": 4,
+   "ios": 4,
+   "android": 4
+  }
+ },
  "shards": [
   {
    "subject": "art",
@@ -610,7 +616,7 @@
    "subject": "coding",
    "file": "objective-delivery-validation/coding.json",
    "objectives": 132,
-   "sha256": "f473aca92beb8c5a7312660d8731841364a4bd548202a8178a0e9fbb357c15b5"
+   "sha256": "41fc9bc60e998594d6cff9dc2e8f9741f202a01a57865bbd6627e4d5e780ea3d"
   },
   {
    "subject": "engineering",
@@ -622,7 +628,7 @@
    "subject": "executive-function",
    "file": "objective-delivery-validation/executive-function.json",
    "objectives": 196,
-   "sha256": "32d9df9a7f756149c7d074ca9fe900bc3cbbab2ca6a7443171ab32dafb4a3ea0"
+   "sha256": "68a1c959458ff15eead2079ffbd35777a7dd7489b2255cc21f79b8fada6afade"
   },
   {
    "subject": "geography",
@@ -640,7 +646,7 @@
    "subject": "math",
    "file": "objective-delivery-validation/math.json",
    "objectives": 549,
-   "sha256": "a5a9f6471cb0dd027077861b7f83fafe5b8f6b4862228e89054f57d0608e5925"
+   "sha256": "8c5f818fc9d6ea396fa4927a4d67d57bfb2a9f13f0123c949844cc0cd932925f"
   },
   {
    "subject": "music",

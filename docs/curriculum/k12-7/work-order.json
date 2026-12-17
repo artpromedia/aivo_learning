@@ -79,7 +79,7 @@
    },
    "lesson_shell_prepare": {
     "inInventory": 161,
-    "eligibleToServe": 157,
+    "eligibleToServe": 161,
     "withLocalRouteReceipt": 26,
     "executedJourneys": 0
    }
@@ -44714,7 +44714,7 @@
    "file": "work-order/coding.json",
    "rows": 132,
    "remaining": 0,
-   "sha256": "6be18eae866cbf3aa2bc9582f4898413f40368ed0c8c782d02a077799c0e296d"
+   "sha256": "c89684b2575df33ee409eed4543aab53ec5c88e17508842b226b976c4d44db2b"
   },
   {
    "subject": "engineering",
@@ -44728,7 +44728,7 @@
    "file": "work-order/executive-function.json",
    "rows": 196,
    "remaining": 0,
-   "sha256": "45d166faa7951c2080e36bdddf49d083eae96fb065294d8f8ac8cba2404bde66"
+   "sha256": "8ff5ff5151958c9f4395e38c0ff16f85a88849ff01cefb00a384244d3583847a"
   },
   {
    "subject": "geography",
@@ -44749,7 +44749,7 @@
    "file": "work-order/math.json",
    "rows": 549,
    "remaining": 0,
-   "sha256": "641a590ae19dc45189ccc11dc4efabb54230faeae5faf48b8e7c4f55c47f0dba"
+   "sha256": "552af6745916a2cc35a0c142fcca17604c8da2ac32be9f3e58e266a24b9b3ca4"
   },
   {
    "subject": "music",
@@ -44770,7 +44770,7 @@
    "file": "work-order/reading.json",
    "rows": 397,
    "remaining": 0,
-   "sha256": "7272dd82b1d5aecb696c0f0006ca735a3b4bbbf60a03db32d163c55e079cd79a"
+   "sha256": "d41508efc879ef32d577b32250c7f0a7080458b588acb02c43648346e3d85f0e"
   },
   {
    "subject": "science",

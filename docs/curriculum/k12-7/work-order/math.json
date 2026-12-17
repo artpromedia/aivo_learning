@@ -25470,7 +25470,7 @@
         "evidenceRole": "graph",
         "teachingProgram": "nova.unit-fractions@1",
         "gate": "AIVO_FEATURE_TEACHING_PROGRAMS",
-        "gateOpenInCommittedConfig": false,
+        "gateOpenInCommittedConfig": true,
         "scoredSteps": 6,
         "checks": 1,
         "reviewOfRecord": null
@@ -26329,7 +26329,7 @@
         "locale": "en",
         "passedCompletenessGate": true,
         "gate": "AIVO_FEATURE_SCORED_LESSONS",
-        "gateOpenInCommittedConfig": false,
+        "gateOpenInCommittedConfig": true,
         "review": {
          "kind": "scored_lesson_forms",
          "key": "nova.equivalent-fractions",
@@ -26658,7 +26658,7 @@
         "locale": "en",
         "passedCompletenessGate": true,
         "gate": "AIVO_FEATURE_SCORED_LESSONS",
-        "gateOpenInCommittedConfig": false,
+        "gateOpenInCommittedConfig": true,
         "review": {
          "kind": "scored_lesson_forms",
          "key": "nova.equivalent-fractions",
@@ -118572,7 +118572,7 @@
         "locale": "en",
         "passedCompletenessGate": true,
         "gate": "AIVO_FEATURE_SCORED_LESSONS",
-        "gateOpenInCommittedConfig": false,
+        "gateOpenInCommittedConfig": true,
         "review": {
          "kind": "scored_lesson_forms",
          "key": "nova.derivative-as-limit",
@@ -118612,7 +118612,7 @@
         "locale": "en",
         "passedCompletenessGate": true,
         "gate": "AIVO_FEATURE_SCORED_LESSONS",
-        "gateOpenInCommittedConfig": false,
+        "gateOpenInCommittedConfig": true,
         "review": {
          "kind": "scored_lesson_forms",
          "key": "nova.derivative-as-limit.v2",
@@ -118646,14 +118646,14 @@
         ]
        }
       ],
-      "eligibleToServe": false,
+      "eligibleToServe": true,
       "gate": [
        "AIVO_LESSON_SCRIPT_MODE = authored_only",
        "instruction-contract enforcement = record",
        "a lesson is selected for the learner's objective: target first, then a bridge skill, then a practice lesson for the exact skill"
       ],
-      "heldBy": "the scored lesson's rollout gate is off in the committed configuration and its forms have no review of record",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "practice_only",
       "evidenceNote": "with the gate on the scored lesson is served as practice only until both reviewer groups approve the current digest; with it off the skill keeps its studio practice lesson",
       "responseMethods": [
        "Touch, keyboard, or switch selection with accessible math verbalization",
@@ -120584,7 +120584,7 @@
         "locale": "en",
         "passedCompletenessGate": true,
         "gate": "AIVO_FEATURE_SCORED_LESSONS",
-        "gateOpenInCommittedConfig": false,
+        "gateOpenInCommittedConfig": true,
         "review": {
          "kind": "scored_lesson_forms",
          "key": "nova.two-sample-inference",
@@ -120624,7 +120624,7 @@
         "locale": "en",
         "passedCompletenessGate": true,
         "gate": "AIVO_FEATURE_SCORED_LESSONS",
-        "gateOpenInCommittedConfig": false,
+        "gateOpenInCommittedConfig": true,
         "review": {
          "kind": "scored_lesson_forms",
          "key": "nova.two-sample-inference.v2",
@@ -120658,14 +120658,14 @@
         ]
        }
       ],
-      "eligibleToServe": false,
+      "eligibleToServe": true,
       "gate": [
        "AIVO_LESSON_SCRIPT_MODE = authored_only",
        "instruction-contract enforcement = record",
        "a lesson is selected for the learner's objective: target first, then a bridge skill, then a practice lesson for the exact skill"
       ],
-      "heldBy": "the scored lesson's rollout gate is off in the committed configuration and its forms have no review of record",
-      "evidenceUnderCommittedPolicy": "none",
+      "heldBy": null,
+      "evidenceUnderCommittedPolicy": "practice_only",
       "evidenceNote": "with the gate on the scored lesson is served as practice only until both reviewer groups approve the current digest; with it off the skill keeps its studio practice lesson",
       "responseMethods": [
        "Touch, keyboard, or switch selection of statistical interpretations",
