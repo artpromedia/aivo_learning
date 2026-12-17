@@ -164,7 +164,7 @@ describe("D20 guardian contacts and family notices: learner export and erase, di
         await app.close();
         if (prevKey === undefined) delete process.env.INTERNAL_SERVICE_KEY;
         else process.env.INTERNAL_SERVICE_KEY = prevKey;
-        await closeDb();
+        await closeDb(db);
       }
     },
   );
@@ -214,7 +214,7 @@ describe("D20 guardian contacts and family notices: learner export and erase, di
         expect(left[0].learnerId).toBe(a.leo.id);
         expect((await notices()).map((n: any) => n.learnerId)).toEqual([a.leo.id]);
       } finally {
-        await closeDb();
+        await closeDb(db);
       }
     },
   );
@@ -282,7 +282,7 @@ describe("D20 guardian contacts and family notices: learner export and erase, di
         expect(byConn.get(a.conn.id)).toMatchObject({ purgedGuardianContacts: 3 });
         expect(byConn.get(c.conn.id)).toMatchObject({ purgedGuardianContacts: 0 });
       } finally {
-        await closeDb();
+        await closeDb(db);
       }
     },
   );

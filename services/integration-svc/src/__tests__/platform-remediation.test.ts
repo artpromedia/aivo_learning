@@ -883,6 +883,8 @@ describe("A06: governance export & erase cover lms_user_links, metadata-only oau
             }),
           };
         }),
+        // The guardian-contact erase runs in its own transaction (D20).
+        transaction: vi.fn(async (fn: (tx: unknown) => unknown) => fn(db)),
       };
 
       const app = Fastify({ logger: false });
