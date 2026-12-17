@@ -3064,6 +3064,14 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       isHomework: mode === "homework",
     });
     let servedExperienceVersion: ExperienceVersion = experienceResolution.experienceVersion;
+    // The reserve cell carries the resolved experience version, so the fill,
+    // the background refill and the primary claim all key on the same
+    // version (shellReserveMatch reads an unversioned cell as V1). Only the
+    // explicit V1 fallback claim (resolveShellCandidate) asks for V1.
+    const reserveCellFor = <C extends LeveledCell>(cell: C): C & { experienceVersion: ExperienceVersion } => ({
+      ...cell,
+      experienceVersion: experienceResolution.experienceVersion,
+    });
     const adultAttestations = attestationsFor(body.supportAttestations, (request as any).auth?.role);
     // The learner's own stored accessibility preferences (learner-selected
     // supports + the described-narration variant; best-effort).
@@ -5089,7 +5097,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             // reserve of generated lessons, including a subject with no
             // authored lesson at this learner's grade. The same fill, fresh
             // deadline and claim as the path with an authored selection below.
-            const emptyReserveCtx = { tenantId, learnerId, tutorSlug, subject: identity.subject, profileRevision: reserveProfileRev, cell: emptyCell, curriculumPin: reserveCurriculumPin };
+            const emptyReserveCtx = { tenantId, learnerId, tutorSlug, subject: identity.subject, profileRevision: reserveProfileRev, cell: reserveCellFor(emptyCell), curriculumPin: reserveCurriculumPin };
             const emptyUsesReserve = !overviewPrewarmRequest && (scriptMode === "llm_required" || scriptMode === "llm_test_bridge");
             if (reserveFillRequest && !reserveReview) {
               // The filler stops here, before any fresh generation: fill, answer, create nothing else.
@@ -5390,7 +5398,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           (scriptMode === "llm_preferred" && authoredBound) || gateFallback || reserveReview || gateRecovery
             ? null
             : await resolveCertifiedTemplate(db, generationCell, learningRouteLog.logger);
-        const reserveCtx = { tenantId, learnerId, tutorSlug, subject: identity.subject, profileRevision: reserveProfileRev, cell: generationCell, curriculumPin: reserveCurriculumPin };
+        const reserveCtx = { tenantId, learnerId, tutorSlug, subject: identity.subject, profileRevision: reserveProfileRev, cell: reserveCellFor(generationCell), curriculumPin: reserveCurriculumPin };
         if (reserveFillRequest && !reserveReview) {
           // The reserve filler stops here: fill, answer, create nothing else.
           return reply.send(await reserveFillAnswer(reserveCtx, { planned: Boolean(nextSkill), certified: Boolean(certified) }));

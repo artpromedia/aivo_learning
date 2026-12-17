@@ -25,6 +25,7 @@ import { manageDiscovery } from "./helpers/discovery-release.js";
 import { GENERATED_LESSONS_FLAG_ENV, GENERATED_LESSONS_KILL_ENV, LESSON_SCRIPT_MODE_ENV, TEST_BRIDGE_AUTHORED_FALLBACK_ENV } from "../src/services/lesson-script-mode.js";
 import { LESSON_STUDIO_REVIEW_NOT_JUDGED } from "../src/services/lesson-studio-review.js";
 import { ADVERSARIAL_PROBE_IDS, UNTRUSTED_LESSON_CONTENT_BEGIN, UNTRUSTED_LESSON_CONTENT_END, type IndependentSolveOutput } from "../src/services/redteam-review-agent.js";
+import { LESSON_PROMPT_VERSION, LESSON_PROMPT_VERSION_V2 } from "../src/services/lesson-script-versions.js";
 
 assert.match(STUB_GENERATION_LABEL, /no model/);
 
@@ -1023,6 +1024,101 @@ test("the sweep expires, invalidates version changes and retired artifacts, and 
   } finally {
     delete process.env.AIVO_LESSON_SAFETY_POLICY_VERSION;
   }
+});
+
+/** Learner Experience V2: the tenant flag on, and a client that declares both V2 keys. */
+const V2_CAPS = { learner_experience_v2: true, supported_activity_contract: "v2" };
+async function enableTenantV2(fam: Family) {
+  await h.db.insert(h.dbm.districtSettings).values({ tenantId: fam.tenantId, featureOverrides: { learnerExperienceV2: true } } as any);
+}
+
+test("[stub generation] V1 and V2 are separate namespaces at invalidation: a V2 match leaves V1 rows ready; obsolete prompt versions within a version, and profile/safety changes, still withdraw", { skip: SKIP, timeout: 60_000 }, async () => {
+  const fam = await seedLearner();
+  await fill(fam);
+  const rows = await items(fam);
+  assert.equal(rows.length, 5);
+  assert.ok(rows.every((x) => x.prompt_version === LESSON_PROMPT_VERSION), "the filler stocked V1 rows");
+  const ref = rows[0];
+  const v1Match = {
+    tenantId: fam.tenantId, learnerId: fam.learnerId, tutorSlug: TUTOR, format: "lesson_shell" as const,
+    objectiveId: ref.objective_id, gradeTarget: ref.grade_target, rubricVersion: ref.rubric_version, profileRevision: ref.profile_revision,
+    learnerContextDigest: ref.learner_context_digest, promptVersion: ref.prompt_version, modelPolicyVersion: ref.model_policy_version,
+    safetyPolicyVersion: ref.safety_policy_version, groundingKey: ref.grounding_key,
+  };
+  // The V2 cell of the same objective: another prompt version and another grounding key.
+  const v2Match = { ...v1Match, promptVersion: LESSON_PROMPT_VERSION_V2, groundingKey: "sha256:the-v2-cell" };
+  assert.deepEqual(await reserve.invalidateMismatched(h.db, v2Match), {}, "a V2 match withdraws no V1 row");
+  assert.equal((await items(fam)).filter((x) => x.state === "ready").length, 5);
+  // An obsolete V1 prompt version is still withdrawn by a V1 match, and an obsolete V2 one by a V2 match.
+  await h.db.execute(sql`UPDATE lesson_reserve_items SET prompt_version = 'lesson-shell/2.6.0' WHERE id = ${rows[1].id}::uuid`);
+  await h.db.execute(sql`UPDATE lesson_reserve_items SET prompt_version = 'lesson-shell/2.9.0-v2' WHERE id = ${rows[2].id}::uuid`);
+  assert.deepEqual(await reserve.invalidateMismatched(h.db, v2Match), { prompt_version_changed: 1 });
+  assert.deepEqual(await reserve.invalidateMismatched(h.db, v1Match), { prompt_version_changed: 1 });
+  const byId = Object.fromEntries((await items(fam)).map((x) => [x.id, [x.state, x.invalidated_reason]]));
+  assert.deepEqual(byId[rows[1].id], ["invalidated", "prompt_version_changed"]);
+  assert.deepEqual(byId[rows[2].id], ["invalidated", "prompt_version_changed"]);
+  // Safety, model-policy and profile changes cross the versions.
+  assert.deepEqual(await reserve.invalidateMismatched(h.db, { ...v2Match, safetyPolicyVersion: "lesson-safety-policy/next" }), { safety_policy_changed: 3 });
+  assert.equal((await items(fam)).filter((x) => x.state === "ready").length, 0);
+  const fam2 = await seedLearner();
+  await fill(fam2);
+  const ref2 = (await items(fam2))[0];
+  const v2Match2 = { ...v2Match, tenantId: fam2.tenantId, learnerId: fam2.learnerId, objectiveId: ref2.objective_id, profileRevision: ref2.profile_revision, learnerContextDigest: ref2.learner_context_digest };
+  assert.deepEqual(await reserve.invalidateMismatched(h.db, { ...v2Match2, modelPolicyVersion: "lesson-model-policy/next" }), { model_policy_changed: 5 });
+  const fam3 = await seedLearner();
+  await fill(fam3);
+  const ref3 = (await items(fam3))[0];
+  const v2Match3 = { ...v2Match, tenantId: fam3.tenantId, learnerId: fam3.learnerId, objectiveId: ref3.objective_id, learnerContextDigest: ref3.learner_context_digest };
+  assert.deepEqual(await reserve.invalidateMismatched(h.db, { ...v2Match3, profileRevision: "rev:another" }), { profile_revision_changed: 5 });
+});
+
+test("the sweep keeps the current V1 and V2 prompt versions and withdraws an obsolete one of either", { skip: SKIP, timeout: 60_000 }, async () => {
+  const fam = await seedLearner();
+  await fill(fam);
+  const [a, b, c] = await items(fam);
+  await h.db.execute(sql`UPDATE lesson_reserve_items SET prompt_version = ${LESSON_PROMPT_VERSION_V2} WHERE id = ${a.id}::uuid`);
+  await h.db.execute(sql`UPDATE lesson_reserve_items SET prompt_version = 'lesson-shell/2.9.0-v2' WHERE id = ${b.id}::uuid`);
+  await h.db.execute(sql`UPDATE lesson_reserve_items SET prompt_version = 'lesson-shell/2.6.0' WHERE id = ${c.id}::uuid`);
+  const stats = await reserve.sweepReserveOnce(h.db, { tenantId: fam.tenantId });
+  assert.equal(stats.invalidated.prompt_version_changed, 2);
+  const byId = Object.fromEntries((await items(fam)).map((x) => [x.id, [x.state, x.invalidated_reason]]));
+  assert.deepEqual(byId[a.id], ["ready", null], "the current V2 prompt version is kept");
+  assert.deepEqual(byId[b.id], ["invalidated", "prompt_version_changed"]);
+  assert.deepEqual(byId[c.id], ["invalidated", "prompt_version_changed"]);
+  assert.equal((await items(fam)).filter((x) => x.state === "ready").length, 3);
+});
+
+test("[stub generation] V2 start with the model down: the V2 claim does not withdraw approved V1 stock, so the explicit V1 fallback serves it instead of a 503", { skip: SKIP, timeout: 60_000 }, async () => {
+  const fam = await seedLearner();
+  await enableTenantV2(fam);
+  await fill(fam);
+  assert.ok((await items(fam)).every((x) => x.prompt_version === LESSON_PROMPT_VERSION && x.state === "ready"));
+  aiBehavior = "fail";
+  const res = await start(fam, { clientCapabilities: V2_CAPS });
+  assert.equal(res.status, 200, res.raw.slice(0, 500));
+  assert.deepEqual([res.body.contentSource, res.body.serveState], ["generated", "reserve"]);
+  const after = await items(fam);
+  assert.equal(after.filter((x) => x.invalidated_reason === "prompt_version_changed").length, 0, "no V1 row was withdrawn as prompt_version_changed");
+  const claimed = after.find((x) => x.id === res.body.servingReceipt.reserveItemId);
+  assert.deepEqual([claimed.state, claimed.prompt_version], ["claimed", LESSON_PROMPT_VERSION]);
+  assert.equal(after.filter((x) => x.state === "ready").length, 4);
+  assert.equal((await storedShell(h, res.body.sessionId)).experienceVersion, "v1", "a V1 reserve lesson is pinned V1");
+});
+
+test("[stub generation] V2 start: the background refill stocks the V2 namespace the V2 claim reads, not V1", { skip: SKIP, timeout: 60_000 }, async () => {
+  const fam = await seedLearner();
+  await enableTenantV2(fam);
+  configureBridge(fam.tenantId);
+  process.env.AIVO_LESSON_RESERVE_REFILL = "on";
+  failNext = 1;
+  const refused = await start(fam, { clientCapabilities: V2_CAPS });
+  assert.equal(refused.status, 503, refused.raw.slice(0, 400));
+  assert.equal(refused.body.code, "lesson_generation_unavailable");
+  await reserve.reserveIdle();
+  const rows = (await items(fam)).filter((x) => x.state === "ready");
+  assert.ok(rows.length >= 1, "the refusal scheduled a fill");
+  assert.deepEqual([...new Set(rows.map((x) => x.prompt_version))], [LESSON_PROMPT_VERSION_V2], "the refill keyed its rows on the resolved V2 version");
+  await clearSuiteCache();
 });
 
 test("[stub generation] resume returns the exact claimed generation; Today-style resume by session id too", { skip: SKIP }, async () => {

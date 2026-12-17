@@ -139,7 +139,14 @@ import {
   type ResolveLeveledOutcome,
   type ScriptStore,
 } from "./lesson-script-generator.js";
-import { LESSON_PROMPT_VERSION, LESSON_SCHEMA_VERSION, MODEL_POLICY_VERSION, lessonPromptVersionFor } from "./lesson-script-versions.js";
+import {
+  LESSON_PROMPT_V2_SUFFIX,
+  LESSON_PROMPT_VERSION,
+  LESSON_PROMPT_VERSION_V2,
+  LESSON_SCHEMA_VERSION,
+  MODEL_POLICY_VERSION,
+  lessonPromptVersionFor,
+} from "./lesson-script-versions.js";
 import { lessonServingDecision, type LessonServingDecision } from "./lesson-script-mode.js";
 import { readDiscoveryRelease } from "./discovery-release.js";
 import { computeLessonDigest } from "./redteam-review-agent.js";
@@ -711,7 +718,7 @@ function objectiveMismatch(m: ReserveMatch): { digestWhen: ReturnType<typeof sql
       digestWhen: hasDigest
         ? sql`WHEN r.objective_id = ${m.objectiveId} ${bucket} AND r.learner_context_digest IS DISTINCT FROM ${m.learnerContextDigest} THEN 'learner_context_digest_changed'`
         : sql``,
-      where: sql`OR (r.objective_id = ${m.objectiveId} ${bucket} AND (r.grounding_key <> ${m.groundingKey}${
+      where: sql`OR (r.objective_id = ${m.objectiveId} ${bucket} AND ((${sameExperienceVersion(m)} AND r.grounding_key <> ${m.groundingKey})${
         hasDigest ? sql` OR r.learner_context_digest IS DISTINCT FROM ${m.learnerContextDigest}` : sql``
       }))`,
     };
@@ -726,6 +733,22 @@ function objectiveMismatch(m: ReserveMatch): { digestWhen: ReturnType<typeof sql
   };
 }
 
+/**
+ * True for a row in the match's own experience version (V1 or V2, read from
+ * the prompt version's suffix). A lesson-shell prompt version and grounding
+ * key differ between V1 and V2 by construction, so a V2 claim never
+ * withdraws approved V1 stock (its explicit V1 fallback claims it) and a V1
+ * claim never withdraws V2 stock. Profile, grade, rubric, learner-context,
+ * model-policy and safety changes still withdraw rows of both versions.
+ */
+function sameExperienceVersion(m: ReserveMatch) {
+  if (m.format !== "lesson_shell") return sql`true`;
+  const suffix = `%${LESSON_PROMPT_V2_SUFFIX}`;
+  return m.promptVersion.endsWith(LESSON_PROMPT_V2_SUFFIX)
+    ? sql`(r.prompt_version LIKE ${suffix})`
+    : sql`(r.prompt_version NOT LIKE ${suffix})`;
+}
+
 function mismatchReasonCase(m: ReserveMatch) {
   const { digestWhen } = objectiveMismatch(m);
   return sql`CASE
@@ -733,7 +756,7 @@ function mismatchReasonCase(m: ReserveMatch) {
     ${digestWhen}
     WHEN r.grade_target <> ${m.gradeTarget} THEN 'grade_target_changed'
     WHEN r.rubric_version <> ${m.rubricVersion} THEN 'rubric_changed'
-    WHEN r.prompt_version <> ${m.promptVersion} THEN 'prompt_version_changed'
+    WHEN ${sameExperienceVersion(m)} AND r.prompt_version <> ${m.promptVersion} THEN 'prompt_version_changed'
     WHEN r.model_policy_version <> ${m.modelPolicyVersion} THEN 'model_policy_changed'
     WHEN r.safety_policy_version <> ${m.safetyPolicyVersion} THEN 'safety_policy_changed'
     ELSE 'plan_changed' END`;
@@ -742,7 +765,7 @@ function mismatchReasonCase(m: ReserveMatch) {
 function mismatchCondition(m: ReserveMatch) {
   const { where: objectiveWhere } = objectiveMismatch(m);
   return sql`r.profile_revision <> ${m.profileRevision} OR r.grade_target <> ${m.gradeTarget}
-    OR r.rubric_version <> ${m.rubricVersion} OR r.prompt_version <> ${m.promptVersion}
+    OR r.rubric_version <> ${m.rubricVersion} OR (${sameExperienceVersion(m)} AND r.prompt_version <> ${m.promptVersion})
     OR r.model_policy_version <> ${m.modelPolicyVersion} OR r.safety_policy_version <> ${m.safetyPolicyVersion}
     ${objectiveWhere}`;
 }
@@ -2309,7 +2332,11 @@ export async function sweepReserveOnce(db: any, opts: SweepOptions = {}): Promis
         await invalidate("serving_mode_changed", sql`r.format = 'lesson_studio_v1'`);
       }
 
-      await invalidate("prompt_version_changed", sql`r.format = 'lesson_shell' AND r.prompt_version <> ${LESSON_PROMPT_VERSION}`);
+      // The current V1 and V2 prompt versions are both live (separate experience versions).
+      await invalidate(
+        "prompt_version_changed",
+        sql`r.format = 'lesson_shell' AND r.prompt_version NOT IN (${LESSON_PROMPT_VERSION}, ${LESSON_PROMPT_VERSION_V2})`,
+      );
       await invalidate("model_policy_changed", sql`r.format = 'lesson_shell' AND r.model_policy_version <> ${MODEL_POLICY_VERSION}`);
       await invalidate("rubric_changed", sql`r.format = 'lesson_shell' AND r.rubric_version <> ${SHELL_RESERVE_RUBRIC_VERSION}`);
       await invalidate("safety_policy_changed", sql`r.safety_policy_version <> ${reserveSafetyPolicyVersion()}`);

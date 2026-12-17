@@ -73,6 +73,14 @@ export const LESSON_PROMPT_VERSION = "lesson-shell/2.7.0";
  */
 export const LESSON_PROMPT_VERSION_V2 = "lesson-shell/3.0.0-v2";
 
+/**
+ * Every V2 lesson-shell prompt version ends with this suffix and no V1
+ * version does, so a stored reserve row's experience version is read from
+ * its prompt version: V1 and V2 rows are separate namespaces, and an
+ * obsolete prompt version is judged only within its own namespace.
+ */
+export const LESSON_PROMPT_V2_SUFFIX = "-v2";
+
 export function lessonPromptVersionFor(experienceVersion: "v1" | "v2"): string {
   return experienceVersion === "v2" ? LESSON_PROMPT_VERSION_V2 : LESSON_PROMPT_VERSION;
 }

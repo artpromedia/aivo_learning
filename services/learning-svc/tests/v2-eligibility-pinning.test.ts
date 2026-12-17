@@ -7,6 +7,7 @@ import {
 } from "@aivo/lesson-shell";
 import { activityPlanForCell } from "../src/services/generated-activity.js";
 import {
+  LESSON_PROMPT_V2_SUFFIX,
   LESSON_PROMPT_VERSION,
   LESSON_PROMPT_VERSION_V2,
   lessonPromptVersionFor,
@@ -90,4 +91,7 @@ test("D7-B3/B7: activityPlanForCell uses generated-activity/v2 when cell.experie
   assert.notEqual(LESSON_PROMPT_VERSION_V2, LESSON_PROMPT_VERSION);
   assert.equal(lessonPromptVersionFor("v1"), LESSON_PROMPT_VERSION);
   assert.equal(lessonPromptVersionFor("v2"), LESSON_PROMPT_VERSION_V2);
+  // Reserve invalidation reads a row's experience version from this suffix.
+  assert.ok(LESSON_PROMPT_VERSION_V2.endsWith(LESSON_PROMPT_V2_SUFFIX));
+  assert.ok(!LESSON_PROMPT_VERSION.endsWith(LESSON_PROMPT_V2_SUFFIX));
 });
