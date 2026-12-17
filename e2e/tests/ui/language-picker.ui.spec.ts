@@ -142,12 +142,16 @@ test.describe("language picker — unified system journeys", () => {
   });
 
   test("direct navigation to a locale-prefixed route renders in-language with no redirect loop", async ({ page }) => {
-    await page.goto("/es/how-it-works");
+    await page.goto("/es/platform/tour");
     await expect(page.locator("html")).toHaveAttribute("lang", "es", { timeout: 30_000 });
-    expect(new URL(page.url()).pathname).toBe("/es/how-it-works");
+    expect(new URL(page.url()).pathname).toBe("/es/platform/tour");
     // Stable across a reload — no loop, no locale flapping.
     await page.reload();
-    expect(new URL(page.url()).pathname).toBe("/es/how-it-works");
+    expect(new URL(page.url()).pathname).toBe("/es/platform/tour");
+    await expect(page.locator("html")).toHaveAttribute("lang", "es");
+    // A retired page redirects once, into the same locale (next.config.mjs locale redirects).
+    await page.goto("/es/how-it-works");
+    expect(new URL(page.url()).pathname).toBe("/es/platform/tour");
     await expect(page.locator("html")).toHaveAttribute("lang", "es");
   });
 
