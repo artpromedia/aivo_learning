@@ -11,7 +11,7 @@ The lead records each answer here with its date. Agents treat an open decision a
 | D4 | Crisis resources by locale and clinical sign-off | Open for the owner's list. **The clinical lead answered 2026-12-15** (see D4): sign-off only after reviewing the list and the safety copy; review date 2027-06-15; no number where none is verified | Devin DV2-5 |
 | D5 | Mobile E2E fixture isolation for PR runs | Decided 2026-12-13: split | Lead Wave 1 |
 | D6 | Phone lesson layout deviates from V2 | Decided 2026-12-13 at Gate A (see D6) | Codex CX1-2, Antigravity AG3-2 |
-| D7 | V2 backend extensions (Gate B) | Open, after Devin's DV2-7 proposal | Devin Wave 3, V2 rollout |
+| D7 | V2 backend extensions (Gate B) | **Answered 2026-12-17**: "Approve D7 lines". B1 to B7 approved as the lead recommended; B2 with its fallback condition; B6 as the unscored alternative (see D7) | Devin (server), Antigravity (client), the lead integrates |
 | D8 | Branch and pull-request clean-up policy | Open | Lead Wave 2 |
 | D9 | Web-only production promotions while mobile evidence is red | Decided 2026-12-13 (see D9) | Lead Wave 0 and 1 |
 | D10 | Cloud Coach character | Decided 2026-12-13 (see D10) | Codex CX2-4 |
@@ -101,6 +101,18 @@ On a 390 × 844 phone, V2's lesson puts the activity below the fold. Fixing it m
 ## D7 · V2 backend extensions (Gate B)
 
 V2 needs server changes before it can be switched on for any learner: an eligibility decision, 18 new template IDs, a cap of two selection-type slots per lesson (32 of 44 stored plans exceed it), the "Spark" band and "Muse" scoring. Devin writes the proposal in DV2-7; the owner approves it before Devin's Wave 3.
+
+**Owner's answer (2026-12-17).** The proposal is `switch-on/proposal-v2-eligibility.md` (Devin, `1d2e29169` on `devin/611-switch-on`): no migration, no new route, no permission change. The lead put its seven lines to the owner with a recommendation for each. The owner wrote: "Approve D7 lines". The lead takes this as approval of each line as recommended:
+
+- **D7-B1:** approved. `learnerExperienceV2` on `GET /api/learner/stage-config`, resolved by the server, failing closed, with the kill switch `AIVO_KILL_LEARNER_EXPERIENCE_V2`.
+- **D7-B2:** approved on a condition. `learner_experience_v2` and `supported_activity_contract` join `ClientCapabilities` on prepare and reconcile, and `experienceVersion` is pinned in `lesson_sessions.session_data`. The condition: a new app drops these two keys, once, when an older server rejects them, as it already does for `first_then` and `visual_timer`.
+- **D7-B3:** approved. `generated-activity/v2` with the 18 new `@1` templates and the 11 `@2` versions; the 9 tags with no example stay `plannerEnabled: false`.
+- **D7-B4:** approved. At most two selection-type slots in a V2 plan and a V2 reserve or cache claim; compliant V2 plans are regenerated for the 26 eligible fixtures; homework plans and sessions already running stay on V1; cached plans are never trimmed, and a V2 generation miss falls back to an approved V1 reserve row, pinned as V1.
+- **D7-B5:** approved. Spark `k5` for `predict-first@2` and `read-the-results@2`; the `@1` bands do not change.
+- **D7-B6:** the alternative, not the proposal's recommendation. Muse's `s7` stays `unscored` with `masteryDelta` 0. No `keyed_no_mastery` scoring mode is added.
+- **D7-B7:** approved. The prompt and cache version bump.
+
+What this does not approve: any flag line in staging or production. `AIVO_FEATURE_LEARNER_EXPERIENCE_V2` still waits on C3 / D4 and C2, and each production line needs its own approval (D21). Devin's D7 commit `390972322` was built before this answer; the lead reviews it against these lines before anything of it is integrated.
 
 ## D8 · Branch and pull-request clean-up
 
@@ -804,6 +816,7 @@ D23 asks the lead to put those gates to the owner in one message, and gives each
 - **#611 and the B6.6 condition.** CodeRabbit's review of #611 found that it turns the learner switches on in production while the owner's B6.6 condition holds them. The lead confirmed it and put the choice to the owner. The owner asked: "how do we turn on B6.6 and 6.7? I want the new learner designed turned on". The lead answered that B6.6 is approved and only its condition holds, that `AIVO_FEATURE_LEARNER_STAGE_V1` needs B6.7 and `AIVO_FEATURE_LEARNER_EXPERIENCE_V2` needs B6.7 and D7, and recommended approving B6.7 and merging #611 with the two learner switches off.
 - **B6.7: approved to build as written.** The owner wrote: "Give me prompts for you, devin, codex and antigravity to build our B6.7 and D7 and any other missing features quickly so they can be implemented and added to 611 before deployment. Also give me a prompt for implemnenting the server changes in vscode". The lead takes this as approval to build `switch-on/proposal-regulation-supports-delivery.md` as written (no migration, no new route), and as the owner's choice that the work joins #611 rather than a later pull request.
 - **D7: not approved, because there is nothing yet to approve.** No proposal exists. Devin writes `switch-on/proposal-v2-eligibility.md` first; each migration, route, contract or permission change in it comes to the owner as its own line before anyone builds D7.
+- **D7: approved, later the same day.** Devin's proposal arrived with seven lines (no migration, no new route, no permission change). The owner wrote: "Approve D7 lines". B1, B3, B4, B5 and B7 as proposed; B2 on the condition that a new app drops its two new capability keys once when an older server rejects them; B6 as the alternative (Muse's `s7` stays unscored, `masteryDelta` 0), not `keyed_no_mastery`. Details under D7.
 - **Still holding the learner switches whatever is built:** C3 / D4 (the crisis resources list, signed off by the clinical lead) and C2 (the clinical lead's confirmation that B6.7's refuse-or-show rule answers it).
 - **Who runs Actions.** The owner wrote: "only claude code ( as lead agent should be able able to runs actions budget every other agent sends to claude code first and only after the work is complete is a PR open". Devin, Antigravity and Codex push only to their own branches from `claude/611-switch-on` and report to the lead; the lead integrates, verifies locally and pushes to #611 once.
 - Prompts: `learner-switch-on/` (`README.md`, one prompt per agent, and `prompt-vscode-ops.md` for the owner's machine).
