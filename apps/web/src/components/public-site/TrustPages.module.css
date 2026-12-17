@@ -1,0 +1,49 @@
+.page {
+  font-family: var(--font-inter, Inter), sans-serif;
+  text-align: start;
+}
+.page :is(a, button, [tabindex]):focus-visible {
+  outline: 3px solid var(--access-focus);
+  outline-offset: 3px;
+}
+.page p a, .page button {
+  color: var(--access-ink);
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+.page nav p, .table span {
+  margin-block-start: .375rem;
+  color: var(--access-muted);
+  font-size: 1rem;
+  line-height: 1.5;
+  font-weight: 400;
+}
+.page button {
+  margin-block-start: 1rem;
+  min-block-size: 44px;
+  font: inherit;
+  font-weight: 700;
+}
+.table {
+  margin-block-start: 1.5rem;
+  overflow-x: auto;
+}
+.table table {
+  inline-size: 100%;
+  min-inline-size: 43rem;
+  border-collapse: collapse;
+}
+.table :is(th, td) {
+  border-block-end: 1px solid var(--access-line);
+  padding: 1rem .875rem;
+  vertical-align: top;
+  text-align: start;
+  line-height: 1.5;
+}
+.table thead { background: var(--access-soft); }
+.table th:first-child { inline-size: 31%; }
+.table span {
+  display: flex;
+  align-items: center;
+  gap: .375rem;
+}

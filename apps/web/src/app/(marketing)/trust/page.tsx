@@ -3,6 +3,7 @@ import { getLocale } from "next-intl/server";
 import { Trust } from "@/components/gate3/PublicPages";
 import { legalPageMetadata } from "@/components/marketing/legal-metadata";
 import { TrustOverview, trustLabels } from "@/components/public-site/Trust";
+import { TrustUnavailable } from "@/components/public-site/TrustPages";
 import { LEGAL_PUBLICATION } from "@/content/legal/publication";
 import { PUBLIC_BRAND_NAME } from "@/lib/marketing/public-site-reads";
 import { oneProductPublicSiteEnabled } from "@/lib/one-product/area-flags";
@@ -23,6 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function TrustPage() {
-  if (!showOverview()) return <Trust page="home" />;
-  return <TrustOverview locale={await getLocale()} />;
+  if (!oneProductPublicSiteEnabled()) return <Trust page="home" />;
+  const Page = LEGAL_PUBLICATION.trust.status === "published" ? TrustOverview : TrustUnavailable;
+  return <Page locale={await getLocale()} />;
 }
