@@ -16,16 +16,13 @@ const CHECKED_ROOTS = [
 ];
 
 /**
- * Explicit allow-list (D12 item 3 + lead-owned namespaces):
+ * Explicit allow-list (D12 item 3):
  * - `learner.homework.*` and `learner.lesson.homework.*`: homework help is the
  *   one learner surface where a named tutor is allowed (D12 item 3).
- * - `learningExperience.projects.*`: owned by the lead (`components/learning-experience/*`,
- *   reported in report-antigravity.md for the lead's projects pass).
  */
 const ALLOWED_KEY_PATTERNS: RegExp[] = [
   /^learner\.homework\./,
   /^learner\.lesson\.homework\./,
-  /^learningExperience\.projects\./,
 ];
 
 function getPath(obj: Record<string, unknown>, dotted: string): unknown {

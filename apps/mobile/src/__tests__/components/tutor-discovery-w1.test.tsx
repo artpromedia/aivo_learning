@@ -112,7 +112,7 @@ test("Continue with… renders the real in-progress run and deep-links its tutor
   mockRuns = [run("r-now", "nova", "in_progress", "Comparing fractions", { startedAt: "2026-08-24T10:00:00Z" })];
   render(<Tutors />);
   await waitFor(() => expect(screen.getByTestId("tutors-continue")).toBeTruthy(), WAIT);
-  expect(screen.getByText(/Nova · Comparing fractions/)).toBeTruthy();
+  expect(screen.getByText(/Math · Comparing fractions/)).toBeTruthy();
   fireEvent.press(screen.getByTestId("tutors-continue"));
   expect(mockNavigate).toHaveBeenCalledWith(
     "stage",
