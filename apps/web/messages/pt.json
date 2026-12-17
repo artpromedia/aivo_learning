@@ -6689,7 +6689,7 @@
       "emptyTopic": "Agora não há temas para você aqui.",
       "subjectOverview": "Visão geral da matéria e verificação inicial",
       "topics": {
-        "aac": "Comunicação CAA",
+        "aac": "Comunicação AAC",
         "algebra-hs": "Álgebra",
         "algorithms-programming": "Algoritmos e programação",
         "ap-statistics": "Estatística",
@@ -34725,7 +34725,7 @@
         "audio": "Áudio",
         "photo_of_physical_work": "Foto do meu trabalho",
         "selection": "Escolher entre opções",
-        "aac": "Símbolos (CAA)",
+        "aac": "Símbolos (AAC)",
         "scribed": "Um adulto escreve as minhas palavras"
       },
       "withAdult": "com um adulto",
@@ -34883,7 +34883,7 @@
         "check_in_with_me": "Venha ver como estou indo",
         "fewer_items": "Menos perguntas de cada vez",
         "use_pictures": "Usar imagens",
-        "use_aac": "Usar meus símbolos (CAA)",
+        "use_aac": "Usar meus símbolos (AAC)",
         "type_instead_of_write": "Digitar em vez de escrever à mão",
         "talk_instead_of_write": "Falar em vez de escrever",
         "work_with_partner": "Trabalhar com um colega",

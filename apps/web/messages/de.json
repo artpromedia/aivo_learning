@@ -6689,7 +6689,7 @@
       "emptyTopic": "Hier gibt es gerade keine Themen für dich.",
       "subjectOverview": "Fachübersicht und Einstiegscheck",
       "topics": {
-        "aac": "UK-Kommunikation",
+        "aac": "AAC-Kommunikation",
         "algebra-hs": "Algebra und Terme",
         "algorithms-programming": "Algorithmen und Programmierung",
         "ap-statistics": "Statistik",
@@ -34725,7 +34725,7 @@
         "audio": "Ton",
         "photo_of_physical_work": "Foto von meiner Arbeit",
         "selection": "Aus Optionen wählen",
-        "aac": "Symbole (UK)",
+        "aac": "Symbole (AAC)",
         "scribed": "Ein Erwachsener schreibt meine Worte auf"
       },
       "withAdult": "mit einem Erwachsenen",
@@ -34883,7 +34883,7 @@
         "check_in_with_me": "Frag zwischendurch, wie es läuft",
         "fewer_items": "Weniger Aufgaben auf einmal",
         "use_pictures": "Mit Bildern arbeiten",
-        "use_aac": "Meine Symbole nutzen (UK)",
+        "use_aac": "Meine Symbole nutzen (AAC)",
         "type_instead_of_write": "Tippen statt schreiben",
         "talk_instead_of_write": "Sprechen statt schreiben",
         "work_with_partner": "Mit jemandem zusammenarbeiten",

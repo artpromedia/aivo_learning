@@ -6689,7 +6689,7 @@
       "emptyTopic": "Il n’y a pas de thème pour toi ici pour l’instant.",
       "subjectOverview": "Aperçu de la matière et bilan d'entrée",
       "topics": {
-        "aac": "Communication CAA",
+        "aac": "Communication AAC",
         "algebra-hs": "Algèbre",
         "algorithms-programming": "Algorithmes et programmation",
         "ap-statistics": "Statistiques",
@@ -34725,7 +34725,7 @@
         "audio": "Son",
         "photo_of_physical_work": "Photo de mon travail",
         "selection": "Choisir parmi des options",
-        "aac": "Symboles (CAA)",
+        "aac": "Symboles (AAC)",
         "scribed": "Un adulte écrit mes mots"
       },
       "withAdult": "avec un adulte",
@@ -34883,7 +34883,7 @@
         "check_in_with_me": "Viens voir comment je vais",
         "fewer_items": "Moins de questions à la fois",
         "use_pictures": "Utiliser des images",
-        "use_aac": "Utiliser mes symboles (CAA)",
+        "use_aac": "Utiliser mes symboles (AAC)",
         "type_instead_of_write": "Taper au clavier au lieu d’écrire",
         "talk_instead_of_write": "Parler au lieu d’écrire",
         "work_with_partner": "Travailler avec un camarade",
