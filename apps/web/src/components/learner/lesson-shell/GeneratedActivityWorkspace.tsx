@@ -2,6 +2,9 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { placementFor, sequenceFor } from "@/lib/lesson-shell/v2Renderers";
+import { V2Placement } from "./V2Placement";
+import { V2Sequence } from "./V2Sequence";
 import { CommunicationBoard } from "@aivo/studio-slices/web";
 import {
   GeneratedButton,
@@ -58,6 +61,9 @@ export function GeneratedActivityWorkspace(props: GeneratedActivityWorkspaceProp
   const t = useTranslations("generatedLessonWorkspace");
   const activity = props.step.activity!;
   const binding = activity.responseBinding;
+  const sequence = sequenceFor(activity.template);
+  const board = placementFor(activity.template);
+  const [sequencePending, setSequencePending] = React.useState(false);
   const equivalent = activity.accessibleEquivalent;
   const modes = [...new Set([...binding.modes, ...equivalent.modes])];
   const requested = generatedMode(props.step, props.responseMethod);
@@ -103,8 +109,9 @@ export function GeneratedActivityWorkspace(props: GeneratedActivityWorkspaceProp
   const selected = choices.findIndex((_, i) => choice?.ids[0] === `option:${i}`);
   const isOrder = binding.carrier === "order" && !!placement && items.length > 1;
   const isBoard = binding.carrier === "manipulate" && !!placement && !!sources.length && !!zones.length;
-  const meaningful = isOrder ? order.length === items.length && !orderedIndices.includes(-1) && new Set(order).size === items.length
+  const meaningful = isOrder ? !sequencePending && order.length === items.length && !orderedIndices.includes(-1) && new Set(order).size === items.length
     : isBoard ? placements.every(zone => zone >= 0)
+      && (board !== "split-into-parts" || new Set(placements).size === placements.length)
     : choice ? selected >= 0
     : fields.some(part => {
       const starter = activity.starter.parts.find(item => item.id === part.id);
@@ -170,7 +177,13 @@ export function GeneratedActivityWorkspace(props: GeneratedActivityWorkspaceProp
           <GeneratedButton key={index} type="button" aria-pressed={selected === index}
             onClick={() => update({ ...choice, ids: [`option:${index}`] })}>{item.t}</GeneratedButton>
         ))}
-        {isOrder && <div role="group" aria-label={props.step.prompt} className="grid gap-2">
+        {isOrder && sequence && (
+          <V2Sequence kind={sequence} prompt={props.step.prompt} disabled={blocked}
+            items={items.map((item, i) => ({ id: `item:${i}`, label: item.t }))}
+            order={order} onPendingChange={setSequencePending}
+            onChange={objectIds => update({ ...placement, operations: [{ kind: "order", objectIds }] })} />
+        )}
+        {isOrder && !sequence && <div role="group" aria-label={props.step.prompt} className="grid gap-2">
           {items.map((item, index) => {
             const id = `item:${index}`;
             const position = order.indexOf(id);
@@ -184,7 +197,14 @@ export function GeneratedActivityWorkspace(props: GeneratedActivityWorkspaceProp
           })}
           <ol aria-live="polite">{orderedIndices.map(index => <li key={index}>{items[index]?.t}</li>)}</ol>
         </div>}
-        {isBoard && sources.map((source, index) => (
+        {isBoard && board && (
+          <V2Placement kind={board} prompt={props.step.prompt} pieces={sources}
+            targets={zones.map((zone, i) => zone.label || zone.sublabel || String(i + 1))}
+            values={placements} disabled={blocked}
+            onChange={positions => update({ ...placement, operations: positions.flatMap((zone, i) =>
+              zone < 0 ? [] : [{ kind: "place" as const, objectId: `source:${i}`, targetId: `zone:${zone}` }]) })} />
+        )}
+        {isBoard && !board && sources.map((source, index) => (
           <fieldset key={index} className="rounded-lg border p-2">
             <legend>{source.label}</legend>
             <div role="radiogroup" aria-label={source.label} className="flex flex-wrap gap-2">

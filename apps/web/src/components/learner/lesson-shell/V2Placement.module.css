@@ -1,0 +1,72 @@
+.panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  text-align: start;
+  color: var(--access-ink);
+}
+.panel button {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  padding: .625rem;
+  border: 2px solid var(--access-control);
+  border-radius: var(--access-field-radius);
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  background: var(--access-surface);
+}
+.panel button:is([aria-pressed="true"], [aria-current="step"]) {
+  background: var(--access-ink);
+  border-color: var(--access-ink);
+  color: var(--access-surface);
+}
+.panel button:is(:focus-visible, [data-aac-highlighted]) {
+  outline: 3px solid var(--access-focus);
+  outline-offset: 3px;
+}
+.bank, .places, .summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .875rem;
+}
+.bank button { flex: 1 1 7rem; }
+.window { overflow: auto; padding: .5rem; scroll-padding-inline: 7rem; }
+.grid, .axis { display: grid; gap: .875rem; min-inline-size: max-content; }
+.grid button, .axis button { max-inline-size: 12rem; }
+.grid button, .places button, .axis button { flex-direction: column; flex-wrap: nowrap; }
+.axis {
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(max(var(--generated-control-size), 6rem), 1fr);
+  border-block-start: 3px solid var(--access-ink);
+}
+.axis button { margin-block-start: 1.25rem; position: relative; }
+.axis button::before {
+  content: "";
+  position: absolute;
+  inset-block-start: -1.5rem;
+  block-size: 1.25rem;
+  border-inline-start: 3px solid var(--access-ink);
+}
+.places button { flex: 1 1 9rem; border-style: dashed; }
+.places button[aria-pressed="true"] { border-style: solid; }
+.panel[data-v2-placement="highlight-in-passage"] .places button {
+  flex: 0 1 auto;
+  text-align: start;
+  border-style: solid;
+}
+.panel[data-v2-placement="highlight-in-passage"] button[aria-pressed="true"] bdi { text-decoration: underline; }
+.panel[data-v2-placement="split-into-parts"] .axis button::before { border-inline-start-style: dashed; }
+.panel[data-v2-placement="fix-the-bug"] .places button { flex-direction: row; }
+.panel[data-v2-placement="fix-the-bug"] .places button:has(strong) > bdi { text-decoration: line-through; }
+.panel[data-v2-placement="find-on-map"] .grid button { border-radius: .375rem; }
+.panel > button { justify-self: start; }
+.summary span, .status p {
+  padding: .5rem .875rem;
+  background: var(--access-soft);
+  border-radius: var(--access-field-radius);
+}
+.status p { margin-block-end: .5rem; }
