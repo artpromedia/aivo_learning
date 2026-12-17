@@ -65,6 +65,16 @@ export const LEARNER_SURFACE_FLAGS = [
     flows: LESSON_FLOWS,
   },
   {
+    keys: ["AIVO_FEATURE_LEARNER_SUBJECTS_V1", "EXPO_PUBLIC_AIVO_FEATURE_LEARNER_SUBJECTS_V1"],
+    surface: "the Subjects Learn page (web /learner/stages and mobile Tutors)",
+    default: "false",
+    flows: [
+      /^e2e\/tests\/ui\/tutor-entitlement-states\.ui\.spec\.ts$/,
+      /^apps\/mobile\/\.maestro\/screen-certification\/learner-tutor-path\.yaml$/,
+      ...LESSON_FLOWS,
+    ],
+  },
+  {
     keys: ["AIVO_FEATURE_LEARNER_EXPERIENCE_V2"],
     surface: "the learner's lesson projection (learner experience v2)",
     default: "false",
