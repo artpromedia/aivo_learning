@@ -423,7 +423,7 @@ import {
 import { lookupGoverningProfile } from "../services/governing-profile-lookup.js";
 import { governedPlanningInputs, readLearnerAccessibilityPrefs, readLearnerSensoryProfile } from "../services/governed-planning-inputs.js";
 import { createLearnerContextResolver } from "../services/generation-learner-context.js";
-import { lessonServeState, type LessonServeState } from "../services/generated-activity.js";
+import { effectiveExperienceVersionForCell, lessonServeState, type LessonServeState } from "../services/generated-activity.js";
 import {
   RESERVE_CURRENT_OBJECTIVE_LESSONS,
   RESERVE_FILL_SERVICE_NAME,
@@ -3064,13 +3064,17 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       isHomework: mode === "homework",
     });
     let servedExperienceVersion: ExperienceVersion = experienceResolution.experienceVersion;
-    // The reserve cell carries the resolved experience version, so the fill,
-    // the background refill and the primary claim all key on the same
-    // version (shellReserveMatch reads an unversioned cell as V1). Only the
-    // explicit V1 fallback claim (resolveShellCandidate) asks for V1.
+    // The reserve cell carries the experience version its plan is realized
+    // under, so the fill, the background refill and the primary claim all key
+    // on the same version (shellReserveMatch reads an unversioned cell as V1).
+    // A V2 request whose cell the planner serves as V1 (for example an
+    // AAC-first learner without generated actions) keys on V1. Only the
+    // explicit V1 fallback claim (resolveShellCandidate) asks for V1 otherwise.
+    const reserveVersionFor = (cell: LeveledCell): ExperienceVersion =>
+      effectiveExperienceVersionForCell({ ...cell, experienceVersion: experienceResolution.experienceVersion });
     const reserveCellFor = <C extends LeveledCell>(cell: C): C & { experienceVersion: ExperienceVersion } => ({
       ...cell,
-      experienceVersion: experienceResolution.experienceVersion,
+      experienceVersion: reserveVersionFor(cell),
     });
     const adultAttestations = attestationsFor(body.supportAttestations, (request as any).auth?.role);
     // The learner's own stored accessibility preferences (learner-selected
@@ -3153,10 +3157,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     const resolveShellCandidate = async (rawCtx: ShellReserveContext, useReserve: boolean) => {
       const ctx: ShellReserveContext = {
         ...rawCtx,
-        cell: { ...rawCtx.cell, experienceVersion: experienceResolution.experienceVersion },
+        cell: { ...rawCtx.cell, experienceVersion: reserveVersionFor(rawCtx.cell) },
       };
       const fallbackToV1Reserve = async () => {
-        if (experienceResolution.experienceVersion !== "v2" || !useReserve || prepareDeadlineCtrl.signal.aborted) {
+        if (ctx.cell.experienceVersion !== "v2" || !useReserve || prepareDeadlineCtrl.signal.aborted) {
           return null;
         }
         const v1Ctx: ShellReserveContext = { ...rawCtx, cell: { ...rawCtx.cell, experienceVersion: "v1" } };

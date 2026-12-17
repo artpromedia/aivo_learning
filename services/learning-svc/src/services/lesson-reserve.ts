@@ -124,6 +124,7 @@ import {
 } from "@aivo/db";
 import { getTemplatesForTutor, lessonSchema, type LessonTemplate } from "@aivo/lesson-shell";
 import { generateLessonContent } from "./content-generator.js";
+import { activityPlanForCell } from "./generated-activity.js";
 import { selectCertifiedVariant } from "./content-variant-gate.js";
 import { GROUNDING_GATES_VERSION } from "./grounding-gates.js";
 import { classifyServedGateFailure } from "./lesson-gate-refusal.js";
@@ -1085,11 +1086,10 @@ function validateAuthoredReserveTemplate(raw: unknown, cell: LeveledCell): Lesso
 
 function validateShellReserveItem(item: ReserveItem, cell: LeveledCell): LessonTemplate | null {
   if (cell.experienceVersion === "v2") {
-    const qgPlan = (item.qualityGateResult as { activityPlan?: { contractVersion?: string; slots?: unknown } } | null)?.activityPlan;
-    const planCandidate = qgPlan && Array.isArray(qgPlan.slots)
-      ? (qgPlan as { contractVersion?: string; slots: LessonActivityPlan["slots"] })
-      : null;
-    if (!reserveRowEligibleForV2({ activityPlan: planCandidate })) {
+    // The row was matched on this cell's key, whose activity-plan digest is
+    // the plan the fill generated under, so the cell's own plan is the row's
+    // plan. The stored gate log and plan summary keep no slots to read.
+    if (!reserveRowEligibleForV2({ activityPlan: activityPlanForCell(cell) })) {
       return null;
     }
   }

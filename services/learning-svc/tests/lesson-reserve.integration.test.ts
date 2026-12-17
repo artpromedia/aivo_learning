@@ -1118,6 +1118,12 @@ test("[stub generation] V2 start: the background refill stocks the V2 namespace 
   const rows = (await items(fam)).filter((x) => x.state === "ready");
   assert.ok(rows.length >= 1, "the refusal scheduled a fill");
   assert.deepEqual([...new Set(rows.map((x) => x.prompt_version))], [LESSON_PROMPT_VERSION_V2], "the refill keyed its rows on the resolved V2 version");
+  // The V2 claim reads what the V2 fill stored: the row's plan is the cell's
+  // own (the grounding key carries its digest), so the claim serves it.
+  aiBehavior = "fail";
+  const served = await start(fam, { clientCapabilities: V2_CAPS });
+  assert.equal(served.status, 200, served.raw.slice(0, 400));
+  assert.equal(served.body.serveState, "reserve", "a V2-filled row is claimable by the V2 claim");
   await clearSuiteCache();
 });
 

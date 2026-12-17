@@ -15,6 +15,7 @@
  *   - `lessonServeState`: fresh, cached, authored or withheld.
  */
 import {
+  GENERATED_ACTIVITY_CONTRACT_VERSION_V2,
   planLessonActivities,
   planLessonActivitiesV2,
   validateV2ActivityPlan,
@@ -115,6 +116,18 @@ export function activityPlanForCell(cell: ActivityPlanCell, opts: { seed?: numbe
     }
   }
   return planLessonActivities(input);
+}
+
+/**
+ * The experience version a cell's plan is actually realized under. A V2 cell
+ * whose V2 plan is ineligible or invalid is planned as V1 (above), so its
+ * reserve fill, refill and claim must key on V1 too: V1 content stored under
+ * V2 keys is refused by the V2 claim and never found by the V1 fallback.
+ */
+export function effectiveExperienceVersionForCell(cell: ActivityPlanCell): ExperienceVersion {
+  if (cell.experienceVersion !== "v2") return "v1";
+  // A V2 plan is returned cast to the V1 plan type, so compare the wire value.
+  return String(activityPlanForCell(cell).contractVersion) === GENERATED_ACTIVITY_CONTRACT_VERSION_V2 ? "v2" : "v1";
 }
 
 /** sha256:<hex> over the whole plan. */
