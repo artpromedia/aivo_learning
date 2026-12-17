@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
+import { loadCatalog } from "@/i18n/catalog";
 import { EducatorChoiceProvider } from "@/components/teacher/EducatorChoice";
 import Sessions from "../page";
 import type { Session } from "@/lib/contracts/types";
@@ -49,10 +50,11 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-function show(enabled: boolean, locale = "en") {
+async function show(enabled: boolean, locale: "en" | "ar" = "en") {
+  const messages = await loadCatalog(locale);
   const errors = vi.fn();
   render(
-    <NextIntlClientProvider locale={locale} messages={locale === "ar" ? ar : en} timeZone="America/Chicago" onError={errors}>
+    <NextIntlClientProvider locale={locale} messages={messages} timeZone="America/Chicago" onError={errors}>
       <EducatorChoiceProvider enabled={enabled}><Sessions /></EducatorChoiceProvider>
     </NextIntlClientProvider>,
   );
@@ -60,7 +62,7 @@ function show(enabled: boolean, locale = "en") {
 }
 
 it.each([false, true])("keeps the scoped read and draft or final note action with educator=%s", async enabled => {
-  const errors = show(enabled);
+  const errors = await show(enabled);
   await screen.findByText("OT");
   expect(screen.getByText("PT")).toBeTruthy();
   expect(screen.queryByText("Unrelated")).toBeNull();
@@ -97,7 +99,7 @@ it.each([false, true])("keeps the scoped read and draft or final note action wit
 
 it("shows the Arabic date in the selected time zone and leaves an unknown end open", async () => {
   io.query += "&session=earlier";
-  const errors = show(true, "ar");
+  const errors = await show(true, "ar");
   await screen.findByText("OT");
   const table = screen.getByRole("table", { name: ar.therapist.sessions.title });
   expect(table.querySelectorAll("time")).toHaveLength(1);
@@ -107,9 +109,9 @@ it("shows the Arabic date in the selected time zone and leaves an unknown end op
   expect(errors).not.toHaveBeenCalled();
 });
 
-it.each([false, true])("does not read sessions for an unavailable requested learner with educator=%s", enabled => {
+it.each([false, true])("does not read sessions for an unavailable requested learner with educator=%s", async enabled => {
   io.unavailable = true;
-  show(enabled);
+  await show(enabled);
   expect(screen.getByText(en.common.states.notFoundTitle)).toBeTruthy();
   expect(io.read).not.toHaveBeenCalled();
   expect(screen.queryByRole("table")).toBeNull();
