@@ -48,7 +48,7 @@ The owner asked on 17 Dec for these fixed and added to #611 before its CI run, a
 
 ## Questions for the owner (recommendations from the lead)
 
-1. **Projects, portfolio and voice are on in production.** D12 item 6 says they stay off. Commit `3374e0801` (the #611 switch lines) turns `AIVO_FEATURE_LEARNER_PROJECTS_PORTFOLIO` and `AIVO_FEATURE_LEARNER_VOICE` on. Recommendation: turn both off in production until P2 and P3 land, and keep D12's four destinations. This is a production line, so the owner makes the change.
+1. **Projects, portfolio and voice are on in production.** D12 item 6 says they stay off. Commit `3374e0801` (the #611 switch lines) turns `AIVO_FEATURE_LEARNER_PROJECTS_PORTFOLIO` and `AIVO_FEATURE_LEARNER_VOICE` on. Recommendation: turn both off in production until P2 and P3 land, and keep D12's four destinations. This is a production line, so the owner makes the change. **Answered 17 Dec:** "keep projects and voice on, fix them instead" (D12 amended).
 2. **The learner switches before B6.7 is deployed.** B6.6's condition is that no learner switch goes on until B6.7 ships. B6.7 is built on `claude/611-switch-on` but not deployed. D7 is approved but not built, and C3 / D4 and C2 are open. Recommendation, unchanged: `AIVO_FEATURE_LEARNER_STAGE_V1` and `AIVO_FEATURE_LEARNER_EXPERIENCE_V2` off in production until those are met.
 3. **A fallback that never prints a key path** (P1). Recommendation: approve. A missing key shows the English text, or nothing, and logs the key.
 4. **A new flag `AIVO_FEATURE_LEARNER_SUBJECTS_V1`, default off**, so the client-only Subjects page (P5) can replace the tutor roster. Recommendation: approve. The server projection (DV2-8) stays a separate Gate B line.

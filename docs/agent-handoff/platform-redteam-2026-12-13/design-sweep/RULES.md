@@ -37,3 +37,6 @@ shell and patterns; ink buttons on `/start` and Aivo Pad (one constant to flip);
 device-finish colours; keep the trust sub-pages as separate pages; no translation of the
 English-only trust and legal copy yet; a missing message key never prints its path; a new flag
 `AIVO_FEATURE_LEARNER_SUBJECTS_V1`, default off, for the Subjects Learn page; the locale redirects.
+
+**Answered by the owner:** "keep projects and voice on, fix them instead" (17 Dec; DECISIONS.md, D12
+amendment). Projects, portfolio and voice are not retired: P7 is done in full, not the minimum.

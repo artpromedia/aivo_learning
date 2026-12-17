@@ -195,6 +195,8 @@ The owner agreed on 2026-12-13 to simplify what a learner sees so that every par
 
 **Consequences:** marketing stops selling "14 AI tutors" (copy and `packages/public-claims-registry`); V2's Tutors tab becomes Subjects and its tutor bubble becomes the Cloud Coach; Maestro and Playwright flows that open a tutor change with the screens.
 
+**Amended by the owner, 2026-12-17: projects and voice stay on.** After the design sweep (`design-sweep/README.md`, question 1), the lead recommended turning projects, portfolio and voice off in production until their pages were fixed, as item 6 says. The owner answered: "keep projects and voice on, fix them instead". Item 6 no longer holds for projects and voice: `AIVO_FEATURE_LEARNER_PROJECTS_PORTFOLIO` and `AIVO_FEATURE_LEARNER_VOICE` stay on in the #611 production lines, and their pages are fixed under learner prompts P2, P3 and P7 (the lead's share). The rest of D12 holds: subjects first, the Cloud Coach as the one character, the tutor only in homework help.
+
 **Owner answer, 2026-12-13: subject names only.** Asked whether learner screens should show subject names only or keep a tutor's name beside the subject, the owner answered "subject names only". Item 1 stands as written. A sample or screen that heads a learner screen with a tutor's name (for example "Nova · Math") is changed to the subject, and a check that requires a roster of subject tutors on learner screens is changed with it. A tutor appears by name only in homework help.
 
 **Owner answer, 2026-12-14 (D15 item 14).** Tutors remain, scoped behind the Cloud Coach. The public copy about them is reworded rather than removed. Item 8 and the copy rules above are unchanged.
