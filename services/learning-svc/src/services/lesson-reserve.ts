@@ -139,7 +139,7 @@ import {
   type ResolveLeveledOutcome,
   type ScriptStore,
 } from "./lesson-script-generator.js";
-import { LESSON_PROMPT_VERSION, LESSON_SCHEMA_VERSION, MODEL_POLICY_VERSION } from "./lesson-script-versions.js";
+import { LESSON_PROMPT_VERSION, LESSON_SCHEMA_VERSION, MODEL_POLICY_VERSION, lessonPromptVersionFor } from "./lesson-script-versions.js";
 import { lessonServingDecision, type LessonServingDecision } from "./lesson-script-mode.js";
 import { readDiscoveryRelease } from "./discovery-release.js";
 import { computeLessonDigest } from "./redteam-review-agent.js";
@@ -997,7 +997,7 @@ export function shellReserveMatch(ctx: ShellReserveContext): ReserveMatch {
     rubricVersion: SHELL_RESERVE_RUBRIC_VERSION,
     profileRevision: ctx.profileRevision,
     ...(digest !== null || ctx.learnerContextDigest !== undefined ? { learnerContextDigest: digest } : {}),
-    promptVersion: LESSON_PROMPT_VERSION,
+    promptVersion: lessonPromptVersionFor(ctx.cell.experienceVersion ?? "v1"),
     modelPolicyVersion: MODEL_POLICY_VERSION,
     safetyPolicyVersion: reserveSafetyPolicyVersion(),
     groundingKey: scriptGroundingKey(ctx.cell),
@@ -1061,6 +1061,15 @@ function validateAuthoredReserveTemplate(raw: unknown, cell: LeveledCell): Lesso
 }
 
 function validateShellReserveItem(item: ReserveItem, cell: LeveledCell): LessonTemplate | null {
+  if (cell.experienceVersion === "v2") {
+    const qgPlan = (item.qualityGateResult as { activityPlan?: { contractVersion?: string; slots?: unknown } } | null)?.activityPlan;
+    const planCandidate = qgPlan && Array.isArray(qgPlan.slots)
+      ? (qgPlan as { contractVersion?: string; slots: LessonActivityPlan["slots"] })
+      : null;
+    if (!reserveRowEligibleForV2({ activityPlan: planCandidate })) {
+      return null;
+    }
+  }
   const fromGenerated = validateGeneratedTemplate(item.script, cell);
   if (fromGenerated) return fromGenerated;
   const qg = item.qualityGateResult as { servingMode?: unknown; source?: unknown } | null;

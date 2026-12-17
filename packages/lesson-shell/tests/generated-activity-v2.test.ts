@@ -82,9 +82,18 @@ describe("D7-B2 / D7-B3: V2 contract, 18 new templates, 11 @2 versions, beat map
       resolveExperienceVersion({
         tenantEnabled: true,
         killSwitchActive: false,
-        clientCapabilities: { learner_experience_v2: true },
+        clientCapabilities: { learner_experience_v2: true, supported_activity_contract: "v2" },
       }),
     ).toEqual({ experienceVersion: "v2", activityContractVersion: "generated-activity/v2" });
+
+    // Only one key declared fails closed to v1
+    expect(
+      resolveExperienceVersion({
+        tenantEnabled: true,
+        killSwitchActive: false,
+        clientCapabilities: { learner_experience_v2: true },
+      }),
+    ).toEqual({ experienceVersion: "v1", activityContractVersion: "generated-activity/v1" });
 
     // Older client omitting capability fails closed to v1
     expect(

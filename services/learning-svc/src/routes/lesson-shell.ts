@@ -1,4 +1,4 @@
-import { enterpriseFeatureFlags } from "@aivo/feature-flags";
+import { enterpriseFeatureFlags, killSwitchEnvVar, readBooleanFromSource } from "@aivo/feature-flags";
 /**
  * Adaptive Lesson Shell runtime — the structured-lesson replacement for the
  * chat-only tutor stage (design handoff specs/01–05).
@@ -454,7 +454,7 @@ import {
   type ShellReserveReviewCandidate,
 } from "../services/lesson-reserve.js";
 import { recordPrepareGateAttempt, recordReserveClaimed, recordReserveEmpty } from "../lib/metrics.js";
-import { backgroundRefillEnabled } from "../services/lesson-reserve.js";
+import { backgroundRefillEnabled, resolveReserveExperienceVersion } from "../services/lesson-reserve.js";
 import { requestReserveFill } from "../services/lesson-reserve-runner.js";
 import type { GoverningProfileLookup } from "@aivo/db";
 import type { SupportUnavailableCause as SupportDeliveryCause } from "@aivo/pedagogy";
@@ -3054,6 +3054,16 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       return reply.code(400).send({ error: "invalid_client_capabilities", code: "invalid_client_capabilities", issues: capabilityParse.error.issues });
     }
     const clientCapabilities = capabilityParse?.success ? capabilitiesOrNull(capabilityParse.data) : null;
+    // D7-B2: Server-resolved per-learner/client eligibility for Learner Experience V2.
+    // Computed once before planning/reserve/generation so every candidate uses the
+    // matching contract and prompt version, and pinned into session_data at persist.
+    const experienceResolution = resolveExperienceVersion({
+      tenantEnabled: await isTenantFlagEnabled(db, tenantId, "learnerExperienceV2"),
+      killSwitchActive: readBooleanFromSource(process.env, killSwitchEnvVar("learnerExperienceV2"), false),
+      clientCapabilities: capabilityParse?.success ? capabilityParse.data : null,
+      isHomework: mode === "homework",
+    });
+    let servedExperienceVersion: ExperienceVersion = experienceResolution.experienceVersion;
     const adultAttestations = attestationsFor(body.supportAttestations, (request as any).auth?.role);
     // The learner's own stored accessibility preferences (learner-selected
     // supports + the described-narration variant; best-effort).
@@ -3117,8 +3127,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       if (gateRecovery?.forceFresh) store.loadActive = async () => null;
       // Renderer declarations select a newly generated plan. They never
       // change support authority or rewrite an in-progress / reserve lesson.
+      const baseCell: LeveledCell = {
+        ...cell,
+        experienceVersion: cell.experienceVersion ?? experienceResolution.experienceVersion,
+      };
       const requestedCell = capabilityParse?.success && capabilityParse.data.generated_actions === true
-        ? { ...cell, accessibleActions: true as const } : cell;
+        ? { ...baseCell, accessibleActions: true as const } : baseCell;
       const generated = await resolveLeveledTemplate(store, requestedCell, learningRouteLog.logger, (params) =>
         generateLessonContent({ ...params, signal: prepareDeadlineCtrl.signal }),
       );
@@ -3128,7 +3142,26 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       return generated;
     };
 
-    const resolveShellCandidate = async (ctx: ShellReserveContext, useReserve: boolean) => {
+    const resolveShellCandidate = async (rawCtx: ShellReserveContext, useReserve: boolean) => {
+      const ctx: ShellReserveContext = {
+        ...rawCtx,
+        cell: { ...rawCtx.cell, experienceVersion: experienceResolution.experienceVersion },
+      };
+      const fallbackToV1Reserve = async () => {
+        if (experienceResolution.experienceVersion !== "v2" || !useReserve || prepareDeadlineCtrl.signal.aborted) {
+          return null;
+        }
+        const v1Ctx: ShellReserveContext = { ...rawCtx, cell: { ...rawCtx.cell, experienceVersion: "v1" } };
+        const v1Claim = await claimReserveLesson(v1Ctx);
+        if (v1Claim.claim) {
+          const qgPlan = (v1Claim.claim.item.qualityGateResult as { activityPlan?: { contractVersion?: string; slots?: any[] } } | null)?.activityPlan;
+          servedExperienceVersion = resolveReserveExperienceVersion("v2", {
+            activityPlan: qgPlan && Array.isArray(qgPlan.slots) ? (qgPlan as any) : null,
+          });
+          return v1Claim;
+        }
+        return null;
+      };
       if (gateRecovery) {
         if (prepareDeadlineCtrl.signal.aborted) return { generated: null, claim: null, replayed: null };
         const next = await claimReserveLesson(ctx);
@@ -3178,7 +3211,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         recordFreshOutcome(tutorSlug, generated?.outcome === "generated");
         if (generated?.outcome === "failed" && !prepareDeadlineCtrl.signal.aborted) {
           const after = await claimReserveLesson(ctx);
-          return { generated, claim: after.claim, replayed: after.replayed };
+          if (after.claim) return { generated, claim: after.claim, replayed: after.replayed };
+          const v1Fallback = await fallbackToV1Reserve();
+          if (v1Fallback) return { generated, claim: v1Fallback.claim, replayed: v1Fallback.replayed };
+          return { generated, claim: null, replayed: null };
         }
       }
       return { generated, claim: null, replayed: null };
@@ -6640,12 +6676,16 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       ...(choiceShuffle ? { choiceShuffle: choiceShuffle.receipt } : {}),
     }) };
 
-    const experienceResolution = resolveExperienceVersion({
-      tenantEnabled: await isTenantFlagEnabled(db, tenantId, "learnerExperienceV2"),
-      killSwitchActive: process.env.AIVO_KILL_LEARNER_EXPERIENCE_V2 === "true",
-      clientCapabilities,
-      isHomework: mode === "homework",
-    });
+    // D7-B2 / D7-B4: Pin the actual served experienceVersion into session_data.
+    // A V2 session must never be served a V1 plan while pinned "v2": if a V1
+    // activityPlan was served, downgrade the pin to "v1".
+    const servedPlanContract = (provenance.qualityGateResult as { activityPlan?: { contractVersion?: string } } | null)?.activityPlan?.contractVersion;
+    const pinnedExperience: ExperienceVersion =
+      servedExperienceVersion === "v2" && servedPlanContract !== "generated-activity/v1"
+        ? "v2"
+        : "v1";
+    const pinnedContractVersion: "generated-activity/v1" | "generated-activity/v2" =
+      pinnedExperience === "v2" ? "generated-activity/v2" : "generated-activity/v1";
 
     const sessionData: ShellSessionData = {
       lessonShell: {
@@ -6654,8 +6694,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         renderProfile: servedRenderProfile,
         adaptation,
         tutorSlug,
-        experienceVersion: experienceResolution.experienceVersion,
-        activityContractVersion: experienceResolution.activityContractVersion,
+        experienceVersion: pinnedExperience,
+        activityContractVersion: pinnedContractVersion,
         mode,
         templateId: composed.templateId,
         lessonVersion: composed.lessonVersion,

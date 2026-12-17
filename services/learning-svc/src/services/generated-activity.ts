@@ -14,7 +14,14 @@
  *     key so a lesson written under one plan is never read under another.
  *   - `lessonServeState`: fresh, cached, authored or withheld.
  */
-import { planLessonActivities, type ActivityAccessClass, type LessonActivityPlan } from "@aivo/lesson-shell";
+import {
+  planLessonActivities,
+  planLessonActivitiesV2,
+  validateV2ActivityPlan,
+  type ActivityAccessClass,
+  type ExperienceVersion,
+  type LessonActivityPlan,
+} from "@aivo/lesson-shell";
 import { sha256Hex, stableStringify } from "@aivo/aivo-intelligence-contracts";
 import type { LessonInstructionContract } from "@aivo/pedagogy";
 import { activityProfileFor, type GenerationLearnerContext } from "./generation-learner-context.js";
@@ -32,6 +39,8 @@ export interface ActivityPlanCell {
   instructionContract?: LessonInstructionContract | null;
   /** The de-identified learner context the lesson is generated for, when one was built. */
   learnerContext?: GenerationLearnerContext | null;
+  /** D7-B3/B4/B7: Resolved experience version for this prepare cell ("v1" default). */
+  experienceVersion?: ExperienceVersion;
 }
 
 /** FNV-1a over the cell's public coordinates. Stable across processes. */
@@ -75,7 +84,7 @@ function objectiveTextsFor(cell: ActivityPlanCell): Array<string | null> {
  * target and the objective.
  */
 export function activityPlanForCell(cell: ActivityPlanCell, opts: { seed?: number } = {}): LessonActivityPlan {
-  return planLessonActivities({
+  const input = {
     accessibleActions: cell.accessibleActions === true,
     tutorSlug: cell.tutorSlug,
     gradeTarget: cell.gradeTarget,
@@ -95,7 +104,17 @@ export function activityPlanForCell(cell: ActivityPlanCell, opts: { seed?: numbe
       context: cell.learnerContext ?? null,
       gradeTarget: cell.gradeTarget,
     }),
-  });
+  };
+  if (cell.experienceVersion === "v2") {
+    const v2 = planLessonActivitiesV2(input);
+    if (v2.eligibleForV2) {
+      const problems = validateV2ActivityPlan(v2.plan, cell.tutorSlug);
+      if (problems.length === 0) {
+        return v2.plan as unknown as LessonActivityPlan;
+      }
+    }
+  }
+  return planLessonActivities(input);
 }
 
 /** sha256:<hex> over the whole plan. */

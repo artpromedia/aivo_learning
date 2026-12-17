@@ -446,7 +446,7 @@ function legacyCapabilities(error: Result<PrepareLessonResponse>["error"], input
  * unrecognised, or null when the refusal is anything else or names a key
  * outside `droppable` (a support capability is never silently dropped).
  */
-export function capabilitiesWithoutRejected<T extends Record<string, boolean | undefined>>(
+export function capabilitiesWithoutRejected<T extends Record<string, unknown>>(
   error: { code?: string; details?: Record<string, unknown> } | undefined,
   input: T | undefined,
   droppable: ReadonlySet<string>,
@@ -459,7 +459,7 @@ export function capabilitiesWithoutRejected<T extends Record<string, boolean | u
       !Array.isArray(issues[0].path) || issues[0].path.length !== 0) return null;
   const keys: unknown = issues[0].keys;
   if (!Array.isArray(keys) || !keys.length || new Set(keys).size !== keys.length) return null;
-  const capabilities: Record<string, boolean | undefined> = { ...input };
+  const capabilities: Record<string, unknown> = { ...input };
   for (const key of keys as unknown[]) {
     if (typeof key !== "string" || !droppable.has(key) || capabilities[key] !== true) return null;
     delete capabilities[key];

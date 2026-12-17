@@ -69,9 +69,11 @@ export function clientRendersEvidenceForm(capabilities: unknown): boolean {
   return !!capabilities && typeof capabilities === "object" && (capabilities as Record<string, unknown>).evidence_form === true;
 }
 
-/** Did the client declare that it can render Learner Experience V2? Undeclared is no (fail closed to V1). */
+/** Did the client declare both Learner Experience V2 and activity contract v2? Undeclared is no (fail closed to V1). */
 export function clientSupportsLearnerExperienceV2(capabilities: unknown): boolean {
-  return !!capabilities && typeof capabilities === "object" && (capabilities as Record<string, unknown>).learner_experience_v2 === true;
+  if (!capabilities || typeof capabilities !== "object") return false;
+  const record = capabilities as Record<string, unknown>;
+  return record.learner_experience_v2 === true && record.supported_activity_contract === "v2";
 }
 
 export type ExperienceVersion = "v1" | "v2";

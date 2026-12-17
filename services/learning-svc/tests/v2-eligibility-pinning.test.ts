@@ -5,23 +5,42 @@ import {
   learnerProjectors,
   resolveExperienceVersion,
 } from "@aivo/lesson-shell";
+import { activityPlanForCell } from "../src/services/generated-activity.js";
 import {
   LESSON_PROMPT_VERSION,
   LESSON_PROMPT_VERSION_V2,
   lessonPromptVersionFor,
 } from "../src/services/lesson-script-versions.js";
 
-test("D7-B2: prepare pins v2 only when tenant flag is on AND client advertises learner_experience_v2; older clients fail closed to v1", () => {
+test("D7-B2: prepare pins v2 only when tenant flag is on AND client advertises BOTH learner_experience_v2 and supported_activity_contract: v2", () => {
+  assert.deepEqual(
+    resolveExperienceVersion({
+      tenantEnabled: true,
+      killSwitchActive: false,
+      clientCapabilities: { learner_experience_v2: true, supported_activity_contract: "v2" },
+    }),
+    { experienceVersion: "v2", activityContractVersion: "generated-activity/v2" },
+  );
+
+  // Only one key declared -> fails closed to v1
   assert.deepEqual(
     resolveExperienceVersion({
       tenantEnabled: true,
       killSwitchActive: false,
       clientCapabilities: { learner_experience_v2: true },
     }),
-    { experienceVersion: "v2", activityContractVersion: "generated-activity/v2" },
+    { experienceVersion: "v1", activityContractVersion: "generated-activity/v1" },
+  );
+  assert.deepEqual(
+    resolveExperienceVersion({
+      tenantEnabled: true,
+      killSwitchActive: false,
+      clientCapabilities: { supported_activity_contract: "v2" },
+    }),
+    { experienceVersion: "v1", activityContractVersion: "generated-activity/v1" },
   );
 
-  // Older client omitting capability fails closed to v1
+  // Older client omitting capabilities fails closed to v1
   assert.deepEqual(
     resolveExperienceVersion({
       tenantEnabled: true,
@@ -36,7 +55,7 @@ test("D7-B2: prepare pins v2 only when tenant flag is on AND client advertises l
     resolveExperienceVersion({
       tenantEnabled: true,
       killSwitchActive: true,
-      clientCapabilities: { learner_experience_v2: true },
+      clientCapabilities: { learner_experience_v2: true, supported_activity_contract: "v2" },
     }),
     { experienceVersion: "v1", activityContractVersion: "generated-activity/v1" },
   );
@@ -50,12 +69,23 @@ test("D7-B2: mid-session flag flips do not alter pinned experienceVersion projec
   assert.equal(isSessionExperienceV2(pinnedV1Session), false);
   assert.equal(isSessionExperienceV2(pinnedV2Session), true);
   assert.equal(isSessionExperienceV2(legacyPrePinSession), false);
-
-  // Verify learnerProjectors uses the pinned boolean cleanly
   assert.equal(typeof learnerProjectors(isSessionExperienceV2(pinnedV2Session)).lesson, "function");
 });
 
-test("D7-B7: V2 prompt version is isolated from V1 LESSON_PROMPT_VERSION", () => {
+test("D7-B3/B7: activityPlanForCell uses generated-activity/v2 when cell.experienceVersion === v2 and isolates prompt version", () => {
+  const baseCell = {
+    tutorSlug: "nova",
+    skillCode: "7.EE.B.4",
+    topic: "Solve two-step equations",
+    gradeTarget: "7",
+    deliveryLevel: "7",
+    accessPlanClass: "standard" as const,
+  };
+  const v1Plan = activityPlanForCell({ ...baseCell, experienceVersion: "v1" });
+  const v2Plan = activityPlanForCell({ ...baseCell, experienceVersion: "v2" });
+  assert.equal(v1Plan.contractVersion, "generated-activity/v1");
+  assert.equal((v2Plan as { contractVersion: string }).contractVersion, "generated-activity/v2");
+
   assert.equal(LESSON_PROMPT_VERSION, "lesson-shell/2.7.0");
   assert.notEqual(LESSON_PROMPT_VERSION_V2, LESSON_PROMPT_VERSION);
   assert.equal(lessonPromptVersionFor("v1"), LESSON_PROMPT_VERSION);

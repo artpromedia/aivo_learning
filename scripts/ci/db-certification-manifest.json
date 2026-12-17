@@ -2201,6 +2201,11 @@
           "minCases": 3
         },
         {
+          "file": "tests/d7-v2-eligibility.integration.test.ts",
+          "shard": 3,
+          "minCases": 4
+        },
+        {
           "file": "tests/r15-k-photo-erasure.test.ts",
           "shard": 2,
           "minCases": 1

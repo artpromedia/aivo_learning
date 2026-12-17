@@ -15,13 +15,13 @@
  * Fault injection: `injectAnswerPersistenceFault` arms a process-local fault
  * at a named point between the writes (tests only; refuses in production).
  */
-import { enterpriseFeatureFlags } from "@aivo/feature-flags";
 import { createHash } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import {
   ANSWER_KEY_REUSED,
   ATTEMPT_EVENT_SUFFIXES,
   canonicalAnswerInput,
+  isSessionExperienceV2,
   learnerProjectors,
   revealFor,
   verdictClientEventId,
@@ -298,7 +298,7 @@ export function answerReceiptFor(
 export function projectAnswerReplacements(
   steps: Step[],
   renderProfile: ShellSessionData["renderProfile"],
-  experienceV2: boolean = enterpriseFeatureFlags.learnerExperienceV2,
+  experienceV2: boolean,
 ) {
   return learnerProjectors(experienceV2).steps(steps, renderProfile);
 }
@@ -414,7 +414,7 @@ export async function replayCommittedAttempt(
   // continuation replays with the same `reduced` subsets it was served with.
   const replacementSteps =
     adjustRow && stepIndex >= 0 && result !== "incorrect"
-      ? projectAnswerReplacements(lesson.steps.slice(stepIndex + 1), current.renderProfile)
+      ? projectAnswerReplacements(lesson.steps.slice(stepIndex + 1), current.renderProfile, isSessionExperienceV2(current))
       : null;
   return {
     fresh: false,

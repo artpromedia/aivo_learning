@@ -382,7 +382,8 @@ def validate_activity_plan(plan: Any) -> list[str]:
     problems: list[str] = []
     if plan.get("version") != ACTIVITY_PLAN_VERSION:
         problems.append(f"unknown plan version {plan.get('version')!r}")
-    if plan.get("contractVersion") != ACTIVITY_CONTRACT_VERSION:
+    is_v2 = plan.get("contractVersion") == GENERATED_ACTIVITY_CONTRACT_VERSION_V2
+    if plan.get("contractVersion") not in (ACTIVITY_CONTRACT_VERSION, GENERATED_ACTIVITY_CONTRACT_VERSION_V2):
         problems.append(f"unknown contract version {plan.get('contractVersion')!r}")
     if plan.get("band") not in ("k5", "6-8", "9-12"):
         problems.append(f"unknown band {plan.get('band')!r}")
@@ -426,6 +427,10 @@ def validate_activity_plan(plan: Any) -> list[str]:
         tag = template_tag(slot.get("template"))
         template = TEMPLATES.get(tag or "")
         if template is None:
+            if is_v2 and tag in _V2_ALL_TAGS:
+                if tag in V2_PLANNER_DISABLED_TAGS:
+                    problems.append(f"slot {ident}: template {tag!r} is disabled from V2 planner output")
+                continue
             problems.append(f"slot {ident}: template {tag!r} is not held by this build")
             continue
         if slot.get("kind") != template["kind"]:
@@ -457,6 +462,8 @@ def validate_activity_plan(plan: Any) -> list[str]:
         or not isinstance(profile.get("reducedReadingLoad"), bool)
     ):
         problems.append("profile is malformed")
+    if is_v2:
+        problems.extend(validate_v2_plan(slots))
     return problems
 
 
@@ -1451,6 +1458,8 @@ V2_PLANNER_DISABLED_TAGS: frozenset[str] = frozenset(
     }
 )
 
+_V2_ALL_TAGS: frozenset[str] = frozenset(V2_NEW_TEMPLATE_TAGS) | frozenset(V2_RETAINED_V2_TAGS)
+
 _V2_SELECTION_IDS: frozenset[str] = frozenset(
     {"choose-answer", "work-it-together", "find-the-evidence", "predict-first", "read-the-results"}
 )
@@ -1517,15 +1526,11 @@ def validate_spark_k5_read_the_results_v2(
 
 
 def validate_muse_step_v2(*, tutor_slug: str, slot_id: str, scoring: str, mastery_delta: int) -> list[str]:
-    """D7-B6: Muse keyed_no_mastery / zero mastery_delta rule."""
+    """D7-B6: Approved unscored alternative — Muse V2 s7 stays unscored with mastery_delta == 0."""
     problems: list[str] = []
-    if scoring == "keyed_no_mastery" and mastery_delta != 0:
-        problems.append(f"keyed_no_mastery requires mastery_delta == 0 (got {mastery_delta})")
     if tutor_slug == "muse":
         if mastery_delta != 0:
             problems.append(f"Muse steps must have mastery_delta == 0 (got {mastery_delta})")
-        if slot_id != "s7" and scoring != "unscored":
-            problems.append(f"Muse slot {slot_id} must be unscored (got {scoring})")
-        if slot_id == "s7" and scoring == "keyed":
-            problems.append("Muse s7 must not use keyed scoring")
+        if scoring != "unscored":
+            problems.append(f"Muse V2 slot {slot_id} must be unscored (got {scoring})")
     return problems

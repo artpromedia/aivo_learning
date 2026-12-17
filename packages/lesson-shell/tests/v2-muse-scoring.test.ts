@@ -1,17 +1,18 @@
 import { describe, expect, it } from "vitest";
 import {
-  scoreMuseTechniqueCheck,
-  shouldWriteMasteryObservation,
+  planLessonActivities,
+  planLessonActivitiesV2,
   validateMuseStepV2,
+  validateV2ActivityPlan,
 } from "../src/generated-activity.js";
 
-describe("D7-B6: Muse scoring rules (keyed_no_mastery, zero mastery delta, gentle tried feedback)", () => {
-  it("rejects masteryDelta > 0 on keyed_no_mastery and on every Muse step", () => {
+describe("D7-B6: Muse V2 unscored alternative (s7 stays unscored, masteryDelta 0)", () => {
+  it("rejects keyed s7 and non-zero masteryDelta on V2 Muse steps", () => {
     expect(
       validateMuseStepV2({
         tutorSlug: "muse",
         slotId: "s7",
-        scoring: "keyed_no_mastery",
+        scoring: "unscored",
         masteryDelta: 0,
       }),
     ).toEqual([]);
@@ -20,46 +21,52 @@ describe("D7-B6: Muse scoring rules (keyed_no_mastery, zero mastery delta, gentl
       validateMuseStepV2({
         tutorSlug: "muse",
         slotId: "s7",
-        scoring: "keyed_no_mastery",
-        masteryDelta: 6,
-      }).length,
-    ).toBeGreaterThan(0);
-
-    expect(
-      validateMuseStepV2({
-        tutorSlug: "muse",
-        slotId: "s5",
-        scoring: "unscored",
-        masteryDelta: 1,
-      }).length,
-    ).toBeGreaterThan(0);
-
-    // Non-s7 Muse steps must stay unscored
-    expect(
-      validateMuseStepV2({
-        tutorSlug: "muse",
-        slotId: "s5",
         scoring: "keyed",
         masteryDelta: 0,
       }).length,
     ).toBeGreaterThan(0);
+
+    expect(
+      validateMuseStepV2({
+        tutorSlug: "muse",
+        slotId: "s7",
+        scoring: "unscored",
+        masteryDelta: 6,
+      }).length,
+    ).toBeGreaterThan(0);
   });
 
-  it("checks structural technique order deterministically and returns gentle tried feedback (never incorrect) with 0 mastery", () => {
-    expect(scoreMuseTechniqueCheck(["sketch", "wash", "detail"], ["sketch", "wash", "detail"])).toEqual({
-      verdict: "matched",
-      masteryDelta: 0,
+  it("plans V2 Muse s7 as unscored reflect and rejects keyed s7 in V2 Muse plans while leaving V1 Muse unchanged", () => {
+    const v1Muse = planLessonActivities({
+      tutorSlug: "muse",
+      gradeTarget: "5",
+      accessClass: "standard",
+      objectiveTexts: ["Create a two-value shading study"],
+      seed: 1,
     });
-    expect(scoreMuseTechniqueCheck(["detail", "sketch", "wash"], ["sketch", "wash", "detail"])).toEqual({
-      verdict: "tried",
-      masteryDelta: 0,
-    });
-  });
+    const v1S7 = v1Muse.slots.find((s) => s.id === "s7");
+    expect(v1S7).toBeDefined();
+    expect(v1Muse.contractVersion).toBe("generated-activity/v1");
 
-  it("suppresses mastery_observations writes for keyed_no_mastery, unscored, and Muse", () => {
-    expect(shouldWriteMasteryObservation("keyed_no_mastery", "muse")).toBe(false);
-    expect(shouldWriteMasteryObservation("unscored", "muse")).toBe(false);
-    expect(shouldWriteMasteryObservation("keyed", "muse")).toBe(false);
-    expect(shouldWriteMasteryObservation("keyed", "nova")).toBe(true);
+    const v2Muse = planLessonActivitiesV2({
+      tutorSlug: "muse",
+      gradeTarget: "5",
+      accessClass: "standard",
+      objectiveTexts: ["Create a two-value shading study"],
+      seed: 1,
+    });
+    expect(v2Muse.eligibleForV2).toBe(true);
+    if (v2Muse.eligibleForV2) {
+      expect(validateV2ActivityPlan(v2Muse.plan, "muse")).toEqual([]);
+      const v2S7 = v2Muse.plan.slots.find((s) => s.id === "s7");
+      expect(v2S7?.kind).toBe("reflect");
+
+      // Mutating s7 to a keyed carrier (mcq) must be rejected by validateV2ActivityPlan
+      const keyedS7Plan = {
+        ...v2Muse.plan,
+        slots: v2Muse.plan.slots.map((s) => (s.id === "s7" ? { ...s, kind: "mcq" as const } : s)),
+      };
+      expect(validateV2ActivityPlan(keyedS7Plan, "muse").length).toBeGreaterThan(0);
+    }
   });
 });

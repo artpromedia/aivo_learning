@@ -8,7 +8,7 @@
  *   - Example-gated planner activation (9 example-less tags disabled from planner)
  *   - Two-selection-slot cap enforcement (`selectionSlotCount <= 2`)
  *   - Spark K-5 band validation for `predict-first@2` and `read-the-results@2`
- *   - Muse `keyed_no_mastery` scoring rule (zero mastery delta, gentle "tried" feedback)
+ *   - Muse V2 unscored alternative: `s7` stays `unscored` with `masteryDelta: 0` (V1 Muse unchanged)
  */
 import type {
   ActivityBand,
@@ -54,7 +54,7 @@ export function slotToV2Beat(slotId: string): V2Beat {
   }
 }
 
-export type ActivityScoringV2 = "keyed" | "keyed_no_mastery" | "unscored";
+export type ActivityScoringV2 = "keyed" | "unscored";
 
 export interface ActivityTemplateV2 {
   id: string;
@@ -240,6 +240,21 @@ export function planLessonActivitiesV2(
     };
   }
 
+  // D7-B6 (approved unscored alternative): For V2 Muse plans, s7 stays unscored
+  // (masteryDelta === 0, no keyed scoring); V1 Muse plans remain unchanged.
+  if (input.tutorSlug === "muse") {
+    const s7Idx = slots.findIndex((s) => s.id === "s7");
+    if (s7Idx !== -1) {
+      const s7Slot = slots[s7Idx]!;
+      slots[s7Idx] = {
+        ...s7Slot,
+        template: { id: "make-and-describe", version: 1 },
+        kind: "reflect",
+        alternateOf: undefined,
+      };
+    }
+  }
+
   return {
     eligibleForV2: true,
     fallbackToV1: false,
@@ -332,42 +347,27 @@ export interface MuseStepV2Input {
 
 export function validateMuseStepV2(input: MuseStepV2Input): string[] {
   const problems: string[] = [];
-  if (input.scoring === "keyed_no_mastery" && input.masteryDelta !== 0) {
-    problems.push(`keyed_no_mastery requires masteryDelta === 0 (got ${input.masteryDelta})`);
-  }
   if (input.tutorSlug === "muse") {
     if (input.masteryDelta !== 0) {
       problems.push(`Muse steps must have masteryDelta === 0 (got ${input.masteryDelta})`);
     }
-    if (input.slotId !== "s7" && input.scoring !== "unscored") {
-      problems.push(`Muse slot ${input.slotId} must be unscored (got ${input.scoring})`);
-    }
-    if (input.slotId === "s7" && input.scoring === "keyed") {
-      problems.push(`Muse s7 must use keyed_no_mastery or unscored, never keyed`);
+    if (input.scoring !== "unscored") {
+      problems.push(`Muse V2 slot ${input.slotId} must be unscored (got ${input.scoring})`);
     }
   }
   return problems;
 }
 
-export interface MuseTechniqueCheckResult {
-  verdict: "matched" | "tried";
-  masteryDelta: 0;
-}
-
-export function scoreMuseTechniqueCheck(
-  submittedOrder: readonly string[],
-  expectedOrder: readonly string[],
-): MuseTechniqueCheckResult {
-  const matched =
-    submittedOrder.length === expectedOrder.length &&
-    submittedOrder.every((item, idx) => item === expectedOrder[idx]);
-  return {
-    verdict: matched ? "matched" : "tried",
-    masteryDelta: 0,
-  };
-}
-
-export function shouldWriteMasteryObservation(scoring: ActivityScoringV2, tutorSlug?: string | null): boolean {
-  if (tutorSlug === "muse") return false;
-  return scoring === "keyed";
+export function validateV2ActivityPlan(
+  plan: Pick<LessonActivityPlanV2, "contractVersion" | "slots">,
+  tutorSlug?: string,
+): string[] {
+  const problems = validateV2SelectionCap(plan);
+  if (tutorSlug === "muse") {
+    const s7 = plan.slots.find((s) => s.id === "s7");
+    if (s7 && s7.kind !== "reflect") {
+      problems.push(`Muse V2 s7 must be unscored reflect (got carrier ${s7.kind})`);
+    }
+  }
+  return problems;
 }
