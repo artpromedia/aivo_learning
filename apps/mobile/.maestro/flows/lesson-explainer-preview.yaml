@@ -27,7 +27,7 @@ tags:
 - tapOn:
     id: "nav-tab-tutors"
 - extendedWaitUntil:
-    visible: "All tutors"
+    visible: "All subjects"
     timeout: 20000
 # THE EXACT MANIFEST TUTOR (WS2): the leased manifest supplies the tutor
 # slug; the card's semantic entitlement state is asserted BY ID, so a locked

@@ -38,7 +38,7 @@ tags:
       id: "tutors-root"
     timeout: 20000
 - scrollUntilVisible:
-    element: "All tutors"
+    element: "All subjects"
     direction: DOWN
     timeout: 20000
 # THE EXACT MANIFEST TUTOR (WS2): the leased manifest supplies the tutor
