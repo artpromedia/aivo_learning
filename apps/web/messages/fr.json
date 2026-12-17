@@ -259,7 +259,25 @@
     "writeMode": "Écrire",
     "stepTarget": "Cible suivante",
     "placeAt": "Placer à {target}",
-    "fingerOnly": "Saisie au doigt uniquement. Le stylet et le rejet de paume ne sont pas vérifiés sur cet appareil."
+    "fingerOnly": "Saisie au doigt uniquement. Le stylet et le rejet de paume ne sont pas vérifiés sur cet appareil.",
+    "fraction": {
+      "atStart": "{object} au départ",
+      "onTarget": "{object} sur {target}",
+      "srSummary": "Tout 1 : {placed1} parts égales placées sur {denom1} ({placed1}/{denom1}). Tout 2 : {placed2} parts égales placées sur {denom2} ({placed2}/{denom2}). {coverage} Placements sur le plateau : {board}.",
+      "coverageEqual": "Les deux touts couvrent la même quantité du même tout.",
+      "coverageUnequal": "Place ou modifie des pièces sur les deux touts égaux pour comparer leurs longueurs.",
+      "starterSameAmount": "Les deux couvrent la même quantité du même tout.",
+      "starterSmallerParts": "Les parts sont plus petites, donc il faut plus de pièces pour faire la même longueur.",
+      "alignWholes": "Aligner deux touts égaux",
+      "alignedRegion": "Comparaison des touts égaux alignés",
+      "compareHint": "Compare deux touts égaux — clique, touche ou appuie sur Entrée/Espace pour placer ou modifier des pièces",
+      "versus": "{left} contre {right}",
+      "wholeHeading": "Tout {n} ({denom} parts égales · {placed}/{denom} placées)",
+      "wholeGroup": "Tout {n} partagé en {denom} parts égales",
+      "explainLabel": "Explique ou montre pourquoi elles sont égales",
+      "startersGroup": "Débuts de phrase pour expliquer",
+      "explainPlaceholder": "Explique avec tes mots pourquoi ces deux fractions sont égales…"
+    }
   },
   "learnerScaffold": {
     "originalView": "Revenir à ma vue d’origine",
@@ -295,7 +313,9 @@
     "unreadable": "Nous n'avons pas pu lire cela. Ton travail est toujours ici.",
     "park": "Garder mon travail et changer de vue",
     "parked": "Ton travail précédent est conservé séparément.",
-    "workspace": "Espace de réponse"
+    "workspace": "Espace de réponse",
+    "communicationSymbols": "Symboles de communication",
+    "readChoicesAloud": "Lire les choix à voix haute"
   },
   "stageAudio": {
     "listenTo": "Écouter : {text}",
@@ -2703,7 +2723,8 @@
         "subscriptionAction": "Retour à mes matières",
         "gradeTitle": "Il manque une petite étape d’adulte",
         "gradeBody": "Un adulte doit définir ton niveau scolaire avant de commencer. Demande-lui de le mettre à jour dans son app Aivo.",
-        "gradeAction": "Revérifier"
+        "gradeAction": "Revérifier",
+        "quotaBodyOn": "Super travail cette semaine ! Tu auras plus de temps d’apprentissage le {day}. Tu peux te reposer dans le coin calme en attendant."
       },
       "withdrawal": {
         "title": "Cette leçon est en cours de mise à jour",
@@ -2714,7 +2735,9 @@
         "keepSaved": "Votre travail est enregistré.",
         "tryUpdated": "Votre travail est enregistré. Vous pouvez essayer la leçon mise à jour.",
         "teacherReview": "Votre travail est enregistré. Un enseignant va l’examiner."
-      }
+      },
+      "statusComplete": "Terminé",
+      "beatOf": "Étape {current} sur {total}"
     },
     "specialNeeds": {
       "slp": {
@@ -2996,13 +3019,30 @@
         "parity": "Les sommets s'alignent sur la grille ; les outils de mesure énoncent les valeurs à voix haute. Le commutateur ou le clavier sélectionne un sommet, puis les flèches le déplacent ; la sélection par fixation place les points. Les niveaux L4–L5 ajoutent le tracé à main levée et les étapes de démonstration.",
         "readout": "Aire : 14 cm² · ∠ sommet 71°",
         "shapeLabel": "Triangle avec trois sommets sur une grille",
-        "snapOn": "Aimantation : activée"
+        "snapOn": "Aimantation : activée",
+        "measure": "Aire {area} · Périmètre {perimeter}",
+        "draw": "Dessiner",
+        "angle": "Angle",
+        "snap": "Aimanter",
+        "addPoint": "＋ Ajouter un point",
+        "pointCount": "{count}/{max} points",
+        "polygonLabel": "Polygone à {count} sommets sur une grille — en mode Dessiner, touche un espace vide pour ajouter un sommet ; fais glisser les sommets pour changer la forme",
+        "pointLabel": "Point {n} sur {total} — x {x}, y {y}. Les flèches le déplacent ; Suppr l’enlève.",
+        "pointLabelAngle": "Point {n} sur {total} — x {x}, y {y}, angle de {angle} degrés. Les flèches le déplacent ; Suppr l’enlève.",
+        "removePoint": "Enlever le point {n}",
+        "tapCorner": "Touche un sommet pour voir son angle"
       },
       "ink": {
         "canvasLabel": "Toile d'encre, {count} traits dessinés",
         "hint": "Rejet de la paume activé · sensible à la pression",
         "parity": "Le balayage par commutateur parcourt les préréglages de traits ; la fixation du regard place les points d'ancrage ; le clavier déplace le curseur. Le lecteur d'écran annonce « lettre h dessinée, 2 traits ». Niveaux L1–L2 : guides de traçage à recopier et zones de contact tolérantes, sans minuteur.",
-        "undo": "Annuler"
+        "undo": "Annuler",
+        "tool": {
+          "pen": "Stylo",
+          "hi": "Surligneur",
+          "erase": "Gomme",
+          "ruler": "Règle"
+        }
       },
       "inputParity": "Parité des modes de saisie :",
       "math": {
@@ -3160,7 +3200,8 @@
         },
         "sections": "Parties",
         "showTranscript": "Afficher le texte",
-        "hideTranscript": "Masquer le texte"
+        "hideTranscript": "Masquer le texte",
+        "listen": "Écouter"
       },
       "stages": {
         "ready": "Prépare-toi",
@@ -3380,7 +3421,10 @@
         "preparingTitle": "Pas encore de leçon pour ton niveau",
         "preparingSub": "Il n’y a pas encore de leçon pour ton niveau. Choisis une autre matière pour continuer.",
         "serviceUnavailableTitle": "Impossible d’ouvrir ta leçon pour le moment",
-        "serviceUnavailableSub": "Rien n'a changé et rien n'est perdu — tes aides et ta progression sont enregistrées. Réessaie dans un petit moment."
+        "serviceUnavailableSub": "Rien n'a changé et rien n'est perdu — tes aides et ta progression sont enregistrées. Réessaie dans un petit moment.",
+        "planUpdatedTitle": "Ton plan d’apprentissage vient d’être mis à jour",
+        "planUpdatedSub": "Ton travail jusqu’ici est en sécurité. Retourne à tes matières pour choisir ta prochaine activité.",
+        "profileUnavailableSub": "Tes aides d’apprentissage n’ont pas pu être vérifiées pour le moment. Rien n’est perdu — réessaie dans un instant."
       },
       "unavailable": {
         "padTitle": "L’enregistrement n’est pas prêt pour l’instant",
@@ -3535,7 +3579,46 @@
         "typedSending": "Je prépare tes devoirs…",
         "typedSendError": "Ça n’a pas été envoyé. Tes mots sont toujours là, tu peux réessayer.",
         "typedNoQuestion": "Je n’ai pas trouvé de question là-dedans. Vérifie les mots, puis renvoie-le.",
-        "typedRetry": "Réessayer"
+        "typedRetry": "Réessayer",
+        "reviewPreviewHeading": "Questions lues sur ta page (vérifie ou corrige le texte avant de commencer)",
+        "reviewPreviewHeadingShort": "Questions lues sur ta page",
+        "reviewEditWording": "Modifier le texte",
+        "reviewEditLabel": "Corriger le texte de la question {n}",
+        "reviewSaveWording": "Enregistrer le texte",
+        "reviewCancelEdit": "Annuler",
+        "reviewQuestionNum": "Question {n}",
+        "reviewEdited": "Modifiée",
+        "reviewChoiceNum": "Choix {n}",
+        "confirmationCheckbox": "Ça correspond à ma page",
+        "originalPageAlt": "Page de devoirs d’origine",
+        "openOriginalPdf": "Ouvrir le PDF d’origine",
+        "originalPageUnavailable": "L’aperçu de ta page d’origine n’est pas disponible pour le moment.",
+        "confirmationSaving": "Enregistrement de ta vérification…",
+        "confirmationContinue": "Continuer",
+        "confirmationConfirmAll": "Confirmer ces questions",
+        "confirmationConfirmSelected": "Confirmer les questions cochées",
+        "confirmationRetry": "Réessayer",
+        "confirmationCancelled": "Ce devoir a été annulé.",
+        "confirmError": "Impossible de confirmer cette matière. Réessaie.",
+        "confirmSaveTaskError": "Impossible d’enregistrer ton devoir pour le tuteur. Réessaie, s’il te plaît.",
+        "continueLoadError": "Impossible de charger ton devoir enregistré pour le moment.",
+        "continueRetry": "Réessayer",
+        "subject_math": "Maths",
+        "subject_reading": "Lecture",
+        "subject_writing": "Écriture et grammaire",
+        "subject_science": "Sciences",
+        "subject_history": "Histoire et éducation civique",
+        "subject_geography": "Géographie et cultures",
+        "subject_coding": "Code et informatique",
+        "subject_engineering": "Ingénierie et STIM",
+        "subject_art": "Arts plastiques et design",
+        "subject_music": "Musique",
+        "subject_speech": "Expression orale et communication",
+        "subject_world_languages": "Langues étrangères",
+        "subject_sel": "Émotions et compétences sociales",
+        "subject_pe_health": "EPS et santé",
+        "subject_life_skills": "Vie quotidienne",
+        "subject_executive_function": "Organisation et planification (fonctions exécutives)"
       },
       "a11y": {
         "progressMeter": "Progression de la maîtrise de la compétence",
@@ -3944,6 +4027,60 @@
           "fraction": "Fraction (a/b)",
           "fractionLabel": "Modèle de fraction",
           "backspace": "Effacer"
+        },
+        "choiceYes": "Oui",
+        "choiceNotYet": "Pas encore",
+        "sayOrTypeAnswer": "Dis ou écris ta réponse",
+        "typeYourAnswer": "Écris ta réponse",
+        "submitAnswer": "Envoyer",
+        "inkBuilder": {
+          "shape": {
+            "circle": "Cercle",
+            "square": "Carré",
+            "star": "Étoile",
+            "line": "Ligne",
+            "arrow": "Flèche"
+          },
+          "position": {
+            "left": "Gauche",
+            "center": "Centre",
+            "right": "Droite"
+          },
+          "srStrokes": "{count, plural, one {# trait à main levée} other {# traits à main levée}}",
+          "srPlaced": "Repères placés : {list}",
+          "srMarker": "{shape} à {position}",
+          "srNone": "Aucun repère de forme placé pour l’instant",
+          "srDescription": "Description : {text}",
+          "inputMethod": "Façon de dessiner",
+          "freeDraw": "Dessin libre",
+          "builderToggle": "Outil clavier et contacteur",
+          "builderRegion": "Outil de dessin pour clavier et contacteur",
+          "chooseShape": "1. Choisis un repère de forme",
+          "shapeGroup": "Repères de forme",
+          "choosePosition": "2. Choisis où le placer",
+          "positionGroup": "Position du repère",
+          "place": "Placer {shape} à {position}",
+          "removeLast": "Enlever le dernier repère",
+          "describeLabel": "Décris ton dessin (facultatif)",
+          "describePlaceholder": "Décris ce que tu as dessiné ou ce que montrent tes repères…"
+        },
+        "fractionModel": {
+          "invalid": "Cette image ne peut pas s’afficher parce que ses parties ne partagent pas un même tout.",
+          "buildFrames": "Construis les deux cadres de même longueur",
+          "unitsFilled": "({occupied} unités remplies sur {total})",
+          "unitsFilledLabel": "{label} : {occupied} unités égales remplies sur {total}",
+          "addPieces": "Ajouter des pièces à {label}",
+          "addUnits": "+{units, plural, one {# unité} other {# unités}}",
+          "explore": "Explore les modèles",
+          "partitionView": "Vue des parts",
+          "originalCuts": "Découpes d’origine",
+          "equalParts": "Parts égales",
+          "visualModel": "Modèle visuel",
+          "circles": "Cercles",
+          "strips": "Bandes",
+          "numberLine": "Droite numérique",
+          "tileLabel": "{label} : {numerator} parts égales sur {denominator} d’un tout",
+          "ofOneWhole": "d’un tout"
         }
       },
       "sceneNeedsStage": "Cette activité se joue sur la grande Scène — ouvre-la sur un ordinateur ou un écran plus grand pour jouer cette partie.",
@@ -5282,7 +5419,21 @@
           "balanceTilted": "Balance inclinée",
           "balanceSolution": "Solution de la balance : x = {solution}",
           "linearFunctionEquation": "Fonction linéaire : {equation}",
-          "arrayEquation": "Tableau : {equation}"
+          "arrayEquation": "Tableau : {equation}",
+          "models": {
+            "counters": "{left} et {right} jetons",
+            "shapeFacts": "{shape} : {sides} côtés, {vertices} sommets",
+            "stats": "{view} : moyenne {mean}, médiane {median}",
+            "numberLineRange": "droite numérique de {min} à {max}",
+            "placeValue": "valeur de position {value}",
+            "tapeTotal": "modèle en barres, total {value}",
+            "fractionOperation": "opération sur les fractions {op}",
+            "revealedResult": "espace de travail {kind} {focus} ; résultat montré {answer}",
+            "workspaceFor": "espace de travail {kind} pour {focus}",
+            "workspaceForValues": "espace de travail {kind} pour {focus} ; valeurs {facts}",
+            "rowsFilled": "{filled} rangées sur {rows}",
+            "unsupported": "Scène de maths non prise en charge"
+          }
         }
       },
       "homeworkStage": {
@@ -5363,14 +5514,57 @@
         "switchToRemaining": "Voir le temps restant",
         "switchToElapsed": "Voir le temps écoulé"
       },
-      "beats": {
-        "start": "Début",
-        "watch": "Regarder",
-        "together": "Ensemble",
-        "my_turn": "À ton tour",
-        "extra": "Entraînement",
-        "show": "Montrer",
-        "progress": "Progression de la leçon : {beat}"
+      "chatPlanUpdated": "Ton plan d’apprentissage vient d’être mis à jour, alors le chat en direct est en pause pour cette étape. Ton travail de la leçon est en sécurité.",
+      "chatCuratedMode": "Les réponses de l’IA en direct sont désactivées pour le moment — tu as des conseils de leçon guidés à la place. Ton travail de la leçon est en sécurité.",
+      "chatErrorSafe": "Ton travail de la leçon est en sécurité — tu peux continuer ou redemander.",
+      "chatGuidedMode": "Mode guidé",
+      "chatRetryTurn": "Redemander",
+      "game": {
+        "panelLabel": "Manche d’entraînement",
+        "roundOf": "Manche {current} sur {total}",
+        "round": "Manche de jeu",
+        "challenge": "Défi d’entraînement",
+        "movesTried": "Coups essayés : {count}",
+        "target": "Objectif : {target}",
+        "tiles": "Tuiles de coups",
+        "noTimer": "Pas de chrono — choisis ton meilleur coup, puis vérifie-le.",
+        "playMove": "Jouer le coup"
+      },
+      "interest": {
+        "plain": "Simple",
+        "trains": "Trains",
+        "space": "Espace",
+        "nature": "Nature",
+        "sports": "Sports",
+        "art": "Art",
+        "toggle": "Thème : {theme} · Changer d’intérêt",
+        "menuLabel": "Choisis un thème d’intérêt ou la vue simple"
+      },
+      "agentRefusal": {
+        "retryable": "Ton assistant fait une petite pause — ton travail est en sécurité. Tu peux continuer ou actualiser.",
+        "planUpdated": "Ton plan d’apprentissage vient d’être mis à jour. Ton travail jusqu’ici est enregistré — retourne à tes matières quand tu es prêt.",
+        "dismiss": "Fermer"
+      },
+      "media": {
+        "lessonMedia": "Média de la leçon",
+        "captionsTrack": "Sous-titres ({lang})",
+        "videoError": "La vidéo n’a pas pu se charger. Utilise la transcription ci-dessous pour continuer.",
+        "audioError": "Le son n’a pas pu se charger. Utilise la transcription ci-dessous pour continuer.",
+        "unavailable": "Le fichier média n’est pas disponible pour le moment. Tu peux lire la transcription ci-dessous.",
+        "visualDescription": "Description de l’image :",
+        "captionsAlwaysOn": "Sous-titres : toujours activés",
+        "captionsOn": "Sous-titres : activés",
+        "captionsOff": "Sous-titres : désactivés",
+        "hideTranscript": "Masquer la transcription",
+        "showTranscript": "Afficher la transcription",
+        "finished": "Terminé",
+        "transcript": "Transcription"
+      },
+      "phaseTrack": {
+        "label": "Progression de la leçon",
+        "learn": "Apprendre",
+        "practice": "S’entraîner",
+        "check": "Vérifier"
       }
     },
     "scratchPad": {
@@ -6329,7 +6523,13 @@
       "title": "La Découverte est prête",
       "body": "Voyons ce que tu sais déjà. Prends ton temps. Il n’y a pas de mauvaise réponse.",
       "cta": "Commencer la Découverte",
-      "readAloud": "Lire à voix haute"
+      "readAloud": "Lire à voix haute",
+      "myReadiness": "Ma préparation à la découverte",
+      "prepared": {
+        "comeBackLater": "Tu peux revenir plus tard.",
+        "checkAgain": "Vérifier à nouveau",
+        "opening": "Ouverture de ta découverte…"
+      }
     },
     "discoveryProgress": {
       "label": "Ta progression Découverte",
@@ -26033,7 +26233,24 @@
       "earlierHints": "Indices précédents",
       "pickStepToCheck": "Choisis une de tes étapes à vérifier.",
       "invalidWorkStep": "Cette étape ne peut pas être vérifiée. Choisis une étape enregistrée et réessaie.",
-      "hintRequest": "Tu peux m’aider à réfléchir à cet exercice ?"
+      "hintRequest": "Tu peux m’aider à réfléchir à cet exercice ?",
+      "originalShowing": "Texte exact de la fiche affiché",
+      "originalShowAdapted": "Afficher la version facile à lire",
+      "originalShowOriginal": "Afficher le texte d’origine de la fiche",
+      "artifactHide": "Masquer la page envoyée",
+      "artifactView": "Voir la page envoyée",
+      "artifactLoading": "Chargement de la page de la fiche…",
+      "artifactAlt": "Page de la fiche de devoirs envoyée",
+      "artifactStoredDocument": "Le document envoyé ({mimeType}) est enregistré avec ton devoir ; utilise « Texte d’origine de la fiche » ci-dessus pour voir le texte exact.",
+      "artifactPreviewUnavailable": "L’aperçu de l’image de la fiche n’est pas disponible pour le moment.",
+      "studioStepsLabel": "Étapes des devoirs avec le tuteur",
+      "studioPhase": {
+        "model": "1. Apprendre cette idée",
+        "guided": "2. Essayer ensemble",
+        "attempt": "3. Mon essai et vérification"
+      },
+      "studioGuidedCheckpoints": "Points d’étape guidés",
+      "studioGoAttempt": "Mon essai et vérification →"
     },
     "ladder": {
       "does": {
@@ -26092,7 +26309,8 @@
       "empty": "Pose-moi des questions sur cet exercice — je t’aide à trouver, je ne donne pas juste les réponses.",
       "integrityGated": "J’ai remplacé ma réponse par une plus sûre pour que la réflexion reste la tienne.",
       "policyUnavailable": "La vérification de sécurité habituelle n’était pas disponible, alors une vérification de secours a contrôlé cette réponse.",
-      "checkStepMessage": "Choisis une de tes étapes à vérifier pour la question {n} : {step}"
+      "checkStepMessage": "Choisis une de tes étapes à vérifier pour la question {n} : {step}",
+      "checkMessageNotes": "Mes étapes/notes : {notes}"
     },
     "breakScreen": {
       "title": "On fait une pause",
@@ -26144,6 +26362,13 @@
       "caregiverNoteOpen": "🤝 Guidé par l’aidant : vous lisez la question à voix haute et vous la travaillez ensemble.",
       "hearAgain": "🔊 Réécouter",
       "answerLabel": "Ta réponse"
+    },
+    "paused": {
+      "title": "L’Aide aux devoirs est en pause pour ce mois",
+      "body": "Ton travail est enregistré, et tes leçons habituelles restent ouvertes. Un parent peut vérifier à tout moment la date de remise à zéro mensuelle ou les options de l’abonnement.",
+      "backToLessons": "Aller aux leçons habituelles",
+      "close": "Garder mes notes ici",
+      "bodyWithDate": "Ton travail est enregistré, et tes leçons habituelles restent ouvertes. Tes minutes mensuelles d’Aide aux devoirs reviennent le {date}. Un parent peut vérifier les détails de l’abonnement à tout moment."
     }
   },
   "brain": {

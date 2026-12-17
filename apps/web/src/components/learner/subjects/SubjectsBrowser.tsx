@@ -107,9 +107,9 @@ export function SubjectsBrowser({
   const subjectLabel = (id: CanonicalSubjectId) => subjectDisplayName(id, tSubject);
 
   const topicLabel = (topicId: string, fallback: string) => {
+    // i18n-dynamic: topic ids come from the generated skill catalogue; t.has guards new slugs.
     const key = `topics.${topicId}`;
-    const translated = t(key as never);
-    return translated && translated !== key && !translated.endsWith(`.${topicId}`) ? translated : fallback;
+    return t.has(key as never) ? t(key as never) : fallback;
   };
 
   const openSkill = (subject: CanonicalSubjectId, topicId: string, skillId: string) => {

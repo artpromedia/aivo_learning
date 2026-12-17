@@ -30,22 +30,23 @@ import { openHelp } from "@/lib/help";
 import { FOCUS_RING } from "./identity";
 import { LearnerUiIcon } from "@/components/learner/LearnerUiIcon";
 
-/** Per-tutor cause-effect emoji + word (W2 §3 PRE map, approved copy). */
-export const PRESYM_TILES: Record<string, { emoji: string; word: string }> = {
-  nova: { emoji: "🔵", word: "More!" },
-  sage: { emoji: "📖", word: "Story" },
-  spark: { emoji: "💧", word: "Splash" },
-  chrono: { emoji: "🕰️", word: "Tick" },
-  pixel: { emoji: "🤖", word: "Beep" },
-  echo: { emoji: "🎵", word: "Sound" },
-  harmony: { emoji: "💜", word: "Warm" },
-  atlas: { emoji: "🌍", word: "World" },
-  cadence: { emoji: "🥁", word: "Boom" },
-  vigor: { emoji: "🏃", word: "Go" },
-  lingua: { emoji: "👋", word: "Hola" },
-  forge: { emoji: "⚙️", word: "Turn" },
-  compass: { emoji: "⭐", word: "Next" },
-  muse: { emoji: "🎨", word: "Color" },
+/** Per-tutor cause-effect emoji (W2 §3 PRE map, approved copy); the word is
+ *  the catalog's `learner.lesson.presym.tiles.<tutor>`. */
+export const PRESYM_TILES: Record<string, { emoji: string }> = {
+  nova: { emoji: "🔵" },
+  sage: { emoji: "📖" },
+  spark: { emoji: "💧" },
+  chrono: { emoji: "🕰️" },
+  pixel: { emoji: "🤖" },
+  echo: { emoji: "🎵" },
+  harmony: { emoji: "💜" },
+  atlas: { emoji: "🌍" },
+  cadence: { emoji: "🥁" },
+  vigor: { emoji: "🏃" },
+  lingua: { emoji: "👋" },
+  forge: { emoji: "⚙️" },
+  compass: { emoji: "⭐" },
+  muse: { emoji: "🎨" },
 };
 
 /** One floor cell: icon over word, 92px, identical at every width. */
@@ -79,7 +80,10 @@ export function PreSymbolicLesson({
   const tSubject = useTranslations("subjectNames");
   const rawSubject = subjectKeyForTutor(tutor.slug) ?? tutor.subject ?? "";
   const subjectLabel = rawSubject ? subjectDisplayName(rawSubject, tSubject) : "";
-  const tile = PRESYM_TILES[tutor.slug] ?? { emoji: tutor.emoji, word: subjectLabel };
+  const tile = PRESYM_TILES[tutor.slug]
+    ? // i18n-dynamic: every PRESYM_TILES id has a learner.lesson.presym.tiles.<id> entry.
+      { emoji: PRESYM_TILES[tutor.slug].emoji, word: t(`tiles.${tutor.slug}`) }
+    : { emoji: tutor.emoji, word: subjectLabel };
   const [taps, setTaps] = React.useState(0);
 
   const onTile = () => {

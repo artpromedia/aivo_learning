@@ -13,7 +13,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { ChevronLeft, Camera, ImageIcon, PenLine, Star, Lock } from "lucide-react";
 import type { HomeworkAssignment } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
@@ -60,6 +60,7 @@ export function HomeworkHelperClient({ learnerId }: { learnerId: string }) {
   const router = useRouter();
   // i18n keys marked "new" below aren't in messages/*.json yet (translator-owned);
   // until they land, render the English source honestly instead of a raw key path.
+  const format = useFormatter();
   const msg = (key: string, fallback: string) => (t.has(key) ? t(key) : fallback);
   const recent = useResult<HomeworkAssignment[]>(() => api.listHomework(learnerId), [learnerId]);
   // Real star balance (family-svc engagement). Only rendered when it loads —
@@ -343,10 +344,7 @@ export function HomeworkHelperClient({ learnerId }: { learnerId: string }) {
         title={msg("paused.title", "Homework Helper is paused for this month")}
         description={
           homeworkPaused?.resetAt
-            ? msg(
-                "paused.bodyWithDate",
-                `Your work is saved, and your regular lessons are still open. Your monthly Homework Helper minutes reset on ${new Date(homeworkPaused.resetAt).toLocaleDateString()}. A parent can check plan details anytime.`,
-              )
+            ? t("paused.bodyWithDate", { date: format.dateTime(new Date(homeworkPaused.resetAt), { dateStyle: "medium" }) })
             : msg(
                 "paused.body",
                 "Your work is saved, and your regular lessons are still open. A parent can check the monthly reset date or plan options anytime.",

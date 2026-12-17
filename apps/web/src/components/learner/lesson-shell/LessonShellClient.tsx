@@ -1336,16 +1336,16 @@ export function LessonShellClient({
   })();
 
   const STAGE_INTEREST_OPTIONS: ReadonlyArray<{ slug: string | null; label: string }> = [
-    { slug: null, label: "Plain" },
-    { slug: "trains", label: "Trains" },
-    { slug: "space", label: "Space" },
-    { slug: "nature", label: "Nature" },
-    { slug: "sports", label: "Sports" },
-    { slug: "art", label: "Art" },
+    { slug: null, label: t("interest.plain") },
+    { slug: "trains", label: t("interest.trains") },
+    { slug: "space", label: t("interest.space") },
+    { slug: "nature", label: t("interest.nature") },
+    { slug: "sports", label: t("interest.sports") },
+    { slug: "art", label: t("interest.art") },
   ];
   const activeStageInterestLabel =
     STAGE_INTEREST_OPTIONS.find((opt) => opt.slug === effectiveTeachingInterest)?.label ??
-    (effectiveTeachingInterest ? effectiveTeachingInterest.replaceAll("_", " ") : "Plain");
+    (effectiveTeachingInterest ? effectiveTeachingInterest.replaceAll("_", " ") : t("interest.plain"));
 
   const stageInterestControl = (
     <div className="relative inline-flex flex-wrap items-center gap-1.5" data-testid="stage-interest-control">
@@ -1359,7 +1359,7 @@ export function LessonShellClient({
           FOCUS_RING,
         )}
       >
-        Theme: {activeStageInterestLabel} · Change interest
+        {t("interest.toggle", { theme: activeStageInterestLabel })}
       </button>
       {effectiveTeachingInterest !== null && (
         <button
@@ -1374,13 +1374,13 @@ export function LessonShellClient({
             FOCUS_RING,
           )}
         >
-          Use plain
+          {t("teaching.usePlain")}
         </button>
       )}
       {stageInterestOpen && (
         <div
           role="radiogroup"
-          aria-label="Choose interest theme or plain view"
+          aria-label={t("interest.menuLabel")}
           data-testid="stage-interest-menu"
           className="absolute right-0 top-full z-30 mt-1.5 flex min-w-[220px] flex-wrap gap-1.5 rounded-lg border border-subtle bg-white p-2.5 shadow-card"
         >
@@ -1421,8 +1421,8 @@ export function LessonShellClient({
     >
       <span>
         {view.agentRefusal.retryable
-          ? "Your helper is taking a quick pause — your work is safe. You can keep going or refresh."
-          : "Your learning plan was just updated. Your work so far is saved — head back to your tutors when you're ready."}
+          ? t("agentRefusal.retryable")
+          : t("agentRefusal.planUpdated")}
       </span>
       <div className="flex flex-wrap items-center gap-2">
         {view.agentRefusal.retryable ? (
@@ -1440,7 +1440,7 @@ export function LessonShellClient({
             data-testid="lesson-agent-refusal-back"
             className="inline-flex min-h-[36px] items-center rounded-input bg-action px-3 py-1 text-xs font-bold text-white"
           >
-            Back to tutors
+            {t("savedWorkBack")}
           </Link>
         )}
         {view.dismissAgentRefusal && (
@@ -1449,7 +1449,7 @@ export function LessonShellClient({
             onClick={view.dismissAgentRefusal}
             className="min-h-[36px] rounded-input border border-amber-300 bg-white px-2.5 py-1 text-xs font-bold text-amber-950"
           >
-            Dismiss
+            {t("agentRefusal.dismiss")}
           </button>
         )}
       </div>

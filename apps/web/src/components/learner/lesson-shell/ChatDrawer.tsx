@@ -167,7 +167,7 @@ export function ChatDrawer({ tutor, learnerId, tutorSlug, mode, sessionId, stepI
           ...prev,
           {
             role: "tutor",
-            text: "Your learning plan was just updated, so live chat paused for this step. Your lesson work is safe.",
+            text: t("chatPlanUpdated"),
             refusalReason: "plan_updated",
           },
         ]);
@@ -176,7 +176,7 @@ export function ChatDrawer({ tutor, learnerId, tutorSlug, mode, sessionId, stepI
           ...prev,
           {
             role: "tutor",
-            text: "Live AI replies are off right now — using guided lesson tips instead. Your lesson work is safe.",
+            text: t("chatCuratedMode"),
             refusalReason: "curated_mode",
           },
         ]);
@@ -185,7 +185,7 @@ export function ChatDrawer({ tutor, learnerId, tutorSlug, mode, sessionId, stepI
           ...prev,
           {
             role: "tutor",
-            text: `${t("chatError")} Your lesson work is safe — you can keep going or try asking again.`,
+            text: `${t("chatError")} ${t("chatErrorSafe")}`,
             refusalReason: "temporary_outage",
             retryPrompt: text,
           },
@@ -246,7 +246,7 @@ export function ChatDrawer({ tutor, learnerId, tutorSlug, mode, sessionId, stepI
             >
               {message.refusalReason === "curated_mode" && (
                 <span className="mb-1 inline-block rounded bg-slate-200 px-2 py-0.5 text-xs font-bold text-slate-800">
-                  Guided mode
+                  {t("chatGuidedMode")}
                 </span>
               )}
               <p>{message.text}</p>
@@ -258,7 +258,7 @@ export function ChatDrawer({ tutor, learnerId, tutorSlug, mode, sessionId, stepI
                   onClick={() => void send(message.retryPrompt!, true)}
                   className={cn("mt-2 inline-flex min-h-[36px] items-center rounded-pill bg-white px-3 text-xs font-bold text-primary underline", FOCUS_RING)}
                 >
-                  Try asking again
+                  {t("chatRetryTurn")}
                 </button>
               )}
             </div>

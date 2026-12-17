@@ -313,7 +313,25 @@
     "writeMode": "Write",
     "stepTarget": "Next target",
     "placeAt": "Place at {target}",
-    "fingerOnly": "Finger input only. Pen and palm filtering are not verified on this device."
+    "fingerOnly": "Finger input only. Pen and palm filtering are not verified on this device.",
+    "fraction": {
+      "atStart": "{object} at start",
+      "onTarget": "{object} on {target}",
+      "srSummary": "Whole 1: {placed1} of {denom1} equal parts placed ({placed1}/{denom1}). Whole 2: {placed2} of {denom2} equal parts placed ({placed2}/{denom2}). {coverage} Board placements: {board}.",
+      "coverageEqual": "Both wholes cover the same amount of the same-size whole.",
+      "coverageUnequal": "Place or revise pieces on both equal wholes to compare their lengths.",
+      "starterSameAmount": "Both cover the same amount of the same-size whole.",
+      "starterSmallerParts": "The parts are smaller, so it takes more pieces to make the same length.",
+      "alignWholes": "Align two equal wholes",
+      "alignedRegion": "Aligned equal wholes comparison",
+      "compareHint": "Compare two equal wholes — click, tap, or press Enter/Space to place or revise pieces",
+      "versus": "{left} vs {right}",
+      "wholeHeading": "Whole {n} ({denom} equal parts · {placed}/{denom} placed)",
+      "wholeGroup": "Whole {n} divided into {denom} equal parts",
+      "explainLabel": "Explain or show why they are equal",
+      "startersGroup": "Explanation starters",
+      "explainPlaceholder": "Explain in your own words why these two fractions are equal..."
+    }
   },
   "learnerScaffold": {
     "originalView": "Back to my original view",
@@ -349,7 +367,9 @@
     "unreadable": "We couldn't read that. Your work is still here.",
     "park": "Keep my work and change view",
     "parked": "Your earlier work is kept separately.",
-    "workspace": "Answer workspace"
+    "workspace": "Answer workspace",
+    "communicationSymbols": "Communication symbols",
+    "readChoicesAloud": "Read choices aloud"
   },
   "stageAudio": {
     "listenTo": "Listen: {text}",
@@ -6838,7 +6858,8 @@
         "subscriptionAction": "Back to my subjects",
         "gradeTitle": "We need one quick grown-up step",
         "gradeBody": "A grown-up needs to set your grade level before lessons can start. Ask them to update it in their Aivo app.",
-        "gradeAction": "Check again"
+        "gradeAction": "Check again",
+        "quotaBodyOn": "Amazing work this week! More learning time unlocks on {day}. You can rest in the calm corner while you wait."
       },
       "withdrawal": {
         "title": "This lesson is getting a refresh",
@@ -6849,7 +6870,9 @@
         "keepSaved": "Your work is saved.",
         "tryUpdated": "Your work is saved. You can try the updated lesson.",
         "teacherReview": "Your work is saved. A teacher will take a look."
-      }
+      },
+      "statusComplete": "Complete",
+      "beatOf": "Beat {current} of {total}"
     },
     "calm": {
       "back": "Home",
@@ -7140,14 +7163,31 @@
         "undo": "Undo",
         "hint": "Palm rejection on · pressure-sensitive",
         "canvasLabel": "Ink canvas, {count} strokes drawn",
-        "parity": "Switch-scan cycles stroke presets; eye-gaze dwell places anchor points; keyboard nudges the cursor. The screen reader announces \"drew letter h, 2 strokes.\" L1–L2: trace-over guides + forgiving hit areas, no timer."
+        "parity": "Switch-scan cycles stroke presets; eye-gaze dwell places anchor points; keyboard nudges the cursor. The screen reader announces \"drew letter h, 2 strokes.\" L1–L2: trace-over guides + forgiving hit areas, no timer.",
+        "tool": {
+          "pen": "Pen",
+          "hi": "Highlighter",
+          "erase": "Eraser",
+          "ruler": "Ruler"
+        }
       },
       "geo": {
         "snapOn": "Snap: on",
         "measured": "Triangle area 14 cm², apex angle 71 degrees.",
         "shapeLabel": "Triangle with three vertices on a grid",
         "readout": "Area: 14 cm² · ∠ apex 71°",
-        "parity": "Vertices snap to the grid; measurement tools read values aloud. Switch/keyboard select a vertex then arrow to move; dwell-select places points. L4–L5 adds freehand + proof steps."
+        "parity": "Vertices snap to the grid; measurement tools read values aloud. Switch/keyboard select a vertex then arrow to move; dwell-select places points. L4–L5 adds freehand + proof steps.",
+        "measure": "Area {area} · Perimeter {perimeter}",
+        "draw": "Draw",
+        "angle": "Angle",
+        "snap": "Snap",
+        "addPoint": "＋ Add point",
+        "pointCount": "{count}/{max} points",
+        "polygonLabel": "Polygon with {count} corners on a grid — in Draw mode, tap empty space to add a corner; drag corners to reshape",
+        "pointLabel": "Point {n} of {total} — x {x}, y {y}. Arrow keys move it; Delete removes it.",
+        "pointLabelAngle": "Point {n} of {total} — x {x}, y {y}, angle {angle} degrees. Arrow keys move it; Delete removes it.",
+        "removePoint": "Remove point {n}",
+        "tapCorner": "Tap a corner to see its angle"
       },
       "math": {
         "problem": "What is 2/3 − 1/6?",
@@ -7285,7 +7325,8 @@
         },
         "sections": "Parts",
         "showTranscript": "Show the words",
-        "hideTranscript": "Hide the words"
+        "hideTranscript": "Hide the words",
+        "listen": "Listen"
       },
       "stages": {
         "ready": "Get Ready",
@@ -7505,7 +7546,10 @@
         "preparingTitle": "No lesson for your level yet",
         "preparingSub": "There isn’t a lesson for your level yet. Pick another subject to keep learning.",
         "serviceUnavailableTitle": "Can’t reach your lesson right now",
-        "serviceUnavailableSub": "Nothing has changed and nothing is lost. your supports and your progress are saved. Try again in a little while."
+        "serviceUnavailableSub": "Nothing has changed and nothing is lost. your supports and your progress are saved. Try again in a little while.",
+        "planUpdatedTitle": "Your learning plan was just updated",
+        "planUpdatedSub": "Your work so far is safe. Head back to your subjects to pick your next activity.",
+        "profileUnavailableSub": "Your learning supports couldn't be checked right now. Nothing was lost — try again in a moment."
       },
       "unavailable": {
         "padTitle": "Saving isn't ready right now",
@@ -7660,7 +7704,46 @@
         "typedSending": "Getting your homework ready…",
         "typedSendError": "That didn't send. Your words are still here, so you can try again.",
         "typedNoQuestion": "I couldn't find a question in that. Check the words, then send it again.",
-        "typedRetry": "Try again"
+        "typedRetry": "Try again",
+        "reviewPreviewHeading": "Questions read from your page (check or fix wording before starting)",
+        "reviewPreviewHeadingShort": "Questions read from your page",
+        "reviewEditWording": "Edit wording",
+        "reviewEditLabel": "Fix Question {n} wording",
+        "reviewSaveWording": "Save wording",
+        "reviewCancelEdit": "Cancel",
+        "reviewQuestionNum": "Question {n}",
+        "reviewEdited": "Edited",
+        "reviewChoiceNum": "Choice {n}",
+        "confirmationCheckbox": "This matches my page",
+        "originalPageAlt": "Original homework page",
+        "openOriginalPdf": "Open original PDF",
+        "originalPageUnavailable": "Your original page preview isn't available right now.",
+        "confirmationSaving": "Saving your check…",
+        "confirmationContinue": "Continue",
+        "confirmationConfirmAll": "Confirm these questions",
+        "confirmationConfirmSelected": "Confirm checked questions",
+        "confirmationRetry": "Try again",
+        "confirmationCancelled": "This homework was cancelled.",
+        "confirmError": "Couldn't confirm that subject. Try again.",
+        "confirmSaveTaskError": "Couldn't save your homework task for the tutor. Please try again.",
+        "continueLoadError": "Couldn't load your saved homework right now.",
+        "continueRetry": "Try again",
+        "subject_math": "Math",
+        "subject_reading": "Reading",
+        "subject_writing": "Writing & Grammar",
+        "subject_science": "Science",
+        "subject_history": "History & Civics",
+        "subject_geography": "Geography & Cultures",
+        "subject_coding": "Coding & CS",
+        "subject_engineering": "Engineering & STEM",
+        "subject_art": "Art & Design",
+        "subject_music": "Music",
+        "subject_speech": "Speech & Communication",
+        "subject_world_languages": "World Languages",
+        "subject_sel": "Feelings & SEL",
+        "subject_pe_health": "PE & Health",
+        "subject_life_skills": "Life Skills",
+        "subject_executive_function": "Study & Planning (EF)"
       },
       "a11y": {
         "progressMeter": "Skill mastery progress",
@@ -8069,6 +8152,60 @@
           "fraction": "Fraction",
           "fractionLabel": "Fraction template",
           "backspace": "Backspace"
+        },
+        "choiceYes": "Yes",
+        "choiceNotYet": "Not yet",
+        "sayOrTypeAnswer": "Say or type your answer",
+        "typeYourAnswer": "Type your answer",
+        "submitAnswer": "Submit",
+        "inkBuilder": {
+          "shape": {
+            "circle": "Circle",
+            "square": "Square",
+            "star": "Star",
+            "line": "Line",
+            "arrow": "Arrow"
+          },
+          "position": {
+            "left": "Left",
+            "center": "Center",
+            "right": "Right"
+          },
+          "srStrokes": "{count, plural, one {# free-draw stroke} other {# free-draw strokes}}",
+          "srPlaced": "Placed markers: {list}",
+          "srMarker": "{shape} at {position}",
+          "srNone": "No shape markers placed yet",
+          "srDescription": "Description: {text}",
+          "inputMethod": "Drawing input method",
+          "freeDraw": "Free draw",
+          "builderToggle": "Keyboard & switch builder",
+          "builderRegion": "Keyboard and switch drawing builder",
+          "chooseShape": "1. Choose a labeled shape marker",
+          "shapeGroup": "Shape markers",
+          "choosePosition": "2. Choose where to place it",
+          "positionGroup": "Marker position",
+          "place": "Place {shape} at {position}",
+          "removeLast": "Remove last marker",
+          "describeLabel": "Describe your drawing (optional)",
+          "describePlaceholder": "Describe what you drew or what your markers show..."
+        },
+        "fractionModel": {
+          "invalid": "This visual could not be shown because its parts do not share one equal whole.",
+          "buildFrames": "Build both equal-length frames",
+          "unitsFilled": "({occupied} of {total} units filled)",
+          "unitsFilledLabel": "{label}: {occupied} of {total} equal units filled",
+          "addPieces": "Add pieces to {label}",
+          "addUnits": "+{units, plural, one {# unit} other {# units}}",
+          "explore": "Explore the models",
+          "partitionView": "Partition view",
+          "originalCuts": "Original cuts",
+          "equalParts": "Equal parts",
+          "visualModel": "Visual model",
+          "circles": "Circles",
+          "strips": "Strips",
+          "numberLine": "Number line",
+          "tileLabel": "{label}: {numerator} of {denominator} equal parts of one whole",
+          "ofOneWhole": "of one whole"
         }
       },
       "sceneNeedsStage": "This activity plays on the big Stage, open it on a computer or bigger screen to play this part.",
@@ -9407,7 +9544,21 @@
           "balanceTilted": "Balance scale, tilted",
           "balanceSolution": "Balance solution: x = {solution}",
           "linearFunctionEquation": "Linear function: {equation}",
-          "arrayEquation": "Array: {equation}"
+          "arrayEquation": "Array: {equation}",
+          "models": {
+            "counters": "{left} and {right} counters",
+            "shapeFacts": "{shape}: {sides} sides, {vertices} vertices",
+            "stats": "{view}: mean {mean}, median {median}",
+            "numberLineRange": "number line from {min} to {max}",
+            "placeValue": "place value {value}",
+            "tapeTotal": "tape diagram total {value}",
+            "fractionOperation": "fraction operation {op}",
+            "revealedResult": "{kind} {focus} workspace; revealed result {answer}",
+            "workspaceFor": "{kind} workspace for {focus}",
+            "workspaceForValues": "{kind} workspace for {focus}; values {facts}",
+            "rowsFilled": "{filled} of {rows} rows",
+            "unsupported": "Unsupported math scene"
+          }
         }
       },
       "homeworkStage": {
@@ -9488,14 +9639,57 @@
         "switchToRemaining": "Show time left",
         "switchToElapsed": "Show time spent"
       },
-      "beats": {
-        "start": "Start",
-        "watch": "Watch",
-        "together": "Together",
-        "my_turn": "Your turn",
-        "extra": "Practice",
-        "show": "Show",
-        "progress": "Lesson progress: {beat}"
+      "chatPlanUpdated": "Your learning plan was just updated, so live chat paused for this step. Your lesson work is safe.",
+      "chatCuratedMode": "Live AI replies are off right now — using guided lesson tips instead. Your lesson work is safe.",
+      "chatErrorSafe": "Your lesson work is safe — you can keep going or try asking again.",
+      "chatGuidedMode": "Guided mode",
+      "chatRetryTurn": "Try asking again",
+      "game": {
+        "panelLabel": "Practice Game Round",
+        "roundOf": "Round {current} of {total}",
+        "round": "Game Round",
+        "challenge": "Practice Challenge",
+        "movesTried": "Moves tried: {count}",
+        "target": "Target: {target}",
+        "tiles": "Game move tiles",
+        "noTimer": "No timer — pick your best move, then check it.",
+        "playMove": "Play move"
+      },
+      "interest": {
+        "plain": "Plain",
+        "trains": "Trains",
+        "space": "Space",
+        "nature": "Nature",
+        "sports": "Sports",
+        "art": "Art",
+        "toggle": "Theme: {theme} · Change interest",
+        "menuLabel": "Choose interest theme or plain view"
+      },
+      "agentRefusal": {
+        "retryable": "Your helper is taking a quick pause — your work is safe. You can keep going or refresh.",
+        "planUpdated": "Your learning plan was just updated. Your work so far is saved — head back to your subjects when you're ready.",
+        "dismiss": "Dismiss"
+      },
+      "media": {
+        "lessonMedia": "Lesson media",
+        "captionsTrack": "Captions ({lang})",
+        "videoError": "Video could not be loaded. Use the transcript below to continue.",
+        "audioError": "Audio could not be loaded. Use the transcript below to continue.",
+        "unavailable": "Media file is unavailable right now. You can read the transcript below.",
+        "visualDescription": "Visual description:",
+        "captionsAlwaysOn": "Captions: Always On",
+        "captionsOn": "Captions: On",
+        "captionsOff": "Captions: Off",
+        "hideTranscript": "Hide transcript",
+        "showTranscript": "Show transcript",
+        "finished": "Finished",
+        "transcript": "Transcript"
+      },
+      "phaseTrack": {
+        "label": "Lesson progress",
+        "learn": "Learn",
+        "practice": "Practice",
+        "check": "Check"
       }
     },
     "scratchPad": {
@@ -10454,7 +10648,13 @@
       "title": "Discovery is ready",
       "body": "Let’s find out what you already know. Take your time. There are no wrong answers.",
       "cta": "Start discovery",
-      "readAloud": "Read this aloud"
+      "readAloud": "Read this aloud",
+      "myReadiness": "My discovery readiness",
+      "prepared": {
+        "comeBackLater": "You can come back later.",
+        "checkAgain": "Check again",
+        "opening": "Opening your discovery…"
+      }
     },
     "discoveryProgress": {
       "label": "Your Discovery progress",
@@ -10944,7 +11144,24 @@
       "earlierHints": "Earlier hints",
       "pickStepToCheck": "Pick one of your steps to check.",
       "invalidWorkStep": "That step can't be checked. Choose a saved step and try again.",
-      "hintRequest": "Can you help me think through this problem?"
+      "hintRequest": "Can you help me think through this problem?",
+      "originalShowing": "Showing exact worksheet wording",
+      "originalShowAdapted": "Show adapted reading view",
+      "originalShowOriginal": "Show original worksheet wording",
+      "artifactHide": "Hide uploaded page",
+      "artifactView": "View uploaded page",
+      "artifactLoading": "Loading uploaded worksheet page…",
+      "artifactAlt": "Uploaded homework worksheet page",
+      "artifactStoredDocument": "Uploaded document ({mimeType}) is stored on your assignment; use Original Worksheet Wording above to inspect exact text.",
+      "artifactPreviewUnavailable": "Uploaded worksheet image preview isn't available right now.",
+      "studioStepsLabel": "Tutor-led homework steps",
+      "studioPhase": {
+        "model": "1. Teach This Idea",
+        "guided": "2. Try Together",
+        "attempt": "3. My Attempt & Check"
+      },
+      "studioGuidedCheckpoints": "Guided strategy checkpoints",
+      "studioGoAttempt": "My Attempt & Check →"
     },
     "ladder": {
       "does": {
@@ -11003,7 +11220,8 @@
       "empty": "Ask about this question, I’ll help you figure it out, not just give answers.",
       "integrityGated": "I swapped in a safer reply so the thinking stays yours.",
       "policyUnavailable": "The usual safety check was unavailable, so a backup check reviewed this reply.",
-      "checkStepMessage": "Pick one of your steps to check for question {n}: {step}"
+      "checkStepMessage": "Pick one of your steps to check for question {n}: {step}",
+      "checkMessageNotes": "My steps/notes: {notes}"
     },
     "breakScreen": {
       "title": "Taking a break",
@@ -11055,6 +11273,13 @@
       "caregiverNoteOpen": "🤝 Caregiver-guided: you read the question aloud and work it through together.",
       "hearAgain": "🔊 Hear it again",
       "answerLabel": "Your answer"
+    },
+    "paused": {
+      "title": "Homework Helper is paused for this month",
+      "body": "Your work is saved, and your regular lessons are still open. A parent can check the monthly reset date or plan options anytime.",
+      "backToLessons": "Go to regular lessons",
+      "close": "Keep my notes here",
+      "bodyWithDate": "Your work is saved, and your regular lessons are still open. Your monthly Homework Helper minutes reset on {date}. A parent can check plan details anytime."
     }
   },
   "tutors": {

@@ -64,26 +64,26 @@ export const DETECTED_SUBJECT_TO_TUTOR: Record<string, string> = {
 const DETECTED_SUBJECT_LABELS: Record<string, { key: string; fallback: string }> = {
   MATH: { key: "subjectLabelMath", fallback: "Math" },
   ELA: { key: "subjectLabelEla", fallback: "Reading & writing" },
-  READING: { key: "subjectLabelReading", fallback: "Reading" },
-  WRITING: { key: "subjectLabelWriting", fallback: "Writing & Grammar" },
+  READING: { key: "subject_reading", fallback: "Reading" },
+  WRITING: { key: "subject_writing", fallback: "Writing & Grammar" },
   SCIENCE: { key: "subjectLabelScience", fallback: "Science" },
   HISTORY: { key: "subjectLabelHistory", fallback: "History" },
   SOCIAL_STUDIES: { key: "subjectLabelHistory", fallback: "History & Civics" },
-  GEOGRAPHY: { key: "subjectLabelGeography", fallback: "Geography & Cultures" },
+  GEOGRAPHY: { key: "subject_geography", fallback: "Geography & Cultures" },
   CODING: { key: "subjectLabelCoding", fallback: "Coding" },
   COMPUTER_SCIENCE: { key: "subjectLabelCoding", fallback: "Coding & CS" },
-  ENGINEERING: { key: "subjectLabelEngineering", fallback: "Engineering & STEM" },
-  ART: { key: "subjectLabelArt", fallback: "Art & Design" },
-  MUSIC: { key: "subjectLabelMusic", fallback: "Music" },
-  SPEECH: { key: "subjectLabelSpeech", fallback: "Speech & Communication" },
-  WORLD_LANGUAGES: { key: "subjectLabelWorldLanguages", fallback: "World Languages" },
-  SEL: { key: "subjectLabelSel", fallback: "Feelings & SEL" },
-  SOCIAL: { key: "subjectLabelSel", fallback: "Feelings & SEL" },
-  PE_HEALTH: { key: "subjectLabelPeHealth", fallback: "PE & Health" },
-  PHYSICAL_EDUCATION: { key: "subjectLabelPeHealth", fallback: "PE & Health" },
-  LIFE_SKILLS: { key: "subjectLabelLifeSkills", fallback: "Life Skills" },
-  LIFE: { key: "subjectLabelLifeSkills", fallback: "Life Skills" },
-  EXECUTIVE_FUNCTION: { key: "subjectLabelEf", fallback: "Study & Planning (EF)" },
+  ENGINEERING: { key: "subject_engineering", fallback: "Engineering & STEM" },
+  ART: { key: "subject_art", fallback: "Art & Design" },
+  MUSIC: { key: "subject_music", fallback: "Music" },
+  SPEECH: { key: "subject_speech", fallback: "Speech & Communication" },
+  WORLD_LANGUAGES: { key: "subject_world_languages", fallback: "World Languages" },
+  SEL: { key: "subject_sel", fallback: "Feelings & SEL" },
+  SOCIAL: { key: "subject_sel", fallback: "Feelings & SEL" },
+  PE_HEALTH: { key: "subject_pe_health", fallback: "PE & Health" },
+  PHYSICAL_EDUCATION: { key: "subject_pe_health", fallback: "PE & Health" },
+  LIFE_SKILLS: { key: "subject_life_skills", fallback: "Life Skills" },
+  LIFE: { key: "subject_life_skills", fallback: "Life Skills" },
+  EXECUTIVE_FUNCTION: { key: "subject_executive_function", fallback: "Study & Planning (EF)" },
 };
 
 export function detectedSubjectLabel(
@@ -95,7 +95,8 @@ export function detectedSubjectLabel(
   const entry = DETECTED_SUBJECT_LABELS[normalized];
   if (entry) return msg(entry.key, entry.fallback);
   const resolved = resolveHomeworkStudioDomain({ detectedSubject });
-  return resolved ? resolved.label : msg("subjectLabelOther", "Homework");
+  // i18n-dynamic: domain keys are the closed HOMEWORK_DOMAIN_CATALOG set
+  return resolved ? msg(`subject_${resolved.domainKey}`, resolved.label) : msg("subjectLabelOther", "Homework");
 }
 
 /* ------------------------------------------------------------------ */
@@ -526,8 +527,8 @@ function LegacyReviewCheck({
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0 flex-1">
                         <p className="text-xs font-extrabold text-teal-800">
-                          Question {q.number}
-                          {q.editedByLearner ? " · Edited" : ""}
+                          {msg("reviewQuestionNum", "Question {n}", { n: q.number })}
+                          {q.editedByLearner ? ` · ${msg("reviewEdited", "Edited")}` : ""}
                         </p>
                         <p className="mt-0.5 whitespace-pre-wrap break-words text-sm font-semibold text-ink">
                           {q.promptText}
@@ -572,7 +573,7 @@ function LegacyReviewCheck({
                             <input
                               key={ci}
                               type="text"
-                              aria-label={`Choice ${ci + 1}`}
+                              aria-label={msg("reviewChoiceNum", "Choice {n}", { n: ci + 1 })}
                               value={choiceVal}
                               onChange={(e) =>
                                 setDraftChoices((prev) =>
@@ -810,7 +811,7 @@ function ConfirmationReviewCheck({
   const recognizedPanel = (
     <section className="rounded-lg border border-subtle bg-[#FBF9F6] p-3.5" data-testid="homework-recognition-preview">
       <h3 className="text-xs font-extrabold uppercase tracking-[0.05em]" style={{ color: "var(--learner-warm-ink-soft)" }}>
-        {msg("reviewPreviewHeading", "Questions read from your page")}
+        {msg("reviewPreviewHeadingShort", "Questions read from your page")}
       </h3>
       <ul className="mt-2 flex flex-col gap-2.5">
         {recognizedQuestions.map((question) => {
@@ -843,14 +844,14 @@ function ConfirmationReviewCheck({
                     data-testid={`homework-edit-question-${question.index}`}
                     className={`shrink-0 rounded-pill border border-teal-300 bg-teal-50/60 px-3 py-1.5 text-xs font-extrabold text-teal-900 disabled:opacity-50 ${FOCUS_RING}`}
                   >
-                    {msg("reviewEditWording", "Edit this question")}
+                    {msg("confirmationEdit", "Edit this question")}
                   </button>
                 )}
               </div>
               {isEditing ? (
                 <div className="mt-2 flex flex-col gap-2">
                   <label htmlFor={`hw-question-text-${question.index}`} className="text-xs font-extrabold text-teal-900">
-                    {msg("questionTextLabel", "Question {n} text", { n: question.number })}
+                    {msg("confirmationQuestionText", "Question {number} text", { number: question.number })}
                   </label>
                   <textarea
                     id={`hw-question-text-${question.index}`}
@@ -858,19 +859,19 @@ function ConfirmationReviewCheck({
                     rows={3}
                     value={draftPrompt}
                     onChange={(event) => setDraftPrompt(event.target.value)}
-                    aria-label={msg("questionTextLabel", "Question {n} text", { n: question.number })}
+                    aria-label={msg("confirmationQuestionText", "Question {number} text", { number: question.number })}
                     className="w-full rounded-md border border-subtle bg-white px-3 py-2 text-sm font-semibold text-ink outline-none focus-visible:border-teal-600"
                   />
                   {draftChoices.map((choice, choiceIndex) => (
                     <label key={choiceIndex} className="flex flex-col gap-1 text-xs font-extrabold text-teal-900">
-                      {msg("questionChoiceLabel", "Question {n} choice {choice}", { n: question.number, choice: optionName(choiceIndex) })}
+                      {msg("confirmationChoice", "Question {number} choice {choice}", { number: question.number, choice: optionName(choiceIndex) })}
                       <input
                         type="text"
                         value={choice}
                         onChange={(event) =>
                           setDraftChoices((current) => current.map((value, index) => index === choiceIndex ? event.target.value : value))
                         }
-                        aria-label={msg("questionChoiceLabel", "Question {n} choice {choice}", { n: question.number, choice: optionName(choiceIndex) })}
+                        aria-label={msg("confirmationChoice", "Question {number} choice {choice}", { number: question.number, choice: optionName(choiceIndex) })}
                         className="rounded-md border border-subtle bg-white px-3 py-2 text-sm font-semibold text-ink outline-none focus-visible:border-teal-600"
                       />
                     </label>
@@ -883,14 +884,14 @@ function ConfirmationReviewCheck({
                     {msg("addChoice", "Add a choice")}
                   </button>
                   <label htmlFor={`hw-question-picture-${question.index}`} className="text-xs font-extrabold text-teal-900">
-                    {msg("questionPictureLabel", "Question {n} picture description", { n: question.number })}
+                    {msg("confirmationPictureDescription", "Question {number} picture description", { number: question.number })}
                   </label>
                   <textarea
                     id={`hw-question-picture-${question.index}`}
                     rows={2}
                     value={draftVisualSupports.join("\n")}
                     onChange={(event) => setDraftVisualSupports(event.target.value.split("\n"))}
-                    aria-label={msg("questionPictureLabel", "Question {n} picture description", { n: question.number })}
+                    aria-label={msg("confirmationPictureDescription", "Question {number} picture description", { number: question.number })}
                     className="w-full rounded-md border border-subtle bg-white px-3 py-2 text-sm font-semibold text-ink outline-none focus-visible:border-teal-600"
                   />
                   <div className="flex flex-wrap gap-2">
@@ -901,7 +902,7 @@ function ConfirmationReviewCheck({
                       data-testid={`homework-save-question-${question.index}`}
                       className={`rounded-pill bg-teal-700 px-3.5 py-2 text-xs font-extrabold text-white disabled:opacity-50 ${FOCUS_RING}`}
                     >
-                      {msg("reviewSaveWording", "Save changes")}
+                      {msg("confirmationSave", "Save changes")}
                     </button>
                     <button
                       type="button"
@@ -938,7 +939,7 @@ function ConfirmationReviewCheck({
                     checked={checked}
                     disabled={detecting || confirming}
                     onChange={(event) => onToggleConfirmationItem?.(item.itemNumber, event.target.checked)}
-                    aria-label={msg("confirmationCheckboxLabel", "Question {n}: This matches my page", { n: question.number })}
+                    aria-label={msg("confirmationMatchesPage", "Question {number}: This matches my page", { number: question.number })}
                     data-testid={`homework-confirm-item-${item.itemNumber}`}
                     className="size-5 accent-teal-700"
                   />
@@ -965,10 +966,10 @@ function ConfirmationReviewCheck({
   const originalPanel = (
     <section className="rounded-lg border border-subtle bg-white p-3.5" data-testid="homework-original-page">
       <h3 className="text-xs font-extrabold uppercase tracking-[0.05em]" style={{ color: "var(--learner-warm-ink-soft)" }}>
-        {msg("originalPageHeading", "Your original page")}
+        {msg("confirmationOriginalPage", "Your original page")}
       </h3>
       {artifactPreview?.status === "loading" && (
-        <p role="status" className="mt-3 text-sm font-semibold text-muted">{msg("originalPageLoading", "Opening your page…")}</p>
+        <p role="status" className="mt-3 text-sm font-semibold text-muted">{msg("confirmationOriginalLoading", "Opening your page…")}</p>
       )}
       {artifactPreview?.status === "ready" && artifactPreview.mimeType?.startsWith("image/") && artifactPreview.imageSrc && (
         <img src={artifactPreview.imageSrc} alt={msg("originalPageAlt", "Original homework page")} className="mt-3 max-h-[32rem] w-full rounded-md border border-subtle object-contain" />
@@ -976,7 +977,7 @@ function ConfirmationReviewCheck({
       {artifactPreview?.status === "ready" && artifactPreview.mimeType === "application/pdf" && (
         <div className="mt-3 flex flex-col gap-2">
           <p className="break-words text-sm font-semibold text-ink">
-            {artifactPreview.fileName || msg("originalPageName", "Uploaded page")}
+            {artifactPreview.fileName || msg("confirmationOriginalPageName", "Uploaded page")}
           </p>
           {artifactPreview.openHref && (
             <a

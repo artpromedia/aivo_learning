@@ -626,7 +626,22 @@
     "AB = AD; ∠BAC = ∠DAC; AC = AC → △ABC ≅ △ADC",
     "AB = AD; ∠BAC = ∠DAC",
     "AC = AC",
-    "AC"
+    "AC",
+    "Trains",
+    "Nature",
+    "Art",
+    "Angle",
+    "Conversation",
+    "Composition",
+    "Critique",
+    "Nutrition",
+    "Portfolio",
+    "Structures",
+    "Transition",
+    "Question {n}",
+    "{count}/{max} points",
+    "Algebra",
+    "Fitness"
   ],
   "tutorNames": [
     "Nova",

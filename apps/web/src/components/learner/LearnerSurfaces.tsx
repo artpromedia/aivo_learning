@@ -98,10 +98,10 @@ export function LearnerSurfaces({ learnerId }: { learnerId: string }) {
 }
 
 const INK_TOOLS = [
-  { id: "pen", icon: Pencil, label: "Pen" },
-  { id: "hi", icon: Highlighter, label: "Highlighter" },
-  { id: "erase", icon: Eraser, label: "Eraser" },
-  { id: "ruler", icon: Ruler, label: "Ruler" },
+  { id: "pen", icon: Pencil },
+  { id: "hi", icon: Highlighter },
+  { id: "erase", icon: Eraser },
+  { id: "ruler", icon: Ruler },
 ] as const;
 
 /** Ruler geometry: a straight segment snapped to whole grid units (40px rows), horizontal/vertical within 8°. */
@@ -198,10 +198,11 @@ function InkSurface({ onDone }: { onDone: (strokes: number) => void }) {
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_240px]">
       <div className="overflow-hidden rounded-lg bg-card shadow-none">
         <div className="flex flex-wrap items-center gap-2 border-b border-primary/10 p-3 px-4">
-          {INK_TOOLS.map(({ id, icon: Icon, label }) => (
+          {INK_TOOLS.map(({ id, icon: Icon }) => (
             <button key={id} type="button" aria-pressed={tool === id} onClick={() => setTool(id)}
               className={cn("inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2", tool === id ? "bg-primary text-white" : "bg-primary/5 text-primary-dark")}>
-              <Icon className="size-4" aria-hidden /> {label}
+              {/* i18n-dynamic: tool ids are the closed INK_TOOLS set */}
+              <Icon className="size-4" aria-hidden /> {t(`ink.tool.${id}`)}
             </button>
           ))}
           <button type="button" onClick={() => setStrokes((s) => s.slice(0, -1))} className="ml-auto inline-flex items-center gap-1.5 rounded-md bg-primary/5 px-3 py-2 text-sm font-bold text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"><Undo2 className="size-4" aria-hidden /> {t("ink.undo")}</button>
@@ -315,7 +316,10 @@ function GeometrySurface({ onMeasure, onDone }: { onMeasure: (m: string) => void
   const perimeterPx = polygonPerimeter(points);
   const angles = interiorAngles(points);
   // Kid-friendly readout in grid units (1 unit = one 24-px grid square side).
-  const measureLabel = `Area ${round1(areaPx2 / (GEO_GRID * GEO_GRID)).toFixed(1)} · Perimeter ${round1(perimeterPx / GEO_GRID).toFixed(1)}`;
+  const measureLabel = t("geo.measure", {
+    area: round1(areaPx2 / (GEO_GRID * GEO_GRID)).toFixed(1),
+    perimeter: round1(perimeterPx / GEO_GRID).toFixed(1),
+  });
   const selectedAngle = selected != null && selected < points.length ? Math.round(angles[selected]) : null;
 
   React.useEffect(() => { onMeasure(measureLabel); }, [measureLabel, onMeasure]);
@@ -380,16 +384,16 @@ function GeometrySurface({ onMeasure, onDone }: { onMeasure: (m: string) => void
     <div>
       <div className="overflow-hidden rounded-lg bg-card shadow-none">
         <div className="flex flex-wrap items-center gap-2 border-b border-primary/10 p-3 px-4">
-          <button type="button" aria-pressed={mode === "draw"} onClick={() => setMode("draw")} className={modeBtn(mode === "draw")}><Pencil className="me-1 inline size-4" aria-hidden /> Draw</button>
-          <button type="button" aria-pressed={mode === "angle"} onClick={() => setMode("angle")} className={modeBtn(mode === "angle")}><Ruler className="me-1 inline size-4" aria-hidden /> Angle</button>
-          <button type="button" aria-pressed={snap} onClick={() => setSnap((s) => !s)} className={modeBtn(snap)}><Magnet className="me-1 inline size-4" aria-hidden /> Snap</button>
+          <button type="button" aria-pressed={mode === "draw"} onClick={() => setMode("draw")} className={modeBtn(mode === "draw")}><Pencil className="me-1 inline size-4" aria-hidden /> {t("geo.draw")}</button>
+          <button type="button" aria-pressed={mode === "angle"} onClick={() => setMode("angle")} className={modeBtn(mode === "angle")}><Ruler className="me-1 inline size-4" aria-hidden /> {t("geo.angle")}</button>
+          <button type="button" aria-pressed={snap} onClick={() => setSnap((s) => !s)} className={modeBtn(snap)}><Magnet className="me-1 inline size-4" aria-hidden /> {t("geo.snap")}</button>
           <button type="button" onClick={addPointOnLongestEdge} disabled={points.length >= GEO_MAX}
-            className="ml-auto rounded-md bg-primary/5 px-3 py-2 text-sm font-bold text-primary-dark disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">＋ Add point</button>
-          <span className="rounded-md bg-primary/5 px-3 py-1.5 text-xs font-bold text-primary-dark">{points.length}/{GEO_MAX} points</span>
+            className="ml-auto rounded-md bg-primary/5 px-3 py-2 text-sm font-bold text-primary-dark disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("geo.addPoint")}</button>
+          <span className="rounded-md bg-primary/5 px-3 py-1.5 text-xs font-bold text-primary-dark">{t("geo.pointCount", { count: points.length, max: GEO_MAX })}</span>
         </div>
         <div className="relative bg-[#FBFAFE] p-3">
           <svg ref={svgRef} viewBox={`0 0 ${GEO_W} ${GEO_H}`} role="group"
-            aria-label={`Polygon with ${points.length} corners on a grid — in Draw mode, tap empty space to add a corner; drag corners to reshape`}
+            aria-label={t("geo.polygonLabel", { count: points.length })}
             className="mx-auto block h-auto w-full max-w-[600px] touch-none select-none"
             onPointerMove={(e) => { if (dragIdx.current != null) movePoint(dragIdx.current, canvasPt(e)); }}
             onPointerUp={() => { dragIdx.current = null; }}
@@ -435,7 +439,11 @@ function GeometrySurface({ onMeasure, onDone }: { onMeasure: (m: string) => void
                 {/* ≥24px invisible hit target — draggable, focusable, arrow-key movable */}
                 <circle cx={p.x} cy={p.y} r={hitR} fill="transparent" role="button" tabIndex={0}
                   aria-pressed={selected === i}
-                  aria-label={`Point ${i + 1} of ${points.length} — x ${Math.round(p.x)}, y ${Math.round(p.y)}${mode === "angle" ? `, angle ${Math.round(angles[i])} degrees` : ""}. Arrow keys move it; Delete removes it.`}
+                  aria-label={
+                    mode === "angle"
+                      ? t("geo.pointLabelAngle", { n: i + 1, total: points.length, x: Math.round(p.x), y: Math.round(p.y), angle: Math.round(angles[i]) })
+                      : t("geo.pointLabel", { n: i + 1, total: points.length, x: Math.round(p.x), y: Math.round(p.y) })
+                  }
                   className="cursor-grab focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                   onFocus={() => setSelected(i)}
                   onKeyDown={(e) => vertexKeyDown(e, i)}
@@ -455,7 +463,7 @@ function GeometrySurface({ onMeasure, onDone }: { onMeasure: (m: string) => void
               const bx = clamp(p.x + removeOff, removeR + 6, GEO_W - removeR - 6);
               const by = clamp(p.y - removeOff, removeR + 6, GEO_H - removeR - 6);
               return (
-                <g role="button" tabIndex={0} aria-label={`Remove point ${selected + 1}`} className="cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                <g role="button" tabIndex={0} aria-label={t("geo.removePoint", { n: selected + 1 })} className="cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                   onPointerDown={(e) => e.stopPropagation()}
                   onClick={() => removePoint(selected)}
                   onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); removePoint(selected); } }}>
@@ -467,7 +475,7 @@ function GeometrySurface({ onMeasure, onDone }: { onMeasure: (m: string) => void
           </svg>
           <div className="absolute bottom-5 left-6 rounded-md bg-card px-3 py-2 text-xs font-bold text-ink shadow">
             <span aria-live="polite">{measureLabel}{mode === "angle" && selectedAngle != null ? ` · ∠ ${selectedAngle}°` : ""}</span>
-            {mode === "angle" && selected == null && <span className="font-semibold text-muted"> · Tap a corner to see its angle</span>}
+            {mode === "angle" && selected == null && <span className="font-semibold text-muted"> · {t("geo.tapCorner")}</span>}
           </div>
         </div>
       </div>

@@ -1,12 +1,14 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import type { FrameMode, FrameProps } from "../../../../../../packages/stage-ui/src/learner-stage-types";
 import { LEARNER_STAGE_TOKENS as T } from "@aivo/design-tokens";
 import styles from "./LearnerStageFrame.module.css";
 import { StageLayoutContext } from "./StageLayoutContext";
 
 export function LearnerStageFrame({ slots, preferences, onEvent, minimumTarget = 0 }: FrameProps<React.ReactNode> & { minimumTarget?: number }) {
+  const tc = useTranslations("common.actions");
   const ref = React.useRef<HTMLElement>(null);
   const coachRef = React.useRef<HTMLElement>(null);
   const helpJumpRef = React.useRef<HTMLButtonElement>(null);
@@ -79,7 +81,7 @@ export function LearnerStageFrame({ slots, preferences, onEvent, minimumTarget =
                 className={styles.jumpHelp}
                 onClick={jumpToCoach}
               >
-                Get help
+                {tc("getHelp")}
               </button>
             )}
           </div>

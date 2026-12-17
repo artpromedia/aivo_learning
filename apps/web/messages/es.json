@@ -313,7 +313,25 @@
     "writeMode": "Escribir",
     "stepTarget": "Siguiente destino",
     "placeAt": "Colocar en {target}",
-    "fingerOnly": "Solo entrada con el dedo. El lápiz y el rechazo de palma no están verificados en este dispositivo."
+    "fingerOnly": "Solo entrada con el dedo. El lápiz y el rechazo de palma no están verificados en este dispositivo.",
+    "fraction": {
+      "atStart": "{object} al inicio",
+      "onTarget": "{object} en {target}",
+      "srSummary": "Entero 1: {placed1} de {denom1} partes iguales colocadas ({placed1}/{denom1}). Entero 2: {placed2} de {denom2} partes iguales colocadas ({placed2}/{denom2}). {coverage} Colocaciones en el tablero: {board}.",
+      "coverageEqual": "Los dos enteros cubren la misma cantidad del mismo entero.",
+      "coverageUnequal": "Coloca o cambia piezas en los dos enteros iguales para comparar sus largos.",
+      "starterSameAmount": "Los dos cubren la misma cantidad del mismo entero.",
+      "starterSmallerParts": "Las partes son más pequeñas, así que se necesitan más piezas para el mismo largo.",
+      "alignWholes": "Alinea dos enteros iguales",
+      "alignedRegion": "Comparación de enteros iguales alineados",
+      "compareHint": "Compara dos enteros iguales — haz clic, toca o pulsa Intro/Espacio para colocar o cambiar piezas",
+      "versus": "{left} frente a {right}",
+      "wholeHeading": "Entero {n} ({denom} partes iguales · {placed}/{denom} colocadas)",
+      "wholeGroup": "Entero {n} dividido en {denom} partes iguales",
+      "explainLabel": "Explica o muestra por qué son iguales",
+      "startersGroup": "Ideas para empezar a explicar",
+      "explainPlaceholder": "Explica con tus palabras por qué estas dos fracciones son iguales…"
+    }
   },
   "learnerScaffold": {
     "originalView": "Volver a mi vista original",
@@ -349,7 +367,9 @@
     "unreadable": "No pudimos leerlo. Tu trabajo sigue aquí.",
     "park": "Guardar mi trabajo y cambiar de vista",
     "parked": "Tu trabajo anterior se guarda por separado.",
-    "workspace": "Espacio de respuesta"
+    "workspace": "Espacio de respuesta",
+    "communicationSymbols": "Símbolos de comunicación",
+    "readChoicesAloud": "Leer las opciones en voz alta"
   },
   "stageAudio": {
     "listenTo": "Escuchar: {text}",
@@ -2757,7 +2777,8 @@
         "subscriptionAction": "Volver a mis materias",
         "gradeTitle": "Falta un pasito de un adulto",
         "gradeBody": "Un adulto debe configurar tu grado antes de empezar las lecciones. Pídele que lo actualice en su app de Aivo.",
-        "gradeAction": "Revisar de nuevo"
+        "gradeAction": "Revisar de nuevo",
+        "quotaBodyOn": "¡Gran trabajo esta semana! Tendrás más tiempo de aprendizaje el {day}. Mientras esperas, puedes descansar en el rincón tranquilo."
       },
       "withdrawal": {
         "title": "Esta lección se está renovando",
@@ -2768,7 +2789,9 @@
         "keepSaved": "Tu trabajo está guardado.",
         "tryUpdated": "Tu trabajo está guardado. Puedes probar la lección actualizada.",
         "teacherReview": "Tu trabajo está guardado. Un docente lo revisará."
-      }
+      },
+      "statusComplete": "Completado",
+      "beatOf": "Paso {current} de {total}"
     },
     "specialNeeds": {
       "slp": {
@@ -3050,13 +3073,30 @@
         "parity": "Los vértices se ajustan a la cuadrícula; las herramientas de medición leen los valores en voz alta. Con interruptor o teclado selecciona un vértice y usa las flechas para moverlo; la selección por fijación coloca los puntos. Los niveles L4–L5 añaden trazo libre + pasos de demostración.",
         "readout": "Área: 14 cm² · ∠ vértice 71°",
         "shapeLabel": "Triángulo con tres vértices en una cuadrícula",
-        "snapOn": "Ajuste: activado"
+        "snapOn": "Ajuste: activado",
+        "measure": "Área {area} · Perímetro {perimeter}",
+        "draw": "Dibujar",
+        "angle": "Ángulo",
+        "snap": "Ajustar",
+        "addPoint": "＋ Agregar punto",
+        "pointCount": "{count}/{max} puntos",
+        "polygonLabel": "Polígono con {count} esquinas en una cuadrícula — en modo Dibujar, toca un espacio vacío para agregar una esquina; arrastra las esquinas para cambiar la forma",
+        "pointLabel": "Punto {n} de {total} — x {x}, y {y}. Las flechas lo mueven; Suprimir lo quita.",
+        "pointLabelAngle": "Punto {n} de {total} — x {x}, y {y}, ángulo de {angle} grados. Las flechas lo mueven; Suprimir lo quita.",
+        "removePoint": "Quitar el punto {n}",
+        "tapCorner": "Toca una esquina para ver su ángulo"
       },
       "ink": {
         "canvasLabel": "Lienzo de tinta, {count} trazos dibujados",
         "hint": "Rechazo de palma activado · sensible a la presión",
         "parity": "El barrido por interruptor recorre los ajustes de trazo; la fijación de la mirada coloca los puntos de anclaje; el teclado desplaza el cursor. El lector de pantalla anuncia «dibujó la letra h, 2 trazos». L1–L2: guías de calcado + áreas de acierto tolerantes, sin temporizador.",
-        "undo": "Deshacer"
+        "undo": "Deshacer",
+        "tool": {
+          "pen": "Lápiz",
+          "hi": "Resaltador",
+          "erase": "Borrador",
+          "ruler": "Regla"
+        }
       },
       "inputParity": "Paridad de entrada:",
       "math": {
@@ -3214,7 +3254,8 @@
         },
         "sections": "Partes",
         "showTranscript": "Mostrar el texto",
-        "hideTranscript": "Ocultar el texto"
+        "hideTranscript": "Ocultar el texto",
+        "listen": "Escuchar"
       },
       "stages": {
         "ready": "Prepárate",
@@ -3434,7 +3475,10 @@
         "preparingTitle": "Aún no hay lección para tu nivel",
         "preparingSub": "Aún no hay una lección para tu nivel. Elige otra materia para seguir aprendiendo.",
         "serviceUnavailableTitle": "No se puede abrir tu lección ahora mismo",
-        "serviceUnavailableSub": "Nada ha cambiado y nada se ha perdido — tus apoyos y tu progreso están guardados. Inténtalo de nuevo en un ratito."
+        "serviceUnavailableSub": "Nada ha cambiado y nada se ha perdido — tus apoyos y tu progreso están guardados. Inténtalo de nuevo en un ratito.",
+        "planUpdatedTitle": "Tu plan de aprendizaje se acaba de actualizar",
+        "planUpdatedSub": "Tu trabajo hasta ahora está a salvo. Vuelve a tus materias para elegir tu próxima actividad.",
+        "profileUnavailableSub": "No pudimos revisar tus apoyos de aprendizaje ahora mismo. No se perdió nada — inténtalo de nuevo en un momento."
       },
       "unavailable": {
         "padTitle": "Guardar no está listo ahora mismo",
@@ -3589,7 +3633,46 @@
         "typedSending": "Preparando tu tarea…",
         "typedSendError": "No se pudo enviar. Tus palabras siguen aquí, así que puedes intentarlo de nuevo.",
         "typedNoQuestion": "No encontré una pregunta en eso. Revisa las palabras y vuelve a enviarlo.",
-        "typedRetry": "Intentar de nuevo"
+        "typedRetry": "Intentar de nuevo",
+        "reviewPreviewHeading": "Preguntas leídas de tu página (revisa o corrige el texto antes de empezar)",
+        "reviewPreviewHeadingShort": "Preguntas leídas de tu página",
+        "reviewEditWording": "Editar texto",
+        "reviewEditLabel": "Corregir el texto de la pregunta {n}",
+        "reviewSaveWording": "Guardar texto",
+        "reviewCancelEdit": "Cancelar",
+        "reviewQuestionNum": "Pregunta {n}",
+        "reviewEdited": "Editada",
+        "reviewChoiceNum": "Opción {n}",
+        "confirmationCheckbox": "Esto coincide con mi página",
+        "originalPageAlt": "Página original de la tarea",
+        "openOriginalPdf": "Abrir el PDF original",
+        "originalPageUnavailable": "La vista previa de tu página original no está disponible ahora mismo.",
+        "confirmationSaving": "Guardando tu revisión…",
+        "confirmationContinue": "Continuar",
+        "confirmationConfirmAll": "Confirmar estas preguntas",
+        "confirmationConfirmSelected": "Confirmar las preguntas marcadas",
+        "confirmationRetry": "Intentar de nuevo",
+        "confirmationCancelled": "Esta tarea se canceló.",
+        "confirmError": "No pudimos confirmar esa materia. Inténtalo de nuevo.",
+        "confirmSaveTaskError": "No pudimos guardar tu tarea para el tutor. Inténtalo de nuevo, por favor.",
+        "continueLoadError": "No pudimos cargar tu tarea guardada ahora mismo.",
+        "continueRetry": "Intentar de nuevo",
+        "subject_math": "Matemáticas",
+        "subject_reading": "Lectura",
+        "subject_writing": "Escritura y gramática",
+        "subject_science": "Ciencias",
+        "subject_history": "Historia y educación cívica",
+        "subject_geography": "Geografía y culturas",
+        "subject_coding": "Programación e informática",
+        "subject_engineering": "Ingeniería y STEM",
+        "subject_art": "Arte y diseño",
+        "subject_music": "Música",
+        "subject_speech": "Expresión oral y comunicación",
+        "subject_world_languages": "Idiomas",
+        "subject_sel": "Emociones y habilidades socioemocionales",
+        "subject_pe_health": "Educación física y salud",
+        "subject_life_skills": "Habilidades para la vida",
+        "subject_executive_function": "Estudio y planificación (funciones ejecutivas)"
       },
       "a11y": {
         "progressMeter": "Progreso del dominio de la habilidad",
@@ -3998,6 +4081,60 @@
           "fraction": "Fracción",
           "fractionLabel": "Plantilla de fracción",
           "backspace": "Borrar"
+        },
+        "choiceYes": "Sí",
+        "choiceNotYet": "Todavía no",
+        "sayOrTypeAnswer": "Di o escribe tu respuesta",
+        "typeYourAnswer": "Escribe tu respuesta",
+        "submitAnswer": "Enviar",
+        "inkBuilder": {
+          "shape": {
+            "circle": "Círculo",
+            "square": "Cuadrado",
+            "star": "Estrella",
+            "line": "Línea",
+            "arrow": "Flecha"
+          },
+          "position": {
+            "left": "Izquierda",
+            "center": "Centro",
+            "right": "Derecha"
+          },
+          "srStrokes": "{count, plural, one {# trazo a mano alzada} other {# trazos a mano alzada}}",
+          "srPlaced": "Marcadores colocados: {list}",
+          "srMarker": "{shape} a la {position}",
+          "srNone": "Todavía no hay marcadores de forma",
+          "srDescription": "Descripción: {text}",
+          "inputMethod": "Forma de dibujar",
+          "freeDraw": "Dibujo libre",
+          "builderToggle": "Constructor con teclado y pulsador",
+          "builderRegion": "Constructor de dibujo con teclado y pulsador",
+          "chooseShape": "1. Elige un marcador de forma",
+          "shapeGroup": "Marcadores de forma",
+          "choosePosition": "2. Elige dónde ponerlo",
+          "positionGroup": "Posición del marcador",
+          "place": "Poner {shape} a la {position}",
+          "removeLast": "Quitar el último marcador",
+          "describeLabel": "Describe tu dibujo (opcional)",
+          "describePlaceholder": "Describe lo que dibujaste o lo que muestran tus marcadores…"
+        },
+        "fractionModel": {
+          "invalid": "Esta imagen no se puede mostrar porque sus partes no comparten un mismo entero.",
+          "buildFrames": "Construye los dos marcos del mismo largo",
+          "unitsFilled": "({occupied} de {total} unidades llenas)",
+          "unitsFilledLabel": "{label}: {occupied} de {total} unidades iguales llenas",
+          "addPieces": "Agregar piezas a {label}",
+          "addUnits": "+{units, plural, one {# unidad} other {# unidades}}",
+          "explore": "Explora los modelos",
+          "partitionView": "Vista de partes",
+          "originalCuts": "Cortes originales",
+          "equalParts": "Partes iguales",
+          "visualModel": "Modelo visual",
+          "circles": "Círculos",
+          "strips": "Tiras",
+          "numberLine": "Recta numérica",
+          "tileLabel": "{label}: {numerator} de {denominator} partes iguales de un entero",
+          "ofOneWhole": "de un entero"
         }
       },
       "sceneNeedsStage": "Esta actividad se juega en el Escenario grande: ábrela en una computadora o pantalla más grande para jugar esta parte.",
@@ -5336,7 +5473,21 @@
           "balanceTilted": "Balanza inclinada",
           "balanceSolution": "Solución de la balanza: x = {solution}",
           "linearFunctionEquation": "Función lineal: {equation}",
-          "arrayEquation": "Matriz: {equation}"
+          "arrayEquation": "Matriz: {equation}",
+          "models": {
+            "counters": "{left} y {right} fichas",
+            "shapeFacts": "{shape}: {sides} lados, {vertices} vértices",
+            "stats": "{view}: media {mean}, mediana {median}",
+            "numberLineRange": "recta numérica de {min} a {max}",
+            "placeValue": "valor posicional {value}",
+            "tapeTotal": "diagrama de cinta, total {value}",
+            "fractionOperation": "operación con fracciones {op}",
+            "revealedResult": "espacio de trabajo {kind} {focus}; resultado mostrado {answer}",
+            "workspaceFor": "espacio de trabajo {kind} para {focus}",
+            "workspaceForValues": "espacio de trabajo {kind} para {focus}; valores {facts}",
+            "rowsFilled": "{filled} de {rows} filas",
+            "unsupported": "Escena de matemáticas no compatible"
+          }
         }
       },
       "homeworkStage": {
@@ -5417,14 +5568,57 @@
         "switchToRemaining": "Ver tiempo restante",
         "switchToElapsed": "Ver tiempo transcurrido"
       },
-      "beats": {
-        "start": "Inicio",
-        "watch": "Mirar",
-        "together": "Juntos",
-        "my_turn": "Tu turno",
-        "extra": "Práctica",
-        "show": "Mostrar",
-        "progress": "Progreso de la lección: {beat}"
+      "chatPlanUpdated": "Tu plan de aprendizaje se acaba de actualizar, así que el chat en vivo está en pausa en este paso. Tu trabajo de la lección está a salvo.",
+      "chatCuratedMode": "Las respuestas de IA en vivo están apagadas ahora — usamos consejos guiados de la lección. Tu trabajo de la lección está a salvo.",
+      "chatErrorSafe": "Tu trabajo de la lección está a salvo — puedes seguir o volver a preguntar.",
+      "chatGuidedMode": "Modo guiado",
+      "chatRetryTurn": "Vuelve a preguntar",
+      "game": {
+        "panelLabel": "Ronda de práctica",
+        "roundOf": "Ronda {current} de {total}",
+        "round": "Ronda de juego",
+        "challenge": "Reto de práctica",
+        "movesTried": "Jugadas probadas: {count}",
+        "target": "Meta: {target}",
+        "tiles": "Fichas de jugadas",
+        "noTimer": "Sin reloj — elige tu mejor jugada y luego compruébala.",
+        "playMove": "Hacer jugada"
+      },
+      "interest": {
+        "plain": "Sencillo",
+        "trains": "Trenes",
+        "space": "Espacio",
+        "nature": "Naturaleza",
+        "sports": "Deportes",
+        "art": "Arte",
+        "toggle": "Tema: {theme} · Cambiar interés",
+        "menuLabel": "Elige un tema de interés o la vista sencilla"
+      },
+      "agentRefusal": {
+        "retryable": "Tu ayudante está haciendo una pausa corta — tu trabajo está a salvo. Puedes seguir o actualizar.",
+        "planUpdated": "Tu plan de aprendizaje se acaba de actualizar. Tu trabajo hasta ahora está guardado — vuelve a tus materias cuando estés listo.",
+        "dismiss": "Cerrar"
+      },
+      "media": {
+        "lessonMedia": "Material de la lección",
+        "captionsTrack": "Subtítulos ({lang})",
+        "videoError": "No se pudo cargar el video. Usa la transcripción de abajo para continuar.",
+        "audioError": "No se pudo cargar el audio. Usa la transcripción de abajo para continuar.",
+        "unavailable": "El archivo no está disponible ahora mismo. Puedes leer la transcripción de abajo.",
+        "visualDescription": "Descripción visual:",
+        "captionsAlwaysOn": "Subtítulos: siempre activados",
+        "captionsOn": "Subtítulos: activados",
+        "captionsOff": "Subtítulos: desactivados",
+        "hideTranscript": "Ocultar transcripción",
+        "showTranscript": "Mostrar transcripción",
+        "finished": "Terminado",
+        "transcript": "Transcripción"
+      },
+      "phaseTrack": {
+        "label": "Progreso de la lección",
+        "learn": "Aprende",
+        "practice": "Practica",
+        "check": "Comprobar"
       }
     },
     "scratchPad": {
@@ -6383,7 +6577,13 @@
       "title": "El Descubrimiento está listo",
       "body": "Vamos a ver lo que ya sabes. Tómate tu tiempo. No hay respuestas incorrectas.",
       "cta": "Empezar el Descubrimiento",
-      "readAloud": "Leer en voz alta"
+      "readAloud": "Leer en voz alta",
+      "myReadiness": "Mi preparación para el descubrimiento",
+      "prepared": {
+        "comeBackLater": "Puedes volver más tarde.",
+        "checkAgain": "Volver a revisar",
+        "opening": "Abriendo tu descubrimiento…"
+      }
     },
     "discoveryProgress": {
       "label": "Tu progreso de Descubrimiento",
@@ -26087,7 +26287,24 @@
       "earlierHints": "Pistas anteriores",
       "pickStepToCheck": "Elige uno de tus pasos para revisarlo.",
       "invalidWorkStep": "Ese paso no se puede revisar. Elige un paso guardado y vuelve a intentarlo.",
-      "hintRequest": "¿Me ayudas a pensar en este problema?"
+      "hintRequest": "¿Me ayudas a pensar en este problema?",
+      "originalShowing": "Mostrando el texto exacto de la hoja",
+      "originalShowAdapted": "Mostrar la vista de lectura adaptada",
+      "originalShowOriginal": "Mostrar el texto original de la hoja",
+      "artifactHide": "Ocultar la página subida",
+      "artifactView": "Ver la página subida",
+      "artifactLoading": "Cargando la página de la hoja…",
+      "artifactAlt": "Página de la hoja de tarea subida",
+      "artifactStoredDocument": "El documento subido ({mimeType}) está guardado en tu tarea; usa «Texto original de la hoja» arriba para ver el texto exacto.",
+      "artifactPreviewUnavailable": "La vista previa de la imagen de la hoja no está disponible ahora mismo.",
+      "studioStepsLabel": "Pasos de la tarea con tu tutor",
+      "studioPhase": {
+        "model": "1. Aprende esta idea",
+        "guided": "2. Intentémoslo juntos",
+        "attempt": "3. Mi intento y comprobación"
+      },
+      "studioGuidedCheckpoints": "Puntos de control guiados",
+      "studioGoAttempt": "Mi intento y comprobación →"
     },
     "ladder": {
       "does": {
@@ -26146,7 +26363,8 @@
       "empty": "Pregúntame sobre esta pregunta — te ayudaré a resolverla, no solo te daré respuestas.",
       "integrityGated": "Cambié mi respuesta por una más segura para que el razonamiento siga siendo tuyo.",
       "policyUnavailable": "La revisión de seguridad habitual no estaba disponible, así que una revisión de respaldo comprobó esta respuesta.",
-      "checkStepMessage": "Elige uno de tus pasos para revisar en la pregunta {n}: {step}"
+      "checkStepMessage": "Elige uno de tus pasos para revisar en la pregunta {n}: {step}",
+      "checkMessageNotes": "Mis pasos/notas: {notes}"
     },
     "breakScreen": {
       "title": "Tomando un descanso",
@@ -26198,6 +26416,13 @@
       "caregiverNoteOpen": "🤝 Con guía del cuidador: tú lees la pregunta en voz alta y la trabajan juntos.",
       "hearAgain": "🔊 Escucharla otra vez",
       "answerLabel": "Tu respuesta"
+    },
+    "paused": {
+      "title": "El Asistente de tareas está en pausa este mes",
+      "body": "Tu trabajo está guardado y tus lecciones normales siguen abiertas. Tu padre o tu madre puede revisar en cualquier momento la fecha de reinicio mensual o las opciones del plan.",
+      "backToLessons": "Ir a las lecciones normales",
+      "close": "Guardar mis notas aquí",
+      "bodyWithDate": "Tu trabajo está guardado y tus lecciones normales siguen abiertas. Tus minutos mensuales del Asistente de tareas se reinician el {date}. Tu padre o tu madre puede revisar los detalles del plan en cualquier momento."
     }
   },
   "brain": {

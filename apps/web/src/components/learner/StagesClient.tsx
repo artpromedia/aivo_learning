@@ -142,6 +142,7 @@ function LearnerStages({ learnerId, sessionUserId, subjectsEnabled = false }: St
   const tc = useTranslations("common");
   const th = useTranslations("learner.lesson.homework");
   const tSubjects = useTranslations("learner.subjects");
+  const tPaused = useTranslations("learner.lesson.servingPaused");
   const tSubject = useTranslations("subjectNames");
   const subjectForTutor = (tutorId: string, fallback?: string) => {
     const raw = subjectKeyForTutor(tutorId) ?? fallback ?? getTutorShell(tutorId)?.subject ?? tutorId;
@@ -479,8 +480,8 @@ function LearnerStages({ learnerId, sessionUserId, subjectsEnabled = false }: St
         {!lessonServingPaused && <TopicIntake learnerId={learnerId} compact />}
         {lessonServingPaused && (
           <section role="status" data-testid="lesson-serving-paused" className="rounded-2xl border border-teal-200 bg-teal-50 px-4 py-3">
-            <h2 className="font-bold text-teal-950">Lessons are paused for now</h2>
-            <p className="text-sm font-semibold text-teal-900">Your saved work is safe.</p>
+            <h2 className="font-bold text-teal-950">{tPaused("title")}</h2>
+            <p className="text-sm font-semibold text-teal-900">{tPaused("savedWork")}</p>
           </section>
         )}
 

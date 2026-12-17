@@ -205,8 +205,8 @@ export function LessonStateScreen({
       ) {
         // Learner-safe plan update notice: never expose diagnosis, IEP excerpt,
         // or presumed ability level on stage.
-        title = "Your learning plan was just updated";
-        sub = "Your work so far is safe. Head back to your subjects to pick your next activity.";
+        title = t("states.planUpdatedTitle");
+        sub = t("states.planUpdatedSub");
         ctas = [backCta(t("states.noLessonForGradeCta"))];
         break;
       }
@@ -218,8 +218,8 @@ export function LessonStateScreen({
       if (context?.reason === "profile_temporarily_unavailable") {
         // Recoverable temporary profile/support outage: calm retry without
         // exposing clinical details or losing work.
-        title = "Taking a quick pause";
-        sub = "Your learning supports couldn't be checked right now. Nothing was lost — try again in a moment.";
+        title = t("session.safe.profileUnavailable.title");
+        sub = t("states.profileUnavailableSub");
         ctas = [
           { label: t("states.unavailableCta"), onClick: onRetry, variant: "primary", testId: "lesson-gate-retry" },
           backCta(t("states.unavailableCta2"), "ghost"),

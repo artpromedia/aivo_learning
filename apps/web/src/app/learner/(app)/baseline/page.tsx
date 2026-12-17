@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { getCurrentUser } from "@/lib/auth/session";
 import { PreparedBaseline } from "./PreparedBaseline";
 import { LearnerBaselineClient } from "./LearnerBaselineClient";
@@ -32,8 +33,9 @@ export default async function LearnerBaselinePage({
   if (learnerId !== user.id || !name) {
     redirect("/learner/baseline?" + new URLSearchParams({ learnerId: user.id, name: firstName }).toString());
   }
+  const t = await getTranslations("learner.discoveryReady");
   return <>
-    <p><a className="inline-flex min-h-11 items-center font-bold text-action underline" href={`/discovery-preparation/${encodeURIComponent(user.id)}`}>My discovery readiness</a></p>
+    <p><a className="inline-flex min-h-11 items-center font-bold text-action underline" href={`/discovery-preparation/${encodeURIComponent(user.id)}`}>{t("myReadiness")}</a></p>
     <LearnerBaselineClient />
   </>;
 }
