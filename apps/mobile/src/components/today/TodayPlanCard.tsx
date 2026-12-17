@@ -3,7 +3,7 @@ import { View, Pressable, StyleSheet } from "react-native";
 import { Text } from "../ApprovedType";
 import type { TodayPlanItemVM } from "@aivo/adaptive-states";
 import { LEARNER_STAGE_TOKENS as T } from "@aivo/design-tokens";
-import { C, FONT, RADIUS, shadow } from "@mobile/theme";
+import { FONT, RADIUS, shadow } from "@mobile/theme";
 import { useTranslations } from "@mobile/i18n";
 import { planCtaKey } from "@mobile/lib/todayPlan";
 import { ScanTarget } from "@mobile/components/SwitchScan";

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { fireEvent, render, waitFor } from "@testing-library/react-native";
 import {
   ACTIVITY_TEMPLATES,
   ACTIVITY_TEMPLATES_V2,

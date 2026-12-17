@@ -16,13 +16,13 @@ jest.mock("@mobile/AppContext", () => ({
 
 jest.mock("@mobile/i18n", () => {
   const en = require("../../../../web/messages/en.json");
-  const get = (obj: any, p: string): any =>
-    p.split(".").reduce((acc, part) => (acc && typeof acc === "object" ? acc[part] : undefined), obj);
-  const format = (tpl: string, vars?: Record<string, any>) =>
+  const get = (obj: unknown, p: string): unknown =>
+    p.split(".").reduce<unknown>((acc, part) => (acc && typeof acc === "object" ? (acc as Record<string, unknown>)[part] : undefined), obj);
+  const format = (tpl: string, vars?: Record<string, unknown>) =>
     vars ? tpl.replace(/\{(\w+)\}/g, (_, k) => (k in vars ? String(vars[k]) : `{${k}}`)) : tpl;
   return {
     useLocale: () => ({ locale: "en", dir: "ltr", isRTL: false }),
-    useTranslations: (ns?: string) => (key: string, vars?: Record<string, any>) => {
+    useTranslations: (ns?: string) => (key: string, vars?: Record<string, unknown>) => {
       const full = ns ? `${ns}.${key}` : key;
       const val = get(en, full);
       return typeof val === "string" ? format(val, vars) : full;
@@ -88,11 +88,11 @@ jest.mock("@mobile/lib/learning-experience/manifestSignatureVerifier", () => ({
 import { LearnerPortfolio } from "@mobile/screens/LearnerPortfolio";
 import { LearnerDownloadsLifecycle } from "@mobile/screens/LearnerDownloads";
 
-function flattenStyle(style: any): Record<string, any> {
+function flattenStyle(style: unknown): Record<string, unknown> {
   if (!style) return {};
-  if (typeof style === "function") return flattenStyle(style({ pressed: false }));
+  if (typeof style === "function") return flattenStyle((style as (state: { pressed: boolean }) => unknown)({ pressed: false }));
   if (Array.isArray(style)) return Object.assign({}, ...style.map(flattenStyle));
-  return typeof style === "object" ? style : {};
+  return typeof style === "object" ? (style as Record<string, unknown>) : {};
 }
 
 describe("P7 mobile LearnerPortfolio and LearnerDownloads Stage design system", () => {

@@ -22,13 +22,13 @@ jest.mock("@mobile/speak", () => ({ speak: jest.fn() }));
 
 jest.mock("@mobile/i18n", () => {
   const en = require("../../../../web/messages/en.json");
-  const get = (obj: any, path: string): any =>
-    path.split(".").reduce((acc, part) => (acc && typeof acc === "object" ? acc[part] : undefined), obj);
-  const format = (tpl: string, vars?: Record<string, any>) =>
+  const get = (obj: unknown, path: string): unknown =>
+    path.split(".").reduce<unknown>((acc, part) => (acc && typeof acc === "object" ? (acc as Record<string, unknown>)[part] : undefined), obj);
+  const format = (tpl: string, vars?: Record<string, unknown>) =>
     vars ? tpl.replace(/\{(\w+)\}/g, (_, k) => (k in vars ? String(vars[k]) : `{${k}}`)) : tpl;
   return {
     useLocale: () => ({ locale: "en", dir: "ltr", isRTL: false }),
-    useTranslations: (ns?: string) => (key: string, vars?: Record<string, any>) => {
+    useTranslations: (ns?: string) => (key: string, vars?: Record<string, unknown>) => {
       const full = ns ? `${ns}.${key}` : key;
       const val = get(en, full);
       return typeof val === "string" ? format(val, vars) : full;
@@ -65,7 +65,7 @@ jest.mock("@/lib/api/tutor-readiness", () => {
     ...actual,
     getTutorReadiness: jest.fn(async () => ({
       status: "ok",
-      rows: require("@aivo/lesson-shell").listTutorShells().map((shell: any) => ({
+      rows: require("@aivo/lesson-shell").listTutorShells().map((shell: { slug: string }) => ({
         tutorSlug: shell.slug,
         readiness: "practice_only",
         nextLessonTitle: null,
@@ -92,7 +92,7 @@ jest.mock("@mobile/shared", () => {
     })),
     listTutorsForLearner: jest.fn(async () => ({
       status: "success",
-      data: require("@aivo/lesson-shell").listTutorShells().map((shell: any, idx: number) => ({
+      data: require("@aivo/lesson-shell").listTutorShells().map((shell: { slug: string }, idx: number) => ({
         id: shell.slug,
         name: shell.name,
         subject: shell.subject,
@@ -118,7 +118,7 @@ jest.mock("@mobile/shared", () => {
 import { listTutorShells } from "@aivo/lesson-shell";
 import { Tutors } from "@mobile/screens/Tutors";
 
-function collectText(node: any, out: string[] = []): string[] {
+function collectText(node: unknown, out: string[] = []): string[] {
   if (node == null) return out;
   if (typeof node === "string") {
     out.push(node);
@@ -128,17 +128,19 @@ function collectText(node: any, out: string[] = []): string[] {
     for (const child of node) collectText(child, out);
     return out;
   }
-  if (node.children) {
-    for (const child of node.children) collectText(child, out);
+  const children = typeof node === "object" ? (node as { children?: unknown[] | null }).children : null;
+  if (children) {
+    for (const child of children) collectText(child, out);
   }
   return out;
 }
 
-function countTestIdPrefix(node: any, prefix: string): number {
+function countTestIdPrefix(node: unknown, prefix: string): number {
   if (!node || typeof node !== "object") return 0;
-  if (Array.isArray(node)) return node.reduce((sum, child) => sum + countTestIdPrefix(child, prefix), 0);
-  const here = typeof node.props?.testID === "string" && node.props.testID.startsWith(prefix) ? 1 : 0;
-  return here + countTestIdPrefix(node.children, prefix);
+  if (Array.isArray(node)) return node.reduce((sum: number, child: unknown) => sum + countTestIdPrefix(child, prefix), 0);
+  const el = node as { props?: { testID?: unknown }; children?: unknown };
+  const here = typeof el.props?.testID === "string" && el.props.testID.startsWith(prefix) ? 1 : 0;
+  return here + countTestIdPrefix(el.children, prefix);
 }
 
 describe("P5 mobile Tutors leak guards (flag off)", () => {

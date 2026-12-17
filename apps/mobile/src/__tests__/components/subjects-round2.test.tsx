@@ -20,18 +20,18 @@ jest.mock("@mobile/AppContext", () => ({
 }));
 
 jest.mock("@mobile/i18n", () => {
-  const catalogs: Record<string, any> = {
+  const catalogs: Record<string, unknown> = {
     en: require("../../../../web/messages/en.json"),
     es: require("../../../../web/messages/es.json"),
     ar: require("../../../../web/messages/ar.json"),
   };
-  const get = (obj: any, p: string): any =>
-    p.split(".").reduce((acc, part) => (acc && typeof acc === "object" ? acc[part] : undefined), obj);
-  const format = (tpl: string, vars?: Record<string, any>) =>
+  const get = (obj: unknown, p: string): unknown =>
+    p.split(".").reduce<unknown>((acc, part) => (acc && typeof acc === "object" ? (acc as Record<string, unknown>)[part] : undefined), obj);
+  const format = (tpl: string, vars?: Record<string, unknown>) =>
     vars ? tpl.replace(/\{(\w+)\}/g, (_, k) => (k in vars ? String(vars[k]) : `{${k}}`)) : tpl;
   return {
     useLocale: () => ({ locale: MOCK_LOCALE, dir: MOCK_LOCALE === "ar" ? "rtl" : "ltr", isRTL: MOCK_LOCALE === "ar" }),
-    useTranslations: (ns?: string) => (key: string, vars?: Record<string, any>) => {
+    useTranslations: (ns?: string) => (key: string, vars?: Record<string, unknown>) => {
       const full = ns ? `${ns}.${key}` : key;
       const val = get(catalogs[MOCK_LOCALE] ?? catalogs.en, full);
       return typeof val === "string" ? format(val, vars) : full;

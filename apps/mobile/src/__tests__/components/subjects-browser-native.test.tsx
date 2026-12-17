@@ -17,13 +17,13 @@ jest.mock("@mobile/AppContext", () => ({
 
 jest.mock("@mobile/i18n", () => {
   const en = require("../../../../web/messages/en.json");
-  const get = (obj: any, p: string): any =>
-    p.split(".").reduce((acc, part) => (acc && typeof acc === "object" ? acc[part] : undefined), obj);
-  const format = (tpl: string, vars?: Record<string, any>) =>
+  const get = (obj: unknown, p: string): unknown =>
+    p.split(".").reduce<unknown>((acc, part) => (acc && typeof acc === "object" ? (acc as Record<string, unknown>)[part] : undefined), obj);
+  const format = (tpl: string, vars?: Record<string, unknown>) =>
     vars ? tpl.replace(/\{(\w+)\}/g, (_, k) => (k in vars ? String(vars[k]) : `{${k}}`)) : tpl;
   return {
     useLocale: () => ({ locale: "en", dir: "ltr", isRTL: false }),
-    useTranslations: (ns?: string) => (key: string, vars?: Record<string, any>) => {
+    useTranslations: (ns?: string) => (key: string, vars?: Record<string, unknown>) => {
       const full = ns ? `${ns}.${key}` : key;
       const val = get(en, full);
       return typeof val === "string" ? format(val, vars) : full;
@@ -39,7 +39,7 @@ import {
   OPTIONAL_SUBJECTS,
 } from "@/components/learner/subjects/catalogue";
 
-function collectText(node: any, out: string[] = []): string[] {
+function collectText(node: unknown, out: string[] = []): string[] {
   if (node == null) return out;
   if (typeof node === "string") {
     out.push(node);
@@ -49,8 +49,9 @@ function collectText(node: any, out: string[] = []): string[] {
     for (const c of node) collectText(c, out);
     return out;
   }
-  if (node.children) {
-    for (const c of node.children) collectText(c, out);
+  const children = typeof node === "object" ? (node as { children?: unknown[] | null }).children : null;
+  if (children) {
+    for (const c of children) collectText(c, out);
   }
   return out;
 }

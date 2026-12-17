@@ -190,7 +190,7 @@ describe("P6 guard — no tutor names or art outside homework help (mobile)", ()
           showTimer: false,
           showProgressCount: true,
           vars: { hitTarget: 64 },
-        } as any}
+        } as unknown as React.ComponentProps<typeof SupportSheet>["presentation"]}
         revealedHints={["Try splitting the shape into two equal parts."]}
         hintsTotal={2}
         supportNotice={{ kind: "none_available", control: "hint" }}
