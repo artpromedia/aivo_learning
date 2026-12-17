@@ -116,8 +116,8 @@
   vertical-align: top;
 }
 .panel thead { background: var(--access-soft); }
-.panel details + details { border-block-start: 1px solid var(--access-line); }
-.panel summary { padding-block: 14px; font-weight: 700; }
+.questions details:not(:last-child) { border-block-end: 1px solid var(--access-line); }
+.questions summary { min-block-size: var(--access-adult-target); padding-block: 14px; font-weight: 700; }
 .panel details p { padding-block-end: 14px; max-inline-size: 68ch; }
 .trial:empty { display: none; }
 .meta, .source { font-size: .9375rem; color: var(--access-muted); }
