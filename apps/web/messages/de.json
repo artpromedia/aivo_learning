@@ -3178,6 +3178,14 @@
         "show": "Zeig, was du kannst (erster Tipp ohne Abzug)",
         "reflect": "Wie hat es sich angefühlt + was kommt als Nächstes"
       },
+      "beats": {
+        "start": "Los geht’s",
+        "watch": "Zuschauen",
+        "together": "Zusammen",
+        "my_turn": "Ich bin dran",
+        "extra": "Üben",
+        "show": "Zeigen"
+      },
       "stageOf": "Abschnitt {current} von {total}",
       "stepOf": "Schritt {current} von {total}",
       "safeSpace": "Sicherer Raum",

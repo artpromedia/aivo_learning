@@ -3178,6 +3178,14 @@
         "show": "できるところを見せよう（さいしょのヒントは減点なし）",
         "reflect": "どんな気分だった + つぎはなにをする"
       },
+      "beats": {
+        "start": "はじめる",
+        "watch": "お手本を見る",
+        "together": "いっしょに",
+        "my_turn": "わたしの番",
+        "extra": "練習する",
+        "show": "見せる"
+      },
       "stageOf": "ステージ {current}／{total}",
       "stepOf": "ステップ {current}／{total}",
       "safeSpace": "安心スペース",

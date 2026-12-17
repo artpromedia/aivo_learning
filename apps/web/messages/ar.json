@@ -3178,6 +3178,14 @@
         "show": "أرِنا ما تعرفه (أول تلميح بلا عقوبة)",
         "reflect": "كيف كان شعورك + ما التالي"
       },
+      "beats": {
+        "start": "أبدأ",
+        "watch": "أشاهد",
+        "together": "معًا",
+        "my_turn": "دوري",
+        "extra": "أتدرّب",
+        "show": "أعرض"
+      },
       "stageOf": "المرحلة {current} من {total}",
       "stepOf": "الخطوة {current} من {total}",
       "safeSpace": "مساحة آمنة",

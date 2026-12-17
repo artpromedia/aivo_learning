@@ -21,6 +21,7 @@ export interface LessonHeaderProps {
   lessonTitle: string | null;
   /** Roadmap stage index 0–5. */
   stageIndex: number;
+  phaseTrack?: React.ReactNode;
   /** Minutes left on the weekly pool, only when the caller wants the chip shown. */
   minutesLeft: number | null;
   hideCountdown?: boolean;
@@ -64,6 +65,7 @@ export function LessonHeader({
   tutor,
   lessonTitle,
   stageIndex,
+  phaseTrack,
   minutesLeft,
   hideCountdown,
   sessionState,
@@ -110,7 +112,7 @@ export function LessonHeader({
         </div>
         {!embedded && (
           <div className="order-3 flex w-full justify-center border-t border-default pt-2 md:order-2 md:w-auto md:border-t-0 md:pt-0">
-            <StagePhaseTrack stageIndex={stageIndex} />
+            {phaseTrack ?? <StagePhaseTrack stageIndex={stageIndex} />}
           </div>
         )}
         <div className="order-2 flex max-w-full flex-wrap items-center gap-2 md:order-3">

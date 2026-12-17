@@ -3178,6 +3178,14 @@
         "show": "Mostre o que você sabe (primeira dica sem castigo)",
         "reflect": "Como foi + o que vem depois"
       },
+      "beats": {
+        "start": "Início",
+        "watch": "Observo",
+        "together": "Juntos",
+        "my_turn": "Minha vez",
+        "extra": "Pratico",
+        "show": "Mostro"
+      },
       "stageOf": "Etapa {current} de {total}",
       "stepOf": "Passo {current} de {total}",
       "safeSpace": "Espaço seguro",
