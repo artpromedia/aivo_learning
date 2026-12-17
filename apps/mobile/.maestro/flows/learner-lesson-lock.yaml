@@ -37,10 +37,15 @@ tags:
     visible:
       id: "tutors-root"
     timeout: 20000
-- scrollUntilVisible:
-    element: "All subjects"
-    direction: DOWN
-    timeout: 20000
+- runFlow:
+    when:
+      notVisible:
+        id: "subjects-browser-native"
+    commands:
+      - scrollUntilVisible:
+          element: "All subjects"
+          direction: DOWN
+          timeout: 20000
 # THE EXACT MANIFEST TUTOR (WS2): the leased manifest supplies the tutor
 # slug; the card's semantic entitlement state is asserted BY ID, so a locked
 # manifest tutor fails as a named entitlement verdict — never the anonymous
@@ -66,6 +71,13 @@ tags:
     file: ../helpers/assert-lesson-tutor-unlocked.yaml
 - tapOn:
     id: "tutors-card-${MAESTRO_LESSON_TUTOR_SLUG}"
+- runFlow:
+    when:
+      visible:
+        id: "subjects-topic-grid"
+    commands:
+      - tapOn:
+          id: "subject-overview-${MAESTRO_LESSON_TUTOR_SLUG}"
 - extendedWaitUntil:
     visible:
       id: "tutor-preview-for-${MAESTRO_LESSON_TUTOR_SLUG}"

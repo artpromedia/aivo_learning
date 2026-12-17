@@ -1,0 +1,1950 @@
+{
+  "status": "machine_draft",
+  "locale": "zh",
+  "skills": {
+    "aivo.art.1.match-art-purpose": {
+      "label": "发现艺术作品的作用",
+      "summary": "我能说出图画或物品可以怎样帮助人们庆祝、纪念或装饰。"
+    },
+    "aivo.art.3.link-materials-place": {
+      "label": "将艺术作品与当地资源联系起来",
+      "summary": "我能追溯艺术作品中的材料，了解创作者当时可能从哪里获取这些资源。"
+    },
+    "aivo.art.6.identify-movement-traits": {
+      "label": "识别学过的视觉艺术传统",
+      "summary": "我能根据未标注作品中的多个视觉线索，推断出它属于哪一个学过的艺术流派。"
+    },
+    "aivo.art.9.compare-context-display": {
+      "label": "追踪展示环境变化带来的意义转变",
+      "summary": "我能分析当一件物品的展示环境改变时，它获得了或失去了哪些意义。"
+    },
+    "aivo.art.prek.point-named-color": {
+      "label": "指认听到的颜色",
+      "summary": "别人说出红色、蓝色或黄色时，我能指出对应的颜色。"
+    },
+    "aivo.art.k.mix-two-primaries": {
+      "label": "发现新的颜料颜色",
+      "summary": "我能把两种颜料混在一起变出惊喜的新颜色，并指出出现了什么颜色。"
+    },
+    "aivo.art.3.complete-twelve-wheel": {
+      "label": "填补色轮颜色之间的空位",
+      "summary": "我能把六色色轮扩展成由十二种相关颜色组成的色轮。"
+    },
+    "aivo.art.6.repaint-mood-palettes": {
+      "label": "仅通过色彩改变画面氛围",
+      "summary": "我能通过不同的配色方案，让同一个场景呈现出两种不同的情感表达方向。"
+    },
+    "aivo.art.9.chart-project-palette": {
+      "label": "从三个维度绘制配色图谱",
+      "summary": "我能建立一份实用的记录，清晰呈现项目配色在色相、明度和饱和度上的差异。"
+    },
+    "aivo.art.k.arrange-before-gluing": {
+      "label": "尝试摆放画面位置",
+      "summary": "我能把画面里的部件挪来挪去，直到我喜欢它们的摆放位置。"
+    },
+    "aivo.art.3.frame-with-viewfinder": {
+      "label": "探索取景框内的画面内容",
+      "summary": "我能决定一个场景中哪一部分最值得保留在我的画面里。"
+    },
+    "aivo.art.6.fix-edge-tangents": {
+      "label": "处理容易混淆的边缘接触",
+      "summary": "当两个形体几乎相接时，我能让它们之间的边缘关系变得清晰明确。"
+    },
+    "aivo.art.9.adapt-three-formats": {
+      "label": "针对三种画幅形状重新构图",
+      "summary": "当画面比例发生变化时，我能让图像的视觉焦点依然清晰可辨。"
+    },
+    "aivo.art.prek.choose-start-making": {
+      "label": "选择材料并开始创作",
+      "summary": "我能在两种材料中挑一种，并用选好的材料开始做东西。"
+    },
+    "aivo.art.k.pick-subject-first": {
+      "label": "决定作品要表现什么",
+      "summary": "我能用图画、实物或我的设备来展示我的艺术想法。"
+    },
+    "aivo.art.3.brainstorm-star-choice": {
+      "label": "构思几个不同的创意",
+      "summary": "在确定最终方案之前，我能先想出几种不同的艺术创作点子。"
+    },
+    "aivo.art.6.iterate-three-stages": {
+      "label": "保留创意演变的脉络",
+      "summary": "我能让一个创意经历三个版本的迭代，分别解决不同的创作问题。"
+    },
+    "aivo.art.9.link-works-question": {
+      "label": "通过系列作品展开小型探究",
+      "summary": "我能用一个共同的问题串联起多件作品，同时让每件作品探索不同的回应方式。"
+    },
+    "ncas.arts.k2.respond.connect": {
+      "label": "聊一聊艺术中的感受和含义",
+      "summary": "我能说出艺术作品或故事带给我的感受，以及它可能表达的意思。"
+    },
+    "aivo.art.3.ask-wondering-question": {
+      "label": "启发同伴进一步发展创意",
+      "summary": "我能对别人的艺术作品提出有价值的观察，并提出一个开放式问题。"
+    },
+    "aivo.art.6.compare-choices-first": {
+      "label": "先比较表现手法，再谈个人喜好",
+      "summary": "在决定自己更喜欢哪件作品前，我能先分析两位艺术家如何处理同一个主题。"
+    },
+    "aivo.art.9.critique-own-intent": {
+      "label": "对照视觉效果检验创作意图",
+      "summary": "我能找出自己作品呈现出的实际效果与原本预期之间的差距。"
+    },
+    "aivo.art.prek.match-basic-shapes": {
+      "label": "把形状和轮廓配对",
+      "summary": "我能把圆形、正方形和三角形的卡片放进对应的轮廓里。"
+    },
+    "aivo.art.k.build-shape-picture": {
+      "label": "把形状拼成一幅画",
+      "summary": "我能把不同的形状拼在一起，画出我认识的东西。"
+    },
+    "aivo.art.3.blend-value-scale": {
+      "label": "掌握五级铅笔明暗色调",
+      "summary": "我能画出过渡自然的铅笔明暗层次，并用它们为画作增添光影效果。"
+    },
+    "aivo.art.6.compare-texture-kinds": {
+      "label": "用两种方式表现物体表面质感",
+      "summary": "我能区分视觉营造出的肌理和材料本身自带的实际质感。"
+    },
+    "aivo.art.9.diagram-master-principles": {
+      "label": "迁移两项构图原则",
+      "summary": "我能借鉴另一件作品的构图组织方式，而无需照搬它的具体画面。"
+    },
+    "aivo.art.prek.mark-with-tools": {
+      "label": "用三种工具留下痕迹",
+      "summary": "我能用蜡笔、水彩笔和粗画笔在大纸上画出痕迹。"
+    },
+    "aivo.art.k.control-paint-brush": {
+      "label": "让涂出来的颜色保持分明",
+      "summary": "我能控制画笔，画出我想要的颜色而不混成一团。"
+    },
+    "aivo.art.3.draw-digitally-basics": {
+      "label": "控制并保存数字画作",
+      "summary": "我能撤销或恢复数字绘画中的笔触，并把画作保存好以便下次找到。"
+    },
+    "aivo.art.6.animate-short-loop": {
+      "label": "制作流畅衔接的循环动画",
+      "summary": "我能制作一组动态画面，让结尾自然顺畅地回到开头。"
+    },
+    "aivo.art.9.drill-technique-studies": {
+      "label": "追踪专项技法练习的进展",
+      "summary": "我能通过一系列小规模的尝试，找出自己的技法在哪些环节变得更加稳定可控。"
+    },
+    "ncas.arts.k2.present.share": {
+      "label": "向小范围观众展示我的作品",
+      "summary": "我能向小伙伴、全班同学或家人展示或朗读我的作品。"
+    },
+    "ncas.ca.pr4.4": {
+      "label": "有目的地挑选要展示的作品",
+      "summary": "我能挑选符合自己展示目的和观众需求的作品来分享。"
+    },
+    "aivo.art.6.label-store-work": {
+      "label": "建立便于检索的作品档案",
+      "summary": "我能快速找到自己完成的作品，以及用来标识该作品的相关信息。"
+    },
+    "aivo.art.9.organize-by-category": {
+      "label": "构建结构清晰的作品集",
+      "summary": "我能有条理地整理自己的作品，让观看者能够轻松浏览我艺术实践中的不同板块。"
+    },
+    "aivo.coding.prek.copy-action-pattern": {
+      "label": "按顺序模仿两个动作",
+      "summary": "我能按同样的顺序模仿“先敲鼓，再摇铃”这样的动作。"
+    },
+    "csta.1a-ap-08.follow": {
+      "label": "按图卡步骤表操作",
+      "summary": "我能一边指着每张图卡，一边用玩具把图卡上的步骤一步步做出来。"
+    },
+    "csta.1b-ap-10": {
+      "label": "使用循环和事件编写程序",
+      "summary": "我能运用循环、事件和条件判断来编写一个程序。"
+    },
+    "csta.2-ap-10": {
+      "label": "沿决策分支追踪方案流程",
+      "summary": "我能把包含选择和重复步骤的任务绘制成流程图，让别人能够走通每一条路径。"
+    },
+    "csta.3a-ap-13": {
+      "label": "用小型可运行程序验证想法",
+      "summary": "我能把自己关心的一个想法转化为可运行的小程序，用来测试其核心计算功能。"
+    },
+    "aivo.coding.prek.activate-cause-effect-toy": {
+      "label": "让玩具动起来",
+      "summary": "我能有意识地按下按钮或开关，让玩具亮起来、动起来或唱起歌。"
+    },
+    "csta.1a-cs-02": {
+      "label": "把计算机部件和它的功能配对",
+      "summary": "我能把屏幕、键盘、开关和扬声器与它们各自帮我完成的事情对应起来。"
+    },
+    "csta.1b-cs-01": {
+      "label": "追踪设备从输入到输出的过程",
+      "summary": "我能画出从按下按钮、经过设备内部部件到产生结果的完整路径。"
+    },
+    "csta.2-cs-01": {
+      "label": "重新设计难以操作的设备交互",
+      "summary": "我能根据用户操作设备的行为，草拟出更顺手的控制方式或反馈功能。"
+    },
+    "csta.3a-cs-01": {
+      "label": "探究日常控制操作背后的原理",
+      "summary": "我能区分日常设备向我展示的操作界面，以及让该操作得以实现的底层隐藏步骤。"
+    },
+    "aivo.coding.prek.match-identical-pairs": {
+      "label": "找出一样的一对",
+      "summary": "我能把相同的东西配成一对。"
+    },
+    "csta.1a-da-05.file-actions": {
+      "label": "保存副本并清理练习文件",
+      "summary": "我能保存一份新的练习项目副本，并删掉不再需要的练习文件。"
+    },
+    "csta.1b-da-06": {
+      "label": "整理并展示数据",
+      "summary": "我能整理数据，并用它们制作图表或回答问题。"
+    },
+    "csta.2-da-07": {
+      "label": "用两套规则编码同一条信息",
+      "summary": "我能用两套约定好的编码表表示同一条信息，并能从任意一套编码中将其还原。"
+    },
+    "csta.3a-da-09": {
+      "label": "从二进制位中还原信息",
+      "summary": "我能依据给定的编码规则读取二进制位串，也能为数字、字符或微型图像编写新的二进制编码。"
+    },
+    "aivo.coding.prek.handle-device-gently": {
+      "label": "轻拿轻放平板电脑",
+      "summary": "我能用两只手捧着平板电脑，用完后把它放回原来的位置。"
+    },
+    "csta.1a-ic-16": {
+      "label": "说出新工具带来的变化",
+      "summary": "我能把过去分享消息的方式和计算机工具做对比，说出这给人们带来了什么变化。"
+    },
+    "csta.1b-ic-18": {
+      "label": "联系社区习惯与计算工具",
+      "summary": "我能说明社区的生活习惯如何影响计算工具的设计，以及工具又如何改变大家的共同活动。"
+    },
+    "csta.2-ic-20": {
+      "label": "探讨计算技术对社会的影响",
+      "summary": "我能讨论计算技术如何从积极和消极两方面影响人们的生活。"
+    },
+    "csta.3a-ic-24": {
+      "label": "从多个立场权衡计算技术的变革",
+      "summary": "我能分别从使用者、出资方以及受其影响者的角度，审视一项计算技术带来的变革。"
+    },
+    "csta.depth.2.ni.04": {
+      "label": "用密码保护信息安全",
+      "summary": "我能说出密码的作用，并使用强密码来保护我的设备和信息安全。"
+    },
+    "csta.1b-ni-04": {
+      "label": "把信息拆成小块来发送",
+      "summary": "我能把编好号的信息碎片沿着网络路线图传送出去，再把它们重新拼成完整的信息。"
+    },
+    "csta.2-ni-04": {
+      "label": "发送数据前先约定通信规则",
+      "summary": "我能用统一的消息格式和应答规则，让两台模拟设备彼此“听懂”对方。"
+    },
+    "csta.3a-ni-04.network-design": {
+      "label": "规划可扩展且具容错能力的网络",
+      "summary": "我能追踪网络方案中的数据流量，并说明当更多用户接入或某条链路中断时会发生什么。"
+    },
+    "aivo.engineering.3.light-first-bulb": {
+      "label": "找到灯泡上的两个接触点",
+      "summary": "我能找出两根导线应该接触的位置，让电池点亮小灯泡。"
+    },
+    "aivo.engineering.6.predict-bulb-brightness": {
+      "label": "比较不同电路布局下的灯泡亮度",
+      "summary": "我能预测增加支路会对灯泡亮度产生什么影响，并用传感器验证我的预测。"
+    },
+    "aivo.engineering.9.breadboard-from-schematic": {
+      "label": "将电路原理图映射到面包板上",
+      "summary": "我能把多元件电路图搭建成实物电路，并在通电前逐一核对电气连接是否正确。"
+    },
+    "aivo.engineering.prek.signal-a-need": {
+      "label": "表达需要更多积木或帮助",
+      "summary": "我能用手势、图片或我的设备来要更多积木，或者寻求帮助。"
+    },
+    "ngss.engineering.k.ets1": {
+      "label": "围绕问题发问",
+      "summary": "我能询问一项设计需要实现什么功能。"
+    },
+    "ngss.eng.3-5.ets1-1": {
+      "label": "结合限制条件界定设计问题",
+      "summary": "我能描述需要解决的问题以及我必须遵守的规则和限制。"
+    },
+    "ngss.ms-ets1-1": {
+      "label": "明确设计问题的标准与约束条件",
+      "summary": "我能精准界定一项设计问题，包括衡量成功的标准和必须遵守的约束条件。"
+    },
+    "ngss.hs-ets1-1.stem": {
+      "label": "分析全球性挑战以提炼核心问题",
+      "summary": "我能分析重大全球性挑战，从中明确界定定性与定量的设计标准和约束条件。"
+    },
+    "aivo.engineering.prek.choose-material-fix": {
+      "label": "挑一块积木补上缺口",
+      "summary": "我能从三块积木中选出合适的一块，补上积木路上的缺口。"
+    },
+    "ngss.k-2-ets1-2.shape-function": {
+      "label": "把工具的形状和用途联系起来",
+      "summary": "我能搭出或选出一个模型，并指出是哪个部分帮助它发挥作用的。"
+    },
+    "ngss.eng.depth.4.compare-solutions": {
+      "label": "依据标准和限制比较不同方案",
+      "summary": "我能比较几种可能的方案，判断哪一种最有可能满足问题的标准和限制条件。"
+    },
+    "ngss.ms-ets1-4.data-model": {
+      "label": "搭建能回答测试问题的模型",
+      "summary": "我能制作一个可调节的模型，通过测量数据来帮我选出更优的参数设置。"
+    },
+    "ngss.hs-ets1-2.integrated-design": {
+      "label": "整合复杂设计问题的子方案",
+      "summary": "我能将复杂的设计问题拆解为若干子问题，并将彼此兼容的设计整合成一个整体解决方案。"
+    },
+    "aivo.engineering.1.lever-lift-books": {
+      "label": "向下按，向上撬起",
+      "summary": "我能把木板的一端往下按，让另一端把一本小书翘起来。"
+    },
+    "aivo.engineering.3.label-six-machines": {
+      "label": "在工具中找出简单机械",
+      "summary": "我能认出工具里让推、切或转动变得更省力的那一部分。"
+    },
+    "aivo.engineering.6.compare-ideal-actual": {
+      "label": "区分理想与实测的机械省力效果",
+      "summary": "我能解释理论预测的机械增益与实际测量结果之间存在差距的原因。"
+    },
+    "aivo.engineering.prek.stack-five-tower": {
+      "label": "搭一座五块积木的高塔",
+      "summary": "我能把五块积木叠在一起，搭出一座自己站得稳的高塔。"
+    },
+    "aivo.engineering.k.copy-structure-model": {
+      "label": "看图搭建模型",
+      "summary": "我能对照图片，把每一块积木放到它应该在的位置上。"
+    },
+    "aivo.engineering.3.plan-then-build": {
+      "label": "边看设计图边搭建",
+      "summary": "我能画出一张标有说明的设计图，并用它来检查搭好的高塔的每一部分。"
+    },
+    "aivo.engineering.6.build-cantilever": {
+      "label": "在悬伸末端承重",
+      "summary": "我能让模型从夹具处向外伸出，在下方没有第二个支撑点的情况下承受末端载荷。"
+    },
+    "aivo.engineering.9.rank-tensile-strength": {
+      "label": "比较细条材料的最大拉应力",
+      "summary": "我能结合每根细条所能承受的最大拉力及其初始尺寸，对不同材料的抗拉性能进行比较。"
+    },
+    "ngss.k-2-ets1-3.test-results": {
+      "label": "看懂每个模型在测试中的表现",
+      "summary": "我能把每个模型和对应的图片配对，看出哪里做成功了、哪里还需要改进。"
+    },
+    "ngss.eng.depth.4.controlled-test": {
+      "label": "设计控制变量的公平测试",
+      "summary": "我能设计一项每次只改变一个变量、其余条件保持不变的测试，从而通过结果判断我的设计效果。"
+    },
+    "ngss.ms-ets1-2.constraint-screen": {
+      "label": "在评分前先筛除不合规方案",
+      "summary": "在比较其余方案的优劣之前，我能先淘汰违反约束条件的选项。"
+    },
+    "ngss.hs-ets1-3.stem": {
+      "label": "评估复杂问题的解决方案",
+      "summary": "我能依据成本、安全性、可靠性、美观度和社会影响等标准，对解决方案进行综合评估。"
+    },
+    "aivo.executive-function.prek.pretend-new-use": {
+      "label": "假装它变成了别的东西",
+      "summary": "看过示范后，我能在过家家游戏里把一块积木当成电话来用。"
+    },
+    "aivo.executive-function.k.switch-sort-rule": {
+      "label": "留意新的分类提示",
+      "summary": "看到新的图片提示时，我能改变下一个物品的分类位置。"
+    },
+    "aivo.executive-function.3.shift-from-menu": {
+      "label": "选择能改变局面的新策略",
+      "summary": "当一种做法行不通时，我能停下来不再重复，转而选择另一条解决路径。"
+    },
+    "aivo.executive-function.6.failure-as-data": {
+      "label": "把失败的尝试转化为下一次测试",
+      "summary": "我能从之前发生的结果中提取信息，让下一次尝试带来更有价值的发现。"
+    },
+    "aivo.executive-function.9.argue-other-side": {
+      "label": "有力阐述对立观点",
+      "summary": "我能为与自己立场不同的观点构建有说服力的论证。"
+    },
+    "aivo.executive-function.prek.match-spot-cleanup": {
+      "label": "按图片把东西放回原位",
+      "summary": "收拾东西的时候，我能把物品放回贴着对应图片的位置。"
+    },
+    "aivo.executive-function.k.match-the-photo": {
+      "label": "把熟悉的空间整理回原样",
+      "summary": "我能照着整理好的照片，把每样东西放回它们原来的地方。"
+    },
+    "aivo.executive-function.3.find-any-paper-fast": {
+      "label": "通过归档系统快速找到作业",
+      "summary": "我能根据标签和存放位置，准确找到需要的纸质资料。"
+    },
+    "aivo.executive-function.6.digital-class-folders": {
+      "label": "按课程分类管理电子资料",
+      "summary": "每当有新作业或资料时，我都能把各科电子文件有序存放，方便日后查找。"
+    },
+    "aivo.executive-function.9.organize-shared-work": {
+      "label": "让小组协作文件清晰可追溯",
+      "summary": "我能帮助小组成员准确识别当前最新版本，并在需要时找回早期版本的工作内容。"
+    },
+    "aivo.executive-function.prek.choice-board-pick": {
+      "label": "挑选下一个想玩的活动",
+      "summary": "我能把活动照片贴到选择板上，选出我接下来想玩的游戏。"
+    },
+    "aivo.executive-function.k.first-next-last-cards": {
+      "label": "排好简短的行动顺序",
+      "summary": "我能把一件小事按先后顺序排好，帮自己顺利做完。"
+    },
+    "aivo.executive-function.3.mark-steps-done": {
+      "label": "让未完成的步骤一目了然",
+      "summary": "我能借助计划表，清楚区分已经完成的步骤和还需要继续做的工作。"
+    },
+    "aivo.executive-function.6.map-weekly-milestones": {
+      "label": "规划跨越多周的项目进度",
+      "summary": "我能为长期项目设置阶段性检查点，让整体进度清晰可见。"
+    },
+    "aivo.executive-function.9.set-up-planning-tool": {
+      "label": "按课程实际需求配置规划工具",
+      "summary": "我能把日程规划工具设置得贴合我的课程任务和提醒需求，让它真正发挥作用。"
+    },
+    "aivo.executive-function.prek.show-help-card": {
+      "label": "表示我需要帮忙",
+      "summary": "遇到困难时，我能在离开任务之前，出示求助卡、打手势或做动作来表示我需要帮忙。"
+    },
+    "aivo.executive-function.k.two-item-work-check": {
+      "label": "用两项清晰标准检查作品",
+      "summary": "我能对照作品需要的两项要求来检查，并补上漏掉的部分。"
+    },
+    "aivo.executive-function.3.catch-errors-live": {
+      "label": "在完成前边做边检查",
+      "summary": "我能在做的过程中发现不对的地方，并在继续往下做之前把它改过来。"
+    },
+    "aivo.executive-function.6.checkpoint-verify": {
+      "label": "在长期任务中中途核对方向",
+      "summary": "我能在关键节点停下来检查，确认自己的做法是否依然符合任务要求。"
+    },
+    "aivo.executive-function.9.classify-error-types": {
+      "label": "根据错误类型选择有针对性的改进方式",
+      "summary": "我能区分反复出现的不同错误类型，让下一次练习真正解决薄弱环节。"
+    },
+    "aivo.executive-function.prek.first-then-start": {
+      "label": "看完“先做再做”板后开始行动",
+      "summary": "大人给我看“先做……再做……”板后，我能开始做上面显示的活动。"
+    },
+    "aivo.executive-function.k.first-then-nonpreferred": {
+      "label": "为不太想做的事找到容易开始的方法",
+      "summary": "我能借助“先做再做”计划，选一种方式开始做我不太喜欢的任务。"
+    },
+    "aivo.executive-function.3.pick-start-strategy": {
+      "label": "找出难以开始任务的障碍",
+      "summary": "我能根据任务难在哪里，挑选一个合适的起步辅助方法。"
+    },
+    "aivo.executive-function.6.log-what-gets-delayed": {
+      "label": "找出拖延任务背后的规律",
+      "summary": "在认定自己只是不够努力之前，我能先留意究竟是什么因素常常阻碍我开始行动。"
+    },
+    "aivo.executive-function.9.match-strategy-to-task": {
+      "label": "根据任务特点选择启动方法",
+      "summary": "我能根据任务真正要求我完成的内容，匹配最适合的起步方式。"
+    },
+    "aivo.executive-function.prek.point-to-now": {
+      "label": "指出我们现在在做什么",
+      "summary": "我能在每日日程表上指出我们现在正在进行的活动图片。"
+    },
+    "aivo.executive-function.k.check-whats-next": {
+      "label": "看看接下来要做什么",
+      "summary": "我能看懂我的图片日程表，知道这个活动结束后接下来是什么。"
+    },
+    "aivo.executive-function.3.estimate-then-time": {
+      "label": "把预估时间和实际用时做对比",
+      "summary": "我能从预计用时与实际完成用时的差别中总结经验。"
+    },
+    "aivo.executive-function.6.allocate-homework-time": {
+      "label": "合理分配多门学科的作业时间",
+      "summary": "我能把多门课程的任务合理安排进计划里，同时留出休息和满足其他需求的时间。"
+    },
+    "aivo.executive-function.9.audit-a-real-week": {
+      "label": "对照优先事项复盘时间记录",
+      "summary": "在决定做出哪些调整之前，我能先审视自己这一周的时间实际花在了哪里。"
+    },
+    "aivo.executive-function.prek.follow-one-step": {
+      "label": "按示范做一件事",
+      "summary": "我能按手势或图片给出的一步指令去做，比如把球放进框里。"
+    },
+    "aivo.executive-function.k.copy-short-pattern": {
+      "label": "复现短时间展示过的序列",
+      "summary": "范例被盖住后，我能重新摆出刚才看到的简短规律。"
+    },
+    "aivo.executive-function.3.hold-interim-result": {
+      "label": "把中间结果带入下一步",
+      "summary": "我能在思考下一步计算的同时，记住并保留第一步算出的结果。"
+    },
+    "aivo.executive-function.6.chunk-the-directions": {
+      "label": "将长指令按意义分组整理",
+      "summary": "我能把很长的说明整理成几个有明确名称的小组，让它更容易执行。"
+    },
+    "aivo.executive-function.9.layered-lecture-notes": {
+      "label": "区分课程主干结构与具体细节",
+      "summary": "我能分层整理听课获取的信息，让核心观点始终清晰可见。"
+    },
+    "aivo.geography.prek.sort-trash-recycle": {
+      "label": "给垃圾和可回收物分类",
+      "summary": "我能看懂图片标签，把干净的垃圾和可回收物放进对应的桶里。"
+    },
+    "aivo.geography.k.show-water-uses": {
+      "label": "把水和它的用途配对",
+      "summary": "我能指出适合家里或花园里某项工作的用水图片。"
+    },
+    "aivo.geography.3.explain-dam-changes": {
+      "label": "追踪水坝上下游的变化",
+      "summary": "我能用河流模型追踪建起水坝后，对鱼类、农田和房屋带来的变化。"
+    },
+    "aivo.geography.6.apply-carrying-capacity": {
+      "label": "判断资源再生能否跟上消耗",
+      "summary": "我能比较资源的再生速度与人类的使用速度，并说明一个地区的环境承载力为何会发生变化。"
+    },
+    "aivo.geography.9.analyze-exposure-inequity": {
+      "label": "比较不同社区的风险暴露差异",
+      "summary": "我能运用灾害叠加图层找出风险暴露更高的街区，并检验在纳入人口因素后这一分布规律是否依然成立。"
+    },
+    "aivo.geography.prek.match-helper-workplace": {
+      "label": "把社区帮手和工作地点配对",
+      "summary": "我能把消防员和消防站配对，把医生和诊所配对。"
+    },
+    "aivo.geography.k.match-food-source": {
+      "label": "把食物和出产它的地方联系起来",
+      "summary": "我能选出与某种食物的来源或制作地点相对应的地点卡片。"
+    },
+    "aivo.geography.3.map-community-land-use": {
+      "label": "在社区地图上标出日常活动场所",
+      "summary": "我能在社区地图上添加工作、玩耍和居住的地点，并借助路线线索找出最繁忙的地方。"
+    },
+    "aivo.geography.6.analyze-migration-case": {
+      "label": "分析人口迁移案例中的推拉力与阻碍",
+      "summary": "我能根据迁徙记录，区分人们离开原居地的原因、选择目的地的原因以及途中遇到的阻碍。"
+    },
+    "aivo.geography.9.analyze-boundary-dispute": {
+      "label": "在地图上呈现对同一领土的两种主张",
+      "summary": "我能将彼此冲突的领土主张绘制在同一张地图上，并指出各方分别依据了哪些地理要素来支撑其立场。"
+    },
+    "aivo.geography.prek.place-animal-habitat": {
+      "label": "把小动物送回它们的家",
+      "summary": "我能把小鱼放到水里，把小鸟放到树上，把奶牛放到草地上。"
+    },
+    "aivo.geography.k.chart-daily-weather": {
+      "label": "用图画记录每天的天气",
+      "summary": "我能根据窗外看到的天气选出对应符号，贴到天气记录表上正确的那一天。"
+    },
+    "aivo.geography.3.compare-two-biomes": {
+      "label": "比较两种生物群落的环境条件",
+      "summary": "我能用气温和降水记录，解释为什么两种不同的自然景观能养育不同种类的生物。"
+    },
+    "aivo.geography.6.explain-biome-location": {
+      "label": "解释特定生物群落形成于某地的原因",
+      "summary": "我能把一个地区各季节的热量和水分条件，与当地能够发育出的生物群落联系起来。"
+    },
+    "aivo.geography.9.analyze-biodiversity-gradient": {
+      "label": "比较热带物种丰富度的不同解释",
+      "summary": "我能通过比较能量供给和长期气候条件的证据，检验为何某一物种群在赤道附近种类更丰富。"
+    },
+    "aivo.geography.prek.touch-room-features": {
+      "label": "摸一摸门和窗户",
+      "summary": "听到名称时，我能指出或摸到门、窗户以及房间里的其他部分。"
+    },
+    "aivo.geography.k.sort-land-water": {
+      "label": "区分陆地画面和水域画面",
+      "summary": "我能认出图片或纹理卡片上的主要地表是陆地还是水域，并把它们分好类。"
+    },
+    "aivo.geography.3.compare-home-region": {
+      "label": "把家乡和更远的地区做比较",
+      "summary": "我能说明两个地区在地形和天气上的不同，并把其中一项差异与日常生活联系起来。"
+    },
+    "aivo.geography.6.classify-region-types": {
+      "label": "区分划分地理区域的三种方式",
+      "summary": "我能判断一个区域是依据共同特征、核心联系，还是人们的认知观念来划分的。"
+    },
+    "aivo.geography.9.critique-regionalization": {
+      "label": "检验既有区域名称的适用性",
+      "summary": "我能评估一个常见的区域标签是否契合地图的制图目的，并指出哪些地点难以归入该区域。"
+    },
+    "aivo.geography.prek.follow-picture-path": {
+      "label": "跟着图片路线走",
+      "summary": "我能按三张图片（地毯到架子再到门）的路线，找到藏起来的玩具。"
+    },
+    "aivo.geography.k.find-with-class-map": {
+      "label": "看教室地图找位置",
+      "summary": "我能把手指放在地图标记上，再对照它在教室或模型里找到同一个位置。"
+    },
+    "aivo.geography.3.choose-garden-site": {
+      "label": "为校园菜园选址",
+      "summary": "我能根据光照、水源和土壤线索，挑出最适合校园菜园植物生长的地方。"
+    },
+    "aivo.geography.6.combine-source-types": {
+      "label": "结合三种资料回答地理地点问题",
+      "summary": "我能综合三类记录来验证关于同一地点的想法，并清楚标明每项细节出自哪份资料。"
+    },
+    "aivo.geography.9.apply-models-history": {
+      "label": "运用地理模型解释历史分布规律",
+      "summary": "我能将基于地图的模型应用于某一历史空间格局，并指出该模型吻合与失效之处。"
+    },
+    "aivo.geography.prek.go-to-shown-spot": {
+      "label": "走到图片里的位置",
+      "summary": "看到照片或符号时，我能走到地毯或门口。"
+    },
+    "aivo.geography.k.build-room-model": {
+      "label": "从俯视角度搭建房间模型",
+      "summary": "我能把小家具模型放到我们房间模型中对应的位置上。"
+    },
+    "aivo.geography.3.compare-map-globe": {
+      "label": "在地球仪和地图上找到同一块陆地",
+      "summary": "我能在圆球模型和平面地图上找出同一片陆地，并指出它的样子发生了什么变化。"
+    },
+    "aivo.geography.6.compare-projections": {
+      "label": "比较两种将地球展开为平面的方法",
+      "summary": "我能查看同一地区在不同世界地图上的面积或形状变化，并指出每幅地图中的一处变形。"
+    },
+    "aivo.geography.9.frame-spatial-question": {
+      "label": "界定空间问题及所需数据图层",
+      "summary": "我能把一个本地关注点转化为基于空间位置的地理问题，并确定需要哪些地图或数据表来解答。"
+    },
+    "aivo.life.k.match-helper-place": {
+      "label": "把社区职业和工作场所联系起来",
+      "summary": "我能指出熟悉的服务人员在哪里开展工作。"
+    },
+    "aivo.life.3.grocery-picture-list": {
+      "label": "跟进简短的购物清单",
+      "summary": "我能把找到的商品逐一划掉，好知道购物篮里还缺什么。"
+    },
+    "aivo.life.6.navigate-large-store": {
+      "label": "在大型室内场所规划路线",
+      "summary": "我能借助导览图上的起点和地标，顺利到达两个不同的区域。"
+    },
+    "aivo.life.9.find-local-services": {
+      "label": "为公共服务机构制作出行信息卡",
+      "summary": "我能查到自己需要的公共服务网点，并整理好前往该地所需的实用信息。"
+    },
+    "aivo.life.prek.drink-open-cup": {
+      "label": "用敞口杯喝水",
+      "summary": "我能用两只手端着敞口杯喝水，最多只洒出一点点。"
+    },
+    "aivo.life.k.eat-with-utensils": {
+      "label": "用餐具自己吃饭",
+      "summary": "我能挑选并使用勺子或叉子，舒舒服服地吃东西。"
+    },
+    "aivo.life.3.make-simple-meal": {
+      "label": "准备一顿免开火午餐",
+      "summary": "在动手拼配我的午餐之前，我能先把需要的食材和工具准备好。"
+    },
+    "aivo.life.6.change-bed-clean-room": {
+      "label": "检查整理房间后的效果",
+      "summary": "我能按照房间整理计划更换床品，并让房间保持整洁可用。"
+    },
+    "aivo.life.9.cook-full-dinner": {
+      "label": "按厨房计划统筹制作一顿完整晚餐",
+      "summary": "我能安排好做晚餐的先后顺序，确保安全烹饪并按时上菜。"
+    },
+    "aivo.life.1.ask-before-tapping": {
+      "label": "面对有风险的屏幕操作前先停下来确认",
+      "summary": "当屏幕要求我分享信息或弹出意外的优惠提示时，我能先停下来找大人帮忙。"
+    },
+    "aivo.life.3.get-help-popups": {
+      "label": "知道什么时候把屏幕问题交给大人处理",
+      "summary": "遇到意料之外的屏幕页面时，我能先停下来，指出需要帮忙的地方。"
+    },
+    "aivo.life.6.email-a-teacher": {
+      "label": "写一封老师能直接回复的信息",
+      "summary": "我能在提问时提供足够清晰的细节，让老师明白我需要什么帮助。"
+    },
+    "aivo.life.9.digital-school-tools": {
+      "label": "跨多台设备核对学业任务",
+      "summary": "我能把文档、截止日期和提醒关联起来，以便随时再次找到同一项任务。"
+    },
+    "aivo.life.prek.first-then-board": {
+      "label": "先做完第一个，再开始下一个",
+      "summary": "我能先做完图片上的第一个活动，再开始做第二个。"
+    },
+    "aivo.life.k.order-three-cards": {
+      "label": "排出必须先做的事情",
+      "summary": "我能排出一组图片顺序，让一个日常小流程变得清楚合理。"
+    },
+    "aivo.life.3.before-after-timeline": {
+      "label": "标出校园活动在一天中的位置",
+      "summary": "我能以一天中的某个时段作参照，标出其他活动分别排在什么时候。"
+    },
+    "cec.ls.6.ef.plan": {
+      "label": "规划多步骤任务",
+      "summary": "我能把一项任务拆分成若干步骤，并按合理顺序排列。"
+    },
+    "aivo.life.k.money-not-money": {
+      "label": "把钱币和其他物品区分开",
+      "summary": "我能认出哪些东西是钱币示例，哪些只是普通的玩具片。"
+    },
+    "aivo.life.3.check-change-five": {
+      "label": "在结账时发现找零少了",
+      "summary": "我能从商品金额往上数，算出应该找回多少钱。"
+    },
+    "aivo.life.6.debit-card-basics": {
+      "label": "完成借记卡支付并保护好密码",
+      "summary": "我能操作刷卡终端完成付款，同时遮挡好自己的个人密码不让旁人看见。"
+    },
+    "aivo.life.9.adjust-budget-change": {
+      "label": "在物价上涨后调整月度预算",
+      "summary": "当某一项账单费用增加时，我能找出预算中可以灵活调整的支出项。"
+    },
+    "aivo.life.prek.stay-in-boundaries": {
+      "label": "待在界线里面",
+      "summary": "活动时，我能待在围栏、地毯或胶带贴出的界线里面。"
+    },
+    "aivo.life.k.avoid-danger-labels": {
+      "label": "看到警示图片保持安全距离",
+      "summary": "我能认出危险标志，在靠近贴有标志的物品前先向大人求助。"
+    },
+    "aivo.life.3.family-emergency-plan": {
+      "label": "明确自己在应急预案中的角色",
+      "summary": "我能借助应急计划卡找到我的集合地点，并知道谁能帮助我。"
+    },
+    "aivo.life.6.first-aid-burns-nosebleeds": {
+      "label": "选择第一步急救措施并判断何时求助",
+      "summary": "我能参照指南，判断遇到轻微烫伤或流鼻血时第一步该做什么，以及何时需要寻求帮助。"
+    },
+    "aivo.life.9.carry-emergency-card": {
+      "label": "决定紧急联系卡上应记录哪些信息",
+      "summary": "我能把重要的求助信息整理得易于查找，并判断哪些人需要查看这些信息。"
+    },
+    "aivo.life.prek.choose-between-two": {
+      "label": "二选一",
+      "summary": "我能通过指一指、伸手拿或看一眼，在两样东西里选出一样。"
+    },
+    "aivo.life.k.choice-board-selection": {
+      "label": "清楚表达自己选的活动",
+      "summary": "我能从可选的活动里挑一个，并表达我想怎样开始。"
+    },
+    "aivo.life.3.ask-for-more-time": {
+      "label": "请求调整指令的节奏",
+      "summary": "当任务节奏太快时，我能告诉别人怎样调整会让我更容易跟上。"
+    },
+    "aivo.life.6.present-one-pager": {
+      "label": "借助一页式个人简介引导会议讨论",
+      "summary": "我能说明自己的一项优势、所需支持或个人目标为什么应该纳入计划中。"
+    },
+    "aivo.life.9.co-lead-iep": {
+      "label": "主导个人支持会议中的一项议程",
+      "summary": "我能带领与会成员完成一项议程讨论，并说明为什么某个目标对我很重要。"
+    },
+    "cec.ls.pse.research.10": {
+      "label": "调研高中毕业后的升学与发展选择",
+      "summary": "我能调研符合自身目标的大学、职业技术院校和技能培训项目。"
+    },
+    "aivo.life.6.check-work-quality": {
+      "label": "在交工前自己查出差错",
+      "summary": "我能对照范例检查自己完成的工作是否符合任务要求。"
+    },
+    "aivo.life.9.job-sampling-sessions": {
+      "label": "用统一标准比较两次职业体验",
+      "summary": "我能结合两次工作试体验的实际经历，决定接下来想进一步探索哪个方向。"
+    },
+    "ccss.math.hsa.rei.c.6": {
+      "label": "解二元一次方程组",
+      "summary": "我能求二元一次方程组的精确解与近似解，包括运用图像法求解。"
+    },
+    "aivo.math.11.compare-with-boxplots": {
+      "label": "通过并排箱线图比较不同组别",
+      "summary": "我能利用两幅箱线图中间一半数据的分布情况，判断哪一组整体偏高、哪一组离散程度更大。"
+    },
+    "aivo.math.11.basic-derivative-rules": {
+      "label": "逐项求导",
+      "summary": "我能通过逐项求导，求出多项式或正弦、余弦和函数的导数规则。"
+    },
+    "aivo.math.prek.give-one-each": {
+      "label": "一人分一个",
+      "summary": "我能给每只玩具小动物正好分一个杯子。"
+    },
+    "ccss.math.k.cc.a.1": {
+      "label": "一个一个地和十个十个地数到 100",
+      "summary": "我能一个一个地数到 100，也能十个十个地数到 100。"
+    },
+    "ccss.math.6.ee.b.5": {
+      "label": "解一元方程",
+      "summary": "我能求出像 x + 3 = 7 这类方程中 x 的值。"
+    },
+    "ccss.math.3.nf.a.1": {
+      "label": "理解单位分数",
+      "summary": "我能说明 1/4 表示把一个整体平均分成 4 份后的其中 1 份。"
+    },
+    "ccss.math.8.f.a.1": {
+      "label": "理解函数的概念",
+      "summary": "我能判断一条对应规则是不是函数（即每个输入只对应唯一一个输出）。"
+    },
+    "ccss.math.hsf.if.a.1": {
+      "label": "判断一条规则是否只给出唯一输出",
+      "summary": "我能检验定义域内的每个输入是否恰好对应唯一输出，并将这些数对与函数图像联系起来。"
+    },
+    "ccss.math.6.g.a.1": {
+      "label": "通过割补法求图形面积",
+      "summary": "我能把三角形和其他直边图形转化为已知的矩形和三角形，从而求出它们的面积。"
+    },
+    "ccss.math.hsg.co.a.1": {
+      "label": "运用严谨的几何定义",
+      "summary": "我能通过检验图形是否满足必备的几何关系，判断它是否符合某项定义。"
+    },
+    "aivo.math.prek.follow-position-words": {
+      "label": "放到里面、上面或下面",
+      "summary": "听到指令时，我能把玩具放到盒子里、盒子上或盒子下面。"
+    },
+    "ccss.math.k.g.a.1": {
+      "label": "识别并说出基本图形的名称",
+      "summary": "我能说出圆形、正方形、三角形、长方形等基本图形的名称。"
+    },
+    "ccss.math.5.g.a.1": {
+      "label": "在平面直角坐标系中描点",
+      "summary": "我能用有序数对 (x, y) 在坐标平面上准确描出点的位置。"
+    },
+    "aivo.math.prek.full-empty-containers": {
+      "label": "指出满的和空的",
+      "summary": "我能指出哪个容器是满的，哪个容器是空的。"
+    },
+    "ccss.math.k.md.a.1": {
+      "label": "描述可以测量的特征",
+      "summary": "我能说出物体有多长、有多重或有多大。"
+    },
+    "ccss.math.3.md.a.1": {
+      "label": "认读精确到分钟的时间与计算经过时间",
+      "summary": "我能把钟面时间读到精确的分钟，并算出某项活动经过了多少分钟。"
+    },
+    "ccss.math.hsn.q.a.1": {
+      "label": "在数学模型中保持单位一致",
+      "summary": "我能依据实际情境中的单位来组织计算，并绘制清晰易读的图表。"
+    },
+    "aivo.math.prek.copy-two-step-pattern": {
+      "label": "模仿两种颜色的规律",
+      "summary": "我能用积木照着摆出红—蓝—红—蓝的规律。"
+    },
+    "ccss.math.1.oa.a.1": {
+      "label": "20以内的加减法",
+      "summary": "我能用20以内的加法或减法来解决应用题。"
+    },
+    "ccss.math.3.oa.a.1": {
+      "label": "理解整数乘法的意义",
+      "summary": "我能解释 5 × 7 表示 5 组、每组 7 个物品。"
+    },
+    "ccss.math.1.nbt.b.2": {
+      "label": "理解数位（十位和个位）",
+      "summary": "我能说明一个两位数是由几个十和几个一组成的。"
+    },
+    "ccss.math.3.nbt.a.1": {
+      "label": "四舍五入到最接近的十位或百位",
+      "summary": "我能把一个数四舍五入到最接近的整十或整百，并说明我的判断方法。"
+    },
+    "ccss.math.6.rp.a.1": {
+      "label": "用语言表述比的关系",
+      "summary": "我能用“每……就有……”等表示比例的语言，描述两个数量之间的对应关系。"
+    },
+    "ccss.math.6.sp.b.5": {
+      "label": "概括数值数据集的特征",
+      "summary": "我能用平均数、中位数、众数和极差来描述一组数据的特征。"
+    },
+    "ccss.math.hss.cp.a.1": {
+      "label": "从样本空间构建随机事件",
+      "summary": "我能将样本空间中的可能结果组织成表示“或”“且”或“两者皆非”的随机事件。"
+    },
+    "ccss.math.6.ns.a.1": {
+      "label": "分数除以分数",
+      "summary": "我能计算分数除以分数，说明商所代表的实际含义，并将其运用到情境问题中。"
+    },
+    "aivo.music.k.create-sound-pattern": {
+      "label": "记住自己编出的声音顺序",
+      "summary": "我能把四个声音排成一组顺序，并把这段规律再演一遍。"
+    },
+    "aivo.music.3.compose-pentatonic-melody": {
+      "label": "把五音旋律编成四小节乐句",
+      "summary": "我能创作一段简短的曲调，并记下乐谱让其他人也能照着演奏。"
+    },
+    "aivo.music.6.layer-tracks-daw": {
+      "label": "用三条音轨完成编曲",
+      "summary": "我能让几条录制的声部协调配合，组合成一首完整的乐曲。"
+    },
+    "aivo.music.9.develop-a-motif": {
+      "label": "用三种手法发展音乐动机",
+      "summary": "我能将简短的音乐动机拓展成一段练习曲，同时让听众依然能听出它的原始原型。"
+    },
+    "aivo.music.prek.copy-loud-quiet": {
+      "label": "敲出大声和小声",
+      "summary": "我能学大人的样子，大声或轻声地敲鼓。"
+    },
+    "aivo.music.k.match-dynamic-cards": {
+      "label": "区分声音的响度和快慢",
+      "summary": "我能选出对应的图片，表示一段声音有多响，或者节拍间隔有多紧。"
+    },
+    "aivo.music.3.follow-tempo-cues": {
+      "label": "配合完成渐进的速度变化",
+      "summary": "我能跟着指挥，让自己的声部配合大家一起渐快或渐慢。"
+    },
+    "aivo.music.6.apply-articulation-marks": {
+      "label": "奏出四种起音与连接奏法",
+      "summary": "我能根据乐谱记号，准确调整音符的连接、收音和重音表现。"
+    },
+    "aivo.music.9.execute-all-markings": {
+      "label": "在合奏中协同呈现谱面表情记号",
+      "summary": "我能依据自己分谱上的记号，与其他演奏者同步完成音色、力度与律动的变化。"
+    },
+    "aivo.music.3.one-or-two-sounds": {
+      "label": "分辨单音与双音",
+      "summary": "我能听出一段声音里是只有一个音高，还是有两个不同的音高同时响起。"
+    },
+    "aivo.music.6.build-triads": {
+      "label": "根据指定根音按音程构成三和弦",
+      "summary": "我能依据音程间距，在新的起始音上构成大三和弦或小三和弦。"
+    },
+    "aivo.music.9.harmonize-a-melody": {
+      "label": "为自然音阶旋律规划和弦进行",
+      "summary": "我能为一段旋律配置恰当的和声支持，突出其中的骨干音和乐句终止感。"
+    },
+    "aivo.music.prek.find-the-sound": {
+      "label": "找找声音在哪里",
+      "summary": "我能转过头或用手指指出声音是从哪里传来的。"
+    },
+    "aivo.music.k.point-to-instrument": {
+      "label": "听声音找教室里的乐器",
+      "summary": "听到一种声音时，我能找出发出这种声音的乐器。"
+    },
+    "aivo.music.3.compare-two-versions": {
+      "label": "比较一首歌的两种演绎方式",
+      "summary": "我能指出演奏者在保持同一首歌曲的同时，在哪些地方做出了不同的处理。"
+    },
+    "aivo.music.6.compare-era-styles": {
+      "label": "将听觉特征与两种曲目风格联系起来",
+      "summary": "我能结合两段录音中的具体细节，说明它们在音乐表现手法上的差异。"
+    },
+    "aivo.music.9.analyze-large-work": {
+      "label": "在完整乐章中追踪反复出现的主题材料",
+      "summary": "我能在较长的乐章中追踪同一主题如何在不同段落里再现与变化。"
+    },
+    "aivo.music.k.read-icon-rhythms": {
+      "label": "把图形长短变成节奏",
+      "summary": "我能看着线条或图形的长短，知道每个声音要持续多久。"
+    },
+    "aivo.music.3.read-treble-patterns": {
+      "label": "把三个音名对应到高音谱表上",
+      "summary": "我能把五线谱上的一小段音型变成它所代表的曲调。"
+    },
+    "aivo.music.6.enter-notation-software": {
+      "label": "制作可播放的数字乐谱",
+      "summary": "我能在打谱软件中输入音符，让播放出来的效果与纸面谱例一致。"
+    },
+    "aivo.music.9.circle-of-fifths": {
+      "label": "利用五度圈推导大调调号",
+      "summary": "我能通过分析相邻调性之间的五度关系，推导出任意大调的调号。"
+    },
+    "aivo.music.prek.show-high-low": {
+      "label": "高音举高高，低音蹲下来",
+      "summary": "听到高音时我能高高举起手，听到低音时我能蹲下来。"
+    },
+    "aivo.music.k.compare-two-pitches": {
+      "label": "听出音符变高还是变低",
+      "summary": "我能指出第二个音符是往高走还是往低走。"
+    },
+    "aivo.music.3.major-scale-patterns": {
+      "label": "辨认并回到大调主音",
+      "summary": "我能跟着大调音阶上下行，并指出哪一个音听起来像“回到了家”。"
+    },
+    "aivo.music.6.by-ear-two-keys": {
+      "label": "按音级关系将听到的旋律移调",
+      "summary": "我能在保持音高相对关系不变的前提下，把听到的旋律在另一个调上重新演奏出来。"
+    },
+    "aivo.music.9.hear-common-modes": {
+      "label": "听辨两种中古调式的特征音级",
+      "summary": "在明确主音之后，我能听出是什么特征音让一段旋律呈现出多利亚调式或混合利底亚调式的色彩。"
+    },
+    "aivo.music.prek.copy-one-move": {
+      "label": "模仿拍一下手",
+      "summary": "别人示范完，我能马上模仿拍一下手或跺一下脚。"
+    },
+    "aivo.music.k.keep-beat-sticks": {
+      "label": "跟着歌曲稳稳打拍子",
+      "summary": "我能跟着歌曲稳定的节拍，一直稳稳地敲下去。"
+    },
+    "aivo.music.3.conduct-simple-meters": {
+      "label": "用手势画出循环的节拍组",
+      "summary": "我能用清晰重复的指挥手势，表现出二拍子和三拍子的乐曲。"
+    },
+    "aivo.music.6.subdivide-for-entries": {
+      "label": "在节拍细分中找准进入点",
+      "summary": "我能借助细分拍点，准确演奏在拍间或休止符之后进入的音符。"
+    },
+    "aivo.music.9.follow-tempo-changes": {
+      "label": "在渐进的速度变化中与合奏保持同步",
+      "summary": "当整个乐团逐渐加快或放慢律动时，我能稳稳跟住自己的演奏位置。"
+    },
+    "aivo.physical-education.k.feel-fast-heartbeat": {
+      "label": "玩耍后感受自己的心跳",
+      "summary": "游戏结束后，我能感受自己心跳的变化，并指出对应的图片。"
+    },
+    "aivo.physical-education.3.compare-pulse-numbers": {
+      "label": "读取运动前后的脉搏数值",
+      "summary": "我能把运动前后的两次脉搏读数放在一起比较，说出运动后发生了什么变化。"
+    },
+    "aivo.physical-education.6.describe-week-fitt": {
+      "label": "用四个维度记录一周的运动情况",
+      "summary": "我能运用 FITT 原则，描述自己每周运动的频率、强度、时长和运动类型。"
+    },
+    "aivo.physical-education.9.apply-training-principles": {
+      "label": "合理调整单一训练变量",
+      "summary": "当训练日志显示进展停滞时，我能决定下一步微调哪一项训练因素，而不会贸然大幅增加负荷。"
+    },
+    "aivo.physical-education.k.belly-breaths-cue": {
+      "label": "跟着呼吸提示图放松",
+      "summary": "想休息一下的时候，我能看着图片，轻轻地做三次腹式呼吸。"
+    },
+    "aivo.physical-education.3.practice-asking-help": {
+      "label": "选一位信任的大人并练习求助",
+      "summary": "我能选出一位可以倾诉烦恼的大人，并演练开口求助时要说的第一句话。"
+    },
+    "aivo.physical-education.6.build-coping-menu": {
+      "label": "测试哪些情绪调节方法最适合自己",
+      "summary": "我能列出五种应对工具形成清单，并用个人笔记检验哪些方法在不同情境下真正有效。"
+    },
+    "aivo.physical-education.9.adjust-sleep-habit": {
+      "label": "测试一项睡前习惯的微调",
+      "summary": "我能依据睡眠记录选出一项切实可行的调整，并在接下来的两周内观察其效果。"
+    },
+    "aivo.physical-education.prek.travel-open-space": {
+      "label": "在空地上自由移动",
+      "summary": "我能在教室里走来走去，不撞到别人，也不撞到东西。"
+    },
+    "aivo.physical-education.k.stop-start-signal": {
+      "label": "看信号稳稳地走和停",
+      "summary": "看到“开始”卡片时我能动起来，看到“停止”卡片时我能在自己的空间里稳稳停住。"
+    },
+    "aivo.physical-education.3.dribble-while-traveling": {
+      "label": "在移动中把球稳稳控在身边",
+      "summary": "我能沿着路线边跑边运球，每次触球都在自己够得着的范围内。"
+    },
+    "aivo.physical-education.6.pass-receive-moving": {
+      "label": "把球传向接球人前方的空当",
+      "summary": "我能把提前量传球送到跑动队友面前的空当，并在不中断节奏的情况下稳稳接球。"
+    },
+    "aivo.physical-education.9.lifetime-activity-core": {
+      "label": "运用所选运动项目的基础技术",
+      "summary": "我能在自己想长期坚持的运动项目练习中，将两项基础技术连贯地结合起来。"
+    },
+    "aivo.physical-education.prek.fast-slow-cues": {
+      "label": "看信号快走和慢走",
+      "summary": "看到图片或手势信号时，我能切换快动作和慢动作。"
+    },
+    "aivo.physical-education.k.high-middle-low": {
+      "label": "做出高、中、低三种高度的动作",
+      "summary": "我能对照图片卡片，把手、身体部位或物品移动到高处、中间和低处。"
+    },
+    "aivo.physical-education.3.move-into-open-space": {
+      "label": "主动跑向远离人群的空当",
+      "summary": "我能找到场地上的空旷区域并跑过去，给队友多一个传球选择。"
+    },
+    "aivo.physical-education.6.deep-short-placement": {
+      "label": "灵活切换深球与短球落点",
+      "summary": "我能把球打向场地的深区或前场短区，迫使对手不断移动位置。"
+    },
+    "aivo.physical-education.9.apply-biomechanics-cue": {
+      "label": "调整支撑面或出手动作",
+      "summary": "我能通过实测，判断更宽的站距或不同的发力出手方式是否有助于提高动作控制力。"
+    },
+    "aivo.physical-education.k.choose-water-play": {
+      "label": "运动后选择喝水补充水分",
+      "summary": "游戏休息时，我能指给别人看我去哪里喝水。"
+    },
+    "aivo.physical-education.3.find-serving-size": {
+      "label": "区分单份分量和整包分量",
+      "summary": "我能在食品标签上找到代表“一份是多少”和“整包共有几份”的数字。"
+    },
+    "aivo.physical-education.6.explain-energy-nutrients": {
+      "label": "说明食物中三大营养素的作用",
+      "summary": "我能说明碳水化合物、蛋白质和脂肪分别如何以不同方式支持身体运动与生长发育。"
+    },
+    "aivo.physical-education.9.build-hydration-plan": {
+      "label": "制定高温环境下的补水方案",
+      "summary": "我能在大人的指导下，为炎热天气的训练制定合理的补水与降温计划。"
+    },
+    "aivo.physical-education.prek.stop-look-adult": {
+      "label": "听到信号停下来看大人",
+      "summary": "停止信号一响，我就能立刻停下来，看着大人。"
+    },
+    "aivo.physical-education.k.follow-picture-rules": {
+      "label": "玩游戏时按图片规则行动",
+      "summary": "玩游戏时，我能看懂规则图片，知道该怎么做。"
+    },
+    "aivo.physical-education.3.encourage-teammate": {
+      "label": "留意并肯定队友的努力",
+      "summary": "我能向队友表达我注意到了他们刚尝试的某个具体动作。"
+    },
+    "aivo.physical-education.6.accept-official-calls": {
+      "label": "按规范流程对判罚提出询问",
+      "summary": "裁判吹哨后我能继续投入比赛，如有疑问则通过约定好的方式礼貌询问。"
+    },
+    "aivo.physical-education.9.compete-with-composure": {
+      "label": "在冲突情境下冷静选择应对方式",
+      "summary": "面对令人沮丧的判罚或言语时，我能保持冷静，同时不偏离比赛规则。"
+    },
+    "aivo.physical-education.prek.stay-inside-boundaries": {
+      "label": "待在标志桶围成的区域里",
+      "summary": "玩耍时，我能待在标志桶或界线围成的区域里。"
+    },
+    "aivo.physical-education.k.buckle-helmet-first": {
+      "label": "骑行或滑行前先检查头盔",
+      "summary": "出发前，我能在需要时请大人帮忙，并展示我的头盔已经戴好系牢。"
+    },
+    "aivo.physical-education.3.signal-shoulder-check": {
+      "label": "做好变道前的安全观察与示意",
+      "summary": "在练习道上改变方向前，我能先观察身侧和后方的空间，并提前打出示意信号。"
+    },
+    "aivo.physical-education.6.fit-protective-gear": {
+      "label": "根据运动项目检查护具佩戴是否合身",
+      "summary": "我能为计划进行的活动选择合适的护具，并在开始前对照佩戴要点检查是否贴合。"
+    },
+    "aivo.physical-education.9.assess-activity-risks": {
+      "label": "针对安全隐患匹配防护措施",
+      "summary": "我能在活动前排查潜在风险，并判断何时需要调整护具、场地布置或活动条件。"
+    },
+    "ccss.ela.ri.9-10.8.verification": {
+      "label": "核查论点并识别误导性论证手法",
+      "summary": "我能将论证中可核实的陈述与推理过程区分开来，并依据现有记录加以检验。"
+    },
+    "ccss.ela.7.sl.4": {
+      "label": "用清晰的推理陈述观点",
+      "summary": "我能通过清晰的理由和充分的证据来进行口头陈述。"
+    },
+    "ccss.ela.sl.9-10.4": {
+      "label": "清晰简洁地展示研究成果",
+      "summary": "我能条理清晰地呈现信息，配合恰当的眼神交流与语速节奏，让听众顺畅跟上我的思路。"
+    },
+    "ccss.ela.k.rf.4": {
+      "label": "带着目的读第一本入门书",
+      "summary": "我能为了解信息或享受故事去读入门级图画书，并说出书里讲了什么。"
+    },
+    "ccss.ela.3.rf.4a": {
+      "label": "带着计划阅读三年级文本",
+      "summary": "我能先明确阅读目的，读完三年级难度的文章，并收获我想要找的内容。"
+    },
+    "aivo.reading.prek.answer-by-pointing": {
+      "label": "用手指指出答案",
+      "summary": "听到关于科普书的问题时，我能指出回答这个问题的图片。"
+    },
+    "ccss.ela.k.ri.1": {
+      "label": "围绕科普书提问和回答",
+      "summary": "在帮助下，我能就科普书里的重要事实提出问题并回答问题。"
+    },
+    "ccss.ela.3.ri.1": {
+      "label": "在说明文中找到事实依据",
+      "summary": "我能回答关于说明文的问题，并准确指出文章中哪句话写到了这一点。"
+    },
+    "ccss.ela.6.ri.1": {
+      "label": "用文本证据支撑对信息类文章的分析",
+      "summary": "我能引用信息类文本中的证据，来支撑我对文中明示内容和推断含义的分析。"
+    },
+    "ccss.ela.ri.9-10.1": {
+      "label": "为非虚构文本的解读提供扎实依据",
+      "summary": "我能找出恰当的段落作为依据，既支撑文中直接陈述的观点，也支撑由此得出的合理推论。"
+    },
+    "ccss.ela.w.9-10.2": {
+      "label": "撰写信息类或说明类文章",
+      "summary": "我能写出结构清晰的信息类文章，运用相关事实与实例充分展开主题。"
+    },
+    "aivo.reading.prek.find-the-character": {
+      "label": "找出故事里的角色",
+      "summary": "一起读熟悉的故事时，别人说到哪个角色，我就能指出来。"
+    },
+    "ccss.ela.k.rl.10": {
+      "label": "一起参与听故事时光",
+      "summary": "我能和大家一起读故事和儿歌，并表现出我在认真跟着看。"
+    },
+    "ccss.ela.3.rl.1": {
+      "label": "在故事里找出证据",
+      "summary": "我能回答关于故事的问题，并指出文中支持我答案的原句。"
+    },
+    "ccss.ela.6.rl.1": {
+      "label": "用有力证据支撑文学分析",
+      "summary": "我不仅能用原文回答问题，还能引用文本证据来支撑我对故事的深入分析。"
+    },
+    "ccss.ela.rl.9-10.1": {
+      "label": "引用具体有力的文本证据展开分析",
+      "summary": "我能从文本中引用具体且有说服力的证据，来支撑我对文章含义的解读。"
+    },
+    "ccss.ela.w.9-10.3a": {
+      "label": "围绕清晰情境展开故事开头",
+      "summary": "我能在故事开头提供足够线索，把读者引入情境，让他们清楚接下来展开的是谁的经历。"
+    },
+    "ccss.ela.k.w.1": {
+      "label": "用画画或写字表达自己的看法",
+      "summary": "我能通过画画、口述或写字，说出我对一个主题或一本书的看法。"
+    },
+    "ccss.ela.w.9-10.1a": {
+      "label": "向读者清晰勾勒分歧脉络",
+      "summary": "在引导读者了解我的论据之前，我能先把自己的立场与对立立场交代清楚。"
+    },
+    "ccss.ela.1.rf.3": {
+      "label": "运用一年级拼读规律识读单词",
+      "summary": "我能运用字母发音和构词部件的知识来读出单词。"
+    },
+    "ccss.ela.3.rf.3": {
+      "label": "完整运用三年级词汇解析策略",
+      "summary": "我能结合音节拆分、词缀含义以及熟悉的拼读规律，读懂三年级的新词。"
+    },
+    "aivo.reading.prek.clap-word-beats": {
+      "label": "拍出词语的节拍",
+      "summary": "我能跟着自己名字和其他词语的音节，一起拍手、轻敲或按键。"
+    },
+    "ccss.ela.k.rf.2": {
+      "label": "语音意识",
+      "summary": "我能听辨口语词语中的发音和音节，并拿它们玩声音游戏。"
+    },
+    "aivo.reading.prek.find-front-cover": {
+      "label": "找到书的封面",
+      "summary": "我能指出一本书的封面，并把书翻开开始看。"
+    },
+    "ccss.ela.k.rf.1": {
+      "label": "纸质阅读与印刷概念",
+      "summary": "我能展示看书和阅读文字的规则——从左到右、从上到下、一页一页往后翻。"
+    },
+    "ccss.ela.sl.11-12.3": {
+      "label": "评估演讲者的推理逻辑与修辞手法",
+      "summary": "我能评估演讲者的立场观点、立论前提，以及其运用证据和修辞的方式。"
+    },
+    "ccss.ela.w.9-10.8": {
+      "label": "查找并规范引用有价值的资料",
+      "summary": "我能针对自己的问题找到可信的资料，并清晰注明其来源以便追溯。"
+    },
+    "ccss.ela.w.9-10.4": {
+      "label": "对照写作任务要求审视草稿",
+      "summary": "我能判断一篇文章是否为目标读者提供了任务所要求的内容。"
+    },
+    "ccss.ela.1.l.1": {
+      "label": "使用完整的句子表达",
+      "summary": "我能用完整的句子写下或说出我的想法。"
+    },
+    "ccss.ela.l.9-10.1": {
+      "label": "熟练掌握标准语法规范",
+      "summary": "我能运用平行结构以及多种短语和从句类型，清晰准确地传达意思。"
+    },
+    "aivo.reading.prek.find-named-pictures": {
+      "label": "找出听到的图片",
+      "summary": "别人说出小狗、皮球或正在跳的小朋友时，我能在书里指出对应的图片。"
+    },
+    "ccss.ela.k.l.4a": {
+      "label": "认识旧词的新意思",
+      "summary": "当熟悉的词语有了新的用法时，我能发现这个新意思，并试着自己用一用。"
+    },
+    "ccss.ela.3.l.4": {
+      "label": "综合运用多种识词策略",
+      "summary": "我能灵活借助上下文、词缀、词根和工具书，弄懂三年级生词的意思。"
+    },
+    "ccss.ela.6.l.4": {
+      "label": "运用并核验六年级词汇理解策略",
+      "summary": "面对六年级生词时，我能选用上下文线索、词根分析或参考资料推测词义，并核验自己的推断。"
+    },
+    "ccss.ela.l.9-10.4a": {
+      "label": "结合所在句子检验词义推断",
+      "summary": "我能结合上下文线索以及词语在句中的语法功能，检验自己推测的词义是否恰当。"
+    },
+    "ngss.hs-ls1-1": {
+      "label": "解释 DNA 如何编码蛋白质",
+      "summary": "我能解释 DNA 的结构如何决定执行各项生命功能的蛋白质。"
+    },
+    "ngss.hs-ps1-1": {
+      "label": "利用元素周期表预测元素性质",
+      "summary": "我能利用元素周期表中的递变规律，预测不同元素的相对性质。"
+    },
+    "ngss.hs-ess1-1": {
+      "label": "建立太阳通过核聚变释放能量的模型",
+      "summary": "我能构建模型，展示太阳如何通过核聚变过程释放巨大能量。"
+    },
+    "aivo.science.prek.match-weather-card": {
+      "label": "选出今天的天气卡片",
+      "summary": "我能看看窗外，挑出和今天天气一样的图片。"
+    },
+    "ngss.k-ess2-1": {
+      "label": "观察并记录天气变化",
+      "summary": "我能帮忙记录天气图表，并指出经常反复出现的天气类型。"
+    },
+    "ngss.4-ess2-1": {
+      "label": "风化与侵蚀作用",
+      "summary": "我能通过观察和测量，说明岩石如何随时间因风化作用而发生变化。"
+    },
+    "ngss.ms-ess1-2.g6": {
+      "label": "引力塑造太阳系的运行轨道",
+      "summary": "我能通过建模说明引力如何主导行星、卫星和星系的运动轨迹。"
+    },
+    "ngss.k-2-ets1-1": {
+      "label": "发现一个值得解决的问题",
+      "summary": "我能发现生活中的小问题，并说出或比画出一种新工具能怎么解决它。"
+    },
+    "ngss.3-5-ets1-1": {
+      "label": "结合标准和限制界定设计问题",
+      "summary": "我能描述一项设计问题，并列出怎样才算成功以及我必须遵守哪些限制。"
+    },
+    "ngss.ms-ets1-1.g6": {
+      "label": "界定值得工程化解决的问题",
+      "summary": "我能准确界定一项工程设计问题，涵盖科学约束以及对人类社会和自然环境的影响。"
+    },
+    "ngss.hs-ets1-2": {
+      "label": "将复杂设计问题拆解为可求解的子问题",
+      "summary": "我能把重大的全球性挑战拆分成若干个我可以着手解决的小型工程问题。"
+    },
+    "ngss.hs-ess3-1": {
+      "label": "解释社区调整规划的环境原因",
+      "summary": "我能借助环境记录，解释人们为何选择在特定地点定居、迁徙或兴建基础设施。"
+    },
+    "aivo.science.prek.match-animal-families": {
+      "label": "帮动物宝宝找爸爸妈妈",
+      "summary": "我能把大狗和小狗配成对，把大猫和小猫配成对。"
+    },
+    "ngss.k-ls1-1": {
+      "label": "生物生存需要什么",
+      "summary": "我能说出或展示植物和动物（包括人类）生存和生长需要什么。"
+    },
+    "ngss.3-ls1-1": {
+      "label": "生物的生命周期",
+      "summary": "我能说明不同生物各有独特的生命周期，但都会经历出生、生长、繁殖和死亡。"
+    },
+    "ngss.ms-ls2-4.g7": {
+      "label": "生态系统失衡与扰动",
+      "summary": "我能以证据为依据论证：生态系统中物理或生物因素的改变会影响其中生物种群的数量。"
+    },
+    "aivo.science.prek.push-pull-and-watch": {
+      "label": "推一推、拉一拉、看一看",
+      "summary": "我能推、拉、滚和放下安全的物品，并展示它们怎么动。"
+    },
+    "ngss.k-ps2-1": {
+      "label": "设计探究推力和拉力的实验",
+      "summary": "我能想办法测试：用力大一点或小一点去推或拉，会怎样改变物体的运动。"
+    },
+    "ngss.3-ps2-1": {
+      "label": "平衡力与非平衡力对运动的影响",
+      "summary": "我能通过探究，了解平衡力和非平衡力如何影响物体的运动状态。"
+    },
+    "ngss.ms-ps1-1.g6": {
+      "label": "物质的分子模型",
+      "summary": "我能搭建模型，展示原子如何结合在一起形成特定物质的分子。"
+    },
+    "ngss.hs-ps2-1": {
+      "label": "运用牛顿第二定律分析运动",
+      "summary": "我能运用 F = ma 来分析物体在不同外力作用下的运动状态变化。"
+    },
+    "aivo.science.prek.explore-with-senses": {
+      "label": "用感官去探索",
+      "summary": "我能看一看、摸一摸、听一听安全的材料，并把它放进粗糙或光滑的托盘里。"
+    },
+    "aivo.science.k.ask-with-question-card": {
+      "label": "对你注意到的现象提个问题",
+      "summary": "我能用提问卡、手势或自己的话，就我看到的有趣现象提出问题。"
+    },
+    "aivo.science.3.claim-because-evidence": {
+      "label": "用“因为……”说出有证据的结论",
+      "summary": "我能对一次科学探究提出结论，并用“因为”引出支持它的数据。"
+    },
+    "aivo.science.6.compute-from-data": {
+      "label": "整理数据并算出关键数值",
+      "summary": "我能把一堆测量数据整理成带标题的表格，并算出探究真正需要的那个数值——总数、差值或比率。"
+    },
+    "aivo.social-studies.prek.follow-picture-rules": {
+      "label": "遵守图片规则",
+      "summary": "大人指着规则图片时，我能遵守两条教室规则。"
+    },
+    "aivo.social-studies.k.match-school-helpers": {
+      "label": "把校园工作人员和他们的职责配对",
+      "summary": "我能指出学校里的每一位工作人员分别负责什么工作。"
+    },
+    "c3.3.d2.civ.6": {
+      "label": "说明社区工作者和领导者的职责",
+      "summary": "我能说出社区里的各种工作，并解释社区领导者是如何产生的。"
+    },
+    "aivo.social-studies.6.ancient-citizenship-today": {
+      "label": "古雅典与当今的公民身份对比",
+      "summary": "我能说明古雅典将哪些人视为公民、哪些人被排除在外，以及如今的公民资格规则有何不同。"
+    },
+    "aivo.social-studies.9.election-influencers": {
+      "label": "追踪选举议题如何获得公众关注",
+      "summary": "我能从竞选团队、利益集团和新闻媒体等多方渠道追踪同一项选举议题，分析各方如何试图影响选民。"
+    },
+    "aivo.social-studies.prek.choose-and-give-up": {
+      "label": "选一个，放下另一个",
+      "summary": "我能从两样东西里挑一样，并且知道选了这个就拿不到另一个。"
+    },
+    "aivo.social-studies.k.count-tokens-to-buy": {
+      "label": "按标价付款",
+      "summary": "在班级小商店里，我能数出正好数量的代币来买想要的东西。"
+    },
+    "c3.4.d2.eco.1": {
+      "label": "描述稀缺性与选择",
+      "summary": "我能解释为什么人们不可能得到想要的一切，以及他们如何做出取舍。"
+    },
+    "aivo.social-studies.6.economic-systems-sort": {
+      "label": "传统经济、计划经济与市场经济",
+      "summary": "我能根据一个社会如何决定“生产什么、怎样生产、为谁生产”，对其经济体制进行分类。"
+    },
+    "aivo.social-studies.9.cost-benefit-decision": {
+      "label": "比较一项决策中可量化的成本与收益",
+      "summary": "我能汇总两个选项中可量化的成本与收益，将它们放在同一基准下比较，并指出单纯靠数字无法体现的因素。"
+    },
+    "aivo.social-studies.prek.move-toy-directions": {
+      "label": "按示范移动玩具",
+      "summary": "看到图片和手势时，我能把玩具往上移、往下移，放进盒子里或拿出来。"
+    },
+    "aivo.social-studies.k.classroom-map-cards": {
+      "label": "在教室地图上配对各个地点",
+      "summary": "我能把教室不同角落的图片贴到简易地图上对应的位置。"
+    },
+    "c3.3.d2.geo.2": {
+      "label": "识读区域地图",
+      "summary": "我能利用地图的图例、比例尺和方向标，描述我身边的一个地方。"
+    },
+    "aivo.social-studies.6.flood-farming-civilizations": {
+      "label": "孕育古代文明的河流泛滥",
+      "summary": "我能解释河流定期泛滥如何让两个古代文明得以发展农业。"
+    },
+    "aivo.social-studies.9.border-change-maps": {
+      "label": "识读第一次世界大战前后的疆界变化",
+      "summary": "我能对照两幅欧洲地图，指出战后管辖疆界发生变动的地区，并将该变动与一项有史料记载的后果联系起来。"
+    },
+    "aivo.social-studies.prek.order-daily-photos": {
+      "label": "给我的一天排排队",
+      "summary": "我能把到校、玩耍和回家按“先、接着、最后”的顺序排好。"
+    },
+    "aivo.social-studies.k.celebration-match": {
+      "label": "把节日和庆祝活动配对",
+      "summary": "我能把特别的节日和人们在当天会做的一件事配成对。"
+    },
+    "c3.3.d2.his.1": {
+      "label": "识别随时间推移的变化与延续",
+      "summary": "我能说出我的社区在哪些方面发生了变化，又在哪些方面保持不变。"
+    },
+    "aivo.social-studies.6.law-codes-fairness": {
+      "label": "比较两部古代法典中的公平观",
+      "summary": "我能比较两部古代法典或两种信仰体系如何界定公平待人。"
+    },
+    "aivo.social-studies.9.imperialism-two-views": {
+      "label": "对比关于帝国扩张变革的多方叙述",
+      "summary": "我能把一项有文献记载的帝国政策与某地发生的变化联系起来，并说明不同立场的人各自如何看待它。"
+    },
+    "aivo.social-studies.prek.object-box-explore": {
+      "label": "找出能回答问题的物品",
+      "summary": "我能在一箱实物里找一找，举起能回答“给我看看……”问题的那一样。"
+    },
+    "aivo.social-studies.k.look-and-tally": {
+      "label": "去观察并画正字计数",
+      "summary": "我能通过实地观察、每找到一个就画一条计数线的方式，来回答班级问题。"
+    },
+    "c3.3.d1.q1": {
+      "label": "围绕社区提出聚焦的问题",
+      "summary": "我能就社区里人们如何生活和工作，提出一个聚焦清晰的问题。"
+    },
+    "c3.6.d1.q1": {
+      "label": "提出能开启学科探究的核心问题",
+      "summary": "我能说明为什么一个有力的核心探究问题能够触及学科的中心思想，而不仅仅是单一事实。"
+    },
+    "c3.9-12.d1.q1.enduring-issue": {
+      "label": "将探究问题与持久性社会议题相联系",
+      "summary": "我能阐明围绕单个案例提出的问题，如何指向该领域中人们长期持续探索的根本议题。"
+    },
+    "aivo.social-studies.k.where-money-comes-from": {
+      "label": "钱是从哪里来的",
+      "summary": "我能说出小朋友获得钱的方式，比如礼物、做家务和零花钱。"
+    },
+    "aivo.social-studies.3.bank-savings-grow": {
+      "label": "看看银行里的存款怎样增长",
+      "summary": "我能说明为什么存进储蓄账户里的钱会随着时间慢慢变多。"
+    },
+    "aivo.social-studies.6.checking-vs-savings": {
+      "label": "支票账户与储蓄账户：何时用哪一种",
+      "summary": "我能比较支票账户和储蓄账户的异同，并留意各自可能涉及的手续费或使用限制。"
+    },
+    "aivo.social-studies.9.car-vs-transit": {
+      "label": "比较两种出行方式的综合成本",
+      "summary": "我能汇总自驾出行附带的各项成本，并与相同行程乘坐公共交通的费用进行全面对比。"
+    },
+    "aivo.social.prek.respond-to-greeting": {
+      "label": "回应别人的问好",
+      "summary": "有人跟我打招呼时，我能挥手、点头、打手势或按一下按钮来回应。"
+    },
+    "aivo.sel.k.ask-to-join-play": {
+      "label": "请求加入大家的游戏",
+      "summary": "我能用语言、手势、卡片或拿着玩具，向小伙伴们表示我想一起玩。"
+    },
+    "aivo.sel.3.agreed-listening-signal": {
+      "label": "让伙伴知道我在认真听",
+      "summary": "伙伴说话时，我能用我们约定好的倾听信号，并复述出他们说的其中一件事。"
+    },
+    "aivo.sel.6.cool-down-group-chat": {
+      "label": "帮升温的群聊冷静下来",
+      "summary": "当群聊气氛越来越紧张时，我能通过先暂停、核实对方本意或改为线下沟通来帮大家降温。"
+    },
+    "aivo.social.9.prepared-introduction": {
+      "label": "为新环境准备得体的开场白",
+      "summary": "我能做好简短的初次自我介绍，让对方自然且容易地接话回应。"
+    },
+    "aivo.social.prek.choose-between-two": {
+      "label": "在两个里面选一个",
+      "summary": "我能通过指一指、伸手拿或放卡片，在两样东西中选出一样。"
+    },
+    "aivo.sel.k.pick-a-pictured-fix": {
+      "label": "选一个解决小问题的办法",
+      "summary": "我能看看两张解决办法的图片，指出我打算试一试的那一个。"
+    },
+    "aivo.sel.3.own-up-and-repair": {
+      "label": "勇于承认并弥补错误",
+      "summary": "我能坦诚承认是自己犯了错，并自己选择一种方式来弥补。"
+    },
+    "aivo.sel.6.check-before-sharing": {
+      "label": "转发信息前先核实来源",
+      "summary": "在转发某条说法或据此采取行动之前，我能先对信息来源做一次快速核查。"
+    },
+    "aivo.social.9.decision-autopsy": {
+      "label": "复盘过往选择中的薄弱环节",
+      "summary": "我能找出一次决策过程中是从哪一步开始失效的，并确定下一次更合理的改进做法。"
+    },
+    "aivo.social.prek.favorite-activity-photo": {
+      "label": "展示我喜欢做什么",
+      "summary": "我能挑出我最喜欢的活动照片，告诉大家我喜欢什么。"
+    },
+    "aivo.sel.k.show-likes-dislikes": {
+      "label": "表达我喜欢和不喜欢的东西",
+      "summary": "我能用点赞和摇头的标记位置，来表达我喜欢什么和不喜欢什么。"
+    },
+    "aivo.sel.3.early-warning-signals": {
+      "label": "在情绪还小时就察觉到它",
+      "summary": "我能在情绪刚冒头、还比较轻微的时候，就捕捉到身体发出的信号。"
+    },
+    "aivo.sel.6.choose-personal-values": {
+      "label": "明确对我最重要的个人价值观",
+      "summary": "我能从卡片组中挑出对自己最重要的三项价值观，并将其中一项与自己做过的一次选择联系起来。"
+    },
+    "aivo.social.9.analyze-own-conflict-role": {
+      "label": "察觉自己在分歧中所起的作用",
+      "summary": "在一次分歧中，我能清晰区分自己注意到了什么、做了什么，以及忽略了什么。"
+    },
+    "aivo.social.prek.copy-slow-breathing": {
+      "label": "跟着练习慢慢呼吸",
+      "summary": "我能像闻花香、吹风车一样，跟着做慢慢的深呼吸。"
+    },
+    "aivo.sel.k.ask-break-with-card": {
+      "label": "用休息卡请求休息一下",
+      "summary": "当我需要暂停一会儿时，我能递出休息卡或按下休息按钮。"
+    },
+    "aivo.sel.3.focus-tool-fifteen": {
+      "label": "挑选并使用专注小工具",
+      "summary": "我能挑一个能减少干扰的小工具，并借助它完成这一段学习任务。"
+    },
+    "aivo.sel.6.plan-week-downtime": {
+      "label": "规划一周作业，守住放松时间",
+      "summary": "我能在日程表上安排好一周的作业，并确保每天都留出一段不被打扰的休整时间。"
+    },
+    "aivo.social.9.exam-period-plan": {
+      "label": "在考试季为身心恢复预留空间",
+      "summary": "我能合理安排备考计划，不挤占维持我正常状态所必需的日常作息。"
+    },
+    "aivo.social.prek.caring-pretend-play": {
+      "label": "在过家家游戏里表现关爱",
+      "summary": "我能模仿关爱别人的动作，比如给娃娃喂饭或轻轻拍拍毛绒小动物。"
+    },
+    "aivo.sel.k.choose-helping-action": {
+      "label": "选一个帮忙的好办法",
+      "summary": "我能根据图片里小朋友的需要，选出合适的帮忙卡片。"
+    },
+    "aivo.sel.3.compare-setting-rules": {
+      "label": "不同场合，不同规则",
+      "summary": "我能说出在学校的不同地方，可以做的事为什么会不一样。"
+    },
+    "aivo.sel.6.list-group-norms": {
+      "label": "觉察群体中的不成文规则",
+      "summary": "观察一个新群体一次后，我能用文字或辅助沟通设备（AAC）记下大家没有明说却共同遵守的规则。"
+    },
+    "aivo.social.9.behavior-across-settings": {
+      "label": "解读他人行为前先看所处情境",
+      "summary": "我能思考为什么同一个举动在不同情境下可能会被解读出不同的含义。"
+    },
+    "aivo.speech.prek.switch-makes-it-go": {
+      "label": "按一下让它动起来",
+      "summary": "我能按下开关或大按钮，启动玩具、歌曲或游戏。"
+    },
+    "aivo.speech.k.use-core-words": {
+      "label": "在主页上找到想用的词",
+      "summary": "我能在主页上选一个词，告诉伙伴我希望接下来发生什么。"
+    },
+    "aivo.speech.3.add-word-endings": {
+      "label": "借助词尾变化表达时间或数量",
+      "summary": "我能用辅助沟通设备（AAC）的词语工具，表达一个动作是否正在发生，或者东西是不是不止一个。"
+    },
+    "aivo.speech.6.join-group-discussion": {
+      "label": "两次运用 AAC 推动小组讨论",
+      "summary": "在小组讨论中，我能用我的沟通设备先补充一个观点，再对另一个同学的想法做出回应。"
+    },
+    "aivo.speech.9.explain-own-system": {
+      "label": "为新伙伴提供沟通指南",
+      "summary": "我能向刚认识的人展示我如何发送信息，并告诉他们一个让彼此交流更顺畅的方法。"
+    },
+    "aivo.speech.prek.imitate-early-sounds": {
+      "label": "玩早期发音游戏",
+      "summary": "在声音游戏里，我能模仿发出像“ba-ba”“ma-ma”这样的音。"
+    },
+    "aivo.speech.k.sort-beginning-sounds": {
+      "label": "把开头读音相同的图片配对",
+      "summary": "我能指出名字开头读音一样的图片。"
+    },
+    "aivo.speech.3.multisyllable-words": {
+      "label": "按顺序念出长词的所有音节",
+      "summary": "我能借助标记点记住长词的每一个音节，做到不错也不漏。"
+    },
+    "aivo.speech.6.clear-group-presenting": {
+      "label": "向听众清晰说明难懂的词语",
+      "summary": "我能提前标出听众可能听漏的词，并通过停顿、拆分词块或画面展示把它讲清楚。"
+    },
+    "aivo.speech.9.intelligible-presentation": {
+      "label": "确认初次接触的听众是否听懂了内容",
+      "summary": "我能以自己偏好的沟通方式完成展示，并核实初次与我交流的听众是否准确理解了我的意思。"
+    },
+    "aivo.speech.prek.label-people-things": {
+      "label": "说出人和物品的名称",
+      "summary": "在看书和玩耍时，我能说出或选出人物、物品和动作的名称。"
+    },
+    "ccss.ela.k.sl.4": {
+      "label": "为熟悉的事物补充一个细节",
+      "summary": "我能用图画或语言展示我熟悉的事物，别人追问时我还能再补充一个细节。"
+    },
+    "asha.school.narr.story": {
+      "label": "条理清晰地讲述个人经历",
+      "summary": "我能把发生在我身上的一件事讲成一个有开头、经过和结尾的完整故事。"
+    },
+    "asha.school.syn.cohesion": {
+      "label": "在较长表达中使用衔接手段",
+      "summary": "我能使用代词、连词和过渡词，让句子之间的想法连贯衔接。"
+    },
+    "ccss.ela.sl.9-10.4.adaptation": {
+      "label": "针对听众需求筛选要呈现的发现",
+      "summary": "我能针对两类不同听众调整同一组发现，合理决定保留哪些内容、放在何处以及怎样阐述。"
+    },
+    "aivo.speech.prek.hear-smooth-bumpy": {
+      "label": "听出说话是顺畅还是卡顿",
+      "summary": "我能指一指平坦的路或颠簸的路，表示刚才那句话听起来顺不顺畅。"
+    },
+    "aivo.speech.k.spot-own-bumps": {
+      "label": "选一张卡片表示说话时的感受",
+      "summary": "我能选出一张卡片来表示说某个词时的感觉，或者表示我不太确定。"
+    },
+    "aivo.speech.3.name-disfluency-types": {
+      "label": "把不同的说话停顿方式与示例配对",
+      "summary": "我能听辨或阅读重复音、拉长音或卡顿的例子，并选出对应的名称。"
+    },
+    "aivo.speech.6.resist-time-pressure": {
+      "label": "为自己争取说完话的时间",
+      "summary": "我能通过主动停顿或请对方稍等，为自己留出把话说完所需的时间。"
+    },
+    "aivo.speech.9.speak-in-debate": {
+      "label": "借助个人支持方案在辩论中亮明立场",
+      "summary": "我能在模拟辩论中选用适合自己的辅助方式，在需要的时间内清晰表达立场。"
+    },
+    "aivo.speech.prek.get-attention-first": {
+      "label": "说话前先吸引对方注意",
+      "summary": "在告诉别人事情之前，我能轻轻拍一下、发出声音或按一下按钮，先让对方注意到我。"
+    },
+    "ccss.ela.k.sl.1": {
+      "label": "一起聊一聊我们的图画或故事",
+      "summary": "我能和小伙伴以及小组同学分享一个关于故事的想法。"
+    },
+    "asha.school.prag.repair": {
+      "label": "修复沟通中的误解或卡壳",
+      "summary": "当别人没听懂我的意思时，我能察觉出来，并换一种方式重新解释。"
+    },
+    "asha.school.prag.persp": {
+      "label": "站在听者的角度表达",
+      "summary": "我能根据听话人是谁以及他们已经了解什么，来调整我说的内容和表达方式。"
+    },
+    "ccss.ela.sl.9-10.1": {
+      "label": "提出观点并顺着伙伴的想法展开",
+      "summary": "我能融入讨论，说明自己立场的理由，并承接和拓展他人的观点。"
+    },
+    "aivo.speech.prek.find-named-things": {
+      "label": "找到听到的东西",
+      "summary": "别人说出物品、人物或图片的名称时，我能看过去或指出来。"
+    },
+    "ccss.ela.k.sl.2": {
+      "label": "就故事里漏掉的信息提问",
+      "summary": "我能说出我从故事里了解到的内容，需要帮忙时能用卡片或提问来求助。"
+    },
+    "ccss.ela.3.sl.2": {
+      "label": "找出细节所支撑的核心意思",
+      "summary": "我能结合共读文本、图片或数字中的细节，概括出整段信息主要想表达什么。"
+    },
+    "ccss.ela.6.sl.2": {
+      "label": "说明不同媒介为主题补充了什么信息",
+      "summary": "我能借助图表、图像或口头讲述，说明它们如何加深我对一个主题的理解。"
+    },
+    "ccss.ela.sl.9-10.2": {
+      "label": "跨两种媒介核验同一主张",
+      "summary": "在检验口头报告和视觉资料各自能支撑什么内容后，我能将两者的信息有机整合起来。"
+    },
+    "aivo.speech.prek.imitate-high-low": {
+      "label": "学着发出高音和低音",
+      "summary": "在过家家游戏里，我能学小鸟发出高高的声音，学大熊发出低低的声音。"
+    },
+    "aivo.speech.k.sort-voice-habits": {
+      "label": "选择让自己舒服的发声方式",
+      "summary": "我能把图片和能让说话更轻松舒服的好办法配成对。"
+    },
+    "aivo.speech.3.breath-groups-reading": {
+      "label": "按意群停顿，让朗读更顺畅舒服",
+      "summary": "我能在文章合适的地方停顿换气，让自己朗读或分享时更轻松自然。"
+    },
+    "aivo.speech.6.track-voice-habits": {
+      "label": "比较一周内的用声习惯模式",
+      "summary": "我能借助个人或练习记录表，观察哪些用声习惯和嗓音感受常常同时出现。"
+    },
+    "aivo.speech.9.sustain-projection": {
+      "label": "让演讲声音清晰易听且不费嗓子",
+      "summary": "我能做好演讲准备与环境布置，让听众清楚听见的同时无需过度用力喊叫。"
+    },
+    "aivo.world-languages.prek.notice-two-ways-to-say": {
+      "label": "发现一样东西有两种说法",
+      "summary": "听到熟悉的东西用两种语言说出来时，我能看过去或指出来。"
+    },
+    "aivo.world-languages.k.count-colors-crossover": {
+      "label": "在游戏中找出听到的颜色或数量",
+      "summary": "听到新语言里的词时，我能指出对应的颜料颜色或那一组积木。"
+    },
+    "aivo.world-languages.3.compare-plural-politeness": {
+      "label": "发现两个例子之间的语言变化",
+      "summary": "我能通过两组词语或短语，说明不同语言如何表达多个事物或对人礼貌称呼。"
+    },
+    "actfl.nl.compare.languages": {
+      "label": "将新语言的特征与母语进行比较",
+      "summary": "我能举出一个例子，说明所学的目标语言与我的母语有哪些相同或不同之处。"
+    },
+    "aivo.world-languages.9.cite-crosscurricular-sources": {
+      "label": "为跨学科研究观点追溯外语资料来源",
+      "summary": "我能将目标语言资料中有价值的发现引入其他学科作业中，并清晰注明出处。"
+    },
+    "aivo.world-languages.prek.explore-culture-objects": {
+      "label": "探索来自其他社区的物品",
+      "summary": "我能看看来自其他社区的物品、音乐或图画书，并挑一样多看一会儿。"
+    },
+    "aivo.world-languages.k.join-song-dance": {
+      "label": "轮流参与异域歌曲或游戏",
+      "summary": "我能通过模仿动作或挑选动作图片，加入来自其他社区的歌曲或游戏。"
+    },
+    "aivo.world-languages.3.describe-celebration-sentences": {
+      "label": "制作一份节日庆典图解指南",
+      "summary": "我能用简短的句子，介绍资料中展示的庆典上可能看到、听到和参与的活动。"
+    },
+    "actfl.nl.cultures.product": {
+      "label": "识别文化产物或习俗",
+      "summary": "我能说出目标语言文化中的一种食物、一首歌曲或一个传统节日。"
+    },
+    "aivo.world-languages.9.correct-stereotypes-evidence": {
+      "label": "检验关于某一群体的笼统断言",
+      "summary": "我能结合不同经历者的真实叙述，检验针对整个语言社区的以偏概全之说是否站得住脚。"
+    },
+    "aivo.world-languages.prek.respond-target-greeting": {
+      "label": "回应另一种语言的问好",
+      "summary": "有人用另一种语言跟我打招呼时，我能挥手、看过去、打手势或按一下我的按钮。"
+    },
+    "aivo.world-languages.k.answer-by-showing": {
+      "label": "递出伙伴问到的物品",
+      "summary": "伙伴用我正在学的新语言提问时，我能把对应的东西拿给他看。"
+    },
+    "actfl.world-languages.3.communication": {
+      "label": "提出一个简单的问题",
+      "summary": "我能用练习过的简单句式提出问题并做出回答。"
+    },
+    "actfl.nl.com.ask": {
+      "label": "进行简单的问答交流",
+      "summary": "我能就姓名、年龄和居住地等基本信息提问并回答。"
+    },
+    "aivo.world-languages.9.past-events-conversation": {
+      "label": "与伙伴合作梳理事件时间线",
+      "summary": "我能询问过去发生的一件事，并针对伙伴回答中的细节继续追问交流。"
+    },
+    "aivo.world-languages.prek.orient-to-target-song": {
+      "label": "留意另一种语言的歌曲",
+      "summary": "另一种语言的歌曲响起时，我能转过身去或者跟着动起来。"
+    },
+    "aivo.world-languages.k.follow-one-step-commands": {
+      "label": "听到课堂口令做出动作",
+      "summary": "听到课堂上的指令词时，我能指出对应的动作卡片，或者做出那个动作。"
+    },
+    "aivo.world-languages.3.sort-words-categories": {
+      "label": "听懂句子并将提到的物品分类",
+      "summary": "我能从句子里听出熟悉的词，并把它的图片和同类的东西放在一起。"
+    },
+    "aivo.world-languages.6.audio-main-details": {
+      "label": "从语音留言中提炼实用要点",
+      "summary": "我能向别人说明留言者的来意，并挑出对方采取行动所需的两条关键细节。"
+    },
+    "aivo.world-languages.9.film-scene-storyline": {
+      "label": "追踪电影片段中的情节转折",
+      "summary": "我能结合人物对话和周围发生的情节，推断角色为何改变了原定计划。"
+    },
+    "aivo.world-languages.1.match-written-words": {
+      "label": "为印出来的词找到对应的图片",
+      "summary": "我能把新语言里印好的单词卡片放到它所代表的图片旁边。"
+    },
+    "aivo.world-languages.3.cognates-text-gist": {
+      "label": "借助眼熟的拼写判断文章主题",
+      "summary": "我能利用看起来眼熟的词语，判断一页图文资料主要讲的是什么主题。"
+    },
+    "actfl.nl.interp.menu": {
+      "label": "在菜单或标识牌上认出熟悉的词",
+      "summary": "我能在菜单、指示牌或日程表上认出熟悉的词语。"
+    },
+    "aivo.world-languages.9.interpret-infographics": {
+      "label": "解读信息图表中的对比数据",
+      "summary": "我能读懂图表中的目标语言标签和数字，找出哪一组数量更多以及多出多少。"
+    },
+    "aivo.world-languages.prek.join-target-song-gesture": {
+      "label": "一起加入动作儿歌",
+      "summary": "听到另一种语言歌曲里重复的部分时，我能模仿一个动作或发出声音。"
+    },
+    "aivo.world-languages.k.perform-song-gestures": {
+      "label": "在班级儿歌中展示我的部分",
+      "summary": "全班一起表演儿歌时，我能用动作、手势、声音或发声按钮完成属于我的那一部分。"
+    },
+    "aivo.world-languages.3.describe-picture-aloud": {
+      "label": "用语言把一幅图描述得清晰可辨",
+      "summary": "我能清楚描述一幅图画，让伙伴从大小、颜色或数量不同的多幅图中准确找出来。"
+    },
+    "aivo.world-languages.6.daily-life-comparison-talk": {
+      "label": "并排展示两种日常作息对比",
+      "summary": "我能借助同龄人的自述实例，说明我的日常作息与对方的一处相似和一处不同。"
+    },
+    "aivo.world-languages.9.narrate-plans-paragraphs": {
+      "label": "有条理地衔接过往经历与未来计划",
+      "summary": "我能在发言中先讲述一段过往回忆，再自然引出它如何促成我下一步的行动计划。"
+    },
+    "aivo.world-languages.1.greeting-card-name": {
+      "label": "制作一张简短的贺卡",
+      "summary": "我能通过手写、打字或拼词卡，把我的名字和一个新语言词语放到贺卡上。"
+    },
+    "aivo.world-languages.3.labeled-poster-menu": {
+      "label": "制作一张方便他人选择的展示海报",
+      "summary": "我能在展示板上标出名称、数字或颜色，让观看者一眼分清不同的选项。"
+    },
+    "aivo.world-languages.6.blog-post-comparison": {
+      "label": "撰写对比两种日常生活的短文",
+      "summary": "我能写文章比较自己与他人的日常生活，并引用对方叙述中的细节来凸显差异。"
+    },
+    "aivo.world-languages.9.formal-email-register": {
+      "label": "面向正式收件人撰写请求邮件",
+      "summary": "给不太熟悉的收件人发消息时，我能清晰表达请求，并使用得体的称呼语和落款。"
+    },
+    "aivo.world-languages.1.trace-letters-strokes": {
+      "label": "按步骤写出文字符号",
+      "summary": "我能照着范例的顺序，把线条或部件拼出来或描出来，组成一个文字符号。"
+    },
+    "aivo.world-languages.3.decode-sound-symbol": {
+      "label": "根据文字线索拼读生词",
+      "summary": "我能运用文字符号的拼读规律，判断一个不认识的书面词该怎么读。"
+    },
+    "aivo.world-languages.6.sustain-writing-direction": {
+      "label": "在整段书写中保持文字排版方向一致",
+      "summary": "我能写出较长的段落，让读者顺着统一的书写方向流畅阅读，并清楚看出各部分的起止。"
+    },
+    "aivo.world-languages.9.loanword-conventions": {
+      "label": "用目标文字规范转写陌生专名",
+      "summary": "我能参照常见外来专名的书写惯例，用相同的文字规则来转写读音相近的其他名称。"
+    },
+    "aivo.writing.prek.make-purposeful-marks": {
+      "label": "有意识地画点点和线条",
+      "summary": "我能用粗蜡笔或水彩笔在纸上画出圆点和线条。"
+    },
+    "aivo.writing.k.three-finger-grip": {
+      "label": "稳稳地握住写字工具",
+      "summary": "我能用三根手指握住铅笔或蜡笔，并用另一只手把纸按稳。"
+    },
+    "aivo.writing.3.home-row-typing": {
+      "label": "从基准键位盲打字母",
+      "summary": "我能把手指放在键盘的基准键位上，不低头看键盘就能打出这些字母。"
+    },
+    "ccss.writing.k.w.2": {
+      "label": "用图画和文字向大家介绍一个主题",
+      "summary": "我能挑一个我熟悉的主题，通过画画、口述或写字分享关于它的事实。"
+    },
+    "ccss.writing.3.w.2": {
+      "label": "探究主题并清楚地写出来教别人",
+      "summary": "我能把自己学到的主题知识整理成一篇首尾完整的文章，清楚地讲给别人听。"
+    },
+    "ccss.writing.6.w.2": {
+      "label": "结合相关证据撰写信息类文章",
+      "summary": "我能写出条理清晰、结构严谨的文章，并恰当引用资料中的事实、定义和原话。"
+    },
+    "ccss.writing.10.w.2": {
+      "label": "清晰阐释复杂观点",
+      "summary": "我能有条理地组织内容，把复杂的主题清晰透彻地解释清楚。"
+    },
+    "ccss.writing.k.w.3": {
+      "label": "叙事写作：讲一件发生过的事",
+      "summary": "我能按照事情发生的先后顺序，画出或写出发生在我身上的一件事。"
+    },
+    "ccss.writing.3.w.3": {
+      "label": "创作一篇完整的真实或想象故事",
+      "summary": "我能写出一个包含开头铺垫、生动情节、时间过渡词和结尾的完整故事。"
+    },
+    "ccss.writing.6.w.3": {
+      "label": "像故事作者一样谋篇布局",
+      "summary": "我能创作一篇结构紧凑的故事，使引人入胜的开头、丰满的人物、清晰的转折和结尾浑然一体。"
+    },
+    "ccss.writing.k.w.1": {
+      "label": "观点写作：说出主题和自己的看法",
+      "summary": "我能通过画画、口述或写字，说出我喜欢哪本书以及为什么喜欢它。"
+    },
+    "ccss.writing.3.w.1": {
+      "label": "在一篇完整文章中阐述自己的观点",
+      "summary": "我能把开头、理由、连接词和结尾组织在一起，写成一篇完整的观点表达文章。"
+    },
+    "ccss.writing.6.w.1": {
+      "label": "有理有据、严谨规范地展开议论",
+      "summary": "我能撰写一篇完整的议论文，让论点、可信证据、逻辑衔接、文风和结尾紧密契合。"
+    },
+    "ccss.writing.9.w.1": {
+      "label": "撰写以证据为支撑的议论文",
+      "summary": "我能运用相关证据和严密推理，有力支撑一个清晰的论点。"
+    },
+    "ccss.writing.k.w.7": {
+      "label": "和大家一起探索一个主题并合写作品",
+      "summary": "我能和全班同学一起了解一个主题，并把我的那一部分写进大家的共同作品里。"
+    },
+    "ccss.writing.3.w.7": {
+      "label": "完成一项简短的探究小项目",
+      "summary": "我能通过一个简短的研究项目来探索某个主题，丰富自己的知识。"
+    },
+    "ccss.writing.6.w.9": {
+      "label": "从阅读文本中提取证据支撑分析",
+      "summary": "我能从读过的文章中提取有力证据，在写作中支撑自己的观点。"
+    },
+    "ccss.writing.12.w.8": {
+      "label": "综合整合可信文献资料",
+      "summary": "我能审慎评估并综合整合多方可靠资料，做到规范引用、杜绝抄袭。"
+    },
+    "ccss.writing.k.w.5": {
+      "label": "在帮助下让自己的作品更出色",
+      "summary": "我能倾听别人对我作品的提问，并补充一个细节让它变得更好。"
+    },
+    "ccss.writing.3.w.10": {
+      "label": "勤于练笔，兼顾长期项目与即时写作",
+      "summary": "无论是需要反复修改的长期写作，还是当堂完成的短文，我都能面向不同目的和读者动笔写作。"
+    },
+    "ccss.writing.6.w.10": {
+      "label": "保持稳定的多元写作节奏",
+      "summary": "我能在稳步推进长期研究与修改任务的同时，按期完成各类短篇写作。"
+    },
+    "ccss.writing.11.w.5": {
+      "label": "通过深度修改提升写作质量",
+      "summary": "我能针对特定读者群体，对文章的结构、论据和语言风格进行有效修订。"
+    },
+    "aivo.writing.prek.combine-two-symbols": {
+      "label": "把两个词连在一起表达",
+      "summary": "我能把动作和物品连在一起，比如“吃苹果”，发出一条完整的信息。"
+    },
+    "ccss.writing.k.l.1b": {
+      "label": "使用日常的名称词和动作词",
+      "summary": "在聊图画和身边的事物时，我能用上表示名称和动作的词语。"
+    },
+    "ccss.writing.3.l.1": {
+      "label": "在各种句式中正确运用语法",
+      "summary": "在简单句、并列句和复合句中，我都能保持主谓一致、时态和词形的准确。"
+    },
+    "ccss.writing.6.l.1": {
+      "label": "让每一个代词指代准确清晰",
+      "summary": "我能写出代词形式正确、指代对象明确且人称前后一致的段落。"
+    }
+  }
+}

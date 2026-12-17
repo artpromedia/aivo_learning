@@ -1,0 +1,1950 @@
+{
+  "status": "machine_draft",
+  "locale": "ja",
+  "skills": {
+    "aivo.art.1.match-art-purpose": {
+      "label": "さくひんのやくわりを見つけよう",
+      "summary": "えやものが、おいわいしたり、おもいだしたり、かざったりするためにどうやくだつかしめせます。"
+    },
+    "aivo.art.3.link-materials-place": {
+      "label": "作品と地元の材料を結びつける",
+      "summary": "作品に使われている材料から、作り手が手に入れられた地域の資源をたどることができます。"
+    },
+    "aivo.art.6.identify-movement-traits": {
+      "label": "学習した美術の伝統を見分ける",
+      "summary": "タイトルや解説のない作品でも、いくつかの視覚的な手がかりから学習した美術運動を推測できます。"
+    },
+    "aivo.art.9.compare-context-display": {
+      "label": "展示環境による意味の変化を追う",
+      "summary": "作品の置かれる環境が変わることで、その作品が何を得て何を失うのかを考察できます。"
+    },
+    "aivo.art.prek.point-named-color": {
+      "label": "きこえたいろをゆびさそう",
+      "summary": "だれかがいった「あか」「あお」「きいろ」をゆびさすことができます。"
+    },
+    "aivo.art.k.mix-two-primaries": {
+      "label": "あたらしいえのぐのいろを見つけよう",
+      "summary": "2つのえのぐをまぜてあたらしいいろをつくり、どんないろができたかしめせます。"
+    },
+    "aivo.art.3.complete-twelve-wheel": {
+      "label": "色相環のあいだの色をうめる",
+      "summary": "6色のえのぐの輪を広げて、つながりのある12色の色相環を作ることができます。"
+    },
+    "aivo.art.6.repaint-mood-palettes": {
+      "label": "色だけで場面のふんいきを変える",
+      "summary": "同じ場面に異なる配色を用いることで、2つのちがう表現の方向性を生み出すことができます。"
+    },
+    "aivo.art.9.chart-project-palette": {
+      "label": "配色を3つの要素で整理する",
+      "summary": "作品に使う色が色相・明度・彩度でどう異なるかを、活用できる記録としてまとめられます。"
+    },
+    "aivo.art.k.arrange-before-gluing": {
+      "label": "えのおきかたをためしてみよう",
+      "summary": "きにいりのおきばしょがみつかるまで、えのパーツをうごかしてためせます。"
+    },
+    "aivo.art.3.frame-with-viewfinder": {
+      "label": "わくの中に入る景色をさがす",
+      "summary": "景色の中でどの部分を自分の絵に残すとよいか決めることができます。"
+    },
+    "aivo.art.6.fix-edge-tangents": {
+      "label": "まぎらわしい接し方をととのえる",
+      "summary": "2つの形がぎりぎり触れ合いそうなとき、輪郭の関係をはっきりさせることができます。"
+    },
+    "aivo.art.9.adapt-three-formats": {
+      "label": "3つの画面比率に合わせて構図を組み直す",
+      "summary": "画面の形が変わっても、作品の主役や焦点がはっきり伝わるように構成し直せます。"
+    },
+    "aivo.art.prek.choose-start-making": {
+      "label": "えらんでつくりはじめよう",
+      "summary": "2つのざいりょうからえらんで、つくりはじめることができます。"
+    },
+    "aivo.art.k.pick-subject-first": {
+      "label": "さくひんでかくものをえらぼう",
+      "summary": "つくりたいアイデアを、えやもの、またはたんまつをつかってしめせます。"
+    },
+    "aivo.art.3.brainstorm-star-choice": {
+      "label": "いくつものちがうアイデアを広げる",
+      "summary": "1つに決める前に、いくつもの作品のアイデアを考え出すことができます。"
+    },
+    "aivo.art.6.iterate-three-stages": {
+      "label": "アイデアが進化する道のりを残す",
+      "summary": "1つのアイデアをもとに、それぞれ別の課題を解決する3つのバージョンへ発展させられます。"
+    },
+    "aivo.art.9.link-works-question": {
+      "label": "作品を通して小さな探究を組み立てる",
+      "summary": "共通の問いで複数の作品を結びつけながら、それぞれの作品で異なる答えを探ることができます。"
+    },
+    "ncas.arts.k2.respond.connect": {
+      "label": "さくひんのきもちやいみをはなそう",
+      "summary": "さくひんやおはなしからうけたきもちや、どんな意味があるかをつたえられます。"
+    },
+    "aivo.art.3.ask-wondering-question": {
+      "label": "友だちがアイデアを広げられる問いかけをする",
+      "summary": "ほかの人の作品について、気づいたことと答えが広がる質問を伝えることができます。"
+    },
+    "aivo.art.6.compare-choices-first": {
+      "label": "好ききらいの前に表現のちがいを比べる",
+      "summary": "自分の好みを決める前に、2人の作家が同じ題材をどう表現しているか観察できます。"
+    },
+    "aivo.art.9.critique-own-intent": {
+      "label": "意図と目に見える結果を照らし合わせる",
+      "summary": "自分の作品が与える印象と、ねらっていた表現とのずれを見きわめることができます。"
+    },
+    "aivo.art.prek.match-basic-shapes": {
+      "label": "かたちをわくにあわせよう",
+      "summary": "まる・しかく・さんかくのパーツを、おなじかたちのわくにおけます。"
+    },
+    "aivo.art.k.build-shape-picture": {
+      "label": "かたちをあわせてえをつくろう",
+      "summary": "いろんなかたちをくみあわせて、しっているものをえであらわせます。"
+    },
+    "aivo.art.3.blend-value-scale": {
+      "label": "えんぴつの5だんかいの明暗を使い分ける",
+      "summary": "えんぴつでなめらかな濃さの段階を作り、絵に光と影をつけられます。"
+    },
+    "aivo.art.6.compare-texture-kinds": {
+      "label": "表面の質感を2つの方法で表す",
+      "summary": "目で見て感じる質感と、素材そのものがもつ質感のちがいを見分けられます。"
+    },
+    "aivo.art.9.diagram-master-principles": {
+      "label": "2つの構図の原則を自分の作品に応用する",
+      "summary": "別の作品の絵柄をまねるのではなく、画面の構成方法から学んで取り入れることができます。"
+    },
+    "aivo.art.prek.mark-with-tools": {
+      "label": "3つのどうぐでせんをかこう",
+      "summary": "クレヨン、マーカー、ふといふでをつかって、おおきなかみにせんやしるしをかけます。"
+    },
+    "aivo.art.k.control-paint-brush": {
+      "label": "えのぐのいろがまざらないようにぬろう",
+      "summary": "ねらったいろがきれいに出るように、ふでをつかってぬることができます。"
+    },
+    "aivo.art.3.draw-digitally-basics": {
+      "label": "デジタルで絵をかいて保存する",
+      "summary": "デジタルの線をやり直したり、あとから見つけられるように絵を保存したりできます。"
+    },
+    "aivo.art.6.animate-short-loop": {
+      "label": "なめらかにつながるループアニメを作る",
+      "summary": "終わりが自然に始まりへ戻る、くり返し再生できるアニメーションを作れます。"
+    },
+    "aivo.art.9.drill-technique-studies": {
+      "label": "目的をしぼった技法練習を記録する",
+      "summary": "一連の小さな試作を通して、自分の技術がどこでより自在になったかを確認できます。"
+    },
+    "ncas.arts.k2.present.share": {
+      "label": "ちいさなグループでさくひんを見せよう",
+      "summary": "ペアやクラスのみんな、かぞくに、じぶんのさくひんを見せたりよんだりできます。"
+    },
+    "ncas.ca.pr4.4": {
+      "label": "ねらいを持って発表する作品を選ぶ",
+      "summary": "目的や見る人に合わせて、発表する作品を選ぶことができます。"
+    },
+    "aivo.art.6.label-store-work": {
+      "label": "見つけやすい作品アーカイブを管理する",
+      "summary": "完成した作品を、作品名や制作情報といっしょにすぐ取り出せる状態で保管できます。"
+    },
+    "aivo.art.9.organize-by-category": {
+      "label": "一貫したポートフォリオ構成を作る",
+      "summary": "見る人が自分の制作活動のさまざまな側面をたどれるように、作品を整理できます。"
+    },
+    "aivo.coding.prek.copy-action-pattern": {
+      "label": "2つのうごきをじゅんばんにまねしよう",
+      "summary": "「たいこをたたいて、つぎにすずをふる」をおなじじゅんばんでまねできます。"
+    },
+    "csta.1a-ap-08.follow": {
+      "label": "えカードのてじゅんどおりにやろう",
+      "summary": "えカードを1まいずつゆびさしながら、おもちゃでてじゅんどおりにうごかせます。"
+    },
+    "csta.1b-ap-10": {
+      "label": "くり返しやイベントを使ってプログラムを作る",
+      "summary": "くり返し、イベント、条件分岐を組み合わせてプログラムを作ることができます。"
+    },
+    "csta.2-ap-10": {
+      "label": "条件分岐をふくむ計画をたどる",
+      "summary": "選択やくり返しを含む手順を整理し、ほかの人がすべての道筋をたどれるように表せます。"
+    },
+    "csta.3a-ap-13": {
+      "label": "アイデアの小さな試作プログラムを動かす",
+      "summary": "自分の関心のあるアイデアをもとに、中心となる計算処理を検証する小さなプログラムを作れます。"
+    },
+    "aivo.coding.prek.activate-cause-effect-toy": {
+      "label": "おもちゃをうごかそう",
+      "summary": "ボタンやスイッチをおして、おもちゃをひからせたり、うごかしたり、うたわせたりできます。"
+    },
+    "csta.1a-cs-02": {
+      "label": "コンピュータのぶひんとやくわりをむすぼう",
+      "summary": "がめん、キーボード、スイッチ、スピーカーがそれぞれなにをたすけてくれるかをむすびつけられます。"
+    },
+    "csta.1b-cs-01": {
+      "label": "入力から出力までの流れをたどる",
+      "summary": "ボタンを押してから機器の中の部品を通り、結果が出るまでの道のりを図にかけます。"
+    },
+    "csta.2-cs-01": {
+      "label": "使いにくい機器の操作を見直す",
+      "summary": "利用者が機器をどう操作しているかを観察し、より使いやすい操作方法や反応の仕組みをスケッチできます。"
+    },
+    "csta.3a-cs-01": {
+      "label": "身近な操作の裏側にある仕組みを読み解く",
+      "summary": "身近な機器で操作できることと、その動作を実現するために内部で行われている処理を切り分けて説明できます。"
+    },
+    "aivo.coding.prek.match-identical-pairs": {
+      "label": "おなじペアをみつけよう",
+      "summary": "おなじものどうしをペアにあわせることができます。"
+    },
+    "csta.1a-da-05.file-actions": {
+      "label": "コピーをのこして、れんしゅうファイルをかたづけよう",
+      "summary": "2つめのさくひんコピーをのこして、もうつかわないれんしゅうファイルをけすことができます。"
+    },
+    "csta.1b-da-06": {
+      "label": "データを整理してわかりやすく表す",
+      "summary": "データを整理してグラフを作ったり、疑問の答えを見つけたりすることができます。"
+    },
+    "csta.2-da-07": {
+      "label": "1つのメッセージを2つのルールで符号化する",
+      "summary": "同じ情報を2種類の決められた符号表で表し、どちらからも元の情報へ復元できます。"
+    },
+    "csta.3a-da-09": {
+      "label": "ビット列から意味を読み取る",
+      "summary": "指定された符号化方式を使ってビット列を読み取り、数値・文字・小さな画像のビット列を新しく作れます。"
+    },
+    "aivo.coding.prek.handle-device-gently": {
+      "label": "タブレットをやさしくはこぼう",
+      "summary": "タブレットをりょうてではこんで、きまったばしょにもどすことができます。"
+    },
+    "csta.1a-ic-16": {
+      "label": "あたらしいどうぐでかわったことをしめそう",
+      "summary": "むかしのつたえかたとコンピュータのどうぐをくらべて、つかう人にとってなにがかわるかしめせます。"
+    },
+    "csta.1b-ic-18": {
+      "label": "地域のくらしとデジタル道具を結びつける",
+      "summary": "地域の習慣がコンピュータの道具をどう形作り、道具がみんなの活動をどう変えるかを示せます。"
+    },
+    "csta.2-ic-20": {
+      "label": "コンピュータが社会に与える影響を話し合う",
+      "summary": "コンピュータ技術が人々の暮らしに与える良い影響と悪い影響について議論できます。"
+    },
+    "csta.3a-ic-24": {
+      "label": "コンピュータ技術の変化を多角的に検討する",
+      "summary": "技術の変化について、利用者、費用を負担する人、影響を受ける人それぞれの立場から考察できます。"
+    },
+    "csta.depth.2.ni.04": {
+      "label": "パスワードでじょうほうをまもろう",
+      "summary": "パスワードのやくわりをせつめいして、じぶんのたんまつやじょうほうをまもるつよいパスワードをつかえます。"
+    },
+    "csta.1b-ni-04": {
+      "label": "メッセージを小さく分けて送る",
+      "summary": "番号をつけたメッセージのかけらをネットワーク図の上で送り、元どおりに組み立てられます。"
+    },
+    "csta.2-ni-04": {
+      "label": "データを送る前のルールを決める",
+      "summary": "共通のメッセージ形式と応答ルールを使って、2つのモデル機器が正しくやり取りできるようにできます。"
+    },
+    "csta.3a-ni-04.network-design": {
+      "label": "拡張性と回復力のあるネットワークを計画する",
+      "summary": "ネットワーク設計図上の通信の流れをたどり、利用者が増えたときや回線が1つ途切れたときの影響を示せます。"
+    },
+    "aivo.engineering.3.light-first-bulb": {
+      "label": "まめ電球の2つのつなぎ場所を見つける",
+      "summary": "導線の両端をどこに当てればよいか見つけて、かん電池でまめ電球を光らせることができます。"
+    },
+    "aivo.engineering.6.predict-bulb-brightness": {
+      "label": "回路のつなぎ方による明かりのちがいを比べる",
+      "summary": "回路の枝分かれが電球の明るさにどう影響するかを予想し、センサーで確かめることができます。"
+    },
+    "aivo.engineering.9.breadboard-from-schematic": {
+      "label": "回路図をブレッドボードに組み立てる",
+      "summary": "複数の部品からなる回路図をもとに組み立て、電源を入れる前に電気的な接続を確認できます。"
+    },
+    "aivo.engineering.prek.signal-a-need": {
+      "label": "もっとブロックやてつだいをたのもう",
+      "summary": "みぶりやえ、たんまつをつかって、ブロックをふやしてほしいことやたすけをつたえられます。"
+    },
+    "ngss.engineering.k.ets1": {
+      "label": "こまりごとについてたずねよう",
+      "summary": "つくるものがどんなやくわりをはたすひつようがあるか、しつもんできます。"
+    },
+    "ngss.eng.3-5.ets1-1": {
+      "label": "条件をふまえて設計の課題をはっきりさせる",
+      "summary": "解決したい問題と、守らなければならない決まりや条件を説明できます。"
+    },
+    "ngss.ms-ets1-1": {
+      "label": "設計課題の成功基準と制約を定義する",
+      "summary": "成功の判断基準や守るべき制約を含めて、設計上の課題を正確に定義できます。"
+    },
+    "ngss.hs-ets1-1.stem": {
+      "label": "地球規模の課題から重要な問題を分析する",
+      "summary": "大きな世界的課題を分析し、定性的・定量的な基準と制約を明確にすることができます。"
+    },
+    "aivo.engineering.prek.choose-material-fix": {
+      "label": "すきまをうめるパーツをえらぼう",
+      "summary": "3つのパーツから1つえらんで、ブロックのみちのすきまをうめることができます。"
+    },
+    "ngss.k-2-ets1-2.shape-function": {
+      "label": "どうぐのかたちとやくわりをむすびつけよう",
+      "summary": "もけいをつくったりえらんだりして、うまくはたらくためのぶぶんをゆびさせられます。"
+    },
+    "ngss.eng.depth.4.compare-solutions": {
+      "label": "基準と条件に照らして解決案を比べる",
+      "summary": "複数の解決案が、課題の基準と制約をどのくらい満たせそうかを比べることができます。"
+    },
+    "ngss.ms-ets1-4.data-model": {
+      "label": "実験の問いに答えられるモデルを作る",
+      "summary": "調整可能なモデルを作って測定データを得て、より良い設定を選ぶことができます。"
+    },
+    "ngss.hs-ets1-2.integrated-design": {
+      "label": "複雑な設計課題の解決策を統合する",
+      "summary": "複雑な設計課題を小さな問題に分解し、かみ合う設計案を1つの解決策にまとめられます。"
+    },
+    "aivo.engineering.1.lever-lift-books": {
+      "label": "おしてもちあげよう",
+      "summary": "いたの片方をおし下げて、もう片方のちいさなほんをもちあげることができます。"
+    },
+    "aivo.engineering.3.label-six-machines": {
+      "label": "道具の中にある簡単な機械を見つける",
+      "summary": "押す・切る・回す動きを楽にしている道具の部分を見つけ出すことができます。"
+    },
+    "aivo.engineering.6.compare-ideal-actual": {
+      "label": "理論上のてこの力と実測値を切り分けて考える",
+      "summary": "予測した力の倍率と実際に測った倍率のあいだに差が出る理由を説明できます。"
+    },
+    "aivo.engineering.prek.stack-five-tower": {
+      "label": "5このタワーをつくろう",
+      "summary": "ブロックを5こつみあげて、じぶんでたつタワーをつくれます。"
+    },
+    "aivo.engineering.k.copy-structure-model": {
+      "label": "えを見ておなじようにくみたてよう",
+      "summary": "えとパーツを見くらべて、ブロックをただしいばしょにおくことができます。"
+    },
+    "aivo.engineering.3.plan-then-build": {
+      "label": "計画図を見ながら組み立てる",
+      "summary": "完成したタワーの各部分を確かめるための、名前つき設計図をかいて活用できます。"
+    },
+    "aivo.engineering.6.build-cantilever": {
+      "label": "はしから張り出した先で重りを支える",
+      "summary": "下にもう1つの支えを置かずに、固定部から突き出したモデルで先端の重りを支えられます。"
+    },
+    "aivo.engineering.9.rank-tensile-strength": {
+      "label": "細長い材料の最大引張応力を比較する",
+      "summary": "それぞれの帯状材料が耐えた最大の引張力と元の寸法から、材料の強さを比較できます。"
+    },
+    "ngss.k-2-ets1-3.test-results": {
+      "label": "ためしたもけいのけっかを読みとろう",
+      "summary": "うまくいったところと、なおすひつようがあるところをしめすえと、それぞれのもけいをむすびつけられます。"
+    },
+    "ngss.eng.depth.4.controlled-test": {
+      "label": "条件をそろえた公正な実験を計画する",
+      "summary": "設計の良しあしがわかるように、1度に1つの条件だけを変え、ほかを同じに保つ実験を計画できます。"
+    },
+    "ngss.ms-ets1-2.constraint-screen": {
+      "label": "採点する前に制約で設計案をしぼり込む",
+      "summary": "残りの案の長所を比較する前に、制約条件を満たさない案を取り除くことができます。"
+    },
+    "ngss.hs-ets1-3.stem": {
+      "label": "複雑な課題に対する解決策を評価する",
+      "summary": "費用・安全性・信頼性・美観・影響などの基準にもとづいて解決策を評価できます。"
+    },
+    "aivo.executive-function.prek.pretend-new-use": {
+      "label": "べつのものに見立ててあそぼう",
+      "summary": "おてほんを見たあとで、ブロックをでんわに見立ててごっこあそびができます。"
+    },
+    "aivo.executive-function.k.switch-sort-rule": {
+      "label": "あたらしいわけかたのあいずにきづこう",
+      "summary": "あたらしいえのあいずにあわせて、つぎのものをおくばしょをかえられます。"
+    },
+    "aivo.executive-function.3.shift-from-menu": {
+      "label": "やり方を変える作戦を選ぶ",
+      "summary": "うまくいかない方法をくり返すのをやめて、別のやり方を選ぶことができます。"
+    },
+    "aivo.executive-function.6.failure-as-data": {
+      "label": "うまくいかなかった結果を次の実験に活かす",
+      "summary": "起きた結果を手がかりにして、次の挑戦でより多くの学びが得られるように工夫できます。"
+    },
+    "aivo.executive-function.9.argue-other-side": {
+      "label": "説得力のある対立意見を組み立てる",
+      "summary": "自分の立場とは異なる意見についても、根拠のある説得力ある主張を作ることができます。"
+    },
+    "aivo.executive-function.prek.match-spot-cleanup": {
+      "label": "えのあるばしょにかたづけよう",
+      "summary": "おかたづけのときに、どうぐをそのえがついているばしょにもどせます。"
+    },
+    "aivo.executive-function.k.match-the-photo": {
+      "label": "いつものばしょをきれいにもどそう",
+      "summary": "かたづいたへやのしゃしんを見て、ものをきまったばしょにもどすことができます。"
+    },
+    "aivo.executive-function.3.find-any-paper-fast": {
+      "label": "整理の仕組みを使ってプリントを取り出す",
+      "summary": "ラベルと置き場所を手がかりに、求められたプリントを確実に見つけられます。"
+    },
+    "aivo.executive-function.6.digital-class-folders": {
+      "label": "デジタル教材を教科ごとに整理する",
+      "summary": "新しい課題が増えても、教科ごとのファイルを簡単に保存して取り出せるように管理できます。"
+    },
+    "aivo.executive-function.9.organize-shared-work": {
+      "label": "共同作業の履歴をたどれるようにする",
+      "summary": "グループが最新版を把握し、必要に応じて以前の作業内容へ戻せるよう整理できます。"
+    },
+    "aivo.executive-function.prek.choice-board-pick": {
+      "label": "つぎのあそびをえらぼう",
+      "summary": "えらぶボードにしゃしんをはって、つぎのあそびをえらぶことができます。"
+    },
+    "aivo.executive-function.k.first-next-last-cards": {
+      "label": "みじかいじゅんばんをつくろう",
+      "summary": "ちいさなしごとをさいごまでやりとげられるように、じゅんばんにならべられます。"
+    },
+    "aivo.executive-function.3.mark-steps-done": {
+      "label": "残っている作業を見える化する",
+      "summary": "計画表を使って、終わったこととこれから取り組むことを見分けることができます。"
+    },
+    "aivo.executive-function.6.map-weekly-milestones": {
+      "label": "数週間にわたるプロジェクトを計画する",
+      "summary": "長期のプロジェクトに進み具合がわかる節目（マイルストーン）を設定できます。"
+    },
+    "aivo.executive-function.9.set-up-planning-tool": {
+      "label": "実際の授業課題に合わせて計画ツールを整える",
+      "summary": "授業で求められる課題や締切リマインダーに合わせて、計画ツールを実用的に設定できます。"
+    },
+    "aivo.executive-function.prek.show-help-card": {
+      "label": "たすけてほしいことをつたえよう",
+      "summary": "こまったとき、ばしょをはなれるまえに「たすけてカード」やサイン、みぶりでつたえられます。"
+    },
+    "aivo.executive-function.k.two-item-work-check": {
+      "label": "2つのチェックポイントでたしかめよう",
+      "summary": "じぶんのさくひんにひつような2つのポイントをたしかめて、たりないところをなおせます。"
+    },
+    "aivo.executive-function.3.catch-errors-live": {
+      "label": "終わる前にとちゅうで見直す",
+      "summary": "作業をしている最中にちがいに気づき、先へ進む前に直すことができます。"
+    },
+    "aivo.executive-function.6.checkpoint-verify": {
+      "label": "長い作業のとちゅうで方向性を確認する",
+      "summary": "ちょうどよい区切りで立ち止まり、自分の取り組みが指示に合っているか確かめられます。"
+    },
+    "aivo.executive-function.9.classify-error-types": {
+      "label": "ミスの種類を分類して改善策を選ぶ",
+      "summary": "くり返しやすい間違いの種類を見分け、次の練習で本当の課題に取り組めるようにできます。"
+    },
+    "aivo.executive-function.prek.first-then-start": {
+      "label": "「さいしょ・つぎ」ボードを見てはじめよう",
+      "summary": "おとなに「さいしょ・つぎ」ボードを見せてもらったあと、しめされたあそびをはじめられます。"
+    },
+    "aivo.executive-function.k.first-then-nonpreferred": {
+      "label": "にがてなこともはじめやすくしよう",
+      "summary": "「さいしょ・つぎ」のけいかくをつかって、あまりすきではないしごとのはじめかたをえらべます。"
+    },
+    "aivo.executive-function.3.pick-start-strategy": {
+      "label": "始めにくい原因を見つけて工夫する",
+      "summary": "取り組みをむずかしくしている理由に合わせて、始めやすくなる工夫を選べます。"
+    },
+    "aivo.executive-function.6.log-what-gets-delayed": {
+      "label": "後回しにしやすい課題の傾向を見つける",
+      "summary": "もっとがんばるだけと決めつける前に、何が取りかかりのさまたげになっているか気づけます。"
+    },
+    "aivo.executive-function.9.match-strategy-to-task": {
+      "label": "課題の内容に合った始め方を選ぶ",
+      "summary": "課題で実際に求められていることに合わせて、取りかかり方を選ぶことができます。"
+    },
+    "aivo.executive-function.prek.point-to-now": {
+      "label": "いまやっていることをしめそう",
+      "summary": "1にちのよていひょうから、いまやっていることのえをゆびさせられます。"
+    },
+    "aivo.executive-function.k.check-whats-next": {
+      "label": "つぎのよていを見つけよう",
+      "summary": "えのよていひょうを見て、このかつどうのつぎになにがあるかたしかめられます。"
+    },
+    "aivo.executive-function.3.estimate-then-time": {
+      "label": "予想した時間と実際にかかった時間を比べる",
+      "summary": "予想した時間と実際にかかった時間の差から、次の時間見積もりにいかすことができます。"
+    },
+    "aivo.executive-function.6.allocate-homework-time": {
+      "label": "複数の教科の学習時間を配分する",
+      "summary": "休憩やほかの予定のゆとりを残しながら、いくつかの教科の課題を計画に組み込めます。"
+    },
+    "aivo.executive-function.9.audit-a-real-week": {
+      "label": "実際の時間の使い方と優先順位を比べる",
+      "summary": "何を変えるか決める前に、1週間の時間を実際にどう使ったかを振り返って確認できます。"
+    },
+    "aivo.executive-function.prek.follow-one-step": {
+      "label": "見せられた1つのことをやろう",
+      "summary": "ボールをはこにいれるなど、みぶりやえでつたえられた1つのしじをやりとげられます。"
+    },
+    "aivo.executive-function.k.copy-short-pattern": {
+      "label": "すこし見たならびかたをもういちどつくろう",
+      "summary": "おてほんをかくしたあとでも、みじかいならびかたをおなじようにつくれます。"
+    },
+    "aivo.executive-function.3.hold-interim-result": {
+      "label": "途中の計算結果を次のステップに使う",
+      "summary": "最初の小さな計算の結果を覚えておきながら、次の計算を進めることができます。"
+    },
+    "aivo.executive-function.6.chunk-the-directions": {
+      "label": "長い指示を意味のあるかたまりに分ける",
+      "summary": "長い説明をいくつかの名前つきグループに整理して、使いやすくまとめることができます。"
+    },
+    "aivo.executive-function.9.layered-lecture-notes": {
+      "label": "授業の全体の構成と細かな内容を分けて記録する",
+      "summary": "聞き取った情報を整理し、大切な要点がひと目でわかるようにノートへまとめられます。"
+    },
+    "aivo.geography.prek.sort-trash-recycle": {
+      "label": "ごみとリサイクルをわけよう",
+      "summary": "えのラベルを見て、きれいなごみとリサイクルできるものをただしいばこにわけられます。"
+    },
+    "aivo.geography.k.show-water-uses": {
+      "label": "みずのつかいかたをむすぼう",
+      "summary": "おうちやにわでのはたらきにあう、みずのえをゆびさすことができます。"
+    },
+    "aivo.geography.3.explain-dam-changes": {
+      "label": "ダムの上流と下流の変化をたどる",
+      "summary": "川のモデルを使って、せきを作ったあとに魚や畑、人々のくらしがどう変わるか説明できます。"
+    },
+    "aivo.geography.6.apply-carrying-capacity": {
+      "label": "資源が使い続けられるか確かめる",
+      "summary": "資源が回復する速さと人々が使う速さを比べ、その地域が支えられる量が変化する理由を示せます。"
+    },
+    "aivo.geography.9.analyze-exposure-inequity": {
+      "label": "地域ごとの危険へのさらされ方を比較する",
+      "summary": "ハザードマップを重ねてどの地区がより多くの影響を受けるか調べ、人口を考慮しても同じ傾向があるか検証できます。"
+    },
+    "aivo.geography.prek.match-helper-workplace": {
+      "label": "まちのひととはたらくばしょをむすぼう",
+      "summary": "しょうぼうしをしょうぼうしょに、おいしゃさんをびょういんにむすびつけられます。"
+    },
+    "aivo.geography.k.match-food-source": {
+      "label": "たべものとつくられたばしょをむすぼう",
+      "summary": "たべものがどこからきたか、どこでつくられたかにあうばしょのカードをえらべます。"
+    },
+    "aivo.geography.3.map-community-land-use": {
+      "label": "まちの地図に日々の活動の場所をかきこむ",
+      "summary": "仕事・遊び・住む場所をまちの地図に加え、道の手がかりからいちばんにぎやかな場所を見つけられます。"
+    },
+    "aivo.geography.6.analyze-migration-case": {
+      "label": "移住の事例から要因と障壁を読み取る",
+      "summary": "移住に関する記録から、元の場所を離れた理由、移住先を選んだ理由、移動をさまたげた障壁を整理できます。"
+    },
+    "aivo.geography.9.analyze-boundary-dispute": {
+      "label": "同じ領土をめぐる2つの主張を地図に表す",
+      "summary": "対立する領土の主張を1枚の地図にまとめ、それぞれの側がどの地理的根拠を使っているかを示せます。"
+    },
+    "aivo.geography.prek.place-animal-habitat": {
+      "label": "どうぶつをすんでいるばしょにおこう",
+      "summary": "さかなはみず、とりはき、うしはくさはらにおくことができます。"
+    },
+    "aivo.geography.k.chart-daily-weather": {
+      "label": "まいにちのてんきをえできろくしよう",
+      "summary": "そとを見てあてはまるマークをえらび、てんきひょうのただしいひにはることができます。"
+    },
+    "aivo.geography.3.compare-two-biomes": {
+      "label": "2つの自然環境（バイオーム）の条件を比べる",
+      "summary": "気温と雨量の記録を使って、2つの地域で異なる生き物が暮らしている理由を説明できます。"
+    },
+    "aivo.geography.6.explain-biome-location": {
+      "label": "その土地に特定のバイオームが広がる理由を説明する",
+      "summary": "地域の季節ごとの暖かさや降水量と、そこに成り立つバイオームを結びつけて説明できます。"
+    },
+    "aivo.geography.9.analyze-biodiversity-gradient": {
+      "label": "熱帯の生物多様性が高い理由の仮説を比較する",
+      "summary": "エネルギー量と長期的な気候条件の証拠を比べ、赤道付近である生物群の種類が多い理由を検証できます。"
+    },
+    "aivo.geography.prek.touch-room-features": {
+      "label": "ドアやまどにさわってみよう",
+      "summary": "なまえをよばれたときに、ドアやまどなどへやのばしょをゆびさしたりさわったりできます。"
+    },
+    "aivo.geography.k.sort-land-water": {
+      "label": "りくのけしきとみずのけしきをわけよう",
+      "summary": "えやさわれるカードからいちばんおおきなぶぶんを見つけて、りくかみずかにわけられます。"
+    },
+    "aivo.geography.3.compare-home-region": {
+      "label": "自分の地域と遠くの地域を比べる",
+      "summary": "2つの地域の地形や天気のちがいを示し、そのうちの1つを日々のくらしと結びつけられます。"
+    },
+    "aivo.geography.6.classify-region-types": {
+      "label": "地域を区分する3つの方法を見分ける",
+      "summary": "ある地域が共通の特徴で分けられているのか、中心とのつながりなのか、人々の認識によるのかを判断できます。"
+    },
+    "aivo.geography.9.critique-regionalization": {
+      "label": "地域区分の妥当性と限界を検証する",
+      "summary": "よく知られた地域名が地図の目的に合っているかを確かめ、その区分に当てはめにくい場所を指摘できます。"
+    },
+    "aivo.geography.prek.follow-picture-path": {
+      "label": "えのみちをたどろう",
+      "summary": "ラグ、たな、ドアの3まいのえをじゅんばんにたどって、かくれたおもちゃを見つけられます。"
+    },
+    "aivo.geography.k.find-with-class-map": {
+      "label": "クラスのちずからばしょを見つけよう",
+      "summary": "ちずのしるしにゆびをおいて、へややもけいのおなじばしょを見つけられます。"
+    },
+    "aivo.geography.3.choose-garden-site": {
+      "label": "学校の畑に向く場所を選ぶ",
+      "summary": "日当たり・水・土の手がかりを使って、学校の畑で植物がよく育ちそうな場所を選べます。"
+    },
+    "aivo.geography.6.combine-source-types": {
+      "label": "3種類の資料を組み合わせて場所の問いに答える",
+      "summary": "3種類の資料を使って同じ場所についての考えを確かめ、どの情報がどの資料から得られたかを記録できます。"
+    },
+    "aivo.geography.9.apply-models-history": {
+      "label": "地理モデルを使って過去の分布や動きを説明する",
+      "summary": "地図に基づくモデルを歴史的な傾向に当てはめ、モデルが説明できる点と当てはまらない点を指摘できます。"
+    },
+    "aivo.geography.prek.go-to-shown-spot": {
+      "label": "えにうつっているばしょへ行こう",
+      "summary": "しゃしんやマークを見て、ラグやドアのばしょへ行くことができます。"
+    },
+    "aivo.geography.k.build-room-model": {
+      "label": "うえから見たへやのもけいをつくろう",
+      "summary": "へやのもけいのうえに、ちいさなかぐのパーツをただしいばしょにおくことができます。"
+    },
+    "aivo.geography.3.compare-map-globe": {
+      "label": "地球儀と平面の地図で同じ陸地を見つける",
+      "summary": "丸い地球儀と平らな地図で同じ陸地を見比べ、見え方がどう変わるかを示せます。"
+    },
+    "aivo.geography.6.compare-projections": {
+      "label": "地球を平面に表す2つの図法を比較する",
+      "summary": "異なる世界地図で同じ地域の大きさや形がどう変わるかを調べ、それぞれの地図のゆがみを1つ見つけられます。"
+    },
+    "aivo.geography.9.frame-spatial-question": {
+      "label": "空間的な問いと必要なデータ層を設計する",
+      "summary": "地域の課題を場所に基づく問いへ落とし込み、答えを導くために必要な地図や表を選定できます。"
+    },
+    "aivo.life.k.match-helper-place": {
+      "label": "ちいきのやくわりとばしょをむすぼう",
+      "summary": "みぢかなたすけあいのしごとを、だれがどこでしているかしめせます。"
+    },
+    "aivo.life.3.grocery-picture-list": {
+      "label": "小さなお買い物リストを管理する",
+      "summary": "見つけた品物にチェックをつけ、あと何をかごに入れる必要があるか確かめられます。"
+    },
+    "aivo.life.6.navigate-large-store": {
+      "label": "広い屋内施設の中で移動ルートを選ぶ",
+      "summary": "案内図の現在地と目印を使って、目的の2つの売り場や区画へたどり着けます。"
+    },
+    "aivo.life.9.find-local-services": {
+      "label": "公共サービス利用のための移動カードを作る",
+      "summary": "必要な公共サービスの窓口を見つけ、そこへ行くための情報をひとまとめに整理できます。"
+    },
+    "aivo.life.prek.drink-open-cup": {
+      "label": "コップからのもう",
+      "summary": "りょうてでふたのないコップをもって、すこしこぼすていどでのむことができます。"
+    },
+    "aivo.life.k.eat-with-utensils": {
+      "label": "スプーンやフォークをつかってたべよう",
+      "summary": "たべやすいスプーンやフォークをえらんで、きもちよくしょくじができます。"
+    },
+    "aivo.life.3.make-simple-meal": {
+      "label": "火を使わない昼ごはんを準備する",
+      "summary": "昼ごはんを組み立てる前に、必要な材料や道具をそろえて準備できます。"
+    },
+    "aivo.life.6.change-bed-clean-room": {
+      "label": "部屋を整えた仕上がりを確かめる",
+      "summary": "部屋の片づけ計画に沿って寝具を取りかえ、過ごしやすい状態に整えられます。"
+    },
+    "aivo.life.9.cook-full-dinner": {
+      "label": "調理計画をもとに一食分の夕食を段取りよく作る",
+      "summary": "安全に調理し温かく盛り付けられる時間を見込んで、夕食作りの手順を組み立てられます。"
+    },
+    "aivo.life.1.ask-before-tapping": {
+      "label": "あぶないがめんはおすまえにたしかめよう",
+      "summary": "じょうほうをおくるようにもとめられたり、おもいがけないあんないがでたりしたときは、たすけをもとめられます。"
+    },
+    "aivo.life.3.get-help-popups": {
+      "label": "画面のトラブルで助けを求めるタイミングを見分ける",
+      "summary": "予想外の画面が出たら操作を止め、どこで困っているのか大人に示して助けを求められます。"
+    },
+    "aivo.life.6.email-a-teacher": {
+      "label": "先生が答えやすいメッセージを書く",
+      "summary": "自分が何を必要としているのか先生に伝わるよう、十分な情報を入れて質問を送れます。"
+    },
+    "aivo.life.9.digital-school-tools": {
+      "label": "複数の端末から学校の課題を確認する",
+      "summary": "課題ファイル・提出期限・リマインダーを結びつけ、どの端末からでも同じ課題をすぐ見つけられます。"
+    },
+    "aivo.life.prek.first-then-board": {
+      "label": "さいしょをおわらせて、つぎをはじめよう",
+      "summary": "さいしょのえのかつどうをおわらせてから、2ばんめをはじめられます。"
+    },
+    "aivo.life.k.order-three-cards": {
+      "label": "さいしょにすることをしめそう",
+      "summary": "ちいさなまいにちのながれがわかるように、えカードをじゅんばんにならべられます。"
+    },
+    "aivo.life.3.before-after-timeline": {
+      "label": "学校の予定が1日のどこに入るか示す",
+      "summary": "1日の中の基準となる出来事を使って、ほかの予定が前か後かを説明できます。"
+    },
+    "cec.ls.6.ef.plan": {
+      "label": "複数のステップからなる課題を計画する",
+      "summary": "課題をいくつかの手順に分け、実行する順番に並べることができます。"
+    },
+    "aivo.life.k.money-not-money": {
+      "label": "おかねとおもちゃをみわけよう",
+      "summary": "おかねのみほんと、ふつうのあそびようパーツのちがいにきづけます。"
+    },
+    "aivo.life.3.check-change-five": {
+      "label": "レジでおつりが足りないことに気づく",
+      "summary": "買った金額から数え上げて、いくらおつりが返ってくるはずか確かめられます。"
+    },
+    "aivo.life.6.debit-card-basics": {
+      "label": "暗証番号を守りながらデビットカードで支払う",
+      "summary": "決済端末を操作しながら、自分の暗証番号が周囲から見えないように守ることができます。"
+    },
+    "aivo.life.9.adjust-budget-change": {
+      "label": "値上がりに合わせて毎月の予算を見直す",
+      "summary": "1つの支払額が増えたとき、予算の中で調整できる項目を見つけて組み直せます。"
+    },
+    "aivo.life.prek.stay-in-boundaries": {
+      "label": "せんのなかにいよう",
+      "summary": "かつどうのあいだ、さくやカーペット、テープのせんのなかにいられます。"
+    },
+    "aivo.life.k.avoid-danger-labels": {
+      "label": "きけんマークを見てきょりをとろう",
+      "summary": "きけんのマークにきづいたら、ちかづくまえにまわりのひとにきくことができます。"
+    },
+    "aivo.life.3.family-emergency-plan": {
+      "label": "非常時の計画の中で自分の動きを確認する",
+      "summary": "計画カードを見て、避難時の集合場所と助けてくれる人を確認できます。"
+    },
+    "aivo.life.6.first-aid-burns-nosebleeds": {
+      "label": "応急手当の初動と助けを呼ぶ判断をする",
+      "summary": "手順ガイドをもとに、軽いやけどや鼻血が出たときに最初にする対応と受診・相談の目安を判断できます。"
+    },
+    "aivo.life.9.carry-emergency-card": {
+      "label": "緊急連絡カードに載せる情報を判断する",
+      "summary": "いざというときに役立つ連絡・医療情報をすぐ見つかる形で持ち歩き、誰と共有すべきか判断できます。"
+    },
+    "aivo.life.prek.choose-between-two": {
+      "label": "2つから1つえらぼう",
+      "summary": "ゆびさしやてをのばす、みることで、2つのものから1つをえらべます。"
+    },
+    "aivo.life.k.choice-board-selection": {
+      "label": "えらんだかつどうをわかりやすくしめそう",
+      "summary": "できるかつどうから1つえらび、どうやってはじめたいかをしめせます。"
+    },
+    "aivo.life.3.ask-for-more-time": {
+      "label": "説明のペースを変えてほしいと伝える",
+      "summary": "展開の速い課題について、どうしてもらえると取り組みやすくなるか相手に伝えられます。"
+    },
+    "aivo.life.6.present-one-pager": {
+      "label": "1ページのプロフィールを使って会議を進める",
+      "summary": "自分の強み・必要なサポート・目標の1つが、計画の中でどう活かせるか説明できます。"
+    },
+    "aivo.life.9.co-lead-iep": {
+      "label": "自分の支援会議の一部を進行する",
+      "summary": "会議の議題を1つ担当して進行し、その目標が自分にとってなぜ大切かを伝えられます。"
+    },
+    "cec.ls.pse.research.10": {
+      "label": "高校卒業後の進路の選択肢を調べる",
+      "summary": "自分の目標に合った大学、専門学校、職業訓練プログラムについて調べることができます。"
+    },
+    "aivo.life.6.check-work-quality": {
+      "label": "提出する前に作業のミスを見つける",
+      "summary": "見本と照らし合わせて、仕上げた作業が指示どおりになっているか確認できます。"
+    },
+    "aivo.life.9.job-sampling-sessions": {
+      "label": "同じ基準で2つの職場体験を比較する",
+      "summary": "それぞれの職場体験での気づきをもとに、次に詳しく探りたい進路や仕事を選べます。"
+    },
+    "ccss.math.hsa.rei.c.6": {
+      "label": "連立一次方程式を解く",
+      "summary": "グラフを使う方法も含め、2元の連立一次方程式を正確にも近似的にも解くことができます。"
+    },
+    "aivo.math.11.compare-with-boxplots": {
+      "label": "並べた箱ひげ図から2つの集団を比較する",
+      "summary": "2つの箱ひげ図の中央50%（箱の部分）を使って、どちらの集団が高く、どちらの散らばりが大きいか判断できます。"
+    },
+    "aivo.math.11.basic-derivative-rules": {
+      "label": "項ごとに微分する",
+      "summary": "各項の微分公式を用いて、多項式やサイン・コサインの和の導関数（傾きの式）を求められます。"
+    },
+    "aivo.math.prek.give-one-each": {
+      "label": "1つずつくばろう",
+      "summary": "おもちゃのどうぶつそれぞれに、コップをちょうど1つずつわたせます。"
+    },
+    "ccss.math.k.cc.a.1": {
+      "label": "1ずつ、10ずつで100までかぞえよう",
+      "summary": "1ずつと10ずつで、100までかぞえることができます。"
+    },
+    "ccss.math.6.ee.b.5": {
+      "label": "1次方程式を解く",
+      "summary": "x + 3 = 7 のような方程式で、x にあてはまる値を求めることができます。"
+    },
+    "ccss.math.3.nf.a.1": {
+      "label": "単位分数の意味を理解する",
+      "summary": "1/4が、全体を同じ大きさの4つに分けたうちの1つ分であることを示せます。"
+    },
+    "ccss.math.8.f.a.1": {
+      "label": "関数の考え方を理解する",
+      "summary": "それぞれの入力に対して出力が1つに決まるかどうかを見て、その規則が関数であるか判断できます。"
+    },
+    "ccss.math.hsf.if.a.1": {
+      "label": "規則が1つの出力を定めるかを判定する",
+      "summary": "定義域のすべての入力にちょうど1つの出力が対応することを確かめ、その組をグラフと結びつけられます。"
+    },
+    "ccss.math.6.g.a.1": {
+      "label": "図形を切ったり並べ替えたりして面積を求める",
+      "summary": "三角形や多角形を長方形や既知の三角形に組み替えて、面積を求めることができます。"
+    },
+    "ccss.math.hsg.co.a.1": {
+      "label": "正確な幾何学的定義を用いる",
+      "summary": "必要な条件や関係が成り立っているかを確認し、図形が定義に当てはまるかを判断できます。"
+    },
+    "aivo.math.prek.follow-position-words": {
+      "label": "なか・うえ・したにおこう",
+      "summary": "いわれたとおりに、おもちゃをはこのなか・うえ・したにおくことができます。"
+    },
+    "ccss.math.k.g.a.1": {
+      "label": "きほんのかたちをみわけてなまえをいおう",
+      "summary": "まる、しかく、さんかく、ながしかくなどのかたちのなまえがいえます。"
+    },
+    "ccss.math.5.g.a.1": {
+      "label": "座標平面上に点をとる",
+      "summary": "順序対 (x, y) を使って、グラフの座標平面上に点をかくことができます。"
+    },
+    "aivo.math.prek.full-empty-containers": {
+      "label": "いっぱいとからっぽをしめそう",
+      "summary": "どのいれものがいっぱいで、どれがからっぽかをしめすことができます。"
+    },
+    "ccss.math.k.md.a.1": {
+      "label": "はかれるとくちょうをことばでいおう",
+      "summary": "もののながさ、おもさ、おおきさについておはなしできます。"
+    },
+    "ccss.math.3.md.a.1": {
+      "label": "1分単位の時刻とかかった時間",
+      "summary": "時計を1分単位で正確に読み、ある活動に何分かかったかを計算できます。"
+    },
+    "ccss.math.hsn.q.a.1": {
+      "label": "モデル全体で単位を一貫して扱う",
+      "summary": "問題の状況に応じた単位を使って計算を整理し、読みやすいグラフを作成できます。"
+    },
+    "aivo.math.prek.copy-two-step-pattern": {
+      "label": "2つのいろのならびをまねしよう",
+      "summary": "ブロックで「あか・あお・あか・あお」のならびかたをまねできます。"
+    },
+    "ccss.math.1.oa.a.1": {
+      "label": "20までのたしざんとひきざん",
+      "summary": "20までのかずをつかって、ぶんしょうもんだいのたしざんやひきざんをとくことができます。"
+    },
+    "ccss.math.3.oa.a.1": {
+      "label": "整数のかけ算の意味をとらえる",
+      "summary": "5 × 7 が「7このまとまりが5つ分」であることを説明できます。"
+    },
+    "ccss.math.1.nbt.b.2": {
+      "label": "十のくらいと一のくらいをしろう",
+      "summary": "2けたのかずが「10のまとまり」と「ばら（1）」でできていることをしめせます。"
+    },
+    "ccss.math.3.nbt.a.1": {
+      "label": "いちばん近い十や百の位に丸める",
+      "summary": "数をいちばん近い十の位や百の位に丸め、どのように判断したか説明できます。"
+    },
+    "ccss.math.6.rp.a.1": {
+      "label": "比の考え方を言葉で表す",
+      "summary": "「〜ごとに」「1つあたり」といった比の表現を使って、2つの量の関係を説明できます。"
+    },
+    "ccss.math.6.sp.b.5": {
+      "label": "数値データの特徴をまとめる",
+      "summary": "平均値・中央値・最頻値・範囲を使って、データセットの特徴を説明できます。"
+    },
+    "ccss.math.hss.cp.a.1": {
+      "label": "標本空間から事象を組み立てる",
+      "summary": "起こりうる結果を整理し、和事象・積事象・余事象として表すことができます。"
+    },
+    "ccss.math.6.ns.a.1": {
+      "label": "分数を分数でわる",
+      "summary": "分数どうしのわり算を計算し、商が何のいくつ分を表すかを示して文章題に使えます。"
+    },
+    "aivo.music.k.create-sound-pattern": {
+      "label": "つくったおとのじゅんばんをおぼえよう",
+      "summary": "4つのおとをじゅんばんにならべて、じぶんのパターンをもういちどならせます。"
+    },
+    "aivo.music.3.compose-pentatonic-melody": {
+      "label": "5つの音で4小節のメロディを作る",
+      "summary": "短いメロディを作り、ほかの人が見て演奏できる楽譜にまとめることができます。"
+    },
+    "aivo.music.6.layer-tracks-daw": {
+      "label": "3つのトラックを重ねて編曲する",
+      "summary": "録音した複数のパートを組み合わせて、1つのまとまった曲に仕上げることができます。"
+    },
+    "aivo.music.9.develop-a-motif": {
+      "label": "動機（モチーフ）を3つの方法で発展させる",
+      "summary": "短い音楽的アイデアを展開させ、元の動機が聞き取れるまとまった小品へ発展させられます。"
+    },
+    "aivo.music.prek.copy-loud-quiet": {
+      "label": "おおきなおととちいさなおとをならそう",
+      "summary": "おとなのまねをして、たいこをおおきなおとやちいさなおとでたたけます。"
+    },
+    "aivo.music.k.match-dynamic-cards": {
+      "label": "おとの大きさと速さをべつべつにききわけよう",
+      "summary": "おとがどれくらいおおきいか、またははくがどれくらいはやいかをあらわすえをえらべます。"
+    },
+    "aivo.music.3.follow-tempo-cues": {
+      "label": "だんだん速くなる・遅くなる変化に合わせる",
+      "summary": "指揮者やリーダーに合わせて、自分のパートのテンポを速めたり遅くしたりできます。"
+    },
+    "aivo.music.6.apply-articulation-marks": {
+      "label": "4種類の音の立ち上がりとつなぎ方を表現する",
+      "summary": "楽譜の記号に従って、音のつなぎ方・切り方・強調の仕方を変えて演奏できます。"
+    },
+    "aivo.music.9.execute-all-markings": {
+      "label": "楽譜の指示をアンサンブル全体で合わせる",
+      "summary": "パート譜の発想記号や速度記号に従い、ほかの奏者と音色や拍の変化を合わせられます。"
+    },
+    "aivo.music.3.one-or-two-sounds": {
+      "label": "1つの音と2つの重なった音を聞き分ける",
+      "summary": "鳴っている音が1つの高さだけか、2つの異なる高さが重なっているか聞き分けられます。"
+    },
+    "aivo.music.6.build-triads": {
+      "label": "選んだ根音から音程で三和音を組み立てる",
+      "summary": "音の間隔を使って、新しい基準音の上に長三和音や短三和音を作ることができます。"
+    },
+    "aivo.music.9.harmonize-a-melody": {
+      "label": "全音階的な旋律にコード進行をつける",
+      "summary": "旋律の大切な音や終止感が際立つように、適切な和音伴奏を計画できます。"
+    },
+    "aivo.music.prek.find-the-sound": {
+      "label": "おとのばしょをみつけよう",
+      "summary": "おとがきこえるほうをむいたり、ゆびさしたりできます。"
+    },
+    "aivo.music.k.point-to-instrument": {
+      "label": "きょうしつのがっきのおとをききわけよう",
+      "summary": "きこえたおとにあうがっきを見つけることができます。"
+    },
+    "aivo.music.3.compare-two-versions": {
+      "label": "同じ曲の2つの演奏を比べる",
+      "summary": "同じ曲でも演奏者によってどこが変えられているかを示して説明できます。"
+    },
+    "aivo.music.6.compare-era-styles": {
+      "label": "聴き取った特徴を2つの時代・様式の楽曲と結びつける",
+      "summary": "2つの録音から聴き取った具体的な特徴をもとに、音楽表現のちがいを説明できます。"
+    },
+    "aivo.music.9.analyze-large-work": {
+      "label": "1つの楽章全体を通して主題の再現をたどる",
+      "summary": "長めの楽章の中で、中心となる主題がさまざまな場面でどう再現・変化するかを追えます。"
+    },
+    "aivo.music.k.read-icon-rhythms": {
+      "label": "えのながさをリズムにしよう",
+      "summary": "せんやえのながさを見て、おとをどれくらいのばすかわかります。"
+    },
+    "aivo.music.3.read-treble-patterns": {
+      "label": "3つの音名をト音記号の五線譜と結びつける",
+      "summary": "短い五線譜の音の並びを読んで、それが表すメロディを演奏したり歌ったりできます。"
+    },
+    "aivo.music.6.enter-notation-software": {
+      "label": "再生できるデジタル楽譜を作成する",
+      "summary": "楽譜作成ソフトに入力した音符が、元の楽譜の例と同じように鳴るよう仕上げられます。"
+    },
+    "aivo.music.9.circle-of-fifths": {
+      "label": "五度圏の関係から長調の調号を導き出す",
+      "summary": "隣り合う調の位置関係をたどって、長調の調号を正しく導き出すことができます。"
+    },
+    "aivo.music.prek.show-high-low": {
+      "label": "たかいおとでのびて、ひくいおとでしゃがもう",
+      "summary": "たかいおとのときはてを高くのばし、ひくいおとのときはしゃがむことができます。"
+    },
+    "aivo.music.k.compare-two-pitches": {
+      "label": "おとが高くなったか低くなったかきづこう",
+      "summary": "2ばんめのおとが上と下のどちらにうごいたかをしめせます。"
+    },
+    "aivo.music.3.major-scale-patterns": {
+      "label": "長音階の主音を見つけて戻ってくる",
+      "summary": "長音階をたどり、どの音が帰る場所（主音）のように感じられるかを示せます。"
+    },
+    "aivo.music.6.by-ear-two-keys": {
+      "label": "聴き取った旋律を音階上の度数を保って移調する",
+      "summary": "音どうしの高さの関係を保ったまま、別の調で同じ旋律を再現できます。"
+    },
+    "aivo.music.9.hear-common-modes": {
+      "label": "2つの旋法を特徴づける音を聴き分ける",
+      "summary": "中心音がわかれば、旋律をドリア旋法やミクソリディア旋法らしくしている特徴的な音を聴き取れます。"
+    },
+    "aivo.music.prek.copy-one-move": {
+      "label": "1かいのてびょうしをまねしよう",
+      "summary": "だれかが見せてくれたすぐあとに、1かいのてびょうしやあしぶみをまねできます。"
+    },
+    "aivo.music.k.keep-beat-sticks": {
+      "label": "きょくのはくをたもとう",
+      "summary": "きょくのいっていのリズムにあわせて、たたきつづけることができます。"
+    },
+    "aivo.music.3.conduct-simple-meters": {
+      "label": "くり返す拍のまとまりを動きで表す",
+      "summary": "2拍子と3拍子の音楽に合わせて、はっきりとしたくり返しの指揮の動きができます。"
+    },
+    "aivo.music.6.subdivide-for-entries": {
+      "label": "拍を細かく数えて入り所をつかむ",
+      "summary": "拍をさらに細かく数えて、拍のあいだや休符のあとから入る音を正確に出せます。"
+    },
+    "aivo.music.9.follow-tempo-changes": {
+      "label": "ゆるやかなテンポ変化の中でも合奏をそろえる",
+      "summary": "グループ全体で拍が徐々に速くなったり遅くなったりしても、自分の位置を見失わず合わせられます。"
+    },
+    "aivo.physical-education.k.feel-fast-heartbeat": {
+      "label": "あそんだあとのしんぞうにきづこう",
+      "summary": "あそんだあとのしんぞうのうごきを感じて、あてはまるえをゆびさせられます。"
+    },
+    "aivo.physical-education.3.compare-pulse-numbers": {
+      "label": "運動前と運動後の脈拍数を比べる",
+      "summary": "2つの脈拍の記録を並べて見比べ、体を動かしたあとにどう変わったかを示せます。"
+    },
+    "aivo.physical-education.6.describe-week-fitt": {
+      "label": "1週間の運動を4つの視点（FITT）で整理する",
+      "summary": "FITTの考え方を使って、運動の頻度・強さ・時間・種類を説明できます。"
+    },
+    "aivo.physical-education.9.apply-training-principles": {
+      "label": "トレーニング要素を1つ見直す",
+      "summary": "記録が伸び悩んだトレーニング日誌をもとに、急に負荷を上げすぎず次に調整する要素を決められます。"
+    },
+    "aivo.physical-education.k.belly-breaths-cue": {
+      "label": "えを見ておなかこきゅうをためそう",
+      "summary": "ひとやすみしたいときに、えを見ながらやさしいおなかこきゅうを3かいためせます。"
+    },
+    "aivo.physical-education.3.practice-asking-help": {
+      "label": "相談する大人を選んで話し方を練習する",
+      "summary": "心配ごとを話せる大人を選び、最初に伝える一言を具体的に示せます。"
+    },
+    "aivo.physical-education.6.build-coping-menu": {
+      "label": "自分に合う対処法をメニューにして試す",
+      "summary": "5つの対処法をリストにまとめ、自分のメモを通して場面ごとに役立った方法を確かめられます。"
+    },
+    "aivo.physical-education.9.adjust-sleep-habit": {
+      "label": "就寝習慣の小さな変更を試して検証する",
+      "summary": "睡眠記録をもとに無理なく続けられる変更を1つ選び、2週間でどう変化するか確かめられます。"
+    },
+    "aivo.physical-education.prek.travel-open-space": {
+      "label": "あいているばしょをうごこう",
+      "summary": "ひとやものにぶつからないように、へやのなかをうごきまわれます。"
+    },
+    "aivo.physical-education.k.stop-start-signal": {
+      "label": "あいずにあわせてうごいたり止まったりしよう",
+      "summary": "「すすむ」カードでうごき、「とまる」カードでじぶんのばしょにピタッと止まれます。"
+    },
+    "aivo.physical-education.3.dribble-while-traveling": {
+      "label": "動きながらボールを身近に保ってドリブルする",
+      "summary": "一回ごとに手が届く位置にボールを保ちながら、コースに沿って移動できます。"
+    },
+    "aivo.physical-education.6.pass-receive-moving": {
+      "label": "動く味方の空きスペースへパスを出し受け取る",
+      "summary": "動いている味方の前方のスペースへパスを送り、プレーを止めずにパスを受け取れます。"
+    },
+    "aivo.physical-education.9.lifetime-activity-core": {
+      "label": "選んだ生涯スポーツの基本技術を使う",
+      "summary": "これからも続けたい運動の練習で、2つの基本技術を組み合わせて実践できます。"
+    },
+    "aivo.physical-education.prek.fast-slow-cues": {
+      "label": "あいずではやく・ゆっくりうごこう",
+      "summary": "えやてのあいずを見て、はやいうごきとゆっくりなうごきをきりかえられます。"
+    },
+    "aivo.physical-education.k.high-middle-low": {
+      "label": "3つのたかさのうごきをしめそう",
+      "summary": "えカードにあわせて、てやからだ、どうぐを「たかい・まんなか・ひくい」の3つのたかさでうごかせます。"
+    },
+    "aivo.physical-education.3.move-into-open-space": {
+      "label": "混み合っていない空きスペースへ動く",
+      "summary": "コートの中で人が少ない場所を見つけて移動し、味方の選択肢を増やすことができます。"
+    },
+    "aivo.physical-education.6.deep-short-placement": {
+      "label": "奥と手前のショットを打ち分ける",
+      "summary": "コートの手前と奥にボールを打ち分けて、相手の位置を動かすことができます。"
+    },
+    "aivo.physical-education.9.apply-biomechanics-cue": {
+      "label": "支持基底面やリリースの仕方を調整する",
+      "summary": "スタンスを広くしたり離すタイミングを変えたりして、動作の安定性が高まるか検証できます。"
+    },
+    "aivo.physical-education.k.choose-water-play": {
+      "label": "うごいたあとにのみものをえらぼう",
+      "summary": "あそびのきゅうけいのときに、どこでみずをのむかひとにしめせます。"
+    },
+    "aivo.physical-education.3.find-serving-size": {
+      "label": "1回分の量とパッケージ全体の量を区別する",
+      "summary": "食品表示から、1食分の量と容器全体に入っている回数を見つけ出すことができます。"
+    },
+    "aivo.physical-education.6.explain-energy-nutrients": {
+      "label": "食べ物がもつ3つの栄養のはたらきを説明する",
+      "summary": "炭水化物・たんぱく質・脂質が、体の動きや成長にそれぞれどう役立つかを説明できます。"
+    },
+    "aivo.physical-education.9.build-hydration-plan": {
+      "label": "暑い日の水分補給計画を立てる",
+      "summary": "大人の助言を得ながら、暑い日の練習に向けた水分補給とクーリングダウンの計画を立てられます。"
+    },
+    "aivo.physical-education.prek.stop-look-adult": {
+      "label": "あいずでとまっておとなを見よう",
+      "summary": "とまるあいずがあったら、うごきをとめておとなのほうを見ることができます。"
+    },
+    "aivo.physical-education.k.follow-picture-rules": {
+      "label": "えのルールを見ながらあそぼう",
+      "summary": "えのルールひょうを見て、ゲームのあいだにどうすればよいかわかります。"
+    },
+    "aivo.physical-education.3.encourage-teammate": {
+      "label": "チームメイトのがんばりに気づいて伝える",
+      "summary": "チームメイトが挑戦した具体的な行動に気づいたことを、相手に伝えられます。"
+    },
+    "aivo.physical-education.6.accept-official-calls": {
+      "label": "審判の判定に質問するときの手順を守る",
+      "summary": "判定の後もプレーを続け、確認したいことがあるときは決められた手順で伝えられます。"
+    },
+    "aivo.physical-education.9.compete-with-composure": {
+      "label": "対立や不満がある場面でも冷静に対応する",
+      "summary": "納得しにくい判定や発言があっても、競技のルールを見失わずに落ち着いて対処できます。"
+    },
+    "aivo.physical-education.prek.stay-inside-boundaries": {
+      "label": "コーンのなかであそぼう",
+      "summary": "あそんでいるあいだ、コーンやせんのなかにいることができます。"
+    },
+    "aivo.physical-education.k.buckle-helmet-first": {
+      "label": "のるまえにヘルメットをたしかめよう",
+      "summary": "ひつようなときはおとなにたすけてもらいながら、ヘルメットのじゅんびができたことをしめせます。"
+    },
+    "aivo.physical-education.3.signal-shoulder-check": {
+      "label": "進路を変える前の安全確認と合図を行う",
+      "summary": "練習コースで方向を変える前に、横や後ろを確認して合図を出すことができます。"
+    },
+    "aivo.physical-education.6.fit-protective-gear": {
+      "label": "活動に合った防具を選んで正しく装着する",
+      "summary": "予定している活動に適した防具を選び、始める前に装着の目安を確かめられます。"
+    },
+    "aivo.physical-education.9.assess-activity-risks": {
+      "label": "活動の危険に合わせて安全対策を選ぶ",
+      "summary": "予定している活動に潜む危険を確認し、防具や環境設定、実施条件の変更が必要か判断できます。"
+    },
+    "ccss.ela.ri.9-10.8.verification": {
+      "label": "主張と誤解を招く論法を検証する",
+      "summary": "議論の中の検証可能な主張と推論を切り分け、入手できる資料や記録と照らし合わせて検証できます。"
+    },
+    "ccss.ela.7.sl.4": {
+      "label": "明確な根拠をもって主張を発表する",
+      "summary": "わかりやすい理由と証拠を示しながら、自分の考えをプレゼンテーションできます。"
+    },
+    "ccss.ela.sl.9-10.4": {
+      "label": "調査結果や考えを簡潔かつ明快に発表する",
+      "summary": "適切な視線や話す速さを意識し、聞き手が論理の流れを追えるように情報を発表できます。"
+    },
+    "ccss.ela.k.rf.4": {
+      "label": "もくてきをもってはじめてのほんをよもう",
+      "summary": "しりたいことをさがしたりおはなしをたのしんだりするために、やさしいほんをよんでないようをしめせます。"
+    },
+    "ccss.ela.3.rf.4a": {
+      "label": "目的を立てて3年生レベルの文章を読む",
+      "summary": "読む目的を決めて文章を読み、知りたかった内容をつかみ取ることができます。"
+    },
+    "aivo.reading.prek.answer-by-pointing": {
+      "label": "こたえをゆびさそう",
+      "summary": "ちしきのえほんについてのしつもんに、あてはまるえをゆびさしてこたえられます。"
+    },
+    "ccss.ela.k.ri.1": {
+      "label": "ちしきのほんについてきいたりこたえたりしよう",
+      "summary": "たすけをかりながら、ほんとうのことがかかれたほんのだいじなことについて、しつもんしたりこたえたりできます。"
+    },
+    "ccss.ela.3.ri.1": {
+      "label": "説明文の中から根拠となる箇所を示す",
+      "summary": "説明文についての質問に答え、本文のどこにそう書かれているかを正確に示せます。"
+    },
+    "ccss.ela.6.ri.1": {
+      "label": "事実の分析を支える本文の根拠を示す",
+      "summary": "明示された内容でも推測した内容でも、説明文の分析を裏づける根拠を本文から引用できます。"
+    },
+    "ccss.ela.ri.9-10.1": {
+      "label": "ノンフィクションの読解を本文で裏づける",
+      "summary": "明記された要点と妥当な推論の両方について、それらを裏づける本文の記述を示せます。"
+    },
+    "ccss.ela.w.9-10.2": {
+      "label": "情報提供・説明のための文章を書く",
+      "summary": "関連する事実や具体例を用いてテーマを展開し、構成の整った説明文を書くことができます。"
+    },
+    "aivo.reading.prek.find-the-character": {
+      "label": "とうじょうじんぶつをみつけよう",
+      "summary": "しっているおはなしをよんでいるとき、なまえをよばれたキャラクターをゆびさせられます。"
+    },
+    "ccss.ela.k.rl.10": {
+      "label": "みんなでよむじかんにさんかしよう",
+      "summary": "グループでおはなしやうたをよむじかんにさんかし、いっしょにきいていることをしめせます。"
+    },
+    "ccss.ela.3.rl.1": {
+      "label": "物語の中から答えの根拠を示す",
+      "summary": "物語についての質問に答え、自分の答えを裏づける本文の言葉を正確に示すことができます。"
+    },
+    "ccss.ela.6.rl.1": {
+      "label": "物語の分析を支える根拠を引用する",
+      "summary": "単純な質問への答えだけでなく、物語についての自分の分析を支える本文の証拠を引用できます。"
+    },
+    "ccss.ela.rl.9-10.1": {
+      "label": "分析を支える強い本文根拠を引用する",
+      "summary": "テキストの意味についての自分の解釈を裏づけるために、説得力のある具体的な根拠を引用できます。"
+    },
+    "ccss.ela.w.9-10.3a": {
+      "label": "明確な状況設定から物語を始める",
+      "summary": "誰の体験が語られているのか読者が自然につかめる手がかりを示して、物語を書き始められます。"
+    },
+    "ccss.ela.k.w.1": {
+      "label": "じぶんのいけんをえやことばであらわそう",
+      "summary": "テーマやほんについてのじぶんのいけんを、えにかいたり、はなしてかいてもらったり、じぶんでかいたりしてつたえられます。"
+    },
+    "ccss.ela.w.9-10.1a": {
+      "label": "対立する立場の見取り図を読者に示す",
+      "summary": "理由を展開する前に、自分の立場とそれに対立する立場をはっきり示して読者を導くことができます。"
+    },
+    "ccss.ela.1.rf.3": {
+      "label": "1ねんせいのことばのおとをつかってよもう",
+      "summary": "もじのおとやことばのパーツのちしきをつかって、たんごをよむことができます。"
+    },
+    "ccss.ela.3.rf.3": {
+      "label": "音節や接辞を使って3年生レベルの単語を読み解く",
+      "summary": "音節のまとまり・接頭辞や接尾辞の意味・知っているつづりの規則を組み合わせて、初めて見る単語を読み解けます。"
+    },
+    "aivo.reading.prek.clap-word-beats": {
+      "label": "ことばのリズムでてびょうししよう",
+      "summary": "じぶんのなまえやことばのおとにあわせて、てびょうししたりたたいたりおしたりできます。"
+    },
+    "ccss.ela.k.rf.2": {
+      "label": "ことばのおととリズムにきづこう",
+      "summary": "はなしことばのなかのおとやリズムをききわけて、ことばあそびができます。"
+    },
+    "aivo.reading.prek.find-front-cover": {
+      "label": "ほんのおもてをみつけよう",
+      "summary": "ほんのひょうしをしめして、よみはじめられるようにひらくことができます。"
+    },
+    "ccss.ela.k.rf.1": {
+      "label": "ほんともじのよみかたをしろう",
+      "summary": "ひだりからみぎ、うえからした、ページをめくるじゅんばんなど、ほんともじのきまりをしめせます。"
+    },
+    "ccss.ela.sl.11-12.3": {
+      "label": "話し手の推論と修辞表現を評価する",
+      "summary": "話し手の視点や前提、証拠の使い方、修辞的な工夫の妥当性を批判的に評価できます。"
+    },
+    "ccss.ela.w.9-10.8": {
+      "label": "役立つ情報を見つけて出典を明記する",
+      "summary": "問いに対する信頼できる資料を探し出し、どの情報がどこから得られたかをたどれるようにできます。"
+    },
+    "ccss.ela.w.9-10.4": {
+      "label": "下書きが目的と課題に合っているか検証する",
+      "summary": "自分の文章が想定する読者に対して、課題で求められた内容を十分に届けているか判断できます。"
+    },
+    "ccss.ela.1.l.1": {
+      "label": "まとまったぶんでつたえよう",
+      "summary": "かんがえをつたえるときに、きちんとまとまったぶんでかいたり、はなしたりできます。"
+    },
+    "ccss.ela.l.9-10.1": {
+      "label": "標準英語の文法規則を自在に使いこなす",
+      "summary": "意味を明確に伝えるために、並列構造やさまざまな句・節の形を使い分けることができます。"
+    },
+    "aivo.reading.prek.find-named-pictures": {
+      "label": "きこえたことばのえを見つけよう",
+      "summary": "だれかがことばをいったとき、ほんのなかからいぬやボール、ジャンプしているこどものえをゆびさせられます。"
+    },
+    "ccss.ela.k.l.4a": {
+      "label": "しっていることばのあたらしいいみを見つけよう",
+      "summary": "しっていることばがちがういみでつかわれていることにきづき、じぶんでもそのいみでつかえます。"
+    },
+    "ccss.ela.3.l.4": {
+      "label": "いろいろな方法で言葉の意味を調べる",
+      "summary": "文脈・接辞・語根・辞書などを行き来しながら、3年生レベルの単語の意味を突き止められます。"
+    },
+    "ccss.ela.6.l.4": {
+      "label": "語彙推測の戦略を使い分け、意味を確認する",
+      "summary": "6年生レベルの単語について文脈・語根・辞書から適切な方法を選び、導いた意味を確かめられます。"
+    },
+    "ccss.ela.l.9-10.4a": {
+      "label": "文脈の中で語句の意味候補を検証する",
+      "summary": "前後の手がかりや文の中での働きと照らし合わせて、語句の意味の候補が適切か検証できます。"
+    },
+    "ngss.hs-ls1-1": {
+      "label": "DNAがタンパク質をコードする仕組みを説明する",
+      "summary": "DNAの構造が、生命機能を担うタンパク質をどのように決定するかを説明できます。"
+    },
+    "ngss.hs-ps1-1": {
+      "label": "周期表を使って元素の性質を予測する",
+      "summary": "周期表の規則性をもとに、元素の相対的な性質を予測することができます。"
+    },
+    "ngss.hs-ess1-1": {
+      "label": "核融合による太陽エネルギーのモデルを作る",
+      "summary": "太陽が核融合反応によってどのようにエネルギーを放出しているかを示すモデルを作成できます。"
+    },
+    "aivo.science.prek.match-weather-card": {
+      "label": "きょうのてんきにあわせよう",
+      "summary": "まどのそとを見て、きょうのてんきにあうカードをえらぶことができます。"
+    },
+    "ngss.k-ess2-1": {
+      "label": "てんきをかんさつしてひょうにまとめよう",
+      "summary": "てんきひょうをつけるのをてつだって、なんどもくりかえすてんきのパターンをしめせます。"
+    },
+    "ngss.4-ess2-1": {
+      "label": "風化と侵食のはたらき",
+      "summary": "観察や測定を通して、風化によって岩石が長い時間をかけてどう変化するかを示せます。"
+    },
+    "ngss.ms-ess1-2.g6": {
+      "label": "重力が形づくる太陽系の軌道",
+      "summary": "重力が惑星・衛星・銀河の動きをどのように形づくっているかをモデルで表せます。"
+    },
+    "ngss.k-2-ets1-1": {
+      "label": "かいけつしたいもんだいを見つけよう",
+      "summary": "こまりごとにきづき、あたらしいどうぐでなにをなおせるかをことばやえでしめせます。"
+    },
+    "ngss.3-5-ets1-1": {
+      "label": "成功の基準と条件をもとに課題を定義する",
+      "summary": "設計の課題を説明し、成功といえる条件と守るべき制約を挙げることができます。"
+    },
+    "ngss.ms-ets1-1.g6": {
+      "label": "工学的に解決すべき課題を正確に定義する",
+      "summary": "科学的な制約や人々・自然への影響も含めて、設計課題を精密に定義できます。"
+    },
+    "ngss.hs-ets1-2": {
+      "label": "複雑な設計課題を解決可能な部分へ分解する",
+      "summary": "大きな世界的課題を、自分たちで取り組める小さな工学的課題に分解することができます。"
+    },
+    "ngss.hs-ess3-1": {
+      "label": "地域社会が計画を変更した理由を説明する",
+      "summary": "環境に関する記録を用いて、人々がどこに住み、移住し、インフラを築いたのかを説明できます。"
+    },
+    "aivo.science.prek.match-animal-families": {
+      "label": "どうぶつのおやこをあわせよう",
+      "summary": "いぬとこいぬ、ねことこねこをむすびつけることができます。"
+    },
+    "ngss.k-ls1-1": {
+      "label": "いきものにひつようなもの",
+      "summary": "しょくぶつやどうぶつ、ひとがいきてそだつためにひつようなものを、ことばやしめしかたでつたえられます。"
+    },
+    "ngss.3-ls1-1": {
+      "label": "生き物の一生（ライフサイクル）",
+      "summary": "生き物にはそれぞれ独自の一生があり、誕生・成長・繁殖・死の段階をたどることを説明できます。"
+    },
+    "ngss.ms-ls2-4.g7": {
+      "label": "生態系のかく乱と影響",
+      "summary": "生態系の物理的・生物的要素の変化が個体群に影響することを、証拠にもとづいて論じられます。"
+    },
+    "aivo.science.prek.push-pull-and-watch": {
+      "label": "おしたりひいたりしてかんさつしよう",
+      "summary": "あんぜんなものをおしたり、ひいたり、ころがしたり、おとしたりして、どううごいたかしめせます。"
+    },
+    "ngss.k-ps2-1": {
+      "label": "おすちからとひくちからのじっけんをかんがえよう",
+      "summary": "おしたりひいたりするちからのつよさで、もののうごきがどうかわるかためすほうほうをかんがえられます。"
+    },
+    "ngss.3-ps2-1": {
+      "label": "つり合う力とつり合わない力が動きに与える影響",
+      "summary": "つり合う力とつり合わない力が物体の動きにどのような影響を与えるか実験で調べられます。"
+    },
+    "ngss.ms-ps1-1.g6": {
+      "label": "物質の分子モデルを作る",
+      "summary": "原子が結びついて物質の分子を形づくる様子を示すモデルを作ることができます。"
+    },
+    "ngss.hs-ps2-1": {
+      "label": "ニュートンの運動の第2法則で運動を解析する",
+      "summary": "F = ma の式を使って、さまざまな力が働く物体の運動を解析できます。"
+    },
+    "aivo.science.prek.explore-with-senses": {
+      "label": "ごかんをつかってしらべよう",
+      "summary": "あんぜんなざいりょうを見たり、さわったり、おとをきいたりして、ざらざらかつるつるのトレイにわけられます。"
+    },
+    "aivo.science.k.ask-with-question-card": {
+      "label": "きづいたことについてしつもんしよう",
+      "summary": "しつもんカードやサイン、ことばをつかって、きょうみをもったことについてたずねられます。"
+    },
+    "aivo.science.3.claim-because-evidence": {
+      "label": "「なぜなら」をつけて根拠と主張を述べる",
+      "summary": "観察や実験から自分の主張を述べ、「なぜなら」に続けて根拠となるデータを示せます。"
+    },
+    "aivo.science.6.compute-from-data": {
+      "label": "測定データを整理して必要な数値を計算する",
+      "summary": "集めた測定値を項目ごとの表にまとめ、調査で本当に知りたい合計・差・割合などを算出できます。"
+    },
+    "aivo.social-studies.prek.follow-picture-rules": {
+      "label": "えのルールをまもろう",
+      "summary": "おとながえをゆびさしたとき、きょうしつの2つのルールをまもることができます。"
+    },
+    "aivo.social-studies.k.match-school-helpers": {
+      "label": "がっこうのひととしごとをむすぼう",
+      "summary": "がっこうではたらくひとが、それぞれどんなしごとをしているかしめせます。"
+    },
+    "c3.3.d2.civ.6": {
+      "label": "地域で働く人々やリーダーの役割を説明する",
+      "summary": "地域にある仕事を挙げ、地域のリーダーがどのように選ばれるかを説明できます。"
+    },
+    "aivo.social-studies.6.ancient-citizenship-today": {
+      "label": "古代アテネと現代の市民権を比べる",
+      "summary": "古代アテネで誰が市民と認められ誰が除外されていたか、そして現代の市民権の基準とどう異なるかを説明できます。"
+    },
+    "aivo.social-studies.9.election-influencers": {
+      "label": "選挙の争点がどのように注目を集めるかを追う",
+      "summary": "1つの選挙争点について、陣営・利益団体・報道の情報源をたどり、各主体が有権者にどう働きかけているか分析できます。"
+    },
+    "aivo.social-studies.prek.choose-and-give-up": {
+      "label": "1つえらんで、もう1つはあきらめよう",
+      "summary": "2つから1つをえらぶと、もう1つはもらえないことがわかります。"
+    },
+    "aivo.social-studies.k.count-tokens-to-buy": {
+      "label": "ねだんどおりにしはらおう",
+      "summary": "クラスのおみせでかうときに、ひつようなかずのトークンをただしくかぞえてはらえます。"
+    },
+    "c3.4.d2.eco.1": {
+      "label": "希少性と選択のしくみを説明する",
+      "summary": "ほしいものすべてを手に入れられない理由と、人々がどうやって選択しているかを説明できます。"
+    },
+    "aivo.social-studies.6.economic-systems-sort": {
+      "label": "伝統経済・指令経済・市場経済を見分ける",
+      "summary": "社会が「何を・どのように・誰のために」生産するかを決める仕組みを分類できます。"
+    },
+    "aivo.social-studies.9.cost-benefit-decision": {
+      "label": "意思決定の定量的な費用と便益を比較する",
+      "summary": "2つの選択肢について数値化できる費用と利益を合計して同じ土台で比較し、数値に表れない要素も示せます。"
+    },
+    "aivo.social-studies.prek.move-toy-directions": {
+      "label": "しめされたほうこうにおもちゃをうごかそう",
+      "summary": "えやみぶりを見て、おもちゃをはこのうえ・した・なか・そとにうごかせます。"
+    },
+    "aivo.social-studies.k.classroom-map-cards": {
+      "label": "きょうしつのちずでばしょをあわせよう",
+      "summary": "かんたんなちずのうえに、きょうしつのそれぞれのばしょのえをただしくおけます。"
+    },
+    "c3.3.d2.geo.2": {
+      "label": "地域の地図を読み取る",
+      "summary": "地図の凡例・縮尺・方位を使って、自分の身近な地域の特徴を説明できます。"
+    },
+    "aivo.social-studies.6.flood-farming-civilizations": {
+      "label": "古代文明を育んだ川の氾濫",
+      "summary": "川の定期的な氾濫が、2つの古代文明でどのように農業を可能にしたかを説明できます。"
+    },
+    "aivo.social-studies.9.border-change-maps": {
+      "label": "第一次世界大戦前後の国境変化を読み取る",
+      "summary": "戦前と戦後のヨーロッパ地図を見比べて管轄が変わった地域を特定し、記録された歴史的結果の1つと結びつけられます。"
+    },
+    "aivo.social-studies.prek.order-daily-photos": {
+      "label": "1にちのながれをならべよう",
+      "summary": "とうえん、あそび、かえるじかんを「さいしょ・つぎ・さいご」のじゅんにならべられます。"
+    },
+    "aivo.social-studies.k.celebration-match": {
+      "label": "おいわいのひとすることをむすぼう",
+      "summary": "とくべつなひにひとびとがすることを1つずつむすびつけられます。"
+    },
+    "c3.3.d2.his.1": {
+      "label": "時代を通じた変化とつながりを見つける",
+      "summary": "自分の地域がこれまでどう変わってきたか、そして変わらずに残っていることは何かを説明できます。"
+    },
+    "aivo.social-studies.6.law-codes-fairness": {
+      "label": "2つの古代法典における公正さの考え方",
+      "summary": "2つの古代の法典や思想体系が「人を公正に扱うこと」をどう定義していたか比較できます。"
+    },
+    "aivo.social-studies.9.imperialism-two-views": {
+      "label": "帝国主義による変化を異なる立場から比較する",
+      "summary": "記録された帝国主義政策をある地域の変化と結びつけ、立場の異なる人々がそれをどう受け止めたか比較できます。"
+    },
+    "aivo.social-studies.prek.object-box-explore": {
+      "label": "こたえになるものをみつけよう",
+      "summary": "ほんもののものがはいったはこから、しつもんのこたえになるものをみつけてみせられます。"
+    },
+    "aivo.social-studies.k.look-and-tally": {
+      "label": "しらべてかずをしるそう",
+      "summary": "クラスのぎもんにこたえるために、じっさいに見てみつけたかずをしるしでかぞえられます。"
+    },
+    "c3.3.d1.q1": {
+      "label": "地域についての焦点をしぼった問いを立てる",
+      "summary": "地域の人々がどのように暮らし働いているかについて、焦点をしぼった質問を立てられます。"
+    },
+    "c3.6.d1.q1": {
+      "label": "学びの分野をひらく探究の問いを考える",
+      "summary": "優れた探究の問いが、単なる1つの事実ではなくその分野の中心的な概念へどうつながるか説明できます。"
+    },
+    "c3.9-12.d1.q1.enduring-issue": {
+      "label": "探究の問いを時代を超えた課題と結びつける",
+      "summary": "1つの事例に関する問いが、その分野で人々が考え続けている普遍的な課題とどうつながるか示せます。"
+    },
+    "aivo.social-studies.k.where-money-comes-from": {
+      "label": "おかねはどこからくるのかしろう",
+      "summary": "プレゼントやおてつだい、おこづかいなど、こどもがおかねをてにいれるほうほうをしめせます。"
+    },
+    "aivo.social-studies.3.bank-savings-grow": {
+      "label": "銀行の預金が増える仕組みを知る",
+      "summary": "銀行の貯蓄口座に預けたお金が時間とともに増えていく理由を説明できます。"
+    },
+    "aivo.social-studies.6.checking-vs-savings": {
+      "label": "当座（決済用）口座と貯蓄口座の使い分け",
+      "summary": "日常決済用口座と貯蓄用口座の特徴を比べ、それぞれの手数料や利用制限に注意して選べます。"
+    },
+    "aivo.social-studies.9.car-vs-transit": {
+      "label": "2つの移動手段にかかる総費用を比較する",
+      "summary": "同じ移動について、車を利用する場合の諸費用を合算し、公共交通機関を利用する場合と比較できます。"
+    },
+    "aivo.social.prek.respond-to-greeting": {
+      "label": "あいさつにこたえよう",
+      "summary": "「こんにちは」とよばれたら、てをふったり、うなずいたり、サインやボタンでこたえられます。"
+    },
+    "aivo.sel.k.ask-to-join-play": {
+      "label": "あそびにいれてとつたえよう",
+      "summary": "ことば、サイン、カード、もってきたおもちゃをつかって、いっしょにあそびたいきもちをつたえられます。"
+    },
+    "aivo.sel.3.agreed-listening-signal": {
+      "label": "聞いていることを合図で伝える",
+      "summary": "相手が話しているあいだ決められた合図で聞き、相手が言ったことを1つくり返して伝えられます。"
+    },
+    "aivo.sel.6.cool-down-group-chat": {
+      "label": "ヒートアップしたグループチャットを落ち着かせる",
+      "summary": "一呼吸置く、意図を確認する、文字以外の話し合いに切り替えるなどして、過熱したチャットを落ち着かせられます。"
+    },
+    "aivo.social.9.prepared-introduction": {
+      "label": "新しい環境に向けた会話の切り出し方を準備する",
+      "summary": "相手が返事しやすい形で、簡潔に最初の一言や自己紹介を切り出すことができます。"
+    },
+    "aivo.social.prek.choose-between-two": {
+      "label": "2つから1つえらぼう",
+      "summary": "ゆびさしやてをのばすこと、カードをおくことで、2つから1つをえらべます。"
+    },
+    "aivo.sel.k.pick-a-pictured-fix": {
+      "label": "ちいさなこまりごとのかいけつをえらぼう",
+      "summary": "2つのかいけつほうほうのえを見て、じぶんがためすほうをゆびさせられます。"
+    },
+    "aivo.sel.3.own-up-and-repair": {
+      "label": "自分の失敗を認めて立て直す",
+      "summary": "自分の間違いを素直に認め、相手や状況に対して自分なりの償いや修正の方法を選べます。"
+    },
+    "aivo.sel.6.check-before-sharing": {
+      "label": "共有する前に情報の根拠を確かめる",
+      "summary": "情報を広めたり行動に移したりする前に、その主張の出どころを手早く確認できます。"
+    },
+    "aivo.social.9.decision-autopsy": {
+      "label": "過去の判断でうまくいかなかった段階を特定する",
+      "summary": "意思決定の過程でどこが機能しなくなったかを見極め、次によりよい選択をするための改善点を見つけられます。"
+    },
+    "aivo.social.prek.favorite-activity-photo": {
+      "label": "すきなことをしめそう",
+      "summary": "いちばんすきなあそびのしゃしんをえらんで、すきなことをつたえられます。"
+    },
+    "aivo.sel.k.show-likes-dislikes": {
+      "label": "すきなものとにがてなものをしめそう",
+      "summary": "いいねマークとちがうよマークをつかって、すきなものとすきではないものをしめせます。"
+    },
+    "aivo.sel.3.early-warning-signals": {
+      "label": "気持ちがまだ小さいうちに気づく",
+      "summary": "感情が大きくなる前に、自分の体が出している小さなサインに気づくことができます。"
+    },
+    "aivo.sel.6.choose-personal-values": {
+      "label": "自分が大切にする価値観を選ぶ",
+      "summary": "価値観カードから自分にとって最も大切な3つを選び、そのうちの1つを自分の選択と結びつけられます。"
+    },
+    "aivo.social.9.analyze-own-conflict-role": {
+      "label": "意見の対立における自分自身の関わりを振り返る",
+      "summary": "対立の場面で、自分が気づいたこと・とった行動・見落としていたことを切り分けて振り返れます。"
+    },
+    "aivo.social.prek.copy-slow-breathing": {
+      "label": "ゆっくりこきゅうをまねしよう",
+      "summary": "おはなのにおいをかいでかざぐるまをふくように、ゆっくりしたこきゅうをまねできます。"
+    },
+    "aivo.sel.k.ask-break-with-card": {
+      "label": "カードできゅうけいをおねがいしよう",
+      "summary": "すこしやすみたいときに、きゅうけいカードをわたしたりきゅうけいボタンをおしたりできます。"
+    },
+    "aivo.sel.3.focus-tool-fifteen": {
+      "label": "集中を助ける道具を選んで使い切る",
+      "summary": "気が散るのを防ぐ道具を選び、それを活用して決められた作業時間をやり遂げられます。"
+    },
+    "aivo.sel.6.plan-week-downtime": {
+      "label": "1週間の計画を立て、休息の時間を守る",
+      "summary": "1週間の宿題をカレンダーに配置しつつ、毎日しっかり回復できる休息時間を確保できます。"
+    },
+    "aivo.social.9.exam-period-plan": {
+      "label": "試験期間中も回復の時間を計画に組み込む",
+      "summary": "日々の調子を支える生活習慣を崩さずに、試験勉強のスケジュールを組み立てられます。"
+    },
+    "aivo.social.prek.caring-pretend-play": {
+      "label": "ごっこあそびでやさしさをしめそう",
+      "summary": "おにんぎょうにごはんをあげたり、ぬいぐるみをやさしくなでたりするうごきをまねできます。"
+    },
+    "aivo.sel.k.choose-helping-action": {
+      "label": "たすけかたをえらぼう",
+      "summary": "えのなかのこどもがひつとしていることにあう、おてつだいカードをえらべます。"
+    },
+    "aivo.sel.3.compare-setting-rules": {
+      "label": "場所がちがえばルールもちがう",
+      "summary": "学校のある場所でよいとされる行動が、別の場所ではどう異なるかを説明できます。"
+    },
+    "aivo.sel.6.list-group-norms": {
+      "label": "グループの暗黙のルールに気づく",
+      "summary": "新しいグループの様子を観察し、言葉にされていないルールを文章やAACで整理できます。"
+    },
+    "aivo.social.9.behavior-across-settings": {
+      "label": "行動を解釈する前にその場の文脈を確認する",
+      "summary": "同じ行動であっても、状況によって受け止められ方がなぜ異なるのかを考察できます。"
+    },
+    "aivo.speech.prek.switch-makes-it-go": {
+      "label": "おしてうごかそう",
+      "summary": "スイッチやおおきなボタンをおして、おもちゃやうた、ゲームをはじめられます。"
+    },
+    "aivo.speech.k.use-core-words": {
+      "label": "ホームがめんからことばを見つけよう",
+      "summary": "ホームがめんのことばをえらんで、あいてになにをしてほしいかつたえられます。"
+    },
+    "aivo.speech.3.add-word-endings": {
+      "label": "語尾を変えて時制や数を伝える",
+      "summary": "AACの語形ツールを使って、今起きている動きか、ものが複数あるかを表せます。"
+    },
+    "aivo.speech.6.join-group-discussion": {
+      "label": "AACを2回使って話し合いを前へ進める",
+      "summary": "小グループの話し合いで、端末を使って自分の意見を加え、さらにほかの人の考えに応答できます。"
+    },
+    "aivo.speech.9.explain-own-system": {
+      "label": "初対面の相手に自分のコミュニケーション方法を紹介する",
+      "summary": "初めて話す相手に自分の伝え方を説明し、会話をスムーズにするための工夫を1つ伝えられます。"
+    },
+    "aivo.speech.prek.imitate-early-sounds": {
+      "label": "はじめのおとであそぼう",
+      "summary": "おとあそびのなかで、「ばば」「まま」のようなおとをまねしてだせます。"
+    },
+    "aivo.speech.k.sort-beginning-sounds": {
+      "label": "さいしょのおとがおなじえをあわせよう",
+      "summary": "なまえのさいしょのおとがおなじになるえをゆびさせられます。"
+    },
+    "aivo.speech.3.multisyllable-words": {
+      "label": "長い言葉の音のかたまりを順番どおりに保つ",
+      "summary": "目印を使って長い単語の音節を追い、抜かさずに順番どおり表すことができます。"
+    },
+    "aivo.speech.6.clear-group-presenting": {
+      "label": "グループ発表で聞き取りにくい言葉をわかりやすく伝える",
+      "summary": "聞き手が聞き落としそうな言葉を見分け、間・語の構成・画面表示を使って明確に伝えられます。"
+    },
+    "aivo.speech.9.intelligible-presentation": {
+      "label": "初対面の聞き手に内容が伝わったか確認する",
+      "summary": "自分が使いやすい方法で発表を行い、自分の伝え方に慣れていない聞き手がどれだけ理解できたか確認できます。"
+    },
+    "aivo.speech.prek.label-people-things": {
+      "label": "ひとやもののなまえをいおう",
+      "summary": "えほんやあそびのなかで、ひとやもの、うごきのなまえをいったりえらんだりできます。"
+    },
+    "ccss.ela.k.sl.4": {
+      "label": "しっていることに1つくわえてはなそう",
+      "summary": "えやことばでしっていることをしめし、きかれたときにもう1つくわしくつたえられます。"
+    },
+    "asha.school.narr.story": {
+      "label": "まとまりのある体験談を話す",
+      "summary": "自分の身の回りに起きた出来事を、はじめ・なか・おわりの流れでわかりやすく話せます。"
+    },
+    "asha.school.syn.cohesion": {
+      "label": "長い文章や会話でつながりを作る表現を使う",
+      "summary": "代名詞や接続詞、つなぎ言葉を使って、複数の文にまたがる考えをなめらかに結びつけられます。"
+    },
+    "ccss.ela.sl.9-10.4.adaptation": {
+      "label": "聞き手に合わせて伝える調査結果を選び直す",
+      "summary": "2つの異なる聞き手に向けて、残す情報・配置の順番・説明の仕方を決め、同じ調査結果を作り直せます。"
+    },
+    "aivo.speech.prek.hear-smooth-bumpy": {
+      "label": "なめらかなはなしかたとデコボコのはなしかたをききわけよう",
+      "summary": "なめらかなみちとデコボコのみちのえをゆびさして、ぶんがどうきこえたかしめせます。"
+    },
+    "aivo.speech.k.spot-own-bumps": {
+      "label": "はなしたかんじにあうカードをえらぼう",
+      "summary": "ことばがどんなふうにでたかをしめすカード、またはよくわからないときのカードをえらべます。"
+    },
+    "aivo.speech.3.name-disfluency-types": {
+      "label": "話し方の特徴と具体例を結びつける",
+      "summary": "音がくり返される、引き伸ばされる、詰まるなどの例を聞いたり読んだりして、当てはまる呼び方を選べます。"
+    },
+    "aivo.speech.6.resist-time-pressure": {
+      "label": "自分の番を言い終えるための間をお願いする",
+      "summary": "一呼吸置いたり相手に待ってもらうよう伝えたりして、自分のメッセージを言い切る時間を確保できます。"
+    },
+    "aivo.speech.9.speak-in-debate": {
+      "label": "自分に合った支援計画を使ってディベートで立場を述べる",
+      "summary": "自分で選んだサポート方法と必要な時間を使いながら、練習ディベートで自分の立場を主張できます。"
+    },
+    "aivo.speech.prek.get-attention-first": {
+      "label": "はじめにきづいてもらおう",
+      "summary": "なにかをつたえるまえに、トントンしたり、おとをだしたり、ボタンをおしたりしてきづいてもらえます。"
+    },
+    "ccss.ela.k.sl.1": {
+      "label": "えやおはなしについてのはなしあいにさんかしよう",
+      "summary": "ペアやグループのなかで、おはなしについてのじぶんのかんがえを1つつたえられます。"
+    },
+    "asha.school.prag.repair": {
+      "label": "伝わらなかったときに言い直して立て直す",
+      "summary": "相手にうまく伝わっていないことに気づき、別の言い方や方法で説明し直せます。"
+    },
+    "asha.school.prag.persp": {
+      "label": "聞き手の立場に合わせて話し方を調整する",
+      "summary": "誰が聞いているかや相手がすでに知っていることに応じて、話す内容や伝え方を調整できます。"
+    },
+    "ccss.ela.sl.9-10.1": {
+      "label": "自分の意見を述べ、相手の考えを発展させる",
+      "summary": "話し合いに加わり、自分の立場の理由を述べるとともに、ほかの人の意見を受けて議論を広げられます。"
+    },
+    "aivo.speech.prek.find-named-things": {
+      "label": "きこえたものをみつけよう",
+      "summary": "だれかがなまえをいったときに、ものやひと、えを見たりゆびさしたりできます。"
+    },
+    "ccss.ela.k.sl.2": {
+      "label": "おはなしでわからなかったことをきこう",
+      "summary": "おはなしからわかったことをしめし、たすけがいるときはカードやしつもんをつかえます。"
+    },
+    "ccss.ela.3.sl.2": {
+      "label": "細かな情報が支えている中心的な内容を見つける",
+      "summary": "共有された文章・絵・数値の細かな手がかりから、全体として何を伝えているかを見つけられます。"
+    },
+    "ccss.ela.6.sl.2": {
+      "label": "異なるメディアがテーマ理解に何を加えるか説明する",
+      "summary": "グラフ・画像・音声による説明などを使い、それぞれがテーマ理解にどう役立つかを示せます。"
+    },
+    "ccss.ela.sl.9-10.2": {
+      "label": "2つのメディアを突き合わせて主張を検証する",
+      "summary": "各情報源が何を裏づけられるか確認したうえで、音声による説明と視覚資料の情報を統合できます。"
+    },
+    "aivo.speech.prek.imitate-high-low": {
+      "label": "たかいこえとひくいこえをだそう",
+      "summary": "ごっこあそびのなかで、とりのたかいこえとくまのひくいこえをだせます。"
+    },
+    "aivo.speech.k.sort-voice-habits": {
+      "label": "むりのないこえのつかいかたをえらぼう",
+      "summary": "はなしやすくなるくふうをあらわすえと、よいえらびかたをむすびつけられます。"
+    },
+    "aivo.speech.3.breath-groups-reading": {
+      "label": "読みやすいまとまりで区切って読む",
+      "summary": "意味が通る場所で息継ぎの区切りを入れ、無理なく音読したり伝えたりできます。"
+    },
+    "aivo.speech.6.track-voice-habits": {
+      "label": "1週間の声の使い方の傾向を振り返る",
+      "summary": "個人メモや練習記録を使って、どんな声の使い方と体調・感覚が一緒に表れやすいか確認できます。"
+    },
+    "aivo.speech.9.sustain-projection": {
+      "label": "喉に負担をかけず聞き取りやすい発表を保つ",
+      "summary": "無理に声を張り上げなくても聞き手にしっかり届くように、発表の環境や話し方を工夫できます。"
+    },
+    "aivo.world-languages.prek.notice-two-ways-to-say": {
+      "label": "1つのものに2つのいいかたがあることにきづこう",
+      "summary": "みぢかなものが2つのことばでよばれたときに、見たりゆびさしたりできます。"
+    },
+    "aivo.world-languages.k.count-colors-crossover": {
+      "label": "ゲームのなかでよばれた色やかずを見つけよう",
+      "summary": "あたらしいことばできこえた単語にあう、えのぐの色やブロックのかたまりをゆびさせられます。"
+    },
+    "aivo.world-languages.3.compare-plural-politeness": {
+      "label": "2つの例を比べて言葉の変化に気づく",
+      "summary": "2組の単語や表現を比べ、複数の表し方や相手へのていねいな言い方が言語間でどう違うか示せます。"
+    },
+    "actfl.nl.compare.languages": {
+      "label": "自分の母語と学習言語の特徴を比べる",
+      "summary": "新しい言語と自分の母語とのあいだにある共通点やちがいを1つ示すことができます。"
+    },
+    "aivo.world-languages.9.cite-crosscurricular-sources": {
+      "label": "学習言語の資料から得た根拠の出典を明示する",
+      "summary": "学習言語の資料から見つけた有益な知見を他教科の課題に活かし、出典を明確に示せます。"
+    },
+    "aivo.world-languages.prek.explore-culture-objects": {
+      "label": "ちがうくらしのものをしらべてみよう",
+      "summary": "ほかのちいきのどうぐやおんがく、えほんにふれて、もっと見たいものを1つえらべます。"
+    },
+    "aivo.world-languages.k.join-song-dance": {
+      "label": "うたやあそびでじぶんのばんをたのしもう",
+      "summary": "うごきをまねしたり、そのうごきのえをえらんだりして、ほかのちいきのうたやあそびにさんかできます。"
+    },
+    "aivo.world-languages.3.describe-celebration-sentences": {
+      "label": "お祝いごとを紹介する絵ガイドを作る",
+      "summary": "資料にあるお祝いごとで目にするもの・聞こえる音・することを、短い言葉でまとめて紹介できます。"
+    },
+    "actfl.nl.cultures.product": {
+      "label": "文化に根ざした産物や習慣を挙げる",
+      "summary": "学習している言語圏の食べ物・歌・祝日などを挙げることができます。"
+    },
+    "aivo.world-languages.9.correct-stereotypes-evidence": {
+      "label": "言語コミュニティに関する決めつけを証拠で検証する",
+      "summary": "ある言語圏の人々すべてに当てはまるかのような主張を、多様な経験を持つ人々の証言と照らして検証できます。"
+    },
+    "aivo.world-languages.prek.respond-target-greeting": {
+      "label": "ちがうことばのあいさつにこたえよう",
+      "summary": "ちがうことばであいさつされたとき、てをふったり、見たり、サインやボタンでこたえられます。"
+    },
+    "aivo.world-languages.k.answer-by-showing": {
+      "label": "あいてがきいたものをわたそう",
+      "summary": "あたらしいことばでされたしつもんにあうものを、あいてにしめすことができます。"
+    },
+    "actfl.world-languages.3.communication": {
+      "label": "簡単な質問をして答える",
+      "summary": "練習した簡単な質問を相手に投げかけたり、それに答えたりできます。"
+    },
+    "actfl.nl.com.ask": {
+      "label": "身近な内容について簡単なやり取りをする",
+      "summary": "名前・年齢・住んでいる場所などについて、簡単な質問をして答えることができます。"
+    },
+    "aivo.world-languages.9.past-events-conversation": {
+      "label": "相手との会話を通して出来事の時系列を組み立てる",
+      "summary": "過去の出来事について質問し、相手の答えから得た情報をもとにさらに詳しく尋ねることができます。"
+    },
+    "aivo.world-languages.prek.orient-to-target-song": {
+      "label": "ちがうことばのうたにきづこう",
+      "summary": "ちがうことばのうたがはじまったら、そのほうをむいたりからだをゆらしたりできます。"
+    },
+    "aivo.world-languages.k.follow-one-step-commands": {
+      "label": "きょうしつのあいずをきいてうごこう",
+      "summary": "きこえたきょうしつのことばにあううごきのカードをゆびさしたり、じっさいにうごいたりできます。"
+    },
+    "aivo.world-languages.3.sort-words-categories": {
+      "label": "文の中から言葉を聞き取って仲間分けする",
+      "summary": "文の中に出てくる知っている単語を聞き取り、その絵を同じ仲間のグループに分けられます。"
+    },
+    "aivo.world-languages.6.audio-main-details": {
+      "label": "音声メッセージの要点をわかりやすく伝える",
+      "summary": "メッセージが残された理由を説明し、相手が行動するために必要な詳細を2つ抜き出して伝えられます。"
+    },
+    "aivo.world-languages.9.film-scene-storyline": {
+      "label": "映画のワンシーンで登場人物の計画が変わる理由を追う",
+      "summary": "会話や周囲の出来事から、登場人物がなぜ計画を変更したのかを読み解くことができます。"
+    },
+    "aivo.world-languages.1.match-written-words": {
+      "label": "かかれたことばにあうえを見つけよう",
+      "summary": "あたらしいことばでかかれたたんごを、そのいみをあらわすえのとなりにおけます。"
+    },
+    "aivo.world-languages.3.cognates-text-gist": {
+      "label": "見覚えのあるつづりから文章の話題をつかむ",
+      "summary": "見覚えのある単語を手がかりに、イラストつきページが主に何について書かれているか選べます。"
+    },
+    "actfl.nl.interp.menu": {
+      "label": "メニューや看板の中から知っている単語を見つける",
+      "summary": "メニュー・標識・予定表の中から、見覚えのある単語を見つけ出すことができます。"
+    },
+    "aivo.world-languages.9.interpret-infographics": {
+      "label": "インフォグラフィックから比較情報を読み取る",
+      "summary": "学習言語で書かれた図表の見出しと数値から、どちらの集団がどれだけ多いかを読み取れます。"
+    },
+    "aivo.world-languages.prek.join-target-song-gesture": {
+      "label": "てあそびうたにいっしょにさんかしよう",
+      "summary": "ちがうことばのうたのくりかえしのところで、1つのみぶりをまねしたりおとをだしたりできます。"
+    },
+    "aivo.world-languages.k.perform-song-gestures": {
+      "label": "クラスのうたでじぶんのパートをしめそう",
+      "summary": "みんなでことばあそびうたをするとき、うごき・サイン・こえ・ボタンでじぶんのパートをひょうげんできます。"
+    },
+    "aivo.world-languages.3.describe-picture-aloud": {
+      "label": "言葉の説明だけで相手に絵を見つけてもらう",
+      "summary": "大きさ・色・数の異なる複数の絵の中から、相手が1枚を見つけられるように絵の特徴を説明できます。"
+    },
+    "aivo.world-languages.6.daily-life-comparison-talk": {
+      "label": "2人の1日の過ごし方を並べて発表する",
+      "summary": "相手の紹介内容から具体例を挙げ、自分の日常と仲間の日常の共通点と相違点を1つずつ発表できます。"
+    },
+    "aivo.world-languages.9.narrate-plans-paragraphs": {
+      "label": "過去の体験と今後の計画を段落立てて語る",
+      "summary": "過去の思い出を1つのまとまりとして語り、それが次の計画にどうつながっているかを順序立てて伝えられます。"
+    },
+    "aivo.world-languages.1.greeting-card-name": {
+      "label": "みじかいあいさつカードをつくろう",
+      "summary": "てがき・タイピング・たんごカードをつかって、じぶんのなまえとあたらしいことばをカードにのせられます。"
+    },
+    "aivo.world-languages.3.labeled-poster-menu": {
+      "label": "見る人が選びやすいラベルつきポスターを作る",
+      "summary": "読む人が選択肢の違いをすぐに見分けられるように、名前・数字・色を入れてポスターを作れます。"
+    },
+    "aivo.world-languages.6.blog-post-comparison": {
+      "label": "2つの日常を比較するブログ記事を書く",
+      "summary": "自分とほかの人の1日の共通点を書き、相手の記述にある具体例を用いてちがいを示せます。"
+    },
+    "aivo.world-languages.9.formal-email-register": {
+      "label": "目上や初対面の相手に丁寧な依頼メールを書く",
+      "summary": "よく知らない相手に向けて、適切な挨拶と結びを添え、依頼内容を明確に伝える文章を書けます。"
+    },
+    "aivo.world-languages.1.trace-letters-strokes": {
+      "label": "もじをかくじゅんばんをしめそう",
+      "summary": "おてほんのじゅんばんにそってせんやパーツをおいたりなぞったりして、もじをつくれます。"
+    },
+    "aivo.world-languages.3.decode-sound-symbol": {
+      "label": "文字の手がかりから新しい単語の読み方を導く",
+      "summary": "文字や記号の規則を使って、初めて見る書かれた単語がどう発音されるかを選び出せます。"
+    },
+    "aivo.world-languages.6.sustain-writing-direction": {
+      "label": "文章全体を通して書字の方向と区切りを保つ",
+      "summary": "長めの文章でも読む方向を一貫させ、まとまりの切れ目が読み手にわかるように書くことができます。"
+    },
+    "aivo.world-languages.9.loanword-conventions": {
+      "label": "見慣れない固有名詞をその言語の文字規則で表す",
+      "summary": "外来語や借用名の一般的な表記ルールを確認し、似た音を持つ別の名前にも同じ規則を適用できます。"
+    },
+    "aivo.writing.prek.make-purposeful-marks": {
+      "label": "おもいのままにせんやてんをかこう",
+      "summary": "ふといクレヨンやマーカーをつかって、かみにせんやてんをかくことができます。"
+    },
+    "aivo.writing.k.three-finger-grip": {
+      "label": "えんぴつをあんていしてもとう",
+      "summary": "3ぼんのゆびでえんぴつやクレヨンをもち、もう片方のてでかみをしっかりおさえられます。"
+    },
+    "aivo.writing.3.home-row-typing": {
+      "label": "ホームポジションからタイピングする",
+      "summary": "指をホームポジションに置き、手元を見ずにその列の文字を入力することができます。"
+    },
+    "ccss.writing.k.w.2": {
+      "label": "えとことばでテーマをおしえよう",
+      "summary": "しっているテーマをえらんで、え・おはなし・もじをつかってじじつをつたえられます。"
+    },
+    "ccss.writing.3.w.2": {
+      "label": "テーマを調べてわかりやすく説明する文章を書く",
+      "summary": "テーマについて学んだことを、初めから終わりまで読み手にしっかり伝わる説明文にまとめられます。"
+    },
+    "ccss.writing.6.w.2": {
+      "label": "適切な根拠を用いた説明文を書く",
+      "summary": "資料の事実・定義・引用を取り入れ、構成が明確でわかりやすい説明文を書けます。"
+    },
+    "ccss.writing.10.w.2": {
+      "label": "複雑な概念を論理的に説明する",
+      "summary": "複雑なテーマを整理し、読み手にわかりやすく説明することができます。"
+    },
+    "ccss.writing.k.w.3": {
+      "label": "できごとを1つおはなしにしよう",
+      "summary": "じぶんにおきたできごとを、おきたじゅんばんでえにかいたりぶんにかいたりできます。"
+    },
+    "ccss.writing.3.w.3": {
+      "label": "実話や創作の物語を最後まで書き上げる",
+      "summary": "場面設定・いきいきとした出来事・時間の流れを示す言葉・結びをそろえて物語を書き上げられます。"
+    },
+    "ccss.writing.6.w.3": {
+      "label": "語り手のように物語を構成する",
+      "summary": "引きつける導入・人物描写・場面展開の合図・結末が1つの構造としてまとまる物語を書けます。"
+    },
+    "ccss.writing.k.w.1": {
+      "label": "すきなほんとそのりゆうをかこう",
+      "summary": "どのほんがすきでなぜすきなのかを、え・はなしてかいてもらうこと・じぶんでかくことでつたえられます。"
+    },
+    "ccss.writing.3.w.1": {
+      "label": "自分の立場を1つの意見文にまとめる",
+      "summary": "導入・理由・つなぎ言葉・結びを組み合わせて、まとまった1つの意見文を書けます。"
+    },
+    "ccss.writing.6.w.1": {
+      "label": "主張と根拠を筋道立てて論じる",
+      "summary": "主張・信頼できる根拠・論理のつながり・文体・結論が一貫した意見文を書き上げられます。"
+    },
+    "ccss.writing.9.w.1": {
+      "label": "根拠にもとづく論証文を書く",
+      "summary": "明確な主張に対して、適切な証拠と論理的な説明を示して裏づけることができます。"
+    },
+    "ccss.writing.k.w.7": {
+      "label": "みんなで1つのテーマをしらべてかこう",
+      "summary": "クラスのみんなで1つのテーマをしらべて、じぶんのぶんをぶんしょうにくわえられます。"
+    },
+    "ccss.writing.3.w.7": {
+      "label": "短い調べ学習プロジェクトを進める",
+      "summary": "短い調べ学習を通してテーマを探究し、自分の知識を深めてまとめることができます。"
+    },
+    "ccss.writing.6.w.9": {
+      "label": "文章から根拠を取り出して分析を支える",
+      "summary": "読んだ文章から証拠を抜き出し、自分の考えや分析を裏づける文章を書くことができます。"
+    },
+    "ccss.writing.12.w.8": {
+      "label": "信頼できる複数の情報源を統合する",
+      "summary": "盗用を避けながら、信頼性の高い複数の情報源を評価して1つの論考に統合できます。"
+    },
+    "ccss.writing.k.w.5": {
+      "label": "アドバイスをもらってぶんをよくしよう",
+      "summary": "じぶんのぶんしょうへのしつもんをきいて、もっとよくなるくわしいことを1つくわえられます。"
+    },
+    "ccss.writing.3.w.10": {
+      "label": "長い制作でも短時間でも継続して書く",
+      "summary": "目的や読者に応じて、推敲を重ねる長い作文も1回で仕上げる短い作文も取り組めます。"
+    },
+    "ccss.writing.6.w.10": {
+      "label": "書き手としての多様な執筆計画をやり遂げる",
+      "summary": "期限のある短い文章を仕上げながら、調査や推敲を伴う長い執筆課題も計画的に進められます。"
+    },
+    "ccss.writing.11.w.5": {
+      "label": "推敲を通して文章の質を高める",
+      "summary": "想定する読者に合わせて、文章の構成・根拠・文体を見直し洗練させることができます。"
+    },
+    "aivo.writing.prek.combine-two-symbols": {
+      "label": "2つのことばをあわせよう",
+      "summary": "「りんご たべる」のように、うごきともののことばをあわせて1つのメッセージをつたえられます。"
+    },
+    "ccss.writing.k.l.1b": {
+      "label": "もののなまえとうごきのことばをつかおう",
+      "summary": "えやものについてはなすとき、もののなまえとうごきのことばをつかうことができます。"
+    },
+    "ccss.writing.3.l.1": {
+      "label": "さまざまな文型で正しい文法を保つ",
+      "summary": "単文・重文・複文のいずれでも、主語と動詞の一致・時制・語形を正しく保って書けます。"
+    },
+    "ccss.writing.6.l.1": {
+      "label": "すべての代名詞を明確かつ正確に使い分ける",
+      "summary": "代名詞の格・指し示す対象・人称が一貫して明確になるように文章を書くことができます。"
+    }
+  }
+}

@@ -173,8 +173,47 @@
 
 .backRow {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.rootEmbedded {
+  width: 100%;
+  padding: 0;
+  color: var(--stage-color-ink);
+  display: flex;
+  flex-direction: column;
+  gap: var(--stage-geometry-gap, 16px);
+}
+
+.readinessLine {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--stage-color-muted);
+  line-height: 1.35;
+}
+
+.overviewLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--stage-geometry-target, 64px);
+  padding: 12px 18px;
+  border-radius: var(--radius-xl, 18px);
+  border: 1.5px solid var(--stage-color-border);
+  background: var(--stage-color-card);
+  color: var(--stage-color-accent);
+  font-size: var(--stage-type-control, 1.0625rem);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.overviewLink:focus-visible {
+  outline: var(--stage-geometry-focusWidth, 3px) solid var(--stage-color-accent);
+  outline-offset: var(--stage-geometry-focusOffset, 2px);
 }
 
 .homeworkLink {

@@ -75,6 +75,7 @@ import { TutorAvailability } from "./TutorAvailability";
 import { LearnerNextStep } from "./lesson-shell/LearnerNextStep";
 import { registerForGrade, resolveLearnerOutcome, type LearnerRegister } from "@/lib/lesson-shell/learnerOutcome";
 import { LearnerUiIcon, type LearnerUiIconName } from "@/components/learner/LearnerUiIcon";
+import { SubjectsBrowser } from "@/components/learner/subjects/SubjectsBrowser";
 
 const tutorTint = (id: string) => getTutorShell(id)?.tint ?? "var(--brand-wash)";
 
@@ -121,7 +122,12 @@ function relativeDay(iso?: string): string {
   }
 }
 
-type StagesClientProps = { learnerId: string; sessionUserId?: string | null; language?: string };
+type StagesClientProps = {
+  learnerId: string;
+  sessionUserId?: string | null;
+  language?: string;
+  subjectsEnabled?: boolean;
+};
 
 export function StagesClient(props: StagesClientProps) {
   // On a shared device, dispose of the previous learner's open sheet, notices
@@ -129,12 +135,13 @@ export function StagesClient(props: StagesClientProps) {
   return <LearnerStages key={JSON.stringify([props.sessionUserId, props.learnerId])} {...props} />;
 }
 
-function LearnerStages({ learnerId, sessionUserId }: StagesClientProps) {
+function LearnerStages({ learnerId, sessionUserId, subjectsEnabled = false }: StagesClientProps) {
   const ta = useTranslations("tutorAvailability");
   const t = useTranslations("learner.stages");
   const td = useTranslations("learner.discovery");
   const tc = useTranslations("common");
   const th = useTranslations("learner.lesson.homework");
+  const tSubjects = useTranslations("learner.subjects");
   const tSubject = useTranslations("subjectNames");
   const subjectForTutor = (tutorId: string, fallback?: string) => {
     const raw = subjectKeyForTutor(tutorId) ?? fallback ?? getTutorShell(tutorId)?.subject ?? tutorId;
@@ -195,6 +202,10 @@ function LearnerStages({ learnerId, sessionUserId }: StagesClientProps) {
   const levelByTutor = React.useMemo(
     () => new Map((levels.status === "success" ? levels.data ?? [] : []).map((l) => [l.tutorSlug, l])),
     [levels.status, levels.data],
+  );
+  const deliveryBandByTutor = React.useMemo(
+    () => new Map([...levelByTutor.entries()].map(([slug, l]) => [slug, l.deliveryBand ?? null])),
+    [levelByTutor],
   );
   const usage = useResult(() => api.getLearnerUsage(learnerId), [learnerId]);
   const [allOpen, setAllOpen] = React.useState(false);
@@ -323,8 +334,9 @@ function LearnerStages({ learnerId, sessionUserId }: StagesClientProps) {
     return ordered.length > 0 ? ordered : list;
   }, [tutors, shellRegistry]);
 
-  const discTitle =
-    mode === "low_verbal" || mode === "non_verbal"
+  const discTitle = subjectsEnabled
+    ? tSubjects("title")
+    : mode === "low_verbal" || mode === "non_verbal"
       ? t("titleSimple")
       : ageBand === "prek2"
         ? t("titleYoung")
@@ -665,127 +677,159 @@ function LearnerStages({ learnerId, sessionUserId }: StagesClientProps) {
               </section>
             )}
 
-            {/* 3 · Recently visited (W1 §7.3 body §3). */}
-            {!lessonServingPaused && p.showRecentlyVisited && recents.length > 0 && (
-              <section aria-label={t("recent")}>
-                <h3 className="mb-2 font-heading font-semibold" style={{ fontSize: p.vars.h3, color: "var(--learner-warm-ink)" }}>
-                  {t("recent")}
-                </h3>
-                <div className="flex gap-2.5 overflow-x-auto pb-1">
-                  {recents.map((run) => (
-                    <Link
-                      key={run.id}
-                      href={`/learner/stages/${run.tutorId}`}
-                      className="inline-flex min-h-16 flex-none items-center gap-2.5 rounded-input bg-white py-2 pl-2 pr-4 text-sm font-extrabold"
-                      style={{
-                        border: "1.5px solid var(--learner-warm-card-border)",
-                        color: "var(--learner-warm-ink)",
-                      }}
-                    >
-                      <span
-                        aria-hidden
-                        className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-subtle bg-surface text-ink"
-                      >
-                        <SubjectIcon tutorId={run.tutorId} className="size-4" />
-                      </span>
-                      {subjectForTutor(run.tutorId, run.subject)}
-                      <span className="text-xs font-bold" style={{ color: "var(--learner-warm-ink-soft)" }} data-visual-mask>
-                        {relativeDay(run.completedAt ?? run.startedAt)}
-                      </span>
-                    </Link>
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {/* 4 · What do you want to do? (W1 §7.3 body §4). */}
-            {!lessonServingPaused && p.showIntentChips && (
-              <section aria-label={t("intentsAria")}>
-                <h3 className="mb-2 font-heading font-semibold" style={{ fontSize: p.vars.h3, color: "var(--learner-warm-ink)" }}>
-                  {t("intentsTitle")}
-                </h3>
-                <div className="flex flex-wrap gap-2.5">
-                  {INTENTS.filter((intent) => orderedTutors.some((tut) => tut.id === intent.tutorId)).map(
-                    (intent) => {
-                      const shell = getTutorShell(intent.tutorId);
-                      return (
+            {subjectsEnabled ? (
+              !lessonServingPaused && (
+                <>
+                  {pageNextStep && (
+                    <div className="mb-3">
+                      <LearnerNextStep
+                        outcome={pageNextStep.outcome}
+                        availableActions={["practice", "start_lesson", "request_adult_help", "check_later", ...(learnerId ? ["baseline" as const] : [])]}
+                        onAction={(action) => {
+                          if (action === "request_adult_help") openHelp();
+                          else if (action === "baseline" && learnerId) router.push(`/learner/baseline?learnerId=${encodeURIComponent(learnerId)}`);
+                          else router.push(`/learner/stages/${pageNextStep.tutorId}`);
+                        }}
+                      />
+                    </div>
+                  )}
+                  <SubjectsBrowser
+                    embedded
+                    learnerId={learnerId}
+                    gradeBand={gradeBand}
+                    ageBand={ageBand}
+                    deliveryBandByTutor={deliveryBandByTutor}
+                    tutors={orderedTutors}
+                    availability={availability.result}
+                    readinessByTutor={readinessByTutor}
+                  />
+                </>
+              )
+            ) : (
+              <>
+                {/* 3 · Recently visited (W1 §7.3 body §3). */}
+                {!lessonServingPaused && p.showRecentlyVisited && recents.length > 0 && (
+                  <section aria-label={t("recent")}>
+                    <h3 className="mb-2 font-heading font-semibold" style={{ fontSize: p.vars.h3, color: "var(--learner-warm-ink)" }}>
+                      {t("recent")}
+                    </h3>
+                    <div className="flex gap-2.5 overflow-x-auto pb-1">
+                      {recents.map((run) => (
                         <Link
-                          key={intent.key}
-                          href={`/learner/stages/${intent.tutorId}`}
-                          className="inline-flex min-h-16 items-center gap-2 rounded-input px-4 text-sm font-extrabold transition-transform hover:-translate-y-px"
+                          key={run.id}
+                          href={`/learner/stages/${run.tutorId}`}
+                          className="inline-flex min-h-16 flex-none items-center gap-2.5 rounded-input bg-white py-2 pl-2 pr-4 text-sm font-extrabold"
                           style={{
-                            background: shell?.tint ?? "var(--brand-wash)",
-                            border: `1.5px solid ${shell?.color ?? "var(--brand-600)"}55`,
+                            border: "1.5px solid var(--learner-warm-card-border)",
                             color: "var(--learner-warm-ink)",
                           }}
                         >
-                          <LearnerUiIcon name={intent.icon} className="size-5" />
-                          {t(intent.key as never)}
+                          <span
+                            aria-hidden
+                            className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-subtle bg-surface text-ink"
+                          >
+                            <SubjectIcon tutorId={run.tutorId} className="size-4" />
+                          </span>
+                          {subjectForTutor(run.tutorId, run.subject)}
+                          <span className="text-xs font-bold" style={{ color: "var(--learner-warm-ink-soft)" }} data-visual-mask>
+                            {relativeDay(run.completedAt ?? run.startedAt)}
+                          </span>
                         </Link>
-                      );
-                    },
-                  )}
-                </div>
-              </section>
-            )}
+                      ))}
+                    </div>
+                  </section>
+                )}
 
-            {/* 5 · Subject catalog (P5: single page-level LearnerNextStep instead of repeating under every card). */}
-            {!lessonServingPaused && <section aria-label={td("catalogTitle")} data-testid="tutor-catalog">
-              <div className="mb-2 flex flex-wrap items-baseline justify-between gap-3">
-                <h3 className="font-heading font-semibold" style={{ fontSize: p.vars.h3, color: "var(--learner-warm-ink)" }}>
-                  {td("catalogTitle")}
-                </h3>
-                <span className="text-xs font-bold" style={{ color: "var(--learner-warm-ink-soft)" }}>
-                  {td("catalogNote", { count: orderedTutors.length })}
-                </span>
-              </div>
-              {pageNextStep && (
-                <div className="mb-3">
-                  <LearnerNextStep
-                    outcome={pageNextStep.outcome}
-                    availableActions={["practice", "start_lesson", "request_adult_help", "check_later", ...(learnerId ? ["baseline" as const] : [])]}
-                    onAction={(action) => {
-                      if (action === "request_adult_help") openHelp();
-                      else if (action === "baseline" && learnerId) router.push(`/learner/baseline?learnerId=${encodeURIComponent(learnerId)}`);
-                      else router.push(`/learner/stages/${pageNextStep.tutorId}`);
-                    }}
-                  />
-                </div>
-              )}
-              {collapsed ? (
-                <div className="flex justify-end">
-                  <button
-                    type="button"
-                    onClick={() => setAllOpen(true)}
-                    className="inline-flex min-h-16 items-center rounded-input bg-white px-5 text-sm font-extrabold"
-                    style={{
-                      border: "1.5px solid var(--learner-warm-control-border)",
-                      color: "var(--stage-color-accent, var(--brand-700))",
-                    }}
-                  >
-                    {td("seeAll", { count: orderedTutors.length })}
-                  </button>
-                </div>
-              ) : (
-                <div className="grid gap-3" style={{ gridTemplateColumns: tutorCols }}>
-                  {orderedTutors.map((tut) => (
-                    <TutorCard
-                      key={tut.id}
-                      tutor={tut}
-                      availability={availability.result}
-                      promise={promiseFor(tut.id)}
-                      forYou={readyTutorIds.has(tut.id)}
-                      recent={recentTutorIds.has(tut.id)}
-                      radius={8}
-                      level={levelByTutor.get(tut.id)}
-                      readiness={readinessByTutor.get(tut.id)}
-                      register={registerForGrade(gradeBand)}
-                      learnerId={learnerId}
-                    />
-                  ))}
-                </div>
-              )}
-            </section>}
+                {/* 4 · What do you want to do? (W1 §7.3 body §4). */}
+                {!lessonServingPaused && p.showIntentChips && (
+                  <section aria-label={t("intentsAria")}>
+                    <h3 className="mb-2 font-heading font-semibold" style={{ fontSize: p.vars.h3, color: "var(--learner-warm-ink)" }}>
+                      {t("intentsTitle")}
+                    </h3>
+                    <div className="flex flex-wrap gap-2.5">
+                      {INTENTS.filter((intent) => orderedTutors.some((tut) => tut.id === intent.tutorId)).map(
+                        (intent) => {
+                          const shell = getTutorShell(intent.tutorId);
+                          return (
+                            <Link
+                              key={intent.key}
+                              href={`/learner/stages/${intent.tutorId}`}
+                              className="inline-flex min-h-16 items-center gap-2 rounded-input px-4 text-sm font-extrabold transition-transform hover:-translate-y-px"
+                              style={{
+                                background: shell?.tint ?? "var(--brand-wash)",
+                                border: `1.5px solid ${shell?.color ?? "var(--brand-600)"}55`,
+                                color: "var(--learner-warm-ink)",
+                              }}
+                            >
+                              <LearnerUiIcon name={intent.icon} className="size-5" />
+                              {t(intent.key as never)}
+                            </Link>
+                          );
+                        },
+                      )}
+                    </div>
+                  </section>
+                )}
+
+                {/* 5 · Subject catalog (P5: single page-level LearnerNextStep instead of repeating under every card). */}
+                {!lessonServingPaused && <section aria-label={td("catalogTitle")} data-testid="tutor-catalog">
+                  <div className="mb-2 flex flex-wrap items-baseline justify-between gap-3">
+                    <h3 className="font-heading font-semibold" style={{ fontSize: p.vars.h3, color: "var(--learner-warm-ink)" }}>
+                      {td("catalogTitle")}
+                    </h3>
+                    <span className="text-xs font-bold" style={{ color: "var(--learner-warm-ink-soft)" }}>
+                      {td("catalogNote", { count: orderedTutors.length })}
+                    </span>
+                  </div>
+                  {pageNextStep && (
+                    <div className="mb-3">
+                      <LearnerNextStep
+                        outcome={pageNextStep.outcome}
+                        availableActions={["practice", "start_lesson", "request_adult_help", "check_later", ...(learnerId ? ["baseline" as const] : [])]}
+                        onAction={(action) => {
+                          if (action === "request_adult_help") openHelp();
+                          else if (action === "baseline" && learnerId) router.push(`/learner/baseline?learnerId=${encodeURIComponent(learnerId)}`);
+                          else router.push(`/learner/stages/${pageNextStep.tutorId}`);
+                        }}
+                      />
+                    </div>
+                  )}
+                  {collapsed ? (
+                    <div className="flex justify-end">
+                      <button
+                        type="button"
+                        onClick={() => setAllOpen(true)}
+                        className="inline-flex min-h-16 items-center rounded-input bg-white px-5 text-sm font-extrabold"
+                        style={{
+                          border: "1.5px solid var(--learner-warm-control-border)",
+                          color: "var(--stage-color-accent, var(--brand-700))",
+                        }}
+                      >
+                        {td("seeAll", { count: orderedTutors.length })}
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="grid gap-3" style={{ gridTemplateColumns: tutorCols }}>
+                      {orderedTutors.map((tut) => (
+                        <TutorCard
+                          key={tut.id}
+                          tutor={tut}
+                          availability={availability.result}
+                          promise={promiseFor(tut.id)}
+                          forYou={readyTutorIds.has(tut.id)}
+                          recent={recentTutorIds.has(tut.id)}
+                          radius={8}
+                          level={levelByTutor.get(tut.id)}
+                          readiness={readinessByTutor.get(tut.id)}
+                          register={registerForGrade(gradeBand)}
+                          learnerId={learnerId}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </section>}
+              </>
+            )}
 
             {/* Homework mode entry: never entitlement-gated (a mode, not a tutor). */}
             <Link
