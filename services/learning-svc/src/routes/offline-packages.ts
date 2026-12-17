@@ -72,7 +72,7 @@ import {
   type Caller,
 } from "../lib/learning-experience.js";
 import { emitLessonAudit } from "../lib/audit.js";
-import { holdUntilDiscoveryReleased } from "../services/discovery-release.js";
+import { holdUntilDiscoveryReleased, readDiscoveryRelease } from "../services/discovery-release.js";
 import { activeQuarantinesFor } from "../services/corrections/quarantine.js";
 import {
   buildPackage,
@@ -790,6 +790,11 @@ export function registerOfflinePackageRoutes(app: FastifyInstance, db: any): voi
               throw Object.assign(new Error("occurrence_already_settled"), { statusCode: 409, code: "occurrence_already_settled" });
             }
           }
+          // A managed learner's session must carry the approved discovery
+          // revision and brain the release gate names; the
+          // discovery_session_release trigger refuses it otherwise. Read in
+          // this transaction so it is the release the trigger checks.
+          const release = await readDiscoveryRelease(tx, scope.tenantId, scope.learnerId);
           // The SERVER-SERVED session the offline work completes through:
           // keyed beats stay here; the device holds the redacted plan.
           await tx.insert(lessonSessions).values({
@@ -803,6 +808,9 @@ export function registerOfflinePackageRoutes(app: FastifyInstance, db: any): voi
             contentSource: "authored",
             curriculumObjectiveIds: ((pkg.objectiveRefs ?? []) as Array<{ ref: string }>).map((o) => o.ref),
             startedAt: now,
+            ...(release.managed
+              ? { profileRevisionId: release.active_revision_id, brainStateId: release.brain_id }
+              : {}),
             sessionData: {
               stagePlan: pkg.serverStagePlan,
               ...(taskOccurrenceId ? { taskOccurrenceId } : {}),
