@@ -33,29 +33,12 @@ env:
   # through admin-login. Only the exact value "true" turns the
   # workforce_sso_required refusal on (and then needs PLATFORM_SSO_*).
   PLATFORM_STAFF_SSO_REQUIRED: "false"
-  # Okta workforce settings stay delivered while the flag is off: the
-  # workforce console, privileged-action re-auth, SCIM and suspensions read
-  # them. Must match platform-admin verbatim
-  # (infra/k8s/web/platform-admin/overlays/production/kustomization.yaml).
-  # The return URI is platform-admin's /api/auth/action-return and must also
-  # be registered as a sign-in redirect URI on the Okta app.
-  PLATFORM_SSO_ISSUER: "https://trial-7047755.okta.com/oauth2/default"
-  PLATFORM_SSO_CLIENT_ID: "0oa1apkknh5AUDVz0698"
-  PLATFORM_SSO_AUTHORIZE_URL: "https://trial-7047755.okta.com/oauth2/default/v1/authorize"
-  PLATFORM_SSO_TOKEN_URL: "https://trial-7047755.okta.com/oauth2/default/v1/token"
-  PLATFORM_SSO_JWKS_URL: "https://trial-7047755.okta.com/oauth2/default/v1/keys"
-  WORKFORCE_PHISHING_RESISTANT_ACR: "phr"
-  WORKFORCE_ACTION_REDIRECT_URI: "https://admin.aivolearning.com/api/auth/action-return"
-
-# The Okta client secret reaches identity-svc only (extraData is per release,
-# not the fleet-wide aivo-common-env list). Same Vault field platform-admin
-# reads, so one write rotates both.
-externalSecrets:
-  extraData:
-    - secretKey: PLATFORM_SSO_CLIENT_SECRET
-      remoteRef:
-        key: aivo-prod/platform-admin
-        property: PLATFORM_SSO_CLIENT_SECRET
+  # Okta has been discontinued (2026-12-16), so no PLATFORM_SSO_*,
+  # WORKFORCE_PHISHING_RESISTANT_ACR or WORKFORCE_ACTION_REDIRECT_URI settings
+  # are delivered. The workforce SSO exchange, privileged-action re-auth, SCIM
+  # and suspensions paths then refuse with "unconfigured" instead of sending
+  # staff to a dead identity provider. A replacement provider must be wired
+  # here and in platform-admin's production overlay together.
 
 readinessProbe:
   httpGet:
