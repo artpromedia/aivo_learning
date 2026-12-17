@@ -148,3 +148,11 @@ it("uses public tokens, start alignment and a blue focus ring", () => {
   expect(css).not.toMatch(/#[a-f0-9]{3,8}\b|Manrope|DM Sans|Georgia|text-align:\s*center/i);
   expect(css).toMatch(/:focus-visible[^{]*\{[^}]*var\(--access-focus\)/);
 });
+
+it("keeps a visible column label beside each value when provider rows stack", async () => {
+  const root = body(await Providers());
+  const headings = [...root.querySelectorAll("thead th")].slice(1).map(label => label.textContent);
+  for (const row of root.querySelectorAll("tbody tr")) {
+    expect([...row.querySelectorAll("td")].map(cell => cell.querySelector('[aria-hidden="true"]')?.textContent)).toEqual(headings);
+  }
+});

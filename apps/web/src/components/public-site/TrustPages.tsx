@@ -153,6 +153,8 @@ const providers = [
   ],
 ] as const;
 
+const columns = ["Data processed", "Region", "Retention"] as const;
+
 export function TrustProviders({ locale }: Props) {
   if (LEGAL_PUBLICATION.trust.status !== "published") return <TrustUnavailable locale={locale} />;
   return (
@@ -160,27 +162,28 @@ export function TrustProviders({ locale }: Props) {
       <DisclosureIntro locale={locale} label="Trust Center" title="Aivo’s service providers." />
       <section id="subprocessors" className={base.panel}>
         <h2 id="provider-heading">Who provides each service?</h2>
-        <div className={styles.table} role="region" aria-labelledby="provider-heading" tabIndex={0}>
-          <table aria-labelledby="provider-heading">
-            <thead>
-              <tr>
-                <th scope="col">Service providers</th>
-                <th scope="col">Data processed</th>
-                <th scope="col">Region</th>
-                <th scope="col">Retention</th>
+        <div className={styles.table}>
+          <table role="table" aria-labelledby="provider-heading">
+            <thead role="rowgroup">
+              <tr role="row">
+                <th role="columnheader" scope="col">Service providers</th>
+                {columns.map(label => <th key={label} role="columnheader" scope="col">{label}</th>)}
               </tr>
             </thead>
-            <tbody>
+            <tbody role="rowgroup">
               {providers.map(([name, purpose, data, region, retention]) => (
-                <tr key={name}>
-                  <th scope="row">
+                <tr key={name} role="row">
+                  <th role="rowheader" scope="row">
                     {name}
                     <span>{purpose}</span>
                     <span><CheckCircle2 size={17} aria-hidden /> Verified</span>
                   </th>
-                  <td>{data}</td>
-                  <td>{region}</td>
-                  <td>{retention}</td>
+                  {[data, region, retention].map((value, i) => (
+                    <td role="cell" key={columns[i]}>
+                      <span aria-hidden="true">{columns[i]}</span>
+                      {value}
+                    </td>
+                  ))}
                 </tr>
               ))}
             </tbody>
@@ -229,7 +232,7 @@ export function LegalHub({ locale }: Props) {
                 <Link href={localePath(locale, href)}>
                   <div>
                     <h3>{name}</h3>
-                    <p>{topic} · {record.lastUpdated}</p>
+                    <p>{topic} · <span className={styles.date}>{record.lastUpdated}</span></p>
                   </div>
                   <ArrowRight aria-hidden size={20} />
                 </Link>
