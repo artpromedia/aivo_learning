@@ -349,11 +349,12 @@ export type ReportedCategory = (typeof REPORTED_CATEGORIES)[number];
  * (D8) and a parent's accommodations for a learner with no school plan (TM9)
  * both arrive as these tokens.
  *
- * The first 23 are the keys of `@aivo/pedagogy` `SUPPORT_CATALOG`, in its
- * order (`dyslexia_font` and `low_stimulation` joined the catalogue with
- * CC2). The rest were added in this round; each is honoured by the task
- * named beside it, and until that task lands the support plan reports the
- * token as unmapped rather than guessing.
+ * The first 25 are the keys of `@aivo/pedagogy` `SUPPORT_CATALOG`, in its
+ * order (`dyslexia_font` and `low_stimulation` joined with CC2;
+ * `visual_timer` and `first_then` joined with B6.7). The rest were added in
+ * this round; each is honoured by the task named beside it, and until that
+ * task lands the support plan reports the token as unmapped rather than
+ * guessing.
  */
 export const SUPPORT_TOKENS = [
   "read_aloud",
@@ -380,13 +381,13 @@ export const SUPPORT_TOKENS = [
   // Added in the special-needs round.
   "dyslexia_font", // CC2, AG2
   "low_stimulation", // CC2, AG6
-  "visual_timer", // AG7
+  "visual_timer", // B6.7, AG7
+  "first_then", // B6.7, AG7
   "movement_breaks", // DV5, AG7
   "confirm_before_submit", // AG15
   "speech_optional", // CC13, DV14
   "fluency_support", // CC13, DV15
   "speech_intelligibility_support", // CC13
-  "first_then", // AG7
   "transition_warnings", // AG7
   "visual_schedule", // AG7
   "declarative_language", // CC7, CX3

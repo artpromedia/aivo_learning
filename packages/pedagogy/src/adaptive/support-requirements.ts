@@ -100,6 +100,9 @@ export const SUPPORT_KEYS = [
   // SUPPORT_TOKENS added this round, in the contract's order.
   "dyslexia_font",
   "low_stimulation",
+  // B6.7: regulation supports delivered via RenderProfile + client capability.
+  "visual_timer",
+  "first_then",
 ] as const;
 export type SupportKey = (typeof SUPPORT_KEYS)[number];
 
@@ -120,6 +123,8 @@ export const CLIENT_CAPABILITIES = [
   "aac",
   "keyboard",
   "video_playback",
+  "visual_timer",
+  "first_then",
 ] as const;
 export type ClientCapability = (typeof CLIENT_CAPABILITIES)[number];
 
@@ -138,7 +143,9 @@ export type SupportRenderFlag =
   | "switchScan"
   | "voiceSupport"
   | "dyslexiaFont"
-  | "lowStimulation";
+  | "lowStimulation"
+  | "visualTimer"
+  | "firstThen";
 
 /**
  * An approved equivalent route for a support whose primary route is
@@ -159,6 +166,8 @@ export interface SupportDefinition {
   responseMethod: string | null;
   /** Capability the PRIMARY route needs on the client; null = server-side only. */
   capability: ClientCapability | null;
+  /** When true, an omitted capability (older client) is treated as missing and refuses the session. */
+  requireDeclaredCapability?: true;
   equivalents: readonly SupportEquivalent[];
   /** Constructs whose elicited demand this support changes. */
   changesConstructs: readonly LearningConstruct[];
@@ -457,6 +466,31 @@ export const SUPPORT_CATALOG: Readonly<Record<SupportKey, SupportDefinition>> = 
     equivalents: [],
     changesConstructs: [],
     label: "Quiet, low-stimulation screens",
+  },
+  // B6.7: regulation supports delivered by web & mobile lesson renderers.
+  visual_timer: {
+    key: "visual_timer",
+    tokens: ["visual_timer", "visualtimer", "time_timer", "a_visual_timer"],
+    channel: "renderer",
+    renderFlag: "visualTimer",
+    responseMethod: null,
+    capability: "visual_timer",
+    requireDeclaredCapability: true,
+    equivalents: [],
+    changesConstructs: [],
+    label: "Visual timer",
+  },
+  first_then: {
+    key: "first_then",
+    tokens: ["first_then", "firstthen", "first_then_board", "first_then_strip"],
+    channel: "renderer",
+    renderFlag: "firstThen",
+    responseMethod: null,
+    capability: "first_then",
+    requireDeclaredCapability: true,
+    equivalents: [],
+    changesConstructs: [],
+    label: "First-then strip",
   },
 };
 
@@ -915,7 +949,7 @@ function evaluateOne(
       if (declared === true) {
         return { ...base, state: "available", route: "primary", verification: "client_declared", reasonCode: null };
       }
-      if (declared === false) {
+      if (declared === false || (def.requireDeclaredCapability && declared !== true)) {
         const alt = def.equivalents.find(
           (e): e is Extract<SupportEquivalent, { route: "alternate_capability" }> =>
             e.route === "alternate_capability" && caps?.[e.capability] === true,
@@ -926,7 +960,13 @@ function evaluateOne(
         if (attested && adultEquivalent) {
           return { ...base, state: "available", route: "adult_provided", verification: "adult_attested", reasonCode: "adult_attested_support", equivalent: adultEquivalent.description };
         }
-        return { ...base, state: "unavailable", route: null, verification: "client_declared", reasonCode: "client_capability_missing" };
+        return {
+          ...base,
+          state: "unavailable",
+          route: null,
+          verification: declared === false ? "client_declared" : "server_verified",
+          reasonCode: "client_capability_missing",
+        };
       }
       // Undeclared: instructed, but delivery on this device is unknown.
       return { ...base, state: "unknown", route: "primary", verification: "server_instructed", reasonCode: "client_capability_undeclared" };

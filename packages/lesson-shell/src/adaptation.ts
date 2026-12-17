@@ -128,6 +128,8 @@ export function supportProfileAccommodations(profile: unknown): string[] {
     ["sign_language", modes.includes("sign")],
     ["reduced_motion", sensory.photosensitive === true || sensory.lowStimulation === true],
     ["movement_breaks", regulation.includes("movement_break")],
+    ["first_then", regulation.includes("first_then")],
+    ["visual_timer", regulation.includes("visual_timer")],
   ];
   return pairs.filter(([, requested]) => requested).map(([name]) => name);
 }
@@ -178,6 +180,8 @@ const SUPPORT_CHIP: Partial<Record<keyof RenderProfile, string>> = {
   switchScan: "Switch scanning",
   dyslexiaFont: "Easy-read letters",
   lowStimulation: "Quiet screens",
+  firstThen: "First-then strip",
+  visualTimer: "Visual timer",
 };
 
 export function normalizeAccommodations(raw: unknown): string[] {

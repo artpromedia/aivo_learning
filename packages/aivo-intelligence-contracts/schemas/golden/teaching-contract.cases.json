@@ -1938,30 +1938,41 @@
         "supports": {
           "required": [
             {
+              "key": "first_then",
+              "authorities": [
+                "parent"
+              ],
+              "enforcement": "client_acknowledged"
+            },
+            {
               "key": "read_aloud",
+              "authorities": [
+                "iep"
+              ],
+              "enforcement": "client_acknowledged"
+            },
+            {
+              "key": "visual_timer",
               "authorities": [
                 "iep"
               ],
               "enforcement": "client_acknowledged"
             }
           ],
-          "unmappedRequired": [
-            "unmapped:53003abdb679b02c",
-            "unmapped:5ea4209c7c052678"
-          ],
+          "unmappedRequired": [],
           "floor": {
             "maxChoices": null,
             "languageComplexity": null,
             "examplesRequired": null,
             "scaffold": null
           },
-          "fingerprint": "sha256:20d12f162254681266220629fe0e7b4389bbab1eb5f37d7e6169a43cb2528fe4"
+          "fingerprint": "sha256:a765eb45c8f51c2d6bb45dc1bed68d769e223d7bff3230a2ec06dc4ebbb0cf76"
         },
         "scoring": {
           "mode": "unavailable",
           "reason": "objective_unbound"
         },
-        "digest": "sha256:ae082f49854c5ba3ef15994abeb7ecdaaf961b7112ed7942289a0433cb9465b4"
+        "digest": "sha256:77292d32f0e30d82e4b3e2cfa0622cc26df717e0b3f4821ed99de223c56f9677"
       }
     }
   ],

@@ -843,6 +843,10 @@ export const renderProfileSchema = z.object({
    * off.
    */
   extraHints: z.boolean().optional(),
+  /** B6.7: regulation first-then strip requested or required. Absent means off. */
+  firstThen: z.boolean().optional(),
+  /** B6.7: regulation visual timer requested or required. Absent means off. */
+  visualTimer: z.boolean().optional(),
   /** Learner-friendly support chips ("Read aloud", "Smaller steps") for the Made-for-you card. */
   supports: z.array(z.string()),
   /** Learner-safe brain line for the Made-for-you card. */

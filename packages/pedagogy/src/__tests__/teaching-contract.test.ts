@@ -706,6 +706,35 @@ describe("required supports — carried with authority, never weakened", () => {
     expect(JSON.stringify(c)).not.toContain("lap pad");
   });
 
+  it("B6.7: maps confirmed visual_timer and first_then into supports.required for approved and none_on_file contracts", () => {
+    const approved = ok(
+      build(
+        {
+          storedGrade: "4",
+          required: [
+            { token: "visual_timer", authority: "iep" },
+            { token: "first_then", authority: "parent" },
+          ],
+        },
+        "math",
+        { tutorKey: "nova" },
+      ),
+    );
+    expect(approved.supports.unmappedRequired).toEqual([]);
+    expect(approved.supports.required).toEqual([
+      { key: "first_then", authorities: ["parent"], enforcement: "client_acknowledged" },
+      { key: "visual_timer", authorities: ["iep"], enforcement: "client_acknowledged" },
+    ]);
+
+    const noneOnFile = byId("none-on-file-mixed-mapped-and-unmapped");
+    expect(noneOnFile.supports.unmappedRequired).toEqual([]);
+    expect(noneOnFile.supports.required).toEqual([
+      { key: "first_then", authorities: ["parent"], enforcement: "client_acknowledged" },
+      { key: "read_aloud", authorities: ["iep"], enforcement: "client_acknowledged" },
+      { key: "visual_timer", authorities: ["iep"], enforcement: "client_acknowledged" },
+    ]);
+  });
+
   it("treats none-on-file as a legitimate contract with no required supports", () => {
     const c = ok(build({ storedGrade: "5", approved: false, required: [{ token: "read_aloud", authority: "iep" }] }, "math", { tutorKey: "nova" }));
     expect(c.plan).toMatchObject({ status: "none_on_file", revisionId: null, profileVersion: null });

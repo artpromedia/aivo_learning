@@ -467,6 +467,7 @@ import {
   reevaluateReadiness,
   requiredKeysOf,
   resolveSessionSupports,
+  supportUndeliverableRefusal,
   type SessionSupportLedger,
 } from "../services/support-delivery.js";
 import {
@@ -3522,6 +3523,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         });
       }
       if (row && resumed?.supportBlocked) {
+        const undeliverable = supportUndeliverableRefusal(resumed.supportLedger!.readiness);
         return state("support_unavailable", {
           sessionId: row.id,
           resume: {
@@ -3534,7 +3536,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           supports: projectSupportsForClient(resumed.supportLedger!),
           profileStatus: profileLookup.status,
           reconciliation: resumeReconciliation(resumed.governingProfileRevisionId, approvedRevision?.id ?? null, requiredAccommodations),
-          stateContext: { reason: "required_support_unavailable", subject: identity.subject },
+          stateContext: undeliverable
+            ? { reason: undeliverable.code, code: undeliverable.code, adultReason: undeliverable.adultReason, subject: identity.subject }
+            : { reason: "required_support_unavailable", subject: identity.subject },
         });
       }
       if (row && resumed) {
@@ -5968,10 +5972,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       if (!overviewPrewarmRequest && !reserveReview) {
         await recordSupportDecision(db, { tenantId, learnerId, lessonSessionId: null, tutorSlug, boundary: "prepare", ledger: supportLedger, log: learningRouteLog.logger });
       }
+      const undeliverable = supportUndeliverableRefusal(supportReadiness);
       return state("support_unavailable", {
         supports: projectSupportsForClient(supportLedger),
         profileStatus: governedLookup.status,
-        stateContext: { reason: "required_support_unavailable", subject: identity.subject },
+        stateContext: undeliverable
+          ? { reason: undeliverable.code, code: undeliverable.code, adultReason: undeliverable.adultReason, subject: identity.subject }
+          : { reason: "required_support_unavailable", subject: identity.subject },
       });
     }
 

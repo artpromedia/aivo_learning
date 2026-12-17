@@ -227,6 +227,8 @@ export function servedSupportFacts(args: {
       voiceSupport: rp.voiceSupport,
       dyslexiaFont: rp.dyslexiaFont === true,
       lowStimulation: rp.lowStimulation === true,
+      firstThen: rp.firstThen === true,
+      visualTimer: rp.visualTimer === true,
     },
     // The lesson shell accepts every response method on every step (D1);
     // a method switch never changes scoring.
@@ -538,6 +540,38 @@ export function reconcileShellSupports(args: {
   ledger.activeBarriers = (prev?.activeBarriers ?? []).filter((k) => stillRequired.has(k));
   ledger.delivery = prev?.delivery ?? {};
   return { renderProfile, ledger, changed: true, profileRevisionChanged };
+}
+
+export interface SupportUndeliverableRefusal {
+  code: "support_undeliverable";
+  missingSupports: SupportKey[];
+  adultReason: string;
+}
+
+/**
+ * B6.7: When a confirmed required support whose delivery requires an explicit
+ * client capability (`first_then`, `visual_timer`) cannot be delivered by an
+ * older client, produce a typed `support_undeliverable` refusal with an
+ * adult-facing explanation (never silently omit a required support).
+ */
+export function supportUndeliverableRefusal(readiness: SupportReadiness): SupportUndeliverableRefusal | null {
+  if (readiness.status !== "blocked_recoverable") return null;
+  const missingSupports = readiness.supports
+    .filter(
+      (s) =>
+        s.level === "required" &&
+        s.state === "unavailable" &&
+        s.reasonCode === "client_capability_missing" &&
+        SUPPORT_CATALOG[s.key]?.requireDeclaredCapability === true,
+    )
+    .map((s) => s.key);
+  if (missingSupports.length === 0) return null;
+  const labels = missingSupports.map((k) => SUPPORT_CATALOG[k].label).join(" and ");
+  return {
+    code: "support_undeliverable",
+    missingSupports,
+    adultReason: `This app version cannot deliver the learner's required ${labels} support. Update the app or open this lesson on the web so the lesson can start with every required support active.`,
+  };
 }
 
 /** Re-evaluate readiness for an existing ledger (reconcile / resume). */

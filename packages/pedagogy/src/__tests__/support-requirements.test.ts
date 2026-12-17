@@ -9,6 +9,7 @@ import {
   resolveSupportRequirements,
   supportKeyForToken,
   SUPPORT_CATALOG,
+  SUPPORT_KEYS,
   type ServedTaskSupportFacts,
 } from "../adaptive/support-requirements.js";
 import {
@@ -422,5 +423,75 @@ describe("authority attribution", () => {
       offeredResponseMethods: OFFERED,
     });
     expect(s.requirements[0]).toMatchObject({ key: "read_aloud", level: "required", authorities: ["iep"], sourceTokens: ["read_aloud"] });
+  });
+});
+
+describe("B6.7 regulation supports (first_then and visual_timer)", () => {
+  it("maps first_then and visual_timer and their synonyms to catalogue entries with render flags and capabilities", () => {
+    for (const token of ["first_then", "first-then", "first then", "first/then", "firstthen", "first-then board", "first-then strip"]) {
+      expect(supportKeyForToken(token), token).toBe("first_then");
+    }
+    for (const token of ["visual_timer", "visual-timer", "visual timer", "visualtimer", "time timer", "a visual timer"]) {
+      expect(supportKeyForToken(token), token).toBe("visual_timer");
+    }
+    expect(SUPPORT_KEYS).toContain("first_then");
+    expect(SUPPORT_KEYS).toContain("visual_timer");
+    expect(SUPPORT_CATALOG["first_then" as keyof typeof SUPPORT_CATALOG]).toMatchObject({
+      key: "first_then",
+      channel: "renderer",
+      renderFlag: "firstThen",
+      capability: "first_then",
+    });
+    expect(SUPPORT_CATALOG["visual_timer" as keyof typeof SUPPORT_CATALOG]).toMatchObject({
+      key: "visual_timer",
+      channel: "renderer",
+      renderFlag: "visualTimer",
+      capability: "visual_timer",
+    });
+  });
+
+  it("moves confirmed first_then and visual_timer out of unmappedRequired and enforces client capability even when omitted", () => {
+    const supports = resolveSupportRequirements({
+      governingProfileStatus: "approved",
+      required: [
+        { token: "first_then", authority: "parent" },
+        { token: "visual_timer", authority: "iep" },
+      ],
+      measuredConstructs: ["quantitative_reasoning"],
+      offeredResponseMethods: OFFERED,
+    });
+    expect(supports.unmappedRequired).toEqual([]);
+    expect(supports.requirements.map((r) => r.key)).toEqual(["visual_timer", "first_then"]);
+
+    const servedWithFlags = served({
+      renderFlags: { firstThen: true, visualTimer: true } as Record<string, boolean>,
+    });
+
+    const ready = evaluateSupportReadiness({
+      supports,
+      served: servedWithFlags,
+      clientCapabilities: { first_then: true, visual_timer: true } as Record<string, boolean>,
+    });
+    expect(ready.status).toBe("ready");
+    expect(ready.check.verdict).toBe("pass");
+
+    // Older app omits the new capability keys: must refuse, never silently serve.
+    const olderApp = evaluateSupportReadiness({
+      supports,
+      served: servedWithFlags,
+      clientCapabilities: { tts: true },
+    });
+    expect(olderApp.status).toBe("blocked_recoverable");
+    expect(olderApp.reasonCodes).toContain("client_capability_missing");
+    expect(olderApp.check.verdict).toBe("fail");
+
+    // Missing capabilities object altogether also refuses.
+    const noCaps = evaluateSupportReadiness({
+      supports,
+      served: servedWithFlags,
+      clientCapabilities: null,
+    });
+    expect(noCaps.status).toBe("blocked_recoverable");
+    expect(noCaps.reasonCodes).toContain("client_capability_missing");
   });
 });

@@ -120,6 +120,24 @@ def test_canonical_access_axes_set_only_presentation_supports():
     assert profile["pacing"] == "moderate"
 
 
+def test_b6_7_regulation_supports_project_first_then_and_visual_timer():
+    profile = derive(support_profile={
+        "regulation": {"supports": ["first_then", "visual_timer"]},
+    })
+    assert profile["accommodations"] == ["first_then", "visual_timer"]
+    rp = profile["renderProfile"]
+    assert rp.get("firstThen") is True
+    assert rp.get("visualTimer") is True
+    assert "First-then strip" in rp["supports"]
+    assert "Visual timer" in rp["supports"]
+
+    absent = derive(support_profile={"regulation": {"supports": []}})
+    assert "first_then" not in absent["accommodations"]
+    assert "visual_timer" not in absent["accommodations"]
+    assert "firstThen" not in absent["renderProfile"]
+    assert "visualTimer" not in absent["renderProfile"]
+
+
 def test_current_support_profile_replaces_previous_profile_and_level_defaults():
     result = derive(brain={
         "active_accommodations": ["switch_scanning", "simplified_language", "text_to_speech", "extra_time"],

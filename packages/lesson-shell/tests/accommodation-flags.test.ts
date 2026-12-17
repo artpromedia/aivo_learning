@@ -11,9 +11,10 @@ import {
   deriveAdaptationProfile,
   renderFlagForAccommodation,
   standardRenderProfile,
+  supportProfileAccommodations,
   withRequiredRenderFlags,
 } from "../src/adaptation.js";
-import { RESPONSE_METHODS } from "../src/types.js";
+import { renderProfileSchema, RESPONSE_METHODS } from "../src/types.js";
 
 function flagsFor(accommodations: unknown[]) {
   return deriveAdaptationProfile({
@@ -71,5 +72,32 @@ describe("accommodation render flags (D-H shared normalization)", () => {
     expect(renderFlagForAccommodation("Seat near the window")).toBeNull();
     expect(profile.renderProfile).toEqual(baseline.renderProfile);
     expect(profile.accommodations).toEqual(["seat_near_the_window"]);
+  });
+
+  it("B6.7: projects regulation.supports first_then and visual_timer onto RenderProfile and schema-parses cleanly", () => {
+    const supportProfile = { regulation: { supports: ["first_then", "visual_timer"] } } as never;
+    expect(supportProfileAccommodations(supportProfile)).toEqual(["first_then", "visual_timer"]);
+    const derived = deriveAdaptationProfile({
+      learnerTenantId: "t",
+      tutorSlug: "nova",
+      brain: null,
+      supportProfile,
+    });
+    expect(derived.accommodations).toEqual(["first_then", "visual_timer"]);
+    const parsed = renderProfileSchema.parse(derived.renderProfile);
+    expect(parsed.firstThen).toBe(true);
+    expect(parsed.visualTimer).toBe(true);
+    expect(parsed.supports).toContain("First-then strip");
+    expect(parsed.supports).toContain("Visual timer");
+
+    const omitted = deriveAdaptationProfile({
+      learnerTenantId: "t",
+      tutorSlug: "nova",
+      brain: null,
+      supportProfile: { regulation: { supports: [] } } as never,
+    });
+    const parsedOmitted = renderProfileSchema.parse(omitted.renderProfile);
+    expect(parsedOmitted.firstThen).toBeUndefined();
+    expect(parsedOmitted.visualTimer).toBeUndefined();
   });
 });
