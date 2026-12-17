@@ -43,10 +43,10 @@ def test_v2_selection_cap_and_disabled_tags():
     }
     assert validate_activity_plan(v2_plan) == []
 
-    bad_cap = ok_slots + [{"id": "s6", "kind": "mcq", "stage": "practice", "role": "practice", "template": {"id": "choose-answer", "version": 1}}]
+    bad_cap = [*ok_slots, {"id": "s6", "kind": "mcq", "stage": "practice", "role": "practice", "template": {"id": "choose-answer", "version": 1}}]
     assert any("selection" in p for p in validate_activity_plan({**v2_plan, "slots": bad_cap}))
 
-    bad_tag = ok_slots[:-1] + [{"id": "s7", "kind": "order", "stage": "show", "role": "independent_check", "template": {"id": "first-then", "version": 1}}]
+    bad_tag = [*ok_slots[:-1], {"id": "s7", "kind": "order", "stage": "show", "role": "independent_check", "template": {"id": "first-then", "version": 1}}]
     assert any("first-then@1" in p for p in validate_activity_plan({**v2_plan, "slots": bad_tag}))
 
 
