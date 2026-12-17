@@ -81,6 +81,8 @@ import { Modal } from "@/components/primitives/Modal";
 import { useToast } from "@/components/primitives/Toast";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
+import { PlanSections } from "@/components/family-iep/home/PlanSections";
+import styles from "@/components/family-iep/home/PlanReading.module.css";
 import { WritingAssistPanel } from "@/components/iep/WritingAssistPanel";
 
 // D15 choice 18: this source catalogue stays in English pending approved translations.
@@ -296,10 +298,12 @@ export function ParentIepReview({
   learnerId,
   userId,
   canonicalEnabled = false,
+  rebuilt = false,
 }: {
   learnerId: string;
   userId: string;
   canonicalEnabled?: boolean;
+  rebuilt?: boolean;
 }) {
   const living = useResult(() => api.getLivingIep(learnerId), [learnerId]);
   const team = useResult(() => api.getIepTeam(learnerId), [learnerId]);
@@ -335,6 +339,7 @@ export function ParentIepReview({
       <div
         className={cn(
           "space-y-5 bg-card text-ink",
+          rebuilt && styles.reader,
           largeText && "iep-large-text text-[1.125rem] leading-relaxed [&_.text-sm]:text-[1.0625rem] [&_.text-xs]:text-[0.9375rem]",
         )}
         lang="en"
@@ -448,6 +453,7 @@ export function ParentIepReview({
     <div
       className={cn(
         "space-y-5 text-ink",
+        rebuilt && styles.reader,
         largeText && "iep-large-text text-[1.125rem] leading-relaxed [&_.text-sm]:text-[1.0625rem] [&_.text-xs]:text-[0.9375rem]",
       )}
       lang="en"
@@ -535,13 +541,16 @@ export function ParentIepReview({
         </div>
       )}
 
+      {rebuilt && <PlanSections plane="legacy" />}
+
       {/* ── Two-column responsive workspace: main work column + secondary context column ── */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(290px,1fr)] lg:items-start">
+      <div className={rebuilt ? styles.columns : "grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(290px,1fr)] lg:items-start"}>
         {/* MAIN WORK COLUMN */}
         <div className="min-w-0 space-y-5">
           {/* 1. MY NEXT STEP (always BEFORE the plan outline) */}
           <section
             ref={nextStepRef}
+            id={rebuilt ? "plan-next-step" : undefined}
             tabIndex={-1}
             aria-labelledby="my-next-step-heading"
             data-testid="parent-iep-next-step"
