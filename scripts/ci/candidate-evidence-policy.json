@@ -868,7 +868,8 @@
                 "src/__tests__/d20-proposal4-roster-upkeep-and-clever-v3.test.ts": 3,
                 "src/__tests__/d20-proposal5-guardians-and-family-notice.test.ts": 2,
                 "src/__tests__/d20-proposal6-disconnect-revoke-and-purge.test.ts": 1,
-                "src/__tests__/d20-proposal7-token-encryption-key-and-rotation.test.ts": 3
+                "src/__tests__/d20-proposal7-token-encryption-key-and-rotation.test.ts": 3,
+                "src/__tests__/d20-guardian-erase-and-purge.test.ts": 2
               },
               "assessment-svc": {
                 "test/accessibility-preferences-web-learner-db.test.ts": 2,
