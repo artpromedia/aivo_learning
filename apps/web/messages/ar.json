@@ -2451,7 +2451,7 @@
       "mission": {
         "continue": "واصِل التقدّم",
         "start": "ابدأ {title}",
-        "withTutor": "{subject}",
+        "withTutor": "المادة: {subject}",
         "pickTutor": "اختر مادة",
         "pickTutorBody": "اختر من تحب أن تتعلّم معه وابدأ مغامرة جديدة.",
         "pickTutorCta": "استكشف موادك",
@@ -4058,7 +4058,7 @@
       "feedbackOkTitle": "فكّرت ووصلت إلى الحل!",
       "feedbackRetryTitle": "أحسنت التفكير — لم تصل بعد",
       "tryHint": "جرّب تلميحًا",
-      "promptKicker": "{stage}",
+      "promptKicker": "الخطوة: {stage}",
       "showMe": "أرِني",
       "support": {
         "label": "الدعم",
@@ -6230,7 +6230,7 @@
       "partialBanner": "بعض الأدلة ما زالت قيد المزامنة. تعرض البطاقات أحدث حالة يمكن لـ Aivo التحقق منها — لا شيء يُعرض كـ 0%.",
       "degradedBanner": "يعمل Aivo حاليًا بأنشطة احتياطية. تبقى الخطط كاملة وتُحدَّث عند عودة الخدمة.",
       "choiceSaved": "تم حفظ الاختيار — أُضيف إلى اليوم",
-      "metaLineNoMinutes": "{subject}",
+      "metaLineNoMinutes": "{subject} · على وتيرتك",
       "metaLineTutorOnly": "نشاط",
       "madeForYouNoEstimate": "أُعدَّ لك اليوم",
       "madeForYouPartial": "أُعدَّ لك اليوم · نحو {minutes} دقيقة حتى الآن",

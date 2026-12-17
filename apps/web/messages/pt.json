@@ -2451,7 +2451,7 @@
       "mission": {
         "continue": "Continuar",
         "start": "Começar {title}",
-        "withTutor": "{subject}",
+        "withTutor": "Matéria: {subject}",
         "pickTutor": "Escolher uma matéria",
         "pickTutorBody": "Escolha com quem você quer aprender e comece uma nova missão.",
         "pickTutorCta": "Explorar suas matérias",
@@ -4058,7 +4058,7 @@
       "feedbackOkTitle": "Você raciocinou e conseguiu!",
       "feedbackRetryTitle": "Bem pensado — ainda não é isso",
       "tryHint": "Tente uma dica",
-      "promptKicker": "{stage}",
+      "promptKicker": "Etapa: {stage}",
       "showMe": "Me mostre",
       "support": {
         "label": "Apoios",
@@ -6230,7 +6230,7 @@
       "partialBanner": "Algumas evidências ainda estão sincronizando. Os cartões mostram o estado mais recente que a Aivo consegue verificar — nada é exibido como 0%.",
       "degradedBanner": "A Aivo está usando atividades alternativas no momento. Os planos continuam completos e são atualizados quando o serviço voltar.",
       "choiceSaved": "Escolha salva — adicionada a hoje",
-      "metaLineNoMinutes": "{subject}",
+      "metaLineNoMinutes": "{subject} · no seu ritmo",
       "metaLineTutorOnly": "Atividade",
       "madeForYouNoEstimate": "Feito para você hoje",
       "madeForYouPartial": "Feito para você hoje · cerca de {minutes} minutos até agora",

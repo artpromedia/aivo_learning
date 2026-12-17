@@ -809,7 +809,7 @@ test("every attemptSync copy key exists in all ten catalogs with identical ICU p
     assert.notEqual(stageCopy.band.unverifiedOnline, stageCopy.unverifiedOnline, locale);
     assert.deepEqual(placeholders(stageCopy.band.unverifiedOnline), []);
   }
-  assert.deepEqual(placeholders(catalogs.en.savedPracticeBody), ["tutor"]);
-  assert.deepEqual(placeholders(catalogs.en.verifiedBody), ["tutor"]);
+  assert.deepEqual(placeholders(catalogs.en.savedPracticeBody), []);
+  assert.deepEqual(placeholders(catalogs.en.verifiedBody), []);
   assert.deepEqual(placeholders(catalogs.en.diagnosticLine), ["attempt", "code", "outbox", "receipt", "session", "state"]);
 });

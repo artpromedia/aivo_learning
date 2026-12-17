@@ -2451,7 +2451,7 @@
       "mission": {
         "continue": "つづける",
         "start": "{title}をはじめる",
-        "withTutor": "{subject}",
+        "withTutor": "教科：{subject}",
         "pickTutor": "教科をえらぶ",
         "pickTutorBody": "いっしょに学びたい先生をえらんで、新しいクエストをはじめよう。",
         "pickTutorCta": "教科を見る",
@@ -4058,7 +4058,7 @@
       "feedbackOkTitle": "じぶんで考えて解けたね！",
       "feedbackRetryTitle": "よく考えたね — あと少し",
       "tryHint": "ヒントを見てみよう",
-      "promptKicker": "{stage}",
+      "promptKicker": "ステップ：{stage}",
       "showMe": "見せて",
       "support": {
         "label": "サポート",
@@ -6230,7 +6230,7 @@
       "partialBanner": "一部のエビデンスはまだ同期中です。カードにはAivoが確認できる最新の状態を表示します — 0%として表示されることはありません。",
       "degradedBanner": "Aivoは今、代替の学習活動で動いています。プランはそのまま完全な状態を保ち、サービスが戻ると更新されます。",
       "choiceSaved": "選択を保存したよ — 今日のプランに追加されたよ",
-      "metaLineNoMinutes": "{subject}",
+      "metaLineNoMinutes": "{subject}・自分のペースで",
       "metaLineTutorOnly": "アクティビティ",
       "madeForYouNoEstimate": "今日きみのために用意したよ",
       "madeForYouPartial": "今日きみのために用意したよ · いまのところ約 {minutes} 分",

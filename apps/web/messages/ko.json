@@ -2451,7 +2451,7 @@
       "mission": {
         "continue": "계속하기",
         "start": "{title} 시작하기",
-        "withTutor": "{subject}",
+        "withTutor": "과목: {subject}",
         "pickTutor": "과목 선택",
         "pickTutorBody": "함께 배우고 싶은 튜터를 골라서 새로운 모험을 시작해요.",
         "pickTutorCta": "과목 둘러보기",
@@ -4058,7 +4058,7 @@
       "feedbackOkTitle": "스스로 생각해서 풀었네요!",
       "feedbackRetryTitle": "잘 생각했어요 — 조금만 더",
       "tryHint": "힌트 보기",
-      "promptKicker": "{stage}",
+      "promptKicker": "단계: {stage}",
       "showMe": "보여 줘",
       "support": {
         "label": "도움",
@@ -6230,7 +6230,7 @@
       "partialBanner": "일부 기록이 아직 동기화되고 있어요. 카드에는 Aivo가 확인할 수 있는 가장 최신 상태만 보여줘요 — 0%로 표시되는 건 없어요.",
       "degradedBanner": "지금 Aivo는 대체 활동으로 운영되고 있어요. 계획은 그대로 유지되며 서비스가 돌아오면 업데이트돼요.",
       "choiceSaved": "선택 저장 완료 — 오늘 목록에 추가했어요",
-      "metaLineNoMinutes": "{subject}",
+      "metaLineNoMinutes": "{subject} · 내 속도에 맞춰",
       "metaLineTutorOnly": "활동",
       "madeForYouNoEstimate": "오늘 너를 위해 준비했어",
       "madeForYouPartial": "오늘 너를 위해 준비했어 · 지금까지 약 {minutes}분",

@@ -168,6 +168,7 @@ const NOVA_TUTOR: TutorShellIdentity = {
   tint: novaShell.tint,
   border: novaShell.border,
   promise: novaShell.promise,
+  shell: novaShell.shell,
   shellName: novaShell.shellName,
 };
 
@@ -274,13 +275,13 @@ describe("P6 guard — no tutor names or art outside homework help (web)", () =>
       <SupportTray
         learnerId="learner-1"
         tutor={NOVA_TUTOR}
-        presentation={lessonShellPresentation({ mode: "standard", ageBand: "g68" })}
+        presentation={lessonShellPresentation("standard", "g68")}
         open
         onOpenChange={vi.fn()}
         wide
         revealedHints={["Try splitting the shape into two equal parts."]}
         hintsTotal={2}
-        supportPending={false}
+        supportPending={null}
         supportNotice={{ kind: "none_available", control: "hint" }}
         onReadAloud={vi.fn()}
         onAnotherWay={vi.fn()}

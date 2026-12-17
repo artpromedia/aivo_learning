@@ -2451,7 +2451,7 @@
       "mission": {
         "continue": "继续加油",
         "start": "开始 {title}",
-        "withTutor": "{subject}",
+        "withTutor": "学科：{subject}",
         "pickTutor": "选择学科",
         "pickTutorBody": "选一位你想一起学习的导师，开始新的探险吧。",
         "pickTutorCta": "探索你的学科",
@@ -4058,7 +4058,7 @@
       "feedbackOkTitle": "你靠自己想出来了！",
       "feedbackRetryTitle": "想得很好 — 还差一点",
       "tryHint": "试试提示",
-      "promptKicker": "{stage}",
+      "promptKicker": "步骤：{stage}",
       "showMe": "示范给我看",
       "support": {
         "label": "帮助",
@@ -6230,7 +6230,7 @@
       "partialBanner": "部分证据仍在同步中。卡片会显示 Aivo 目前能确认的最新状态——绝不会显示为 0%。",
       "degradedBanner": "Aivo 目前正在使用备用活动运行。计划保持完整，服务恢复后会自动更新。",
       "choiceSaved": "选择已保存——已加入今天的计划",
-      "metaLineNoMinutes": "{subject}",
+      "metaLineNoMinutes": "{subject} · 按你的节奏",
       "metaLineTutorOnly": "学习活动",
       "madeForYouNoEstimate": "今天为你准备的",
       "madeForYouPartial": "今天为你准备的 · 目前约 {minutes} 分钟",

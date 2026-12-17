@@ -782,7 +782,7 @@ test("D19 Lever 5: drive-teaching-studio and pre-lesson navigation avoid seconda
   // an already-expanded catalog, and still taps tutors-show-all when collapsed.
   for (const flowFile of ["learner-lesson-complete.yaml", "learner-lesson-complete-recovery.yaml"] as const) {
     const cmds = parsed[flowFile]!.at(-1) as Array<Record<string, unknown>>;
-    const allTutorsIdx = cmds.findIndex((c) => JSON.stringify(c).includes('"All tutors"'));
+    const allTutorsIdx = cmds.findIndex((c) => JSON.stringify(c).includes('"All subjects"'));
     const cardScrollIdx = cmds.findIndex((c) => JSON.stringify(c).includes("tutors-card-${MAESTRO_LESSON_TUTOR_SLUG}") && "scrollUntilVisible" in c);
     assert.ok(allTutorsIdx >= 0 && cardScrollIdx > allTutorsIdx, `${flowFile}: found tutors catalog block`);
     const slice = cmds.slice(allTutorsIdx + 1, cardScrollIdx);

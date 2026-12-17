@@ -2451,7 +2451,7 @@
       "mission": {
         "continue": "Weiter geht’s",
         "start": "{title} starten",
-        "withTutor": "{subject}",
+        "withTutor": "Fach: {subject}",
         "pickTutor": "Fach wählen",
         "pickTutorBody": "Wähle aus, mit wem du lernen möchtest, und starte ein neues Abenteuer.",
         "pickTutorCta": "Fächer entdecken",
@@ -4058,7 +4058,7 @@
       "feedbackOkTitle": "Du hast es rausgetüftelt!",
       "feedbackRetryTitle": "Gut gedacht — noch nicht ganz",
       "tryHint": "Probier einen Tipp",
-      "promptKicker": "{stage}",
+      "promptKicker": "Schritt: {stage}",
       "showMe": "Zeig es mir",
       "support": {
         "label": "Unterstützung",
@@ -6230,7 +6230,7 @@
       "partialBanner": "Einige Belege werden noch synchronisiert. Karten zeigen den aktuellsten Stand, den Aivo bestätigen kann — nichts wird als 0 % angezeigt.",
       "degradedBanner": "Aivo nutzt gerade Ersatzaktivitäten. Pläne bleiben vollständig und werden aktualisiert, sobald der Dienst zurück ist.",
       "choiceSaved": "Wahl gespeichert — zu heute hinzugefügt",
-      "metaLineNoMinutes": "{subject}",
+      "metaLineNoMinutes": "{subject} · in deinem Tempo",
       "metaLineTutorOnly": "Aktivität",
       "madeForYouNoEstimate": "Heute für dich gemacht",
       "madeForYouPartial": "Heute für dich gemacht · bisher etwa {minutes} Minuten",

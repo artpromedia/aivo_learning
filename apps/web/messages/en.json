@@ -6586,7 +6586,7 @@
       "mission": {
         "continue": "Keep going",
         "start": "Start {title}",
-        "withTutor": "{subject}",
+        "withTutor": "Subject: {subject}",
         "pickTutor": "Pick a subject",
         "pickTutorBody": "Choose who you’d like to learn with and begin a fresh quest.",
         "pickTutorCta": "Explore your subjects",
@@ -8183,7 +8183,7 @@
       "feedbackOkTitle": "You reasoned it out!",
       "feedbackRetryTitle": "Good thinking, not there yet",
       "tryHint": "Try a hint",
-      "promptKicker": "{stage}",
+      "promptKicker": "Step: {stage}",
       "showMe": "Show me",
       "support": {
         "label": "Support",
@@ -10355,7 +10355,7 @@
       "partialBanner": "Some evidence is still syncing. Cards show the freshest state Aivo can verify, and nothing is shown as 0%.",
       "degradedBanner": "Aivo is running on fallback activities right now. Plans stay complete and update when service returns.",
       "choiceSaved": "Choice saved: added to today",
-      "metaLineNoMinutes": "{subject}",
+      "metaLineNoMinutes": "{subject} · at your pace",
       "metaLineTutorOnly": "Activity",
       "madeForYouNoEstimate": "Made for you today",
       "madeForYouPartial": "Made for you today · about {minutes} minutes so far",

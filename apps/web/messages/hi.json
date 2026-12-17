@@ -2451,7 +2451,7 @@
       "mission": {
         "continue": "आगे बढ़ो",
         "start": "{title} शुरू करो",
-        "withTutor": "{subject}",
+        "withTutor": "विषय: {subject}",
         "pickTutor": "विषय चुनें",
         "pickTutorBody": "चुनो कि तुम किसके साथ सीखना चाहते हो और नई क्वेस्ट शुरू करो।",
         "pickTutorCta": "अपने विषय देखें",
@@ -4058,7 +4058,7 @@
       "feedbackOkTitle": "तुमने सोचकर हल कर लिया!",
       "feedbackRetryTitle": "अच्छा सोचा — बस थोड़ा और",
       "tryHint": "एक हिंट आज़माओ",
-      "promptKicker": "{stage}",
+      "promptKicker": "चरण: {stage}",
       "showMe": "मुझे दिखाओ",
       "support": {
         "label": "सहायता",
@@ -6230,7 +6230,7 @@
       "partialBanner": "कुछ प्रमाण अभी भी सिंक हो रहे हैं। कार्ड Aivo द्वारा पुष्टि की गई सबसे ताज़ा स्थिति दिखाते हैं — कुछ भी 0% के रूप में नहीं दिखाया जाता।",
       "degradedBanner": "Aivo अभी फ़ॉलबैक गतिविधियों पर चल रहा है। योजनाएँ पूरी रहती हैं और सेवा लौटने पर अपडेट हो जाती हैं।",
       "choiceSaved": "पसंद सेव हो गई — आज में जोड़ी गई",
-      "metaLineNoMinutes": "{subject}",
+      "metaLineNoMinutes": "{subject} · अपनी गति से",
       "metaLineTutorOnly": "गतिविधि",
       "madeForYouNoEstimate": "आज तुम्हारे लिए बनाया गया",
       "madeForYouPartial": "आज तुम्हारे लिए बनाया गया · अब तक लगभग {minutes} मिनट",

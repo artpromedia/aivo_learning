@@ -225,7 +225,9 @@ describe("P7 Stage design system (portfolio, downloads, legacy home)", () => {
               todayNote: null,
             } as any,
           } as any}
-          onRefresh={vi.fn()}
+          fallbackName="Maya"
+          learnerId="learner-1"
+          reload={vi.fn()}
         />
       </ReceiptToastProvider>,
       { locale },
