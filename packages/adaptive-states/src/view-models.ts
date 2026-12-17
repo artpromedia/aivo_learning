@@ -40,6 +40,8 @@ export interface TutorRef {
   color: string;
   tint: string;
   subjectLabel: string;
+  /** Canonical subject key for localized lookup via `subjectNames`. */
+  subjectKey?: string;
 }
 
 /** Chrome body keys resolved under `learner.whyThis.bodies.*`. */
@@ -91,15 +93,25 @@ export interface WhyThisVM {
 }
 
 /** Chrome title keys resolved under `learner.today.titles.*`. */
-export type PlanTitleKey = "buildNext" | "choicePick" | "resetBreak";
+export type PlanTitleKey =
+  | "buildNext"
+  | "choicePick"
+  | "resetBreak"
+  | "discoveryStart"
+  | "discoveryContinue"
+  | "discoveryWaiting"
+  | "discoverySaving";
 
 export interface TodayPlanItemVM {
   id: string;
   kind: PlanCardKind;
-  tutor: TutorRef;
+  /** Optional: Discovery and tutorless items omit tutor identity. */
+  tutor?: TutorRef;
+  /** Additive canonical subject key translated on the client via `subjectNames`. */
+  subjectKey?: string | null;
   /** Real authored title (lesson/assignment) when one exists… */
   title?: string;
-  /** …otherwise a chrome title key with real params ({tutor}). */
+  /** …otherwise a chrome title key resolved from the message catalog. */
   titleKey?: PlanTitleKey;
   titleParams?: Record<string, string | number>;
   /**

@@ -6,7 +6,7 @@ import { C, FONT, RADIUS, TARGET, shadow } from "@mobile/theme";
 import { useTranslations } from "@mobile/i18n";
 import { useLearnerProfile } from "@mobile/learnerProfile";
 import { ScanControlBar, ScanModalScope, ScanTarget } from "@mobile/components/SwitchScan";
-import { TutorBadge } from "./TutorBadge";
+import { Icon } from "@mobile/icons";
 import { DirArrow } from "@mobile/components/DirArrow";
 
 export interface WhyThisSheetProps {
@@ -65,7 +65,9 @@ export function WhyThisSheet({ item, onClose, onStart, onChoose }: WhyThisSheetP
           <View style={s.sheet} accessibilityViewIsModal accessibilityLabel={t("title")} testID="why-this-sheet">
             <View style={s.handle} />
             <View style={s.header}>
-              <TutorBadge tutor={item.tutor} size={40} />
+              <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: C.slateSurface, alignItems: "center", justifyContent: "center" }}>
+                <Icon name={item.kind === "reset" ? "calm" : "resources"} size={20} color={C.ink} />
+              </View>
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Text style={s.kicker}>{t("title")}</Text>
                 <Text style={s.headTitle} numberOfLines={1}>

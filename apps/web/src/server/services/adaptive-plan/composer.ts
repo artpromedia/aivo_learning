@@ -1,4 +1,4 @@
-import { allocateDayWorkload, civilDayWindow, validTimeZone } from "@aivo/aivo-intelligence-contracts";
+import { TUTOR_SUBJECTS, allocateDayWorkload, civilDayWindow, validTimeZone } from "@aivo/aivo-intelligence-contracts";
 import { getTutorKeyForSubject, isSubjectId, type TutorKey } from "@aivo/billing-entitlements";
 import { todayTargetHref } from "@aivo/stage-runtime/learner/today";
 import { readDayContext } from "./dayContext";
@@ -88,8 +88,37 @@ const MAX_REVIEW_CARDS = 2;
 
 export type PlanDbOrTx = Db | Parameters<Parameters<Db["transaction"]>[0]>[0];
 
+function subjectKeyForTutor(slug: string): string | undefined {
+  const normalized = slug.trim().toLowerCase();
+  if (normalized === "sage") return "ela";
+  const subjects = (TUTOR_SUBJECTS as Readonly<Record<string, readonly string[]>>)[normalized];
+  return subjects?.[0];
+}
+
+function todayTaskFallbackTitle(item: TodayPlanItemVM): string {
+  if (item.title) return item.title;
+  switch (item.titleKey) {
+    case "discoveryStart":
+      return "Start Discovery";
+    case "discoveryContinue":
+      return "Continue Discovery";
+    case "discoveryWaiting":
+      return "Almost ready";
+    case "discoverySaving":
+      return "Checking your learning setup";
+    case "resetBreak":
+      return "Take a break";
+    case "choicePick":
+      return "Choose your next lesson";
+    case "buildNext":
+    default:
+      return item.tutor?.subjectLabel || "Next step";
+  }
+}
+
 function tutorRef(slug: string): TutorRef {
   const shell = getTutorShell(slug);
+  const subjectKey = subjectKeyForTutor(slug);
   return shell
     ? {
         id: shell.slug,
@@ -98,6 +127,7 @@ function tutorRef(slug: string): TutorRef {
         color: shell.color,
         tint: shell.tint,
         subjectLabel: shell.subject,
+        ...(subjectKey ? { subjectKey } : {}),
       }
     : {
         id: slug,
@@ -106,6 +136,7 @@ function tutorRef(slug: string): TutorRef {
         color: "#7C3AED",
         tint: "#F5F3FF",
         subjectLabel: "",
+        ...(subjectKey ? { subjectKey } : {}),
       };
 }
 
@@ -1000,23 +1031,20 @@ export function composeItems(
     const slotKey = "discovery:baseline";
     const canAct = discovery.projection.launchAllowed;
     const itemState: TodayPlanItemVM["itemState"] = canAct ? "ready" : "unavailable";
-    const title =
+    const titleKey: TodayPlanItemVM["titleKey"] =
       status === "paused_resumable"
-        ? "Continue Discovery"
+        ? "discoveryContinue"
         : status === "awaiting_adult"
-          ? (discovery.blockerCode === "awaiting_guardian_approval"
-              ? "Your parent or teacher is reviewing your learning profile"
-              : discovery.blockerCode === "more_discovery_evidence" ? "Your grown-up can help plan another check"
-              : "Ask a grown-up to finish setup")
+          ? "discoveryWaiting"
           : status === "awaiting_server"
-            ? "Saving your Discovery placement"
-            : "Start Discovery";
+            ? "discoverySaving"
+            : "discoveryStart";
     stored.push({
       id,
       slotKey,
       category: "required",
       kind: "build",
-      tutorSlug: "nova",
+      tutorSlug: "discovery",
       sourceType: "discovery",
       sourceId: discovery.projection.sessionId ?? "discovery",
       target: { kind: "discovery" },
@@ -1027,10 +1055,9 @@ export function composeItems(
       id,
       occurrenceSlotKey: slotKey,
       kind: "build",
-      tutor: tutorRef("nova"),
-      title,
+      titleKey,
       estMinutes: canAct ? 10 : null,
-      modes: modesFor("nova", "build"),
+      modes: modesFor("discovery", "build"),
       required: true,
       itemState,
       whyThis: null,
@@ -1057,6 +1084,7 @@ export function composeItems(
       occurrenceSlotKey: resetId,
       kind: "reset",
       tutor: tutorRef("harmony"),
+      subjectKey: subjectKeyForTutor("harmony") ?? null,
       titleKey: "resetBreak",
       estMinutes: 2,
       modes: modesFor("harmony", "reset"),
@@ -1110,6 +1138,7 @@ export function composeItems(
       occurrenceSlotKey: slotKey,
       kind: "resume",
       tutor: tutorRef(session.tutorSlug),
+      subjectKey: subjectKeyForTutor(session.tutorSlug) ?? null,
       title: shell?.lesson.title ?? session.subject,
       estMinutes: estMinutesForSession(session),
       modes: modesFor(session.tutorSlug, "resume", rawSkillCode),
@@ -1156,6 +1185,7 @@ export function composeItems(
       occurrenceSlotKey: slotKey,
       kind: "review",
       tutor,
+      subjectKey: subjectKeyForTutor(check.tutorSlug) ?? null,
       title: (check.stepJson as Step).prompt,
       estMinutes: 3,
       modes: modesFor(check.tutorSlug, "review", check.skillCode),
@@ -1206,8 +1236,8 @@ export function composeItems(
       occurrenceSlotKey: slotKey,
       kind: "build",
       tutor,
+      subjectKey: subjectKeyForTutor(continuity) ?? null,
       titleKey: "buildNext",
-      titleParams: { tutor: tutor.name },
       estMinutes: 8,
       modes: modesFor(continuity, "build", concrete?.objectiveId),
       required: false,
@@ -1258,8 +1288,8 @@ export function composeItems(
       occurrenceSlotKey: slotKey,
       kind: boundSlug ? "build" : "choice",
       tutor,
+      subjectKey: subjectKeyForTutor(displaySlug) ?? null,
       titleKey: boundSlug ? "buildNext" : "choicePick",
-      titleParams: boundSlug ? { tutor: tutor.name } : undefined,
       estMinutes: 8,
       modes: modesFor(displaySlug, boundSlug ? "build" : "choice", concrete?.objectiveId),
       required: false,
@@ -1288,6 +1318,7 @@ export function composeItems(
       occurrenceSlotKey: id,
       kind: "reset",
       tutor: tutorRef("harmony"),
+      subjectKey: subjectKeyForTutor("harmony") ?? null,
       titleKey: "resetBreak",
       estMinutes: 2,
       modes: modesFor("harmony", "reset"),
@@ -2065,6 +2096,7 @@ export async function readTodayPlan(db: Db, actor: Actor, now: Date): Promise<To
     const si = storedById.get(item.id);
     const slotKey = item.occurrenceSlotKey ?? si?.slotKey ?? item.id;
     const occ = occBySlot.get(slotKey);
+    const itemTutorId = item.tutor?.id ?? (item.target.kind === "discovery" ? "discovery" : item.id);
     const occId =
       si?.occurrenceId ??
       occ?.id ??
@@ -2073,7 +2105,7 @@ export async function readTodayPlan(db: Db, actor: Actor, now: Date): Promise<To
         learnerId,
         planId: planRow.id,
         slotKey,
-        targetKey: `${item.kind}:${item.tutor.id}`,
+        targetKey: `${item.kind}:${itemTutorId}`,
         versionKey: "v1",
       });
 
@@ -2130,7 +2162,7 @@ export async function readTodayPlan(db: Db, actor: Actor, now: Date): Promise<To
     tasksV2.push({
       id: item.id,
       occurrenceId: occId,
-      title: item.title ?? item.tutor.name,
+      title: todayTaskFallbackTitle(item),
       target: targetV2,
       category,
       state: taskState,
@@ -2142,7 +2174,7 @@ export async function readTodayPlan(db: Db, actor: Actor, now: Date): Promise<To
       ...(completionId ? { completionId } : {}),
       ...(item.estMinutes ? { durationMinutes: item.estMinutes } : {}),
       access: deliveryContext.accessForTask({
-        tutorSlug: item.tutor.id,
+        tutorSlug: itemTutorId,
         objectiveOrSkill: si?.objectiveId ?? null,
       }),
     });
@@ -2154,6 +2186,7 @@ export async function readTodayPlan(db: Db, actor: Actor, now: Date): Promise<To
     .map((item) => {
       const si = storedById.get(item.id);
       const slotKey = item.occurrenceSlotKey ?? si?.slotKey ?? item.id;
+      const itemTutorId = item.tutor?.id ?? (item.target.kind === "discovery" ? "discovery" : item.id);
       const occId =
         si?.occurrenceId ??
         deriveTaskOccurrenceId({
@@ -2161,13 +2194,13 @@ export async function readTodayPlan(db: Db, actor: Actor, now: Date): Promise<To
           learnerId,
           planId: planRow.id,
           slotKey,
-          targetKey: `${item.kind}:${item.tutor.id}`,
+          targetKey: `${item.kind}:${itemTutorId}`,
           versionKey: "v1",
         });
       return {
         id: item.id,
         occurrenceId: occId,
-        title: item.title ?? item.tutor.name,
+        title: todayTaskFallbackTitle(item),
         target: item.target as TodayTargetV2,
         category: "optional" as const,
         state: item.itemState === "completed" ? ("completed" as const) : ("ready" as const),
@@ -2279,7 +2312,7 @@ export async function readTodayPlan(db: Db, actor: Actor, now: Date): Promise<To
     ...visible.map(
       (item): TodayTask => ({
         id: item.id,
-        title: item.title ?? item.tutor.name,
+        title: todayTaskFallbackTitle(item),
         target: item.target,
         state:
           item.kind === "reset"

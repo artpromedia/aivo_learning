@@ -10,18 +10,46 @@ import { isApprovedWebCaptureBuild } from "@/server/services/stage-speech";
 import { fetchIdentityTenantFlags, resolveWebTenantFlags } from "@/server/services/tenant-flags";
 
 export async function learnerStageEnabled(session: SessionData | null): Promise<boolean> {
-  if (!session?.userId || session.role !== "learner" || !session.tenantId) return false;
-  if (readBooleanFromSource(process.env, killSwitchEnvVar("learnerStageV1"), false)) return false;
+  if (!session?.userId || session.role !== "learner" || !session.tenantId) {
+    logEvent({ level: "info", msg: "learner_stage_disabled", branch: "session" });
+    return false;
+  }
+  if (readBooleanFromSource(process.env, killSwitchEnvVar("learnerStageV1"), false)) {
+    logEvent({ level: "info", msg: "learner_stage_disabled", branch: "kill_switch" });
+    return false;
+  }
   const base = serviceBaseUrl("identity");
-  if (!base) return false;
+  if (!base) {
+    logEvent({ level: "warn", msg: "learner_stage_disabled", branch: "unconfigured" });
+    return false;
+  }
   try {
     // PIN sign-in creates a verified web session, not an identity bearer.
     // Read identity's effective decision, never the web default or a client-supplied tenant.
     if (!session.accessToken) {
-      if (session.provider === "clerk" || session.lti || isImpersonationSessionData(session)) return false;
+      if (session.provider === "clerk") {
+        logEvent({ level: "info", msg: "learner_stage_disabled", branch: "provider" });
+        return false;
+      }
+      if (session.lti) {
+        logEvent({ level: "info", msg: "learner_stage_disabled", branch: "lti" });
+        return false;
+      }
+      if (isImpersonationSessionData(session)) {
+        logEvent({ level: "info", msg: "learner_stage_disabled", branch: "impersonation" });
+        return false;
+      }
       const body = await fetchIdentityTenantFlags(session.tenantId);
       const flags = body?.flags ?? {};
-      return body?.tenantId === session.tenantId && flags.learnerStageV1 === true;
+      if (!body || body.tenantId !== session.tenantId) {
+        logEvent({ level: "warn", msg: "learner_stage_disabled", branch: "tenant_mismatch" });
+        return false;
+      }
+      if (flags.learnerStageV1 !== true) {
+        logEvent({ level: "info", msg: "learner_stage_disabled", branch: "flag_off" });
+        return false;
+      }
+      return true;
     }
     const response = await fetch(buildUpstreamUrl(base, ["api", "users", "me", "flags"], ""), {
       headers: { Authorization: `Bearer ${session.accessToken}` },
@@ -29,14 +57,20 @@ export async function learnerStageEnabled(session: SessionData | null): Promise<
       signal: AbortSignal.timeout(5000),
     });
     if (!response.ok) {
-      logEvent({ level: "warn", msg: "learner_stage_flags_unavailable", status: response.status });
+      logEvent({ level: "warn", msg: "learner_stage_flags_unavailable", branch: "status", status: response.status });
       return false;
     }
     const body = (await response.json()) as { flags?: { learnerStageV1?: boolean } };
     const flags = body.flags ?? {};
-    return flags.learnerStageV1 === true;
+    if (flags.learnerStageV1 !== true) {
+      logEvent({ level: "info", msg: "learner_stage_disabled", branch: "flag_off" });
+      return false;
+    }
+    return true;
   } catch (error) {
-    logEvent({ level: "warn", msg: "learner_stage_flags_unavailable", reason: error instanceof Error ? error.name : "unknown" });
+    const reason = error instanceof Error ? error.name : "unknown";
+    const branch = reason === "TimeoutError" || reason === "AbortError" ? "timeout" : "error";
+    logEvent({ level: "warn", msg: "learner_stage_flags_unavailable", branch, reason });
     return false;
   }
 }
