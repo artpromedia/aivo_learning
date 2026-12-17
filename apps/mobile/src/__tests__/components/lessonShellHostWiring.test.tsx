@@ -239,7 +239,7 @@ jest.mock("@/components/home/contract", () => ({
 }));
 
 jest.mock("@/lib/lesson-shell/completionSync", () => ({ completionDiagnosticToken: (value: unknown) => value ?? null }));
-jest.mock("@mobile/lib/lessonShellSemantics", () => ({ lessonShellSemanticState: () => "step" }));
+jest.mock("@mobile/lib/lessonShellSemantics", () => ({ ...jest.requireActual("@mobile/lib/lessonShellSemantics"), lessonShellSemanticState: () => "step" }));
 jest.mock("@mobile/tierTheme", () => ({ TIERS: { early: {} }, a11yFor: () => ({}) }));
 jest.mock("@mobile/components/FocusSessionChrome", () => ({ FocusStatusChip: () => null, FocusDegradedBanner: () => null }));
 jest.mock("@/lib/lesson-shell/useLessonSession", () => {

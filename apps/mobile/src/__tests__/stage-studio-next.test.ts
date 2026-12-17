@@ -16,7 +16,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { stepUsesShellFeedbackAndNext } from "../lib/lessonShellSemantics";
+import { stepUsesShellFeedbackAndNext } from "../lib/lessonShellSemantics.ts";
 
 test("stepUsesShellFeedbackAndNext returns true for studioTask and activity steps even when stagePresentation is eligible", () => {
   assert.equal(stepUsesShellFeedbackAndNext(true, { studioTask: { action: "mark" } }), true);
