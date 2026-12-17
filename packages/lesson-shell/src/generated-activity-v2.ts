@@ -23,6 +23,7 @@ import type { LearnerWorkPartKind } from "./learner-work.js";
 import {
   ACTIVITY_TEMPLATES,
   activityTemplateTag,
+  carrierAvailable,
   planLessonActivities,
   type ActivityTemplate,
   type LessonActivityPlan,
@@ -208,28 +209,33 @@ export type PlanLessonActivitiesV2Result =
 export function planLessonActivitiesV2(
   input: LessonActivityPlanInput & { mode?: "lesson" | "homework" },
 ): PlanLessonActivitiesV2Result {
-  const baseInput: LessonActivityPlanInput = {
-    ...input,
-    accessibleActions: input.accessClass === "aac_first" ? true : input.accessibleActions,
-  };
-  const base = planLessonActivities(baseInput);
+  // Accessible actions count only when the client declared them
+  // (`generated_actions`); undeclared support is never assumed delivered, for
+  // any access class. Without them an AAC-first plan keeps its access-surface
+  // alternates.
+  const base = planLessonActivities(input);
   if (input.mode === "homework" || input.tutorSlug === "homework") {
     return { eligibleForV2: false, fallbackToV1: true, plan: base };
   }
 
   let slots = base.slots.map((slot) => ({ ...slot }));
   // Enforce selectionSlotCount <= 2 by converting excess selection slots (prefer s5, s7, s6, then s4)
-  // to keyed V2 manipulation templates that are planner-enabled.
+  // to keyed V2 manipulation templates that are planner-enabled. Only a
+  // replacement whose carrier this learner can reach (access class, tutor and
+  // declared accessible actions) is used.
+  const reachableReplacements = V2_MANIPULATION_REPLACEMENTS.filter((ref) =>
+    carrierAvailable(getActivityTemplateV2(ref)!.carrier, input.accessClass, input.tutorSlug, input.accessibleActions) === null);
   const replacePriority = ["s5", "s7", "s6", "s4"];
   let replacementIdx = 0;
   for (const targetSlotId of replacePriority) {
     if (selectionSlotCount({ slots }) <= V2_MAX_SELECTION_SLOTS) break;
+    if (reachableReplacements.length === 0) break;
     const idx = slots.findIndex((s) => s.id === targetSlotId);
     if (idx === -1) continue;
     const slot = slots[idx]!;
     const tpl = getActivityTemplateV2(slot.template);
     if (!tpl || tpl.demand !== "selection") continue;
-    const nextRef = V2_MANIPULATION_REPLACEMENTS[replacementIdx % V2_MANIPULATION_REPLACEMENTS.length]!;
+    const nextRef = reachableReplacements[replacementIdx % reachableReplacements.length]!;
     replacementIdx += 1;
     const nextTpl = getActivityTemplateV2(nextRef)!;
     slots[idx] = {
@@ -253,6 +259,13 @@ export function planLessonActivitiesV2(
         alternateOf: undefined,
       };
     }
+  }
+
+  // No reachable carrier can bring the plan under the cap (for example an
+  // AAC-first learner whose client did not declare accessible actions):
+  // fail closed to the V1 plan rather than serve a slot the learner cannot reach.
+  if (selectionSlotCount({ slots }) > V2_MAX_SELECTION_SLOTS) {
+    return { eligibleForV2: false, fallbackToV1: true, plan: base };
   }
 
   return {
