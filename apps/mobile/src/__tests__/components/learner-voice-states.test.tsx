@@ -1,7 +1,7 @@
 import React from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import * as lx from "@mobile/lib/learning-experience/api";
-import { LearnerVoice } from "@mobile/screens/LearnerVoice";
+import { LearnerVoice, mergeKeyedRequests } from "@mobile/screens/LearnerVoice";
 
 /**
  * B14 regression — "LearnerVoice shows errors and advances version after save".
@@ -250,5 +250,22 @@ describe("LearnerVoice keyed requests are identified by the whole request, not t
         expect.objectContaining({ baseVersion: 9, keyedRequests: [readingTime, mathTime] }),
       ),
     );
+  });
+});
+
+describe("LearnerVoice merge never restores an adult's stale scribed request", () => {
+  const scribed = (value: string) => ({ requestKey: "more_time" as const, expression: { mode: "adult_scribed", value }, context: "math" });
+  const learnerOwn = { requestKey: "more_time" as const, expression: { mode: "text", value: "I need longer" }, context: "reading" };
+
+  it("drops a scribed request the adult removed or edited, and keeps the learner's own", () => {
+    // The adult edited "wait for me" to "wait for me please"; the draft still holds the old copy.
+    const merged = mergeKeyedRequests([scribed("wait for me please")], [scribed("wait for me"), learnerOwn]);
+    expect(merged).toEqual([scribed("wait for me please"), learnerOwn]);
+    // The adult removed it entirely.
+    expect(mergeKeyedRequests([], [scribed("wait for me")])).toEqual([]);
+  });
+
+  it("keeps a scribed request that the current revision still holds, once", () => {
+    expect(mergeKeyedRequests([scribed("wait for me")], [scribed("wait for me")])).toEqual([scribed("wait for me")]);
   });
 });

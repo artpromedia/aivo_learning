@@ -51,7 +51,14 @@ export function keyedRequestIdentity(item: KeyedSupportRequest): string {
   ]);
 }
 
-/** Server requests plus the draft's, keeping every distinct request (and each repeat the draft adds). */
+/**
+ * Server requests plus the draft's, keeping every distinct request (and each
+ * repeat the draft adds). An adult-scribed request in the draft that the
+ * current revision no longer holds is the adult's stale copy: the adult
+ * edited or removed it, and the service accepts an inherited adult-scribed
+ * expression only as an exact copy of the current revision's, so it is not
+ * restored. The learner's own requests are always kept.
+ */
 export function mergeKeyedRequests(serverItems: KeyedSupportRequest[], draftItems: KeyedSupportRequest[]): KeyedSupportRequest[] {
   const unmatched = new Map<string, number>();
   for (const item of serverItems) {
@@ -63,7 +70,7 @@ export function mergeKeyedRequests(serverItems: KeyedSupportRequest[], draftItem
     const id = keyedRequestIdentity(item);
     const left = unmatched.get(id) ?? 0;
     if (left > 0) unmatched.set(id, left - 1);
-    else merged.push(item);
+    else if (item.expression?.mode !== "adult_scribed") merged.push(item);
   }
   return merged;
 }
