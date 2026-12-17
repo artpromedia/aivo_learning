@@ -863,3 +863,23 @@ test("D19 M7: replace-multiline-text clears Android fields via Select all + end-
     `Android retype clear budget must be <= 125 backspaces (was 384 in run 49390751469), got ${retypeAndroidErases}`,
   );
 });
+
+test("discovery branch: a flow decides subjects-browser vs legacy catalog only after the catalogue has loaded", () => {
+  // tutors-root mounts with the loading skeleton (tutors-loading) inside it,
+  // before either surface exists, so a notVisible check on
+  // subjects-browser-native taken then reads "subjects off" on a slow load.
+  const tutors = readFileSync(join(MOBILE, "src", "screens", "Tutors.tsx"), "utf8");
+  const browser = readFileSync(join(MOBILE, "src", "components", "learner-stage", "SubjectsBrowserNative.tsx"), "utf8");
+  assert.match(tutors, /testID="tutors-root"/);
+  assert.match(tutors, /tutors\.status === "loading" \? \([\s\S]{0,200}testID="tutors-loading"/);
+  assert.match(browser, /testID="subjects-browser-native"/);
+
+  const branching = flowFiles().filter((f) => /notVisible:\s*\n\s*id: "subjects-browser-native"/.test(readFlow(f)));
+  assert.ok(branching.length > 0, "the discovery branch is still exercised by some flow");
+  for (const f of branching) {
+    const text = readFlow(f);
+    const branchAt = text.search(/when:\s*\n\s*notVisible:\s*\n\s*id: "subjects-browser-native"/);
+    const loadedAt = text.search(/- extendedWaitUntil:\s*\n\s*notVisible:\s*\n\s*id: "tutors-loading"/);
+    assert.ok(loadedAt !== -1 && loadedAt < branchAt, `${f}: wait for tutors-loading to leave before branching on subjects-browser-native`);
+  }
+});

@@ -39,6 +39,47 @@ function mergeCardFieldValues(serverValues: string[], draftValues: string[]): st
 }
 
 /**
+ * The service allows several requests with the same key (two `more_time`
+ * requests for different contexts), so a request is identified by everything
+ * it carries, never by its key alone.
+ */
+export function keyedRequestIdentity(item: KeyedSupportRequest): string {
+  return JSON.stringify([
+    item.requestKey,
+    item.context ?? null,
+    item.expression ? [item.expression.mode, item.expression.value ?? null, item.expression.symbolRefs ?? []] : null,
+  ]);
+}
+
+/** Server requests plus the draft's, keeping every distinct request (and each repeat the draft adds). */
+export function mergeKeyedRequests(serverItems: KeyedSupportRequest[], draftItems: KeyedSupportRequest[]): KeyedSupportRequest[] {
+  const unmatched = new Map<string, number>();
+  for (const item of serverItems) {
+    const id = keyedRequestIdentity(item);
+    unmatched.set(id, (unmatched.get(id) ?? 0) + 1);
+  }
+  const merged = [...serverItems];
+  for (const item of draftItems) {
+    const id = keyedRequestIdentity(item);
+    const left = unmatched.get(id) ?? 0;
+    if (left > 0) unmatched.set(id, left - 1);
+    else merged.push(item);
+  }
+  return merged;
+}
+
+/** Stable render keys: the full identity, plus its occurrence for exact repeats. */
+function keyedRequestRenderKeys(items: KeyedSupportRequest[]): string[] {
+  const seen = new Map<string, number>();
+  return items.map((item) => {
+    const id = keyedRequestIdentity(item);
+    const n = seen.get(id) ?? 0;
+    seen.set(id, n + 1);
+    return `${id}#${n}`;
+  });
+}
+
+/**
  * Learner voice — goals, reflection and the support card (web /learner/voice).
  *
  * Route context (routeParity "voice" queryKeys, destinationContracts
@@ -153,7 +194,7 @@ export function LearnerVoice() {
       preferences: mergeCardFieldValues(conflictCard.preferences, card.preferences),
       helpfulSupport: mergeCardFieldValues(conflictCard.helpfulSupport, card.helpfulSupport),
       requests: mergeCardFieldValues(conflictCard.requests, card.requests),
-      keyedRequests: [...(conflictCard.keyedRequests ?? []), ...(card.keyedRequests ?? [])].filter((item, index, all) => all.findIndex((other) => other.requestKey === item.requestKey) === index),
+      keyedRequests: mergeKeyedRequests(conflictCard.keyedRequests ?? [], card.keyedRequests ?? []),
     });
     setConflictCard(null);
     setPreview(null);
@@ -216,9 +257,10 @@ export function LearnerVoice() {
   const audienceLabel = (audience: SupportAudience) => t(`supportRequests.audiences.${audience.kind}`);
   const chosen = audiences.find((a) => a.relationshipId === audienceId);
   const chosenAudienceLabel = chosen ? audienceLabel(chosen) : t("voice.chosenPerson");
+  const keyedRequestKeys = keyedRequestRenderKeys(card?.keyedRequests ?? []);
   const requestLabel = (item: KeyedSupportRequest) => item.expression?.value?.trim() || t(`voice.requestKeys.${item.requestKey}`);
   return <Page title={t("voice.title")}><View style={styles.card}><Heading>{t("voice.goalsTitle")}</Heading>{goals.map((goal) => <View key={goal.goalId} style={styles.card}><Text style={styles.body}>{goal.text}</Text>{goal.nextStep ? <Text style={styles.body}>{t("voice.nextStep", { step: goal.nextStep })}</Text> : null}{goal.workloadFit === "over_budget" ? <Text style={styles.body}>{t("voice.overBudget")}</Text> : null}<Button label={goal.state === "paused" ? t("voice.startAgain") : t("voice.pause")} onPress={() => void toggleGoal(goal.goalId, goal.version, goal.state === "paused" ? "active" : "paused")} /><Button label={t("voice.done")} onPress={() => void toggleGoal(goal.goalId, goal.version, "done")} /></View>)}<Heading>{t("voice.goalPrompt")}</Heading>{Object.entries(t.raw("voice.goalChoices") as Record<string, string>).map(([choice, label]) => <Button key={choice} label={label} onPress={() => { setGoalChoice(choice); void createGoal(choice); }} />)}<Field label={t("voice.optionalGoalWords")} value={goalText} onChangeText={setGoalText} /><Button label={t("voice.addGoal")} onPress={() => void createGoal()} primary /></View>
     {intent?.query.workKind && intent?.query.workId ? <View style={styles.card}><Heading>{t("reflection.title")}</Heading><Field label={t("reflection.tried")} value={reflection} onChangeText={setReflection} multiline /><Field label={t("reflection.helped")} value={helped} onChangeText={setHelped} multiline /><Field label={t("reflection.nextTry")} value={nextTry} onChangeText={setNextTry} multiline /><Field label={t("reflection.helpWanted")} value={helpWanted} onChangeText={setHelpWanted} multiline /><Button label={t("reflection.assistedByAdult")} selected={assisted} onPress={() => setAssisted((x) => !x)} /><Button label={t("reflection.save")} onPress={() => void submitReflection(false)} /><Button label={t("reflection.skip")} onPress={() => void submitReflection(true)} /></View> : null}
-    {card ? <View style={styles.card}><Heading>{t("voice.cardTitle")}</Heading><Text style={styles.body}>{t("voice.cardDescription")}</Text>{CARD_FIELDS.map((field) => <Field key={field} label={t(`voice.cardFields.${field}`)} value={card[field].join(", ")} onChangeText={(value) => { setCard({ ...card, [field]: value.split(",").map((v) => v.trim()).filter(Boolean) }); setCardDirty(true); setPreview(null); }} />)}{(card.keyedRequests ?? []).map((item) => <View key={item.requestKey} testID={`keyed-request-${item.requestKey}`}><Text style={styles.body}>{requestLabel(item)}</Text><Button label={t("voice.removeChip", { chip: requestLabel(item) })} onPress={() => { setCard({ ...card, keyedRequests: (card.keyedRequests ?? []).filter((other) => other.requestKey !== item.requestKey) }); setCardDirty(true); setPreview(null); }} /></View>)}{conflictCard ? <View style={styles.card}><Button label={t("projects.putBothTogether")} onPress={mergeConflictSelections} /><Button label={t("projects.keepOther")} onPress={adoptServerConflictCard} /></View> : null}<Button label={t("voice.saveCard")} onPress={() => void saveCard()} /><Heading>{t("voice.chooseAudience")}</Heading>{audiences.map((audience) => <Button key={audience.relationshipId} label={audienceLabel(audience)} onPress={() => { setAudienceId(audience.relationshipId); setPreview(null); }} />)}<Button label={t("voice.previewBeforeSharing")} disabled={!audienceId} onPress={() => void runPreview()} />{previewReady && preview ? <View style={styles.card}><Heading>{t("voice.cardPreview")}</Heading><Text style={styles.body}>{t("voice.previewAudience", { audience: preview.recipients.length > 0 ? preview.recipients.join(", ") : chosenAudienceLabel })}</Text></View> : null}<Button label={t("voice.shareCard")} onPress={() => void shareCard()} disabled={!previewReady} />{card.shares.map((share) => <View key={share.shareId}><Text style={styles.body}>{t(`voice.shareStates.${share.state}`)}</Text><Button label={t("voice.revoke")} onPress={() => void revokeSupportShare(share.shareId).then((r) => { if (r.ok) setCard((old) => old ? { ...old, shares: old.shares.filter((s) => s.shareId !== share.shareId).concat({ ...share, state: "revoked" }) } : old); else setMessage(t("voice.revokeFailed")); })} /></View>)}</View> : null}{message ? <Notice>{message}</Notice> : null}</Page>;
+    {card ? <View style={styles.card}><Heading>{t("voice.cardTitle")}</Heading><Text style={styles.body}>{t("voice.cardDescription")}</Text>{CARD_FIELDS.map((field) => <Field key={field} label={t(`voice.cardFields.${field}`)} value={card[field].join(", ")} onChangeText={(value) => { setCard({ ...card, [field]: value.split(",").map((v) => v.trim()).filter(Boolean) }); setCardDirty(true); setPreview(null); }} />)}{(card.keyedRequests ?? []).map((item, index) => <View key={keyedRequestKeys[index]} testID={`keyed-request-${item.requestKey}`}><Text style={styles.body}>{requestLabel(item)}</Text><Button label={t("voice.removeChip", { chip: requestLabel(item) })} onPress={() => { setCard({ ...card, keyedRequests: (card.keyedRequests ?? []).filter((_, other) => other !== index) }); setCardDirty(true); setPreview(null); }} /></View>)}{conflictCard ? <View style={styles.card}><Button label={t("projects.putBothTogether")} onPress={mergeConflictSelections} /><Button label={t("projects.keepOther")} onPress={adoptServerConflictCard} /></View> : null}<Button label={t("voice.saveCard")} onPress={() => void saveCard()} /><Heading>{t("voice.chooseAudience")}</Heading>{audiences.map((audience) => <Button key={audience.relationshipId} label={audienceLabel(audience)} onPress={() => { setAudienceId(audience.relationshipId); setPreview(null); }} />)}<Button label={t("voice.previewBeforeSharing")} disabled={!audienceId} onPress={() => void runPreview()} />{previewReady && preview ? <View style={styles.card}><Heading>{t("voice.cardPreview")}</Heading><Text style={styles.body}>{t("voice.previewAudience", { audience: preview.recipients.length > 0 ? preview.recipients.join(", ") : chosenAudienceLabel })}</Text></View> : null}<Button label={t("voice.shareCard")} onPress={() => void shareCard()} disabled={!previewReady} />{card.shares.map((share) => <View key={share.shareId}><Text style={styles.body}>{t(`voice.shareStates.${share.state}`)}</Text><Button label={t("voice.revoke")} onPress={() => void revokeSupportShare(share.shareId).then((r) => { if (r.ok) setCard((old) => old ? { ...old, shares: old.shares.filter((s) => s.shareId !== share.shareId).concat({ ...share, state: "revoked" }) } : old); else setMessage(t("voice.revokeFailed")); })} /></View>)}</View> : null}{message ? <Notice>{message}</Notice> : null}</Page>;
 }
 

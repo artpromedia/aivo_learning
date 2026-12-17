@@ -207,3 +207,48 @@ describe("LearnerVoice shows errors and advances version after save", () => {
     await waitFor(() => expect(api.updateLearnerGoal).toHaveBeenLastCalledWith("goal-1", { baseVersion: 2, state: "active" }));
   });
 });
+
+describe("LearnerVoice keyed requests are identified by the whole request, not the key", () => {
+  const mathTime = { requestKey: "more_time", expression: null, context: "math" };
+  const readingTime = { requestKey: "more_time", expression: null, context: "reading" };
+  const savedOk = ok({ revisionId: "rev-4", card: { revision: 4 }, conflicts: [], authoritativeSupportsChanged: false });
+
+  it("renders both same-key requests and removing one keeps the other", async () => {
+    api.getSupportCard.mockResolvedValue(ok({ ...card, keyedRequests: [mathTime, readingTime] }));
+    api.saveSupportCard.mockResolvedValueOnce(savedOk);
+    render(<LearnerVoice />);
+    await screen.findByLabelText("voice.cardFields.strengths");
+    expect(screen.getAllByTestId("keyed-request-more_time")).toHaveLength(2);
+
+    fireEvent.press(screen.getAllByLabelText("voice.removeChip")[0]);
+    expect(screen.getAllByTestId("keyed-request-more_time")).toHaveLength(1);
+
+    fireEvent.press(screen.getByLabelText("voice.saveCard"));
+    await waitFor(() =>
+      expect(api.saveSupportCard).toHaveBeenCalledWith(expect.objectContaining({ keyedRequests: [readingTime] })),
+    );
+  });
+
+  it("putting both together keeps distinct same-key requests from each side", async () => {
+    api.saveSupportCard.mockResolvedValueOnce(failed("conflict", "stale_version", { currentVersion: 9, retryable: true }));
+    api.getSupportCard
+      .mockResolvedValueOnce(ok({ ...card, keyedRequests: [mathTime] }))
+      .mockResolvedValueOnce(ok({ ...card, version: 9, revisionId: "rev-9", keyedRequests: [readingTime, mathTime] }));
+    render(<LearnerVoice />);
+    await screen.findByLabelText("voice.cardFields.strengths");
+    fireEvent.changeText(screen.getByLabelText("voice.cardFields.strengths"), "Curious, Brave");
+    fireEvent.press(screen.getByLabelText("voice.saveCard"));
+    expect(await screen.findByText(/Your words are still here/)).toBeTruthy();
+
+    fireEvent.press(screen.getByLabelText("projects.putBothTogether"));
+    expect(screen.getAllByTestId("keyed-request-more_time")).toHaveLength(2);
+
+    api.saveSupportCard.mockResolvedValueOnce(savedOk);
+    fireEvent.press(screen.getByLabelText("voice.saveCard"));
+    await waitFor(() =>
+      expect(api.saveSupportCard).toHaveBeenLastCalledWith(
+        expect.objectContaining({ baseVersion: 9, keyedRequests: [readingTime, mathTime] }),
+      ),
+    );
+  });
+});

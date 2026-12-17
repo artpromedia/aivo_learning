@@ -32,6 +32,15 @@ tags:
     visible:
       id: "tutors-root"
     timeout: 20000
+# tutors-root mounts while the catalogue is still loading (Tutors.tsx renders
+# tutors-loading inside it until the tutor list settles), and neither
+# subjects-browser-native nor the legacy catalog exists yet. Wait for the
+# loaded discovery surface before choosing the branch below, or a slow load
+# reads as "subjects browser off" (works with the subjects switch ON and OFF).
+- extendedWaitUntil:
+    notVisible:
+      id: "tutors-loading"
+    timeout: 20000
 - runFlow:
     when:
       notVisible:
