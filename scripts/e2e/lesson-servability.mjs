@@ -103,18 +103,58 @@ export const MOBILE_STAGE_CLIENT_CAPABILITIES = Object.freeze({
   evidence_form: true,
   first_then: true,
   visual_timer: true,
+  learner_experience_v2: true,
+  supported_activity_contract: "v2",
 });
+
+/**
+ * The keys the app drops, once, when an older learning-svc rejects them by
+ * name (apps/web/src/lib/api/lesson-shell.ts PREPARE_DROPPABLE_CAPABILITIES;
+ * the drift test reads that list). The two D7 keys go together.
+ */
+export const PREPARE_DROPPABLE_CAPABILITIES = Object.freeze([
+  "evidence_form",
+  "generated_actions",
+  "first_then",
+  "visual_timer",
+  "learner_experience_v2",
+  "supported_activity_contract",
+]);
+const V2_EXPERIENCE_KEYS = ["learner_experience_v2", "supported_activity_contract"];
+
+/**
+ * What the app sends on its one retry after a capability refusal
+ * (capabilitiesWithoutRejected): the declared capabilities minus the keys an
+ * older service rejected as unrecognised, or null when the refusal is anything
+ * else or names a key the app would not drop.
+ */
+export function capabilitiesAfterRefusal(status, body, capabilities) {
+  if (status !== 400 || body?.code !== "invalid_client_capabilities") return null;
+  const issues = body.issues;
+  if (!Array.isArray(issues) || issues.length !== 1 || issues[0]?.code !== "unrecognized_keys" ||
+      !Array.isArray(issues[0].path) || issues[0].path.length !== 0) return null;
+  const keys = issues[0].keys;
+  if (!Array.isArray(keys) || !keys.length || new Set(keys).size !== keys.length) return null;
+  const next = { ...capabilities };
+  for (const key of keys) {
+    if (typeof key !== "string" || !PREPARE_DROPPABLE_CAPABILITIES.includes(key)) return null;
+    const value = capabilities[key];
+    if (key === "supported_activity_contract" ? value !== "v2" : value !== true) return null;
+    for (const partner of V2_EXPERIENCE_KEYS.includes(key) ? V2_EXPERIENCE_KEYS : [key]) delete next[partner];
+  }
+  return next;
+}
 
 /** OPT_IN_PREPARE_STATUSES (packages/lesson-shell/src/types.ts) + "preparing" (prepareLessonShell acceptPreparing). */
 export const MOBILE_STAGE_ACCEPTS_STATUSES = Object.freeze(["placement_deferred", "resume_unavailable", "preparing"]);
 
 /** The fresh-prepare body the mobile stage sends for a plain lesson launch. */
-export function mobileStagePrepareBody({ learnerId, tutorSlug }) {
+export function mobileStagePrepareBody({ learnerId, tutorSlug }, capabilities = MOBILE_STAGE_CLIENT_CAPABILITIES) {
   return {
     learnerId,
     tutorSlug,
     mode: "lesson",
-    clientCapabilities: { ...MOBILE_STAGE_CLIENT_CAPABILITIES },
+    clientCapabilities: { ...capabilities },
     acceptsStatuses: [...MOBILE_STAGE_ACCEPTS_STATUSES],
     startFresh: true,
   };
@@ -274,13 +314,23 @@ export async function probeLessonServability({
     reclaimKey = null;
     const requestId = newRequestId();
     const ids = { attempt, requestId };
-    const post = await call(`${origin}${PREPARE_PATH}`, {
+    const postPrepare = (capabilities) => call(`${origin}${PREPARE_PATH}`, {
       method: "POST",
       headers: { ...auth, "content-type": "application/json", "idempotency-key": key, "x-request-id": requestId },
-      body: JSON.stringify(mobileStagePrepareBody({ learnerId, tutorSlug })),
+      body: JSON.stringify(mobileStagePrepareBody({ learnerId, tutorSlug }, capabilities)),
     });
+    let post = await postPrepare(MOBILE_STAGE_CLIENT_CAPABILITIES);
     let status = post.res?.status ?? null;
     let body = post.res ? await readJson(post.res) : null;
+    // An older learning-svc rejects capability keys it does not know. The app
+    // drops exactly those keys and posts once more with the same key; so does the probe.
+    const downgraded = capabilitiesAfterRefusal(status, body, MOBILE_STAGE_CLIENT_CAPABILITIES);
+    if (downgraded) {
+      ids.droppedCapabilities = Object.keys(MOBILE_STAGE_CLIENT_CAPABILITIES).filter((k) => !(k in downgraded));
+      post = await postPrepare(downgraded);
+      status = post.res?.status ?? null;
+      body = post.res ? await readJson(post.res) : null;
+    }
     const pending = (s, b) => s === 202 && (b?.status === "preparing" || b?.operationState === "pending");
     // A timeout, a dropped connection or a 504 leaves the write ambiguous.
     const ambiguous = Boolean(post.err) || status === 504;
