@@ -144,6 +144,17 @@
 .footer p { margin-block-end: 1.25rem; color: var(--access-muted); }
 .print { display: none; }
 
+@media screen {
+  /* Keep long annexes readable inside the parser's focusable scroll regions. */
+  .reader :is(th, td) {
+    min-inline-size: 10rem;
+    overflow-wrap: normal;
+  }
+  .reader table:has(th:nth-child(9)) :is(th, td):first-child {
+    min-inline-size: 4rem;
+  }
+}
+
 @media print {
   .reader, .card { display: block; }
   .reader .print {
@@ -159,4 +170,12 @@
   .reader article > div[tabindex] { overflow: visible; }
   .reader :is(h2, h3, h4) { break-after: avoid; }
   .reader tr { break-inside: avoid; }
+  .reader :is(th, td) {
+    padding: 3pt;
+    font-size: 9pt;
+    line-height: 1.35;
+    hyphens: auto;
+  }
+  .reader th { overflow-wrap: normal; }
+  .reader table:has(th:nth-child(9)) :is(th, td):first-child { white-space: nowrap; }
 }

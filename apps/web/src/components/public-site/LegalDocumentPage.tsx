@@ -45,9 +45,15 @@ function documentContent(nodes: ReactNode): ReactNode {
   });
 }
 
-type Props = { pageKey: LegalKey; embedded?: boolean; appearance?: "public" };
+type Props = {
+  pageKey: LegalKey;
+  embedded?: boolean;
+  appearance?: "public";
+  intro?: ReactNode;
+  afterVersion?: ReactNode;
+};
 
-export async function LegalDocumentPage({ pageKey, embedded = false, appearance }: Props) {
+export async function LegalDocumentPage({ pageKey, embedded = false, appearance, intro, afterVersion }: Props) {
   if (appearance !== "public") return Original({ pageKey, embedded });
 
   const Title = embedded ? "h2" : "h1";
@@ -108,16 +114,19 @@ export async function LegalDocumentPage({ pageKey, embedded = false, appearance 
       </div>
       <header className={styles.card}>
         {breadcrumb(title)}
-        <div lang="en" dir="ltr">
-          <strong>{eyebrow[pageKey]}</strong>
-          <Title className={styles.title}>{title}</Title>
-          <p>{description}</p>
-        </div>
+        {intro ?? (
+          <div lang="en" dir="ltr">
+            <strong>{eyebrow[pageKey]}</strong>
+            <Title className={styles.title}>{title}</Title>
+            <p>{description}</p>
+          </div>
+        )}
         <div className={styles.links}>
           <span>{meta("version", { version })}</span>
           <span>{meta("effective", { date: lastUpdated })}</span>
           {changeSummary.length > 0 && <a href="#changes">{meta("whatChanged")}</a>}
         </div>
+        {afterVersion}
         {toc.length > 0 && (
           <details className={styles.index}>
             <summary>{meta("onThisPage")}</summary>
