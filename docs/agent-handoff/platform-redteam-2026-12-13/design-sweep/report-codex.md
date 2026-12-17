@@ -39,3 +39,32 @@ Two initial web typechecks, one started before the edits and one after, each rep
 Offline visual check with the real shell, local fonts, CSS modules and Tailwind, mocked Next routing/images and synthetic draft state. Covered en, es and ar at 390, 834, 1112 and 1440 px. Scratch `capture.sh 1 first` failed 15/15 fixture imports due to a route glob. Explicit imports passed 15/15 in `capture.sh 1 v1`. `measure.sh 1 v1` rendered 60/60 layouts. It exposed 3 phone tables needing horizontal scrolling and 20 Arabic layouts inheriting the wrong English heading font. After the fixes, `run.sh 1 v2` and `python3 details.py v2` passed 15/15 fixtures, 60/60 layouts, 252/252 headings, 96/96 dates and 240/240 body controls for 44 px targets and blue focus. All 1,440 measured shell controls met 44 px. The five provider rows retain all 15 value labels on phones. No overflow. These are static captures without live hydration.
 
 **For the lead** · Translations for TrustPages remain open. English-only passages use explicit English language and left-to-right direction. I did not translate legal text or change publication state. Please review the new bodies against the trust sample.
+
+## Prompt 2 · Pilot evidence, security and accessibility
+
+Product commit `dad6123372c65e98250c1e0b49e5260f591bd45c`.
+
+- `/trust/evidence`, `/trust/security` and `/trust/accessibility` use `TrustStatement.tsx` and its CSS. These preserve structured data, status chips, assurance reads, local explanations and the existing statement fragments. Security continues to call `GovernedClaim`. Its English passages set their own language and direction.
+- `LegalDocumentPage.tsx` and its CSS under `public-site` provide the public appearance. The adapter delegates the default to the original component. This keeps edits within the assigned files. It uses the same publication and draft checks and the shared markdown parser. It strips only presentation classes from parsed content.
+- Before switching the pilot I checked its source, four observed pairs, four checkpoints and all four required caveats. The approved `PilotSummary` supplies them from the registry. Neither evidence-only presentation shows simulated examples. The governed version shows the exact English text in each locale and the checkpoint table replaces the earlier chart toggle. The preceding version localized its caveats.
+- Arabic, Chinese, Hindi and Portuguese catalogues use translated values for the capability identifier. These selected nonexistent message keys. The switched view maps those four values to the existing capability chip without changing the text, data files or the separate unmeasured status. The original path is unchanged.
+
+| Local run | Passed | Failed |
+| --- | ---: | ---: |
+| LegalDocumentPage against the old component | 0 | 8 |
+| LegalDocumentPage with public appearance | 8 | 0 |
+| TrustStatement against the original routes | 0 | 9 |
+| TrustStatement with all ten badge checks before implementation | 6 | 13 |
+| TrustStatement and evidence-honesty | 40 | 0 |
+| TrustStatement, LegalDocumentPage, evidence-honesty and public-site | 189 | 0 |
+| TrustStatement after correcting fixture key warnings | 19 | 0 |
+| TrustStatement with the English claim language checks before fixing the two translated views | 17 | 2 |
+| Same full selection after language and breadcrumb fixes | 189 | 0 |
+| ESLint on seven changed TypeScript files, twice | 7 per run | 0 |
+| Design, copy, i18n and logo, twice | 4 per run | 0 |
+
+The first typecheck reported two type errors in a test-only async rendering helper. I replaced that helper with React’s server stream renderer. The final typecheck passed with zero errors.
+
+Same four widths and three languages offline. Scratch `capture.sh 2 p2v1` and `measure.sh 2 p2v1` passed 9/9 fixtures and rendered 36/36 layouts. Twenty Spanish breadcrumb targets measured under 44 px. Nine 390 px axe scans found no violations but left the Arabic evidence contrast check incomplete. After the fixes, `run.sh 2 p2v2` and `summary-expanded.py p2v2` passed 9/9 fixtures and 36/36 layouts. All 624 standalone body targets and 864 shell targets met 44 px. The 84 smaller links occur in running text. All 708 body focus outlines were blue. All 156 in-page links resolved. All 12 evidence views exposed the source and full caveats. Nine main-content axe scans at 390 px returned 138 rule passes, no violations and no incomplete rules. The two scratch capture runs each logged 246 key warnings from resolving the async tree. The final statement unit test uses the native stream renderer.
+
+**For the lead** · Please review the change to the governed pilot presentation and track the four source catalogue identifiers. I kept the registry, English-only policy copy and original status model intact. The tests use the actual published markdown and synthetic withheld cases.
