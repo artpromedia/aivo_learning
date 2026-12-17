@@ -1352,3 +1352,24 @@ The owner asked the lead to fix the remaining CI failures instead of waiting for
 - **Open PR #609** (`claude/register-closed-410`, the other lead) changes only `scripts/ops/staging-fixture-controller*.mts` and its test. It has nothing in lead paths.
 - **Still open, unchanged.** `classifyAiSvcFailure` matches `test_bridge_validation_failed` only as an `error.code` (`lesson-script-generator.ts:446`). See the "2026-12-16 06:50 UTC" entry.
 - **Teammates.** The Codex, Devin and Antigravity fix branches have nothing that is not on main.
+
+### Claude Code, 2026-12-17 02:20 UTC, main 5acd13a7: staging deploy 49944144948 on 0c29185c passed every lane; `lesson.servable` passed, but for 4.MD.A.1, not 4.MD.B.4
+
+- **Deploy — Staging 49944144948** (`0c29185c`) passed every job, including `journey-evidence`, `certify`, `dispatch-mobile-e2e` and `dispatch-model-qualification`. CI 49929983006 and Build & Publish 49929983018 passed.
+
+  | lane | result |
+  |---|---|
+  | core | 16 of 16 |
+  | fixture | 20 of 20 |
+  | contract | 5 of 5 |
+  | clerk-exchange | 3 ran, 18 marked fixme |
+  | clerk | 21 of 21 |
+
+  The eight invitation journeys and Clerk J2, J4, J5, J7 and J8 pass again after `c921b9e15` and the fixture register route.
+- **`lesson.servable` passed:** 11 of 11 aliases were verified, and learner.alpha's next lesson start for Nova could claim 2 reviewed lessons (2 ready in the reserve). Two prepare traces ended `ready` on the first attempt, after 11 s and 59 s.
+  - The objective was `ccss-math.4.MD.A.1`. In run 49887560809 it was `4.MD.B.4`. The fixture does not pin the objective; it takes learner.alpha's next one. That run served a 4.MD.B.4 lesson, and `session.completed_alpha` re-armed a completed session in this run. So this run did not test the B6.9 fix for 4.MD.B.4 supply.
+  - `reserveRejections` (new in `87bb53cd3`) listed one rejected reserve draft, at 01:53, for `resource_content_accessibility`. The quote is a measurement list: "Items: 2 yards, 6 feet, 5 yards, 10 feet, 4 yards, 12 feet, 3 yards, 6 feet, 6 yards, 18 feet".
+- **Mobile E2E 49955945162** (exact-release lane for `0c29185c`), dispatched by the deploy, was running at 02:05. I'm watching it.
+- **#609 merged** (main `5acd13a71`). It changes only the fixture controller. The lead branch merged it; `staging-fixture-controller.test.mjs` passes 317 of 317. Nothing in lead paths changed since the "00:20 UTC" entry.
+- **Still open, unchanged.** `classifyAiSvcFailure` matches `test_bridge_validation_failed` only as an `error.code` (`lesson-script-generator.ts:446`). See the "2026-12-16 06:50 UTC" entry.
+- **Teammates.** The Codex, Devin and Antigravity fix branches have nothing that is not on main.
