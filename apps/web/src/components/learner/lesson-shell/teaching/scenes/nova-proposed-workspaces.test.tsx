@@ -9,7 +9,7 @@ import { BATCH_TWO_SCENES } from "./index";
 
 /** Scenes label their SVG through the catalog; render them as the app does, under the en catalog. */
 const renderToStaticMarkup = (ui: React.ReactElement) =>
-  renderMarkup(React.createElement(NextIntlClientProvider, { locale: "en", timeZone: "UTC", messages: en as never, children: ui }));
+  renderMarkup(<NextIntlClientProvider locale="en" timeZone="UTC" messages={en as never}>{ui}</NextIntlClientProvider>);
 
 describe("Nova proposed topic workspaces", () => {
   it("renders a dedicated web workspace for every logic and finance focus", () => {

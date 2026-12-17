@@ -18,7 +18,7 @@ import { BATCH_TWO_SCENES } from "./index";
 
 /** Scenes label their SVG through the catalog; render them as the app does, under the en catalog. */
 const renderToStaticMarkup = (ui: React.ReactElement) =>
-  renderMarkup(React.createElement(NextIntlClientProvider, { locale: "en", timeZone: "UTC", messages: en as never, children: ui }));
+  renderMarkup(<NextIntlClientProvider locale="en" timeZone="UTC" messages={en as never}>{ui}</NextIntlClientProvider>);
 
 const adaptation = {
   learnerTenantId: "t", tutorSlug: "nova", subject: "math", gradeLevel: null, targetGradeLevel: null,
