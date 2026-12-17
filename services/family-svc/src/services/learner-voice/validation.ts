@@ -240,6 +240,27 @@ export interface SupportCardInput {
   preferences: Array<{ context: string; expression: LearnerExpression }>;
   usefulSupports: Array<{ expression: LearnerExpression; example: LearnerExpression | null }>;
   requests: Array<{ requestKey: SupportRequestKey; expression: LearnerExpression | null; context: string | null }>;
+  /**
+   * `adult_scribed` expressions a learner sent back. A learner can never author
+   * one, but a card an adult helped write carries them, and a learner keeping
+   * that item re-sends it. Each one is only accepted if it is the very
+   * expression the current revision already holds in the same slot; see
+   * `unmatchedInheritedScribed`. Always empty for an adult-assisted write.
+   */
+  inheritedScribed: InheritedScribedExpression[];
+}
+
+export type SupportCardSlot =
+  | "strengths.expression"
+  | "preferences.expression"
+  | "usefulSupports.expression"
+  | "usefulSupports.example"
+  | "requests.expression";
+
+export interface InheritedScribedExpression {
+  slot: SupportCardSlot;
+  field: string;
+  expression: LearnerExpression;
 }
 
 function parseList<T>(input: unknown, field: string, each: (v: Record<string, unknown>, f: string) => T): T[] {
@@ -258,25 +279,39 @@ function parseKey(input: unknown, field: string): string {
 
 export function parseSupportCardInput(body: unknown, contributor: VoiceContributorKind): SupportCardInput {
   if (!isPlainObject(body)) throw new VoiceInputError("invalid_shape", "body", "body must be an object");
+  const inheritedScribed: InheritedScribedExpression[] = [];
+  // A learner's adult_scribed expression is parsed with the adult rules and set
+  // aside for the caller to prove it is inherited unchanged; every other mode
+  // goes through the ordinary learner rules.
+  const expressionIn = (input: unknown, field: string, slot: SupportCardSlot): LearnerExpression => {
+    if (contributor !== "adult_assisted" && isPlainObject(input) && input.mode === "adult_scribed") {
+      const expression = parseExpression(input, field, "adult_assisted");
+      inheritedScribed.push({ slot, field: `${field}.mode`, expression });
+      return expression;
+    }
+    return parseExpression(input, field, contributor);
+  };
+  const optionalExpressionIn = (input: unknown, field: string, slot: SupportCardSlot): LearnerExpression | null =>
+    input === undefined || input === null ? null : expressionIn(input, field, slot);
   assertOnlyKeys(body, ["clientRequestId", "expectedRevision", "strengths", "preferences", "usefulSupports", "requests"], "body");
   if (!Number.isInteger(body.expectedRevision) || (body.expectedRevision as number) < 0)
     throw new VoiceInputError("invalid_shape", "expectedRevision", "expectedRevision is required (0 for the first card)");
   const strengths = parseList(body.strengths, "strengths", (v, f) => {
     assertOnlyKeys(v, ["key", "expression"], f);
     const key = v.key === undefined || v.key === null ? null : parseKey(v.key, `${f}.key`);
-    const expression = parseOptionalExpression(v.expression, `${f}.expression`, contributor);
+    const expression = optionalExpressionIn(v.expression, `${f}.expression`, "strengths.expression");
     if (!key && !expression) throw new VoiceInputError("invalid_shape", f, "a strength needs a choice or the learner's words");
     return { key, expression };
   });
   const preferences = parseList(body.preferences, "preferences", (v, f) => {
     assertOnlyKeys(v, ["context", "expression"], f);
-    return { context: parseKey(v.context, `${f}.context`), expression: parseExpression(v.expression, `${f}.expression`, contributor) };
+    return { context: parseKey(v.context, `${f}.context`), expression: expressionIn(v.expression, `${f}.expression`, "preferences.expression") };
   });
   const usefulSupports = parseList(body.usefulSupports, "usefulSupports", (v, f) => {
     assertOnlyKeys(v, ["expression", "example"], f);
     return {
-      expression: parseExpression(v.expression, `${f}.expression`, contributor),
-      example: parseOptionalExpression(v.example, `${f}.example`, contributor),
+      expression: expressionIn(v.expression, `${f}.expression`, "usefulSupports.expression"),
+      example: optionalExpressionIn(v.example, `${f}.example`, "usefulSupports.example"),
     };
   });
   const requests = parseList(body.requests, "requests", (v, f) => {
@@ -284,7 +319,7 @@ export function parseSupportCardInput(body: unknown, contributor: VoiceContribut
     const requestKey = v.requestKey as SupportRequestKey;
     if (!(SUPPORT_REQUEST_KEYS as readonly string[]).includes(requestKey))
       throw new VoiceInputError("invalid_shape", `${f}.requestKey`, "unsupported request");
-    const expression = parseOptionalExpression(v.expression, `${f}.expression`, contributor);
+    const expression = optionalExpressionIn(v.expression, `${f}.expression`, "requests.expression");
     if (requestKey === "own_words" && !expression)
       throw new VoiceInputError("invalid_shape", `${f}.expression`, "an own-words request needs the learner's words");
     return { requestKey, expression, context: v.context === undefined || v.context === null ? null : parseKey(v.context, `${f}.context`) };
@@ -296,7 +331,47 @@ export function parseSupportCardInput(body: unknown, contributor: VoiceContribut
     preferences,
     usefulSupports,
     requests,
+    inheritedScribed,
   };
+}
+
+const sameExpression = (a: LearnerExpression, b: unknown): boolean => {
+  if (!isPlainObject(b)) return false;
+  const refs = Array.isArray(b.symbolRefs) ? b.symbolRefs : [];
+  return (
+    a.mode === b.mode &&
+    (a.value ?? null) === (b.value ?? null) &&
+    a.symbolRefs.length === refs.length &&
+    a.symbolRefs.every((ref, i) => ref === refs[i])
+  );
+};
+
+/**
+ * The first learner-sent `adult_scribed` expression that is NOT an unchanged
+ * copy of one the current revision holds in the same slot (each stored copy
+ * vouches for one sent copy), or null when every one is inherited. A learner
+ * cannot mint adult attribution: new or edited adult_scribed words are refused.
+ */
+export function unmatchedInheritedScribed(
+  inherited: readonly InheritedScribedExpression[],
+  current: { strengths?: unknown; preferences?: unknown; usefulSupports?: unknown; requests?: unknown } | null | undefined,
+): InheritedScribedExpression | null {
+  if (inherited.length === 0) return null;
+  const items = (list: unknown): Record<string, unknown>[] => (Array.isArray(list) ? list.filter(isPlainObject) : []);
+  const stored: Record<SupportCardSlot, unknown[]> = {
+    "strengths.expression": items(current?.strengths).map((i) => i.expression),
+    "preferences.expression": items(current?.preferences).map((i) => i.expression),
+    "usefulSupports.expression": items(current?.usefulSupports).map((i) => i.expression),
+    "usefulSupports.example": items(current?.usefulSupports).map((i) => i.example),
+    "requests.expression": items(current?.requests).map((i) => i.expression),
+  };
+  for (const claim of inherited) {
+    const pool = stored[claim.slot];
+    const at = pool.findIndex((candidate) => sameExpression(claim.expression, candidate));
+    if (at === -1) return claim;
+    pool.splice(at, 1);
+  }
+  return null;
 }
 
 // ---------------------------------------------------------------------------

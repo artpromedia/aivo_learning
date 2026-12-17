@@ -59,6 +59,7 @@ import {
   parseReflectionInput,
   parseShareInput,
   parseSupportCardInput,
+  unmatchedInheritedScribed,
   type ShareAudience,
 } from "../services/learner-voice/validation.js";
 import {
@@ -635,6 +636,9 @@ export async function registerLearnerVoiceRoutes(app: FastifyInstance) {
           .limit(1);
         const currentRevision = current?.revision ?? 0;
         if (currentRevision !== input.expectedRevision) return { stale: currentRevision };
+        // A learner may keep an adult's scribed words unchanged, never author them.
+        const forged = unmatchedInheritedScribed(input.inheritedScribed, current);
+        if (forged) return { forged };
         if (current) await tx.update(learnerSupportCardRevisions).set({ isCurrent: false }).where(eq(learnerSupportCardRevisions.id, current.id));
         const [row] = await tx
           .insert(learnerSupportCardRevisions)
@@ -667,6 +671,11 @@ export async function registerLearnerVoiceRoutes(app: FastifyInstance) {
         }
         throw err;
       });
+    if (outcome.forged)
+      return sendInputError(
+        reply,
+        new VoiceInputError("invalid_mode", outcome.forged.field, "adult_scribed is recorded by an adult helping the learner"),
+      );
     if (outcome.keyConflict) return voiceError(reply, 409, "idempotency_key_conflict", "this request key was already used for a different card");
     if (outcome.stale !== undefined)
       return voiceError(reply, 409, "stale_version", "the support card changed since you opened it", { currentVersion: outcome.stale, retryable: true });

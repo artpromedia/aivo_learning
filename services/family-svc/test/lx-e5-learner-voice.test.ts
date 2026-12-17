@@ -457,6 +457,92 @@ test("authorization: token swap, unlinked/foreign adults, wrong tenant, adult-as
   assert.equal((await call("POST", `/api/family/learners/${W.learner.id}/voice/goals`, W.foreignTeacher.jwt, { clientRequestId: "x", statement: text("x") })).status, 404);
 });
 
+test("support card: a learner keeps an adult's scribed words unchanged but can never author or edit them", { skip: SKIP }, async () => {
+  const { db } = await bootstrap();
+  const w = await seedWorld(db);
+  const scribed = (value: string) => ({ mode: "adult_scribed", value, symbolRefs: [] });
+  // An authorized adult writes the learner's words down in every section, including the nested example.
+  const adultCard = {
+    strengths: [{ key: null, expression: scribed("Builds careful diagrams") }],
+    preferences: [{ context: "reading", expression: scribed("Wants short paragraphs") }],
+    usefulSupports: [{ expression: scribed("A worked example first"), example: scribed("Like the ratio table we did") }],
+    requests: [{ requestKey: "more_time", expression: scribed("Extra minutes on tests"), context: "math" }],
+  };
+  const assisted = await call("POST", `/api/family/learners/${w.learner.id}/voice/support-card/revisions`, w.parent.jwt, {
+    clientRequestId: "scribed-card-1",
+    expectedRevision: 0,
+    ...adultCard,
+  });
+  assert.equal(assisted.status, 201, JSON.stringify(assisted.body));
+  const stored = assisted.body.card;
+
+  // The learner re-sends every inherited item exactly as read back, and adds their own words.
+  const kept = await call("POST", "/api/family/learner/voice/support-card/revisions", w.learner.jwt, {
+    clientRequestId: "scribed-card-2",
+    expectedRevision: 1,
+    strengths: [...stored.strengths, { key: null, expression: text("I like puzzles") }],
+    preferences: stored.preferences,
+    usefulSupports: stored.usefulSupports,
+    requests: stored.requests,
+  });
+  assert.equal(kept.status, 201, JSON.stringify(kept.body));
+  assert.equal(kept.body.card.revision, 2);
+  assert.equal(kept.body.card.contributorKind, "learner");
+  assert.equal(kept.body.card.usefulSupports[0].example.mode, "adult_scribed", "the adult's words keep their attribution");
+
+  // …and can keep them again from the learner's own revision.
+  const keptAgain = await call("POST", "/api/family/learner/voice/support-card/revisions", w.learner.jwt, {
+    clientRequestId: "scribed-card-3",
+    expectedRevision: 2,
+    strengths: kept.body.card.strengths,
+    preferences: kept.body.card.preferences,
+    usefulSupports: kept.body.card.usefulSupports,
+    requests: kept.body.card.requests,
+  });
+  assert.equal(keptAgain.status, 201, JSON.stringify(keptAgain.body));
+  const current = keptAgain.body.card;
+
+  const refusedWith = async (key: string, body: Record<string, unknown>, field: string) => {
+    const res = await call("POST", "/api/family/learner/voice/support-card/revisions", w.learner.jwt, {
+      clientRequestId: key,
+      expectedRevision: 3,
+      strengths: current.strengths,
+      preferences: current.preferences,
+      usefulSupports: current.usefulSupports,
+      requests: current.requests,
+      ...body,
+    });
+    assert.equal(res.status, 400, `${key}: ${JSON.stringify(res.body)}`);
+    assert.equal(res.body.error.code, "invalid_mode");
+    assert.deepEqual(res.body.fields, [field]);
+  };
+  // New adult attribution in each of the four sections and the nested example is still refused.
+  await refusedWith("forge-strength", { strengths: [...current.strengths, { key: null, expression: scribed("Forged") }] }, "strengths[2].expression.mode");
+  await refusedWith("forge-preference", { preferences: [...current.preferences, { context: "general", expression: scribed("Forged") }] }, "preferences[1].expression.mode");
+  await refusedWith("forge-support", { usefulSupports: [...current.usefulSupports, { expression: scribed("Forged"), example: null }] }, "usefulSupports[1].expression.mode");
+  await refusedWith(
+    "forge-example",
+    { usefulSupports: [{ ...current.usefulSupports[0], example: scribed("Forged example") }] },
+    "usefulSupports[0].example.mode",
+  );
+  await refusedWith("forge-request", { requests: [...current.requests, { requestKey: "own_words", expression: scribed("Forged"), context: null }] }, "requests[1].expression.mode");
+  // Editing the adult's words, duplicating them, or moving them to another slot is not inheriting them.
+  await refusedWith("edit-scribed", { strengths: [{ key: null, expression: scribed("Builds careless diagrams") }] }, "strengths[0].expression.mode");
+  await refusedWith("dup-scribed", { requests: [...current.requests, current.requests[0]] }, "requests[1].expression.mode");
+  await refusedWith(
+    "move-scribed",
+    { strengths: [...current.strengths, { key: null, expression: current.requests[0].expression }] },
+    "strengths[2].expression.mode",
+  );
+  const s = await import("@aivo/db");
+  const { eq, and } = await import("drizzle-orm");
+  const [latest] = await db
+    .select({ revision: s.learnerSupportCardRevisions.revision })
+    .from(s.learnerSupportCardRevisions)
+    .where(and(eq(s.learnerSupportCardRevisions.learnerId, w.learner.id), eq(s.learnerSupportCardRevisions.isCurrent, true)));
+  assert.equal(latest.revision, 3, "a refused forgery writes nothing");
+});
+
 test("workload: an over-capacity goal is refused or saved paused for an adult; CAS and transitions", { skip: SKIP }, async () => {
   const big = await call("POST", "/api/family/learner/voice/goals", W.learner.jwt, { clientRequestId: "big-goal", statement: text("Practise every day"), minutesPerWeek: 300 });
   assert.equal(big.status, 409);
