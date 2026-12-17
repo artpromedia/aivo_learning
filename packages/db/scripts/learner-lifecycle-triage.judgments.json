@@ -912,10 +912,10 @@
     "kind": "adult contact (the guardian email a notice went to), the child the notice is about, delivery status and time",
     "derived": "no",
     "owner": "integration-svc",
-    "action": "decision needed",
+    "action": "export+erase",
     "group": "CC-3F learning, tutor, messaging and integration activity",
-    "decision": "The row is the proof that a family was told a district system shares roster data. When the child is erased, is the proof kept without the child's id and the guardian's email, or erased with the child (the foreign key deletes it today, ON DELETE CASCADE)?",
-    "note": "Added by migration 0518 (D20). No export or erase handler names this table (2026-12-15)."
+    "note": "Added by migration 0518 (D20). Counsel, 2026-12-15: erased with the child; the disconnect purge (services/integration-svc/src/services/disconnect-service.ts) removes a connection's notices after 30 days, or at once when the district asks.",
+    "handler": "export+erase: services/integration-svc/src/routes/governance.ts"
   },
   "interventions": {
     "pd": "yes",
@@ -1732,10 +1732,10 @@
     "kind": "adult contact (guardian full name, email, phone, relationship to the child) imported from the district's roster provider, with the provider's ids for the contact and the student",
     "derived": "no",
     "owner": "integration-svc",
-    "action": "decision needed",
+    "action": "export+erase",
     "group": "CC-3F learning, tutor, messaging and integration activity",
-    "decision": "The contact outlives the child: the foreign key only clears learner_id (ON DELETE SET NULL) and the provider's student id stays on the row. Is the guardian's contact erased with the child? And may phone numbers be imported at all (the D20 approval names guardian contacts and a family notice, not phone numbers)?",
-    "note": "Added by migration 0518 (D20). No export or erase handler names this table (2026-12-15). district_guardian_roster_contacts (family-svc/export+erase) holds the same kind of record for the district launch flow; whether the two should be one table is open."
+    "note": "Added by migration 0518 (D20). Counsel, 2026-12-15: when the child is erased, the provider's student id and the contact go at once, including a row whose learner link was already cleared; a guardian of another learner keeps that learner's row. The disconnect purge removes the provider's contacts with the tenant's last connection to it. Phone numbers are not imported (extractCleverGuardianContacts drops them). district_guardian_roster_contacts (family-svc/export+erase) holds the same kind of record for the district launch flow; whether the two should be one table is open.",
+    "handler": "export+erase: services/integration-svc/src/routes/governance.ts"
   },
   "rubricAssessmentDimensions": {
     "pd": "yes",

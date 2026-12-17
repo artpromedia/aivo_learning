@@ -7,10 +7,12 @@
  *   `roster_sync_schedules`, and revokes active `user_external_identities` bindings.
  * - Issues a SHA-256 `receiptHash` in `integration_disconnect_receipts`.
  * - Scheduled purge job is GATED OFF BY DEFAULT (`INTEGRATION_DISCONNECT_PURGE_ENABLED=true`
- *   required) and the 30-day default purge window remains illustrative until counsel confirms.
+ *   required). Counsel set the window on 2026-12-15 (D20): 30 days, or at once when the
+ *   district asks (`purgeWindowDays: 0`). The purge removes the roster provider's guardian
+ *   contacts and the family notices with the rest of the connection's imported data.
  */
 import crypto from "node:crypto";
-import { and, eq, isNull, lte } from "drizzle-orm";
+import { and, eq, inArray, isNull, lte, ne } from "drizzle-orm";
 import {
   externalClassworkItems,
   externalCourseMappings,
@@ -20,6 +22,7 @@ import {
   integrationDisconnectReceipts,
   integrationFamilyNotices,
   integrationRosterMappings,
+  rosterGuardianContacts,
   rosterSyncSchedules,
   studentMatchQueue,
   userExternalIdentities,
@@ -208,6 +211,41 @@ export async function disconnectIntegrationConnection(
 }
 
 /**
+ * Guardian contacts carry the provider, not the connection. They are purged
+ * with the tenant's last connection to that provider: while another connection
+ * to the same provider is live, its roster sync still owns them.
+ */
+async function purgeGuardianContacts(
+  db: any,
+  r: { tenantId: string; connectionId: string; connectorId: string },
+): Promise<number> {
+  const live = await db
+    .select({ id: integrationConnections.id })
+    .from(integrationConnections)
+    .where(
+      and(
+        eq(integrationConnections.tenantId, r.tenantId),
+        eq(integrationConnections.connectorId, r.connectorId),
+        ne(integrationConnections.id, r.connectionId),
+        ne(integrationConnections.status, "disconnected"),
+      ),
+    )
+    .limit(1);
+  if (live.length) return 0;
+  const providers = [...new Set([r.connectorId, r.connectorId === "google_classroom" ? "google" : r.connectorId])];
+  const removed = await db
+    .delete(rosterGuardianContacts)
+    .where(
+      and(
+        eq(rosterGuardianContacts.tenantId, r.tenantId),
+        inArray(rosterGuardianContacts.provider, providers),
+      ),
+    )
+    .returning({ id: rosterGuardianContacts.id });
+  return removed.length;
+}
+
+/**
  * Scheduled purge runner — GATED OFF BY DEFAULT (`INTEGRATION_DISCONNECT_PURGE_ENABLED=true`).
  * Deletes ONLY connection-scoped imported data strictly inside `(tenantId, connectionId)`.
  */
@@ -241,6 +279,7 @@ export async function runDueIntegrationDisconnectPurges(
           eq(integrationFamilyNotices.connectionId, r.connectionId),
         ),
       );
+    const purgedGuardianContacts = await purgeGuardianContacts(db, r);
     await db
       .delete(studentMatchQueue)
       .where(
@@ -306,6 +345,7 @@ export async function runDueIntegrationDisconnectPurges(
         summary: {
           ...(r.summary ?? {}),
           purgedCourses: courseRows.length,
+          purgedGuardianContacts,
         },
       })
       .where(
