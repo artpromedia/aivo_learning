@@ -1,0 +1,145 @@
+.page {
+  color: var(--access-ink);
+  font-family: var(--font-inter, Inter), system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  --contact-gap: clamp(2rem, 3.8vw, 3.25rem);
+}
+
+.page :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--access-focus);
+  outline-offset: 3px;
+}
+
+.hero,
+.grid {
+  inline-size: min(1216px, 100% - 2rem);
+  margin-inline: auto;
+}
+
+.hero {
+  margin-block: clamp(24px, 4vw, 58px) var(--contact-gap);
+  padding: clamp(22px, 3.5vw, 48px);
+  background: var(--access-surface);
+  border: 1px solid var(--access-line);
+  border-radius: var(--access-card-radius, 20px);
+  box-shadow: var(--access-shadow);
+}
+
+.eyebrow {
+  margin: 0;
+  font-weight: 700;
+  color: var(--access-accent);
+}
+
+.hero h1,
+.grid h2 {
+  font-family: inherit;
+  font-weight: 700;
+  line-height: 1.18;
+  text-wrap: balance;
+  text-align: start;
+  color: var(--access-ink);
+}
+
+.hero h1 {
+  margin-block-start: 12px;
+  font-size: clamp(2.15rem, 4.3vw, 3.4rem);
+  letter-spacing: -0.04em;
+}
+
+.page:is(:lang(ar), :lang(hi)) :is(h1, h2) {
+  letter-spacing: normal;
+  line-height: 1.45;
+}
+
+.hero p {
+  margin-block-start: 1rem;
+  max-inline-size: 56ch;
+  font-size: clamp(1.05rem, 1.4vw, 1.2rem);
+  color: var(--access-muted);
+  text-align: start;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(20px, 3vw, 36px);
+  align-items: start;
+}
+
+.inboxList {
+  margin-block-start: 16px;
+  display: grid;
+  gap: 12px;
+}
+
+.inboxCard {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px 20px;
+  background: var(--access-surface);
+  border: 1px solid var(--access-line);
+  border-radius: var(--access-card-radius, 20px);
+  box-shadow: var(--access-shadow);
+  color: var(--access-ink);
+  text-decoration: none;
+}
+
+.inboxCard:hover {
+  background: var(--access-soft);
+}
+
+.iconBox {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: var(--access-field-radius, 14px);
+  background: var(--access-soft);
+  color: var(--access-ink);
+}
+
+.inboxTitle {
+  font-weight: 700;
+  color: var(--access-ink);
+}
+
+.inboxBody {
+  margin-block-start: 4px;
+  font-size: 0.94rem;
+  color: var(--access-muted);
+}
+
+.inboxEmail {
+  margin-block-start: 8px;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--access-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.formWrap {
+  background: var(--access-surface);
+  border: 1px solid var(--access-line);
+  border-radius: var(--access-card-radius, 20px);
+  padding: clamp(18px, 2.8vw, 32px);
+  box-shadow: var(--access-shadow);
+}
+
+.formWrap :is(button[type="submit"]) {
+  background: var(--access-ink);
+  color: var(--access-surface);
+  border-radius: var(--access-button-radius, 16px);
+  min-block-size: 48px;
+}
+
+@media (max-width: 56rem) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,4 +1,6 @@
 import { MarketingSurface } from "@/components/marketing/inner-pages/MarketingSurface";
+import { ContactPublicPage } from "@/components/public-site/ContactPage";
+import { oneProductPublicSiteEnabled } from "@/lib/one-product/area-flags";
 import * as React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -57,6 +59,8 @@ export default async function ContactPage() {
     },
     breadcrumbSchema([{ name: tc("home"), path: "/" }, { name: t("breadcrumb"), path: PATH }]),
   ];
+
+  if (oneProductPublicSiteEnabled()) return <><JsonLd graph={graph} />{await ContactPublicPage()}</>;
 
   return (
     <MarketingSurface variant="form">

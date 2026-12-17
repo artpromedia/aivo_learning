@@ -1,0 +1,249 @@
+.page {
+  color: var(--access-ink);
+  font-family: var(--font-inter, Inter), system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  --pad-gap: clamp(2rem, 3.8vw, 3.25rem);
+}
+
+.page :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--access-focus);
+  outline-offset: 3px;
+}
+
+.hero,
+.sections,
+.frameContainer {
+  inline-size: min(1216px, 100% - 2rem);
+  margin-inline: auto;
+}
+
+.hero,
+.card {
+  background: var(--access-surface);
+  border: 1px solid var(--access-line);
+  border-radius: var(--access-card-radius, 20px);
+  box-shadow: var(--access-shadow);
+}
+
+.hero {
+  margin-block: clamp(24px, 4vw, 54px) var(--pad-gap);
+  padding: 20px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
+  gap: clamp(1rem, 2.5vw, 32px);
+  align-items: center;
+}
+
+.intro {
+  padding: clamp(10px, 3vw, 40px);
+}
+
+.eyebrow {
+  margin: 0;
+  font-weight: 700;
+  color: var(--access-accent);
+}
+
+.intro h1,
+.sections :is(h2, h3) {
+  font-family: inherit;
+  font-weight: 700;
+  line-height: 1.18;
+  text-wrap: balance;
+  text-align: start;
+  color: var(--access-ink);
+}
+
+.intro h1 {
+  margin-block-start: 12px;
+  font-size: clamp(2.15rem, 4.3vw, 3.5rem);
+  letter-spacing: -0.04em;
+}
+
+.sections h2 {
+  font-size: clamp(1.45rem, 2.35vw, 2rem);
+  letter-spacing: -0.03em;
+}
+
+.sections h3 {
+  font-size: 1.2rem;
+}
+
+.page:is(:lang(ar), :lang(hi)) :is(h1, h2, h3) {
+  letter-spacing: normal;
+  line-height: 1.45;
+}
+
+.intro p,
+.card p {
+  margin-block-start: 1rem;
+  max-inline-size: 62ch;
+  color: var(--access-muted);
+  text-align: start;
+}
+
+.colorLine {
+  color: var(--access-ink);
+  font-size: 0.95rem;
+}
+
+.swatches {
+  margin-block-start: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.swatchBtn {
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: 999px;
+  border: 2px solid var(--access-line);
+  background: var(--access-surface);
+  cursor: pointer;
+}
+
+.swatchBtn[aria-pressed="true"] {
+  border-color: var(--access-ink);
+}
+
+.swatchDot {
+  display: block;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 999px;
+}
+
+.heroPhoto,
+.pairPhoto {
+  inline-size: 100%;
+  block-size: auto;
+  border-radius: var(--access-card-radius, 20px);
+  object-fit: cover;
+}
+
+.sections {
+  display: grid;
+  gap: var(--pad-gap);
+}
+
+.card {
+  padding: clamp(20px, 3vw, 36px);
+  scroll-margin-block-start: 24px;
+}
+
+.pair {
+  margin-block-start: 20px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(18px, 3vw, 32px);
+  align-items: center;
+}
+
+.grid {
+  margin-block-start: 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.subCard {
+  padding: 20px;
+  border: 1px solid var(--access-line);
+  border-radius: var(--access-field-radius, 14px);
+  background: var(--access-soft);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  margin-block-start: 24px;
+}
+
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  color: var(--access-ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-block-size: 48px;
+  padding: 12px 22px;
+  border-radius: var(--access-button-radius, 16px);
+  background: var(--access-ink);
+  color: var(--access-surface);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.links a.primary {
+  color: var(--access-surface);
+  text-decoration: none;
+}
+
+.questions {
+  margin-block-start: 16px;
+  display: grid;
+}
+
+.questions details {
+  border-block-end: 1px solid var(--access-line);
+  padding-block: 14px;
+}
+
+.questions summary {
+  min-block-size: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+  color: var(--access-ink);
+  cursor: pointer;
+}
+
+.list {
+  margin: 14px 0 0;
+  padding-inline-start: 20px;
+  display: grid;
+  gap: 8px;
+  color: var(--access-muted);
+}
+
+.frameContainer {
+  padding-block: clamp(20px, 3vw, 40px);
+}
+
+.flowWrap {
+  background: var(--access-surface);
+  border: 1px solid var(--access-line);
+  border-radius: var(--access-card-radius, 20px);
+  padding: clamp(16px, 2.5vw, 32px);
+  box-shadow: var(--access-shadow);
+}
+
+.flowWrap :is(button[type="submit"]) {
+  background: var(--access-ink);
+  color: var(--access-surface);
+  border-radius: var(--access-button-radius, 16px);
+  min-block-size: 48px;
+}
+
+@media (max-width: 56rem) {
+  .hero,
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

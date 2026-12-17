@@ -1,4 +1,6 @@
 import { MarketingSurface } from "@/components/marketing/inner-pages/MarketingSurface";
+import { BlogIndex } from "@/components/public-site/BlogPages";
+import { oneProductPublicSiteEnabled } from "@/lib/one-product/area-flags";
 import * as React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -70,6 +72,15 @@ export default async function BlogPage({searchParams}:{searchParams:Promise<{top
     },
     breadcrumbSchema([{ name: tc("home"), path: "/" }, { name: t("breadcrumb"), path: PATH }]),
   ];
+
+  if (oneProductPublicSiteEnabled()) {
+    return (
+      <>
+        <JsonLd graph={graph} />
+        {await BlogIndex({ posts, topics, topic })}
+      </>
+    );
+  }
 
   return (
     <MarketingSurface variant="editorial">

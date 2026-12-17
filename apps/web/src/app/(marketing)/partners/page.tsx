@@ -1,4 +1,6 @@
 import Institutions from "@/components/gate3/Institutions";
+import { PartnersHub } from "@/components/public-site/Partners";
+import { oneProductPublicSiteEnabled } from "@/lib/one-product/area-flags";
 import type { Metadata } from "next";
 import { getTranslations, getLocale } from "next-intl/server";
 import Link from "next/link";
@@ -46,6 +48,14 @@ async function RoleGrid() {
 }
 
 export default async function PartnersHubPage() {
+  if (oneProductPublicSiteEnabled()) {
+    return (
+      <>
+        <GtmStructuredData ns="partners" path="/partners" />
+        {await PartnersHub()}
+      </>
+    );
+  }
   const locale = await getLocale();
   if (locale === "en") return <><GtmStructuredData ns="partners" path="/partners" /><Institutions path="/partners" locale={locale} /></>;
   return (

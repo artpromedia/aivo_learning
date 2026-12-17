@@ -1,4 +1,6 @@
 import { MarketingSurface } from "@/components/marketing/inner-pages/MarketingSurface";
+import { PadReserveFrame } from "@/components/public-site/PadPages";
+import { oneProductPublicSiteEnabled } from "@/lib/one-product/area-flags";
 import * as React from "react";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
@@ -18,7 +20,8 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default function AivoPadReservePage() {
+export default async function AivoPadReservePage() {
+  if (oneProductPublicSiteEnabled()) return await PadReserveFrame();
   return (
     <MarketingSurface variant="form">
     <div className="bg-[#FBFAFE]">

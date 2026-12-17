@@ -1,0 +1,234 @@
+.page {
+  color: var(--access-ink);
+  font-family: var(--font-inter, Inter), system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  --blog-gap: clamp(1.75rem, 3.2vw, 2.75rem);
+}
+
+.page :is(a, button, [tabindex]):focus-visible {
+  outline: 3px solid var(--access-focus);
+  outline-offset: 3px;
+}
+
+.container,
+.articleContainer {
+  margin-inline: auto;
+}
+
+.container {
+  inline-size: min(1216px, 100% - 2rem);
+}
+
+.articleContainer {
+  inline-size: min(820px, 100% - 2rem);
+}
+
+.hero {
+  margin-block: clamp(24px, 4vw, 52px) var(--blog-gap);
+  padding: clamp(22px, 3.5vw, 48px);
+  background: var(--access-surface);
+  border: 1px solid var(--access-line);
+  border-radius: var(--access-card-radius, 20px);
+  box-shadow: var(--access-shadow);
+}
+
+.breadcrumb {
+  margin-block-end: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--access-muted);
+}
+
+.breadcrumb a {
+  color: var(--access-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.eyebrow {
+  margin: 0;
+  font-weight: 700;
+  color: var(--access-accent);
+}
+
+.hero h1,
+.featured h2,
+.postCard h3 {
+  font-family: inherit;
+  font-weight: 700;
+  line-height: 1.18;
+  text-wrap: balance;
+  text-align: start;
+  color: var(--access-ink);
+}
+
+.hero h1 {
+  margin-block-start: 12px;
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  letter-spacing: -0.04em;
+}
+
+.page:is(:lang(ar), :lang(hi)) :is(h1, h2, h3) {
+  letter-spacing: normal;
+  line-height: 1.45;
+}
+
+.hero p {
+  margin-block-start: 1rem;
+  max-inline-size: 62ch;
+  font-size: clamp(1.02rem, 1.35vw, 1.18rem);
+  color: var(--access-muted);
+  text-align: start;
+}
+
+.topics {
+  margin-block-end: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.topicLink {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding: 8px 18px;
+  border: 1px solid var(--access-line);
+  border-radius: 999px;
+  background: var(--access-surface);
+  color: var(--access-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.topicLink[aria-current="page"] {
+  background: var(--access-ink);
+  border-color: var(--access-ink);
+  color: var(--access-surface);
+}
+
+.empty {
+  padding: 40px 24px;
+  background: var(--access-surface);
+  border: 1px dashed var(--access-line);
+  border-radius: var(--access-card-radius, 20px);
+  color: var(--access-muted);
+}
+
+.featured {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  overflow: hidden;
+  background: var(--access-surface);
+  border: 1px solid var(--access-line);
+  border-radius: var(--access-card-radius, 20px);
+  box-shadow: var(--access-shadow);
+  text-decoration: none;
+  color: inherit;
+}
+
+.featuredBody {
+  padding: clamp(20px, 3vw, 36px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.featuredImg {
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 220px;
+  object-fit: cover;
+}
+
+.grid {
+  margin-block-start: 22px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 20px;
+}
+
+.postCard {
+  overflow: hidden;
+  background: var(--access-surface);
+  border: 1px solid var(--access-line);
+  border-radius: var(--access-card-radius, 20px);
+  box-shadow: var(--access-shadow);
+  text-decoration: none;
+  color: inherit;
+}
+
+.cardImg {
+  inline-size: 100%;
+  block-size: 190px;
+  object-fit: cover;
+}
+
+.cardBody {
+  padding: 20px;
+}
+
+.tag {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--access-muted);
+}
+
+.excerpt {
+  margin-block-start: 10px;
+  color: var(--access-muted);
+}
+
+.meta {
+  margin-block-start: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--access-muted);
+}
+
+.metaItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.articleCard {
+  padding: clamp(22px, 3.5vw, 44px);
+  background: var(--access-surface);
+  border: 1px solid var(--access-line);
+  border-radius: var(--access-card-radius, 20px);
+  box-shadow: var(--access-shadow);
+}
+
+.backBar {
+  margin-block-start: 32px;
+  padding-block-start: 20px;
+  border-block-start: 1px solid var(--access-line);
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 44px;
+  color: var(--access-ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 48rem) {
+  .featured {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
