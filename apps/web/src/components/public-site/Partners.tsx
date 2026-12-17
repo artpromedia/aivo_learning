@@ -121,12 +121,12 @@ export async function PartnersHub() {
     <div className={styles.page} lang={locale} dir={dir}>
       <section className={`${styles.hero} ${styles.heroSingle}`}>
         <div className={styles.intro}>
-          <p className={styles.eyebrow}>{t("eyebrow")}</p>
-          <h1>{t("title")}</h1>
-          <p>{t("lead")}</p>
+          <p className={styles.eyebrow}>{t("hero.eyebrow")}</p>
+          <h1>{t("hero.title")}</h1>
+          <p>{t("hero.lede")}</p>
           <div className={styles.links}>
             <Link href={localePath(locale, "/partners/enquiry")} className={styles.primary}>
-              {t("primaryCta")}
+              {t("close.title")}
             </Link>
           </div>
         </div>
@@ -203,15 +203,21 @@ export async function PartnersEnquiry() {
   }
 
   const ti = await getTranslations("marketing.gtm.enquiry.intake");
+  const tc = await getTranslations("marketing.cta");
   const fields = t.raw("fields") as string[];
 
   return (
     <div className={styles.page} lang={locale} dir={dir}>
       <section className={`${styles.hero} ${styles.heroSingle}`}>
         <div className={styles.intro}>
-          <p className={styles.eyebrow}>{t("eyebrow")}</p>
-          <h1>{t("title")}</h1>
-          <p>{t("lead")}</p>
+          <p className={styles.eyebrow}>{t("hero.eyebrow")}</p>
+          <h1>{t("hero.title")}</h1>
+          <p>{t("hero.lede")}</p>
+          <div className={styles.links}>
+            <a href="#intake" className={styles.primary}>
+              {tc("explorePartnership")}
+            </a>
+          </div>
         </div>
       </section>
 
@@ -231,6 +237,16 @@ export async function PartnersEnquiry() {
           </aside>
           <div className={styles.intakeWrap}>
             <IntakeForm kind="partner" fallbackEmail={PARTNER_EMAIL} subjectLine={t("emailSubject")} />
+          </div>
+        </section>
+
+        <section className={styles.card}>
+          <h2>{t("close.title")}</h2>
+          <p>{t("close.body")}</p>
+          <div className={styles.links}>
+            <a href="#intake" className={styles.primary}>
+              {tc("explorePartnership")}
+            </a>
           </div>
         </section>
       </div>

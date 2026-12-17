@@ -50,6 +50,7 @@ export async function InstitutionsDiscovery() {
   }
 
   const ti = await getTranslations("marketing.gtm.discovery.intake");
+  const tc = await getTranslations("marketing.cta");
   const step1 = t.raw("step1") as { title: string; fields: string[] };
   const step2 = t.raw("step2") as { title: string; fields: string[] };
 
@@ -57,36 +58,53 @@ export async function InstitutionsDiscovery() {
     <div className={styles.page} lang={locale} dir={dir}>
       <section className={`${styles.hero} ${styles.heroSingle}`}>
         <div className={styles.intro}>
-          <p className={styles.eyebrow}>{t("eyebrow")}</p>
-          <h1>{t("title")}</h1>
-          <p>{t("lead")}</p>
+          <p className={styles.eyebrow}>{t("hero.eyebrow")}</p>
+          <h1>{t("hero.title")}</h1>
+          <p>{t("hero.lede")}</p>
+          <div className={styles.links}>
+            <a href="#intake" className={styles.primary}>
+              {tc("bookDiscoveryCall")}
+            </a>
+          </div>
         </div>
       </section>
 
       <div className={styles.sections}>
-        <section className={styles.stepGrid}>
-          {[step1, step2].map((step, i) => (
-            <div key={step.title} className={styles.card}>
-              <p className={styles.topicLabel}>{t("stepLabel", { n: i + 1 })}</p>
-              <h3>{step.title}</h3>
-              <ul className={styles.list}>
-                {step.fields.map((field) => (
-                  <li key={field}>{field}</li>
-                ))}
-              </ul>
+        <section id="intake" className={styles.intakeBand}>
+          <div className={styles.stepGrid}>
+            {[step1, step2].map((step, i) => (
+              <div key={step.title} className={styles.card}>
+                <p className={styles.topicLabel}>{t("stepLabel", { n: i + 1 })}</p>
+                <h3>{step.title}</h3>
+                <ul className={styles.list}>
+                  {step.fields.map((field) => (
+                    <li key={field}>{field}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+
+          <div className={styles.intakeGrid}>
+            <aside className={styles.card}>
+              <p className={styles.topicLabel}>{ti("eyebrow")}</p>
+              <h2>{ti("title")}</h2>
+              <p>{ti("body")}</p>
+              <p className={styles.note}>{t("fallbackNote")}</p>
+            </aside>
+            <div className={styles.intakeWrap}>
+              <IntakeForm kind="discovery" fallbackEmail={DISCOVERY_EMAIL} subjectLine={t("emailSubject")} />
             </div>
-          ))}
+          </div>
         </section>
 
-        <section id="intake" className={styles.intakeGrid}>
-          <aside className={styles.card}>
-            <p className={styles.topicLabel}>{ti("eyebrow")}</p>
-            <h2>{ti("title")}</h2>
-            <p>{ti("body")}</p>
-            <p className={styles.note}>{t("fallbackNote")}</p>
-          </aside>
-          <div className={styles.intakeWrap}>
-            <IntakeForm kind="discovery" fallbackEmail={DISCOVERY_EMAIL} subjectLine={t("emailSubject")} />
+        <section className={styles.card}>
+          <h2>{t("close.title")}</h2>
+          <p>{t("close.body")}</p>
+          <div className={styles.links}>
+            <a href="#intake" className={styles.primary}>
+              {tc("bookDiscoveryCall")}
+            </a>
           </div>
         </section>
       </div>

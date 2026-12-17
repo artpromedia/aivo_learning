@@ -116,13 +116,13 @@ export async function PadOverview() {
     <div className={styles.page} lang={locale} dir={dir}>
       <PadFinishChooser
         eyebrow={t("hero.eyebrow")}
-        title={t("hero.title")}
-        intro={t("hero.sub")}
+        title={t("breadcrumb")}
+        intro={t("hero.support")}
         colorLabel={t("hero.colorLabel")}
         groupLabel={t("hero.colorLabel")}
         waitlistEnabled={cfg.waitlistEnabled}
         reserveHrefBase={localePath(locale, "/aivo-pad/reserve")}
-        reserveLabel={t("hero.waitlistCta")}
+        reserveLabel={t("common.cta")}
         secondaryHref="#questions"
         secondaryLabel={t("faq.title")}
       />
@@ -163,7 +163,7 @@ export async function PadOverview() {
           <div className={styles.links}>
             {cfg.waitlistEnabled && (
               <Link href={localePath(locale, "/aivo-pad/reserve")} className={styles.primary}>
-                {t("hero.waitlistCta")}
+                {t("common.cta")}
               </Link>
             )}
             <Link href={localePath(locale, "/institutions/discovery")}>{t("pricingSection.schools.cta")}</Link>
