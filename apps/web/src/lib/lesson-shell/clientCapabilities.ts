@@ -1,4 +1,5 @@
 import type { ClientCapabilities } from "@aivo/lesson-shell/client";
+import { missingWebRenderers, webRenderers } from "./v2Renderers";
 
 /**
  * What THIS client can actually deliver, declared to prepare/reconcile so the
@@ -20,6 +21,11 @@ export function detectClientCapabilities(): ClientCapabilities {
   if (typeof window === "undefined" || typeof document === "undefined" || typeof document.createElement !== "function") return {};
   // B6.7: LessonShellClient mounts both regulation widgets, classic and stage.
   const caps: ClientCapabilities = { keyboard: true, captions: true, evidence_form: true, first_then: true, visual_timer: true };
+  // Advertise the pair only for the complete catalogue. The server chooses the session version.
+  if (missingWebRenderers(webRenderers).length === 0) {
+    caps.learner_experience_v2 = true;
+    caps.supported_activity_contract = "v2";
+  }
   caps.tts = typeof window.speechSynthesis !== "undefined" && typeof window.SpeechSynthesisUtterance !== "undefined";
   caps.audio_output = typeof window.Audio !== "undefined";
   const w = window as unknown as { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown };

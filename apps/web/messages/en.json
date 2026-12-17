@@ -7303,6 +7303,14 @@
         "show": "Show what you know (no-penalty first hint)",
         "reflect": "How did it feel + what's next"
       },
+      "beats": {
+        "start": "Start",
+        "watch": "Watch",
+        "together": "Together",
+        "my_turn": "My turn",
+        "extra": "Practice",
+        "show": "Show"
+      },
       "stageOf": "Stage {current} of {total}",
       "stepOf": "Step {current} of {total}",
       "safeSpace": "Safe Space",

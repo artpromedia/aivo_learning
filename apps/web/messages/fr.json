@@ -3178,6 +3178,14 @@
         "show": "Montre ce que tu sais (premier indice sans pénalité)",
         "reflect": "Comment c’était + la suite"
       },
+      "beats": {
+        "start": "Début",
+        "watch": "Je regarde",
+        "together": "Ensemble",
+        "my_turn": "À mon tour",
+        "extra": "Je m’entraîne",
+        "show": "Je montre"
+      },
       "stageOf": "Partie {current} sur {total}",
       "stepOf": "Étape {current} sur {total}",
       "safeSpace": "Espace sécurisé",

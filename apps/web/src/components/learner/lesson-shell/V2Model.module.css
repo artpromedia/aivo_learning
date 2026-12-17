@@ -1,0 +1,97 @@
+.model {
+  min-inline-size: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .75rem;
+  color: var(--access-ink);
+}
+
+.markers, .pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem;
+}
+
+.model button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+  padding: .625rem;
+  border: 2px solid var(--access-control);
+  border-radius: var(--access-field-radius);
+  background: var(--access-surface);
+  color: var(--access-ink);
+  font: inherit;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.model button[aria-pressed="true"] {
+  border-color: var(--access-accent);
+  background: var(--access-accent);
+  color: var(--access-surface);
+}
+
+.model button:focus-visible, .model button[data-aac-highlighted] {
+  outline: 3px solid var(--access-focus);
+  outline-offset: 3px;
+}
+
+/* Keep the mathematical direction even inside an RTL page. Ticks retain the
+   learner's minimum size and can scroll locally on a narrow screen. */
+.scale {
+  display: flex;
+  overflow-x: auto;
+  scroll-padding-inline: calc(var(--generated-control-size) + 8px);
+  overscroll-behavior-inline: contain;
+  padding: .5rem;
+  background: var(--access-page);
+  border-radius: var(--access-card-radius);
+}
+
+.tick {
+  flex: 1 0 calc(var(--generated-control-size) + .5rem);
+  display: grid;
+  grid-template-rows: 2rem 1fr;
+  justify-items: stretch;
+  align-items: stretch;
+}
+
+.tick button { margin-inline: .25rem; }
+
+.tick::before {
+  content: "";
+  background:
+    linear-gradient(var(--access-ink), var(--access-ink)) center / 2px 1.25rem no-repeat,
+    linear-gradient(var(--access-ink), var(--access-ink)) center / 100% 2px no-repeat;
+}
+
+.bar .tick::before {
+  border-block: 2px solid var(--access-ink);
+  background:
+    linear-gradient(var(--access-control), var(--access-control)) center / 2px 100% no-repeat
+    var(--access-soft);
+}
+
+.bar .tick[data-marked]::before {
+  background:
+    linear-gradient(var(--access-accent), var(--access-accent)) center / .375rem 100% no-repeat
+    var(--access-soft);
+}
+
+.tick[data-marked]::before {
+  background:
+    radial-gradient(circle, var(--access-accent) .5rem, transparent .55rem),
+    linear-gradient(var(--access-ink), var(--access-ink)) center / 100% 2px no-repeat;
+}
+
+.pages { justify-content: space-between; }
+.pages button:disabled { color: var(--access-muted); border-color: var(--access-line); }
+
+@media (forced-colors: active) {
+  .tick[data-marked]::before { border-inline: 4px solid Highlight; }
+  .model button[aria-pressed="true"] { border: 4px double Highlight; }
+}

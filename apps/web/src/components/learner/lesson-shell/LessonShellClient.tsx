@@ -6,6 +6,8 @@ import { LearnerStageFrame } from "../stage/LearnerStageFrame";
 import { PreservedActivity } from "../stage/PreservedActivity";
 import { StageAction } from "../stage/StageAction";
 import { StagePhaseTrack } from "../stage/StagePhaseTrack";
+import { beatLabel, V2BeatTrack } from "./V2BeatTrack";
+import { lessonBeatAt } from "@/lib/lesson-shell/v2Beats";
 import { getLearnerStageEnabled } from "@/lib/api/learner-stage";
 
 /**
@@ -1454,6 +1456,13 @@ export function LessonShellClient({
     </div>
   ) : null;
 
+  // Keep stage / step IDs and submission indexes intact. Only learner-facing
+  // orientation follows the pinned projection, in either shell layout.
+  const beat = lessonBeatAt(lesson, view.stepIndex);
+  const currentBeatLabel = beat ? beatLabel(beat.current, t) : null;
+  const stageIndex = beat?.index ?? view.stageIndex;
+  const phaseTrack = beat ? <V2BeatTrack current={beat.current} /> : <StagePhaseTrack stageIndex={stageIndex} />;
+
   const canvas = (
     <div data-first-lesson-learner={learnerId} data-playable-lesson={["guided", "mcq", "order", "manipulate", "ink", "move", "pads", "game", "story", "speak"].includes(step.kind) || undefined} className="rounded-lg border border-subtle bg-white px-4 py-5 shadow-md sm:px-7 sm:py-6 lg:min-h-[420px]">
       {lesson.teaching?.realization ? (
@@ -1468,7 +1477,7 @@ export function LessonShellClient({
       ) : null}
       <div className="flex flex-wrap items-center gap-2">
         <span className="rounded-input px-3 py-1 text-xs font-extrabold" style={{ background: tutor.tint, color: tutorInk(tutor) }}>
-          {t(`stages.${step.stage}`)}
+          {currentBeatLabel ?? t(`stages.${step.stage}`)}
         </span>
         {step.brainWhy && <WhyThisChip text={step.brainWhy} />}
         {/* Curriculum transparency: reads the run's persisted provenance.
@@ -1547,7 +1556,7 @@ export function LessonShellClient({
           <TutorPromptBubble
             tutor={tutor}
             text={promptText}
-            stageLabel={t(`stages.${step.stage}`)}
+            stageLabel={currentBeatLabel ?? t(`stages.${step.stage}`)}
             largeText={largeText}
             autoRead={readAloudPermitted(step) && (!!rp?.readAloudAuto || !!step.presentation?.autoReadAloud)}
             onReadAloud={readAloudPermitted(step) ? () => readAloudWithSweep() : undefined}
@@ -1569,8 +1578,10 @@ export function LessonShellClient({
           return (
             <LessonRegulationSupports
               source={rp as RegulationSupportSource | null}
-              firstLabel={currentStage ? t(`stages.${currentStage}`) : ""}
-              thenLabel={nextDistinctStage ? t(`stages.${nextDistinctStage}`) : null}
+              firstLabel={currentBeatLabel ?? (currentStage ? t(`stages.${currentStage}`) : "")}
+              thenLabel={beat
+                ? beat.next ? beatLabel(beat.next, t) : null
+                : nextDistinctStage ? t(`stages.${nextDistinctStage}`) : null}
               stepKey={`${view.sessionId ?? "local"}:${step.id}`}
               plannedSeconds={null}
               paused={view.onBreak}
@@ -1941,19 +1952,20 @@ export function LessonShellClient({
               ) : null}
             </>
           ),
-          phaseTrack: <StagePhaseTrack stageIndex={view.stageIndex} />,
+          phaseTrack,
           prompt: promptText || lesson.title,
           progress: showStepCounter ? <span data-testid={LESSON_IDS.stepCounter} aria-label={t("stepOf", { current: view.stepIndex + 1, total: lesson.steps.length })}>{view.stepIndex + 1} / {lesson.steps.length}</span> : null,
           exit: <StageAction actionId="lesson-exit" label={tFrame("exit")} disabled={exiting} onPress={() => handleExit()}>{tFrame("exit")}</StageAction>,
           workspace: <>{offlineBanner}{resumedBanner}{agentRefusalBanner}<AssignmentProgress progress={view.entryProgress} /><ClassroomLearnerBanner assignmentId={assignmentId} enabled={classroomLiveSessions} />{canvas}</>,
           coach: agentSupport,
-          actions: <><StageAction actionId="help" label={tFrame("help")} onPress={() => setSupportOpen(true)}>{tFrame("help")}</StageAction>{stageInterestControl}{view.awaitingNext && (!view.stagePresentation?.eligible || !!step.subjectResponseKind || !!step.studioTask || !!step.activity) && step.kind !== "welcome" && <StageAction actionId="lesson-next" label={tFrame("next")} primary onPress={() => view.next()}>{tFrame("next")}</StageAction>}<LessonHeader embedded hideSessionState={view.stagePresentation?.eligible && step.domainTask?.schema === "learner-spatial@v1"} tutor={tutor} lessonTitle={lesson.title} stageIndex={view.stageIndex} minutesLeft={minutesLeft} sessionState={sessionState} sessionLabel={sessionChipLabel} onExit={() => void handleExit()} exiting={exiting} soundMuted={sound.muted} onToggleSound={sound.toggle} focusSession={focusSession} learnerId={learnerId} sessionId={view.sessionId} hideCountdown={!!rp?.extraWaitTime} /><AgentStatusLine status={view.agentStatus} reducedMotion={reducedMotion} />{literacyLanguageNote}{languageFallbackLine && <p role="status">{languageFallbackLine}</p>}</>,
+          actions: <><StageAction actionId="help" label={tFrame("help")} onPress={() => setSupportOpen(true)}>{tFrame("help")}</StageAction>{stageInterestControl}{view.awaitingNext && (!view.stagePresentation?.eligible || !!step.subjectResponseKind || !!step.studioTask || !!step.activity) && step.kind !== "welcome" && <StageAction actionId="lesson-next" label={tFrame("next")} primary onPress={() => view.next()}>{tFrame("next")}</StageAction>}<LessonHeader embedded hideSessionState={view.stagePresentation?.eligible && step.domainTask?.schema === "learner-spatial@v1"} tutor={tutor} lessonTitle={lesson.title} stageIndex={stageIndex} minutesLeft={minutesLeft} sessionState={sessionState} sessionLabel={sessionChipLabel} onExit={() => void handleExit()} exiting={exiting} soundMuted={sound.muted} onToggleSound={sound.toggle} focusSession={focusSession} learnerId={learnerId} sessionId={view.sessionId} hideCountdown={!!rp?.extraWaitTime} /><AgentStatusLine status={view.agentStatus} reducedMotion={reducedMotion} />{literacyLanguageNote}{languageFallbackLine && <p role="status">{languageFallbackLine}</p>}</>,
         }}
       /> : <>
       <LessonHeader
         tutor={tutor}
         lessonTitle={lesson.title}
-        stageIndex={view.stageIndex}
+        stageIndex={stageIndex}
+        phaseTrack={phaseTrack}
         minutesLeft={minutesLeft}
         sessionState={sessionState}
         sessionLabel={sessionChipLabel}
@@ -1988,22 +2000,24 @@ export function LessonShellClient({
 
       <div className="mx-auto max-w-[1280px] px-4 pb-8 pt-3 lg:px-6 lg:pt-5">
         {/* < 1024px: roadmap becomes a horizontal chip stepper under the header. */}
-        {shellPresentation.stageUi === "top" && (
+        {!beat && shellPresentation.stageUi === "top" && (
           <div className="lg:hidden">
             <LessonRoadmap variant="chips" currentIndex={view.stageIndex} tutor={tutor} />
           </div>
         )}
 
-        <div className="lg:grid lg:grid-cols-[248px_minmax(0,1fr)_210px] lg:items-start lg:gap-6">
+        <div className={beat
+          ? "lg:grid lg:grid-cols-[minmax(0,1fr)_210px] lg:items-start lg:gap-6"
+          : "lg:grid lg:grid-cols-[248px_minmax(0,1fr)_210px] lg:items-start lg:gap-6"}>
           {/* W2 §4.3: the rail carries the roadmap ONLY, the prototype gives
               roadmap, mastery and secondary controls unequal weight, and adult
               mastery metrics stay off learner surfaces (adult consoles keep
               them). Stage UI hides entirely for Non-Verbal profiles. */}
-          <aside className="hidden lg:sticky lg:top-[84px] lg:block lg:space-y-4">
+          {!beat && <aside className="hidden lg:sticky lg:top-[84px] lg:block lg:space-y-4">
             {shellPresentation.stageUi !== "none" && (
               <LessonRoadmap variant="rail" currentIndex={view.stageIndex} tutor={tutor} />
             )}
-          </aside>
+          </aside>}
 
           <main className="mx-auto mt-3 w-full max-w-[760px] lg:mt-0">
             <ClassroomLearnerBanner assignmentId={assignmentId} enabled={classroomLiveSessions} />

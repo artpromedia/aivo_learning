@@ -41,3 +41,22 @@ describe("B6.7 regulation-support widgets", () => {
     expect(prepareClientCapabilities({ generated_actions: true })).toMatchObject({ first_then: true, visual_timer: true, generated_actions: true });
   });
 });
+
+describe("D7 web negotiation", () => {
+  it("declares both keys on web for preparation and reconciliation", () => {
+    vi.stubGlobal("navigator", { product: "Gecko" });
+    vi.stubGlobal("document", { createElement: () => ({}) });
+    vi.stubGlobal("window", {});
+    for (const caps of [detectClientCapabilities(), prepareClientCapabilities()]) {
+      expect(caps).toMatchObject({ learner_experience_v2: true, supported_activity_contract: "v2" });
+    }
+  });
+
+  it("never opts a native client into the web build", () => {
+    vi.stubGlobal("navigator", { product: "ReactNative" });
+    for (const caps of [detectClientCapabilities(), prepareClientCapabilities()]) {
+      expect(caps).not.toHaveProperty("learner_experience_v2");
+      expect(caps).not.toHaveProperty("supported_activity_contract");
+    }
+  });
+});

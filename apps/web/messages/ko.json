@@ -3178,6 +3178,14 @@
         "show": "아는 걸 보여 주기 (첫 힌트는 감점 없어요)",
         "reflect": "기분은 어땠는지 + 다음엔 뭘 할지"
       },
+      "beats": {
+        "start": "시작",
+        "watch": "보고 배우기",
+        "together": "함께 하기",
+        "my_turn": "내 차례",
+        "extra": "연습하기",
+        "show": "보여 주기"
+      },
       "stageOf": "{total}단계 중 {current}단계",
       "stepOf": "{total}걸음 중 {current}걸음",
       "safeSpace": "안전한 공간",

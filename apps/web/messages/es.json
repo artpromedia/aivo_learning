@@ -3232,6 +3232,14 @@
         "show": "Muestra lo que sabes (la primera pista no penaliza)",
         "reflect": "Cómo te sentiste + qué sigue"
       },
+      "beats": {
+        "start": "Inicio",
+        "watch": "Observo",
+        "together": "Juntos",
+        "my_turn": "Mi turno",
+        "extra": "Practico",
+        "show": "Muestro"
+      },
       "stageOf": "Etapa {current} de {total}",
       "stepOf": "Paso {current} de {total}",
       "safeSpace": "Espacio seguro",

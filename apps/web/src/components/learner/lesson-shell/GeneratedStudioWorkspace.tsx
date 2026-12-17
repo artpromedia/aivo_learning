@@ -9,6 +9,11 @@ import {
   generatedWorkspaceProps,
   type GeneratedTargetSettings,
 } from "./GeneratedAccessControls";
+import { placementFor, sequenceFor } from "@/lib/lesson-shell/v2Renderers";
+import { V2Model, modelComplete, modelSupported } from "./V2Model";
+import { V2Placement } from "./V2Placement";
+import { V2Passage } from "./V2Passage";
+import { V2Sequence } from "./V2Sequence";
 import { StudioWorkSurface } from "@aivo/studio-slices/web";
 import { emptyWork, hasWork } from "@aivo/studio-slices/core";
 import type { WorkspaceStudio, Work } from "@aivo/studio-slices/core";
@@ -125,6 +130,31 @@ function groupedCells(task: ClientStudioTask, assignment: Record<string, number>
     cells[`${String.fromCharCode(65 + col)}${row + 1}`] = option.id;
   }
   return cells;
+}
+
+// Keep named columns separate from physical cells. Neither representation carries the key.
+function boardEditor(task: ClientStudioTask, work: Work, change: (work: Work) => void) {
+  const { groups, rows, cols } = task.board!;
+  const named = groups && groups.length > 0;
+  const destinations = named
+    ? groups.map(group => group.label)
+    : Array.from({ length: rows * cols }, (_, i) => String.fromCharCode(65 + i % cols) + (Math.floor(i / cols) + 1));
+  const positions = named ? groupedAssignment(work.cells) : {};
+  const values = task.options.map(({ id }) => named
+    ? groups.findIndex(group => group.col === positions[id])
+    : destinations.findIndex(cell => work.cells[cell] === id));
+  function onChange(indices: number[]) {
+    const cells: Work["cells"] = {};
+    const assignments: Record<string, number> = {};
+    indices.forEach((index, i) => {
+      if (index < 0) return;
+      const id = task.options[i]!.id;
+      if (named) assignments[id] = groups[index]!.col;
+      else cells[destinations[index]!] = id;
+    });
+    change({ ...work, cells: named ? groupedCells(task, assignments) : cells });
+  }
+  return { pieces: task.options, targets: destinations, values, columns: named ? undefined : cols, onChange };
 }
 
 function GroupedBoard(props: { task: ClientStudioTask; work: Work; onChange: (work: Work) => void; disabled: boolean }) {
@@ -244,16 +274,27 @@ export function GeneratedStudioWorkspace(props: GeneratedStudioTaskProps) {
   const lastSaved = React.useRef(initialResponse ? JSON.stringify(initialResponse) : "");
   const modes = props.step.activity?.responseBinding.modes;
   const responseMode = generatedMode(props.step, props.responseMethod);
-  const fullOrderRequired = props.task.action === "order" && props.step.activity?.responseBinding.carrier === "order";
+  const template = props.task.contract === "aivo.studio-task.v2" ? props.step.activity?.template : undefined;
+  const placement = placementFor(template);
+  const sequence = props.task.action === "order" ? sequenceFor(template) : undefined;
+  const passage = props.task.action === "mark" && placement === "highlight-in-passage";
+  const [editPending, setEditPending] = React.useState(false);
+  const model = props.task.action === "model" && (placement === "place-on-a-line" || placement === "split-into-parts")
+    && modelSupported(props.task) ? placement : undefined;
+  const fullOrderRequired = props.task.action === "order" && (sequence || props.step.activity?.responseBinding.carrier === "order");
   const orderIncomplete = fullOrderRequired && work.ordered.length !== props.task.options.length;
   const textAlternative = props.task.action === "compose" || props.task.action === "sketch";
   const supportedModes = studioInputModes(textAlternative && modes
     ? [...modes, ...(props.step.activity?.accessibleEquivalent.modes ?? [])] : modes);
   const grouped = isGroupedBoard(props.task);
-  const boardUnsupported = !grouped
+  const board = props.task.action === "board" && props.task.board && placement
+    ? { kind: placement, ...boardEditor(props.task, work, setWork) } : null;
+  const boardUnsupported = !grouped && !board
     && (props.task.action === "board" || (props.task.action === "sketch" && props.task.options.length > 0 && supportedModes?.includes("manipulate")))
     && !(props.task.board?.cols === 6 && props.task.board.rows === 4);
-  const unsupported = (!studio && !grouped) || boardUnsupported || props.task.action === "model";
+  const unsupported = (!studio && !grouped) || boardUnsupported || (props.task.action === "model" && !model);
+  const incomplete = editPending || (model && !modelComplete(props.task, work, model))
+    || board?.values.some(index => index < 0);
   const groupedIncomplete = grouped && Object.keys(groupedAssignment(work.cells)).length < props.task.options.length;
 
   React.useEffect(() => {
@@ -302,7 +343,7 @@ export function GeneratedStudioWorkspace(props: GeneratedStudioTaskProps) {
   }, [work, responseMode, props.task, props.awaitingNext, unsupported]);
 
   const send = async () => {
-    if (busyRef.current || !hasWork(props.task.action, work) || unsupported || groupedIncomplete || orderIncomplete || props.awaitingNext) return;
+    if (busyRef.current || !hasWork(props.task.action, work) || unsupported || incomplete || groupedIncomplete || orderIncomplete || props.awaitingNext) return;
     busyRef.current = true;
     setBusy(true);
     try {
@@ -355,7 +396,19 @@ export function GeneratedStudioWorkspace(props: GeneratedStudioTaskProps) {
       {props.step.activity?.responseBinding.scoring !== "unscored" && (props.step.hintCount ?? 0) > 0 ? <GeneratedButton type="button" onClick={() => { void props.onStuck?.().then((support) => setChargedHint(support?.text ?? null)); }}>{t("getHint")}</GeneratedButton> : null}
       {chargedHint ? <p role="status" aria-live="polite">{chargedHint}</p> : null}
       <GeneratedControlScope disabled={busy || props.awaitingNext}>
-      {grouped
+      {(sequence || passage || model || board) && props.task.stimulus.map((text, i) => <p key={i} dir="auto">{text}</p>)}
+      {board ? (
+        <V2Placement {...board} prompt={props.task.prompt} disabled={busy || props.awaitingNext} />
+      ) : model ? (
+        <V2Model kind={model} task={props.task} work={work} onChange={setWork} disabled={busy || props.awaitingNext} />
+      ) : passage ? (
+        <V2Passage prompt={props.task.prompt} phrases={props.task.options} selected={work.selected}
+          disabled={busy || props.awaitingNext} onPendingChange={setEditPending}
+          onChange={selected => setWork({ ...work, selected })} />
+      ) : sequence ? (
+        <V2Sequence kind={sequence} items={props.task.options} prompt={props.task.prompt} order={work.ordered} onPendingChange={setEditPending}
+          disabled={busy || props.awaitingNext} onChange={ordered => setWork({ ...work, ordered })} />
+      ) : grouped
         ? <GroupedBoard task={props.task} work={work} onChange={setWork} disabled={busy || props.awaitingNext} />
         : <StudioWorkSurface studio={studio!} work={work} onChange={setWork} inputModes={supportedModes as never} canObserve />}
       </GeneratedControlScope>
@@ -383,7 +436,7 @@ export function GeneratedStudioWorkspace(props: GeneratedStudioTaskProps) {
       {props.workReceipt?.status === "independent" ? <p role="status">{t("independent")}</p> : null}
       {props.workReceipt?.status === "supported" ? <p role="status">{t("supported")}</p> : null}
       {props.hostVerdict ? <GeneratedButton type="button" onClick={() => setWork({ ...work })}>{t("revise")}</GeneratedButton> : null}
-      <GeneratedButton type="button" disabled={busy || props.awaitingNext || modelOutOfRange || groupedIncomplete || orderIncomplete || !hasWork(props.task.action, work)} onClick={() => void send()}>
+      <GeneratedButton type="button" disabled={busy || props.awaitingNext || modelOutOfRange || incomplete || groupedIncomplete || orderIncomplete || !hasWork(props.task.action, work)} onClick={() => void send()}>
         {busy ? t("saving") : t("send")}
       </GeneratedButton>
     </section>

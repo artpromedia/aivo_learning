@@ -3178,6 +3178,14 @@
         "show": "展示你会的（第一个提示不扣分）",
         "reflect": "感觉怎么样 + 接下来做什么"
       },
+      "beats": {
+        "start": "开始",
+        "watch": "看示范",
+        "together": "一起做",
+        "my_turn": "轮到我了",
+        "extra": "练习",
+        "show": "展示"
+      },
       "stageOf": "第 {current} 阶段，共 {total} 个",
       "stepOf": "第 {current} 步，共 {total} 步",
       "safeSpace": "安全空间",
