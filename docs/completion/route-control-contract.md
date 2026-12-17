@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 408 | 309 | 795 |
+| apps/web | 408 | 309 | 800 |
 | apps/platform-admin | 84 | 19 | 758 |
 | apps/help-center | 17 | 11 | 70 |
 | apps/mobile | 119 (119 registered) | — | 302 |
-| **Repo** | **509 + 119 screens** | **339** | **1925** |
+| **Repo** | **509 + 119 screens** | **339** | **1930** |
 
 ## apps/web
 
@@ -100,9 +100,9 @@ this contract — drift means an unreviewed surface shipped.
 | `/admin/sponsor/facilitators` | org_admin | — |
 | `/admin/workspace/[section]` | org_admin | — |
 | `/adult-workspace` | any_authenticated | — |
-| `/aivo-pad` | public | — |
+| `/aivo-pad` | public | createPadDeposit (next-local → web-bff)<br>submitPadWaitlist (next-local → web-bff) |
 | `/aivo-pad/reserve` | public | createPadDeposit (next-local → web-bff)<br>submitPadWaitlist (next-local → web-bff) |
-| `/aivo-pad/thank-you` | public | — |
+| `/aivo-pad/thank-you` | public | createPadDeposit (next-local → web-bff)<br>submitPadWaitlist (next-local → web-bff) |
 | `/assessment-request/[token]` | public | confirmAffiliation (service → services/identity-svc)<br>createIepIngestion (next-local → web-bff)<br>decideIngestionItem (next-local → web-bff)<br>finalizeIepIngestion (next-local → web-bff)<br>resolveAffiliation (service → services/identity-svc) |
 | `/assessment/[learnerId]` | any_authenticated | confirmAffiliation (service → services/identity-svc)<br>getBaselineReadiness (service → services/assessment-svc)<br>getOrCreateParentAssessment (next-local → web-bff)<br>patchAssessmentSection (next-local → web-bff)<br>resolveAffiliation (service → services/identity-svc)<br>submitAssessment (next-local → web-bff) |
 | `/blog` | public | — |
@@ -308,7 +308,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/parent/settings` | parent | cancelAccountDeletionRequest (next-local → web-bff)<br>cancelSubscription (service → services/billing-svc)<br>changePassword (service → services/identity-svc)<br>changePlan (service → services/billing-svc)<br>confirmTwoFactor (service → services/identity-svc)<br>connectAccount (service → services/identity-svc)<br>disconnectAccount (service → services/identity-svc)<br>exportLearnerData (next-local → web-bff)<br>getAccountDeletionRequest (next-local → web-bff)<br>getBilling (service → services/billing-svc)<br>getFocusEntitlement (next-local → web-bff)<br>getMyPadDeposits (next-local → web-bff)<br>getNotificationPreferences (service → services/comms-svc)<br>listAccountLinks (service → services/identity-svc)<br>listAccountSessions (service → services/identity-svc)<br>listInvoices (service → services/billing-svc)<br>listLearnersForParent (service → services/family-svc)<br>listPlans (service → services/billing-svc)<br>listTeamMembers (service → services/family-svc)<br>openBillingPortal (service → services/billing-svc)<br>reactivateSubscription (service → services/billing-svc)<br>refundPadDeposit (next-local → web-bff)<br>requestAccountDeletion (next-local → web-bff)<br>setupTwoFactor (service → services/identity-svc)<br>signOutAllSessions (service → services/identity-svc)<br>signOutSession (service → services/identity-svc)<br>startFocusAddonCheckout (service → services/billing-svc)<br>updateNotificationPreferences (service → services/comms-svc)<br>updateProfile (service → services/identity-svc) |
 | `/parent/support-requests` | parent | — |
 | `/parent/team` | parent | — |
-| `/partners` | public | — |
+| `/partners` | public | submitEnquiry (next-local → web-bff) |
 | `/partners/enquiry` | public | submitEnquiry (next-local → web-bff) |
 | `/partners/foundations` | public | — |
 | `/partners/government` | public | — |
