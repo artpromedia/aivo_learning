@@ -17,4 +17,4 @@ The refocus serves learners in pre-K to grade 12 and keeps five subjects (Math, 
 | [03-KEEP-PORT-DROP.md](./03-KEEP-PORT-DROP.md)             | The fate of every existing feature and component, with paths                                                                                                                                     |
 | [04-AI-STUDIO-BUILD-PLAN.md](./04-AI-STUDIO-BUILD-PLAN.md) | Phase 0 preparation, the project instructions for AI Studio, twelve build prompts with checks, and a mobile track for the Flutter apps                                                           |
 
-Order of work: the owner settles the remaining open decisions in PRD section 17, phase 0 prepares the new repository, then the build prompts run in order.
+Order of work: the owner's decisions are recorded in PRD section 17, phase 0 prepares the new repository, then the build prompts run in order.

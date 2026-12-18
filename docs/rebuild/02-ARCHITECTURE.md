@@ -242,20 +242,22 @@ flowchart LR
 - Production and staging use Gemini through **Vertex AI** with the `@google/genai` SDK in Vertex mode, authenticated by the Cloud Run service account. Learner data stays under the Google Cloud data processing terms.
 - A Gemini API key from AI Studio is used only in development with fictional data. The free tier of the Gemini API is never used with learner data, because its terms allow Google to use submitted content to improve its products (PRD SEC-05).
 - Model names are configuration (`AI_MODEL_TUTOR`, `AI_MODEL_CONTENT`, `AI_MODEL_VISION`), not code. A faster model serves tutoring turns and homework; a stronger model generates and checks content offline.
-- Requests carry a pseudonymous learner reference, the presentation constraints from `presentationFor(profile)`, the skill and the step, never the learner's name, diagnosis labels or plan text.
+- Requests carry a pseudonymous learner reference, the presentation constraints from `presentationFor(profile)`, the skill and the step, never the learner's name, diagnosis labels or plan text. The one exception is the IEP functions, which send plan text or an evidence snapshot with names and identifiers replaced by placeholders (PRD PLN-16).
 
 ### 8.3 Uses
 
-| Use                                                               | Input                                                                                        | Output                                                                     | Fallback                   |
-| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | -------------------------- |
-| Homework page reading                                             | Photo                                                                                        | Extracted problems as JSON, with a confirmation step for the learner       | Typed entry                |
-| Homework tutoring turn                                            | Problem, learner's work, hint rung, presentation constraints                                 | Next tutor message and optional surface request (scratch pad, number line) | Authored hint ladder lines |
-| Lesson step generation (offline, adult-reviewed or agent-checked) | Skill node, level, lesson-v1 schema                                                          | Lesson JSON                                                                | Not served until checked   |
-| Speech feedback                                                   | Transcript and target                                                                        | Gentle feedback text                                                       | Fixed encouraging line     |
-| Adult summaries                                                   | Structured profile diff, progress data                                                       | Plain-language summary in the adult's language                             | Template summary           |
-| Accommodation mapping proposal                                    | Not at launch: plan text reaches no model (PRD PLN-16). Mapping is by keyword in `kit/plans` |                                                                            |                            |
+| Use                                                               | Input                                                        | Output                                                                                                                                | Fallback                            |
+| ----------------------------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| Homework page reading                                             | Photo                                                        | Extracted problems as JSON, with a confirmation step for the learner                                                                  | Typed entry                         |
+| Homework tutoring turn                                            | Problem, learner's work, hint rung, presentation constraints | Next tutor message and optional surface request (scratch pad, number line)                                                            | Authored hint ladder lines          |
+| Lesson step generation (offline, adult-reviewed or agent-checked) | Skill node, level, lesson-v1 schema                          | Lesson JSON                                                                                                                           | Not served until checked            |
+| Speech feedback                                                   | Transcript and target                                        | Gentle feedback text                                                                                                                  | Fixed encouraging line              |
+| Adult summaries                                                   | Structured profile diff, progress data                       | Plain-language summary in the adult's language                                                                                        | Template summary                    |
+| Accommodation mapping proposal                                    | Accommodation wording, identifiers removed                   | Proposed tokens for the case manager to confirm                                                                                       | Keyword mapping in `kit/plans`      |
+| IEP extraction                                                    | Plan text and layout, identifiers removed                    | Goals, services, accommodations and present levels with source locations, as JSON                                                     | Rule-based extractor in `kit/plans` |
+| IEP drafting                                                      | Evidence snapshot, identifiers removed                       | Present-levels and goal wording citing snapshot evidence, as JSON, checked by the IEP policy, the citation check and `runQualityGate` | `buildGroundedDraft`                |
 
-Not uses: profile synthesis, placement, keyed scoring, plan decisions, IEP or 504 text, alert routing, diagnosis or eligibility (PRD R-03, R-16, PLN-16).
+Not uses: profile synthesis, placement, keyed scoring, plan decisions (eligibility, placement, services), alert routing or diagnosis (PRD R-03, R-16, PLN-16).
 
 ### 8.4 Evaluation
 
@@ -333,6 +335,7 @@ The owner chose a web app plus Flutter apps for iOS and Android (PRD MOB-01).
 - Push notifications through Firebase Cloud Messaging, sent by `aivo-worker` for alerts and weekly summaries.
 - Step renderers in Dart for every step kind the web supports, with read-aloud, captions and the presentation settings. Aivo's own switch scanning and eye-gaze dwell are re-implemented in Dart from the timing settings in the profile, and the apps expose full semantics for VoiceOver, TalkBack, Switch Control and Switch Access.
 - Lesson lock and Screen Time shielding ported as Flutter plugins from the Kotlin and Swift code in `apps/mobile/modules/lesson-lock` and `apps/mobile/modules/aivo-focus`, keeping their rule of reporting only what the operating system confirmed.
+- No in-app purchase. The apps read the server-confirmed plan, and families pay on the web (PRD MOB-06, ADR 0006).
 - Homework photo capture with the camera, uploaded to the same signed Cloud Storage URL flow as the web.
 - A small offline queue for answers, as on the web.
 
