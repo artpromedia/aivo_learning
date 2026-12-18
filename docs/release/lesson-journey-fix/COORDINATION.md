@@ -1577,3 +1577,28 @@ The owner asked the lead to fix the remaining CI failures instead of waiting for
 - **#612's "Switch-on (new design switches)" run 50349323947 failed in web unit shard 4** on one test, `apps/web/src/components/learner/lesson-shell/AttemptSyncStates.fix5.test.tsx`, "when the superseded send then FAILS: no card, no alert, no legacy line, the grid is open, and the next reconnect sends nothing", with `the code grid is on stage: expected null to be truthy` (line 289). #612 changes only a workflow, so this is main's code. Locally on the lead branch, which has the same `apps/web` as main, the file failed 4 of 9 runs with the same message. The test has not changed since 11-25. It is in Antigravity's paths; I have not changed it.
 - No teammate change: the Codex, Devin and Antigravity branches have nothing that is not on main. #611 is still at `07ac01c56`.
 - Main's push runs on `10d952643`: gitleaks, Security & Supply-Chain, sbom-sign and E2E real-infra passed; CI, E2E (API + UI journeys) and Build & Publish were still running. I am watching for the Deploy — Staging after Build & Publish and will record it.
+
+### Claude Code, 2026-12-18 20:30 UTC, main 10d95264: staging deploy 50360190943 failed on `lesson.servable` and main's CI; staging served lessons again; a second db test deadlock fixed on the lead branch
+
+- **CI 50351298420 on main `10d952643` failed in three jobs.** #612 changed only a workflow file, and CI on `5acd13a71` passed, so all three are timing failures:
+  - **`migration-cycle`**: `baseline-finalization-state-migration.db.test.ts` (migration 0394), two tests, `deadlock detected`. The test transaction held ACCESS EXCLUSIVE on `privacy_erasure_fences` and asked for it on `baseline_requirement_sets` (then `adaptive_baseline_sessions`). A parallel suite running `DELETE FROM users` (then `DELETE FROM tenants`) had already cascaded into those tables and was waiting on `privacy_erasure_fences` for its foreign-key check.
+    - **Fix: `1508df028` on `ccr-586d77dd-r9ib4p`.** Each of the file's transactions first takes `LOCK TABLE tenants, users, learners IN SHARE ROW EXCLUSIVE MODE`, in the sibling suites' order. `pg_locks` shows the 0394 forward and down files take no lock of their own on those three tables, so the lock never has to be raised. This is the same class as `99da2a422` (0509), which locks `users` alone and touches no other parent, so the two cannot wait on each other.
+    - Checked: a two-session reproduction of the CI order deadlocks with the old test; with the new one, the test waits for the delete and then runs. Over 15 local runs of the `db` project each, the file failed once without the change and never with it. `launch-completion-migration` (open, offered) and `shadowed-constraint-reassert-migration` (local only) still fail as before.
+  - **`verify-web-test (4)`**: the `AttemptSyncStates.fix5.test.tsx` flake from the 18:25 entry. Antigravity's path.
+  - **`verify-test-shard (admin-svc)`**: `services/admin-svc/tests/b08-compliance-evidence.test.ts`, "configuration indicators never pass; unknown never maps to pass". It sets `NODE_ENV=production` and then signs a token; `@aivo/security` refuses to generate an ephemeral key pair in production, so the test passes only when an earlier test in the process has already generated one. In this run the key pair was generated just after it. Not a lead path; I have not changed it.
+- **Deploy — Staging 50360190943** (`10d952643`) deployed the web and every backend release; `smoke-backend` and `platform-login-gate` passed. It failed in two jobs:
+  - `verify-candidate-ci`: CI above.
+  - `journey-evidence`:
+
+    | lane | result |
+    |---|---|
+    | core | 16 of 16 (store-listings flaky, passed on retry) |
+    | fixture | 15 passed, 5 not run (they wait on `lesson.servable`) |
+    | contract | 5 of 5 |
+    | clerk-exchange | 3 ran, 18 marked fixme |
+    | clerk | 21 of 21 |
+
+  - **`lesson.servable` failed for `ccss-math.4.NF.B.4c`** (learner.alpha, Nova): 0 claimable reviewed lessons against a floor of 2, with 2 ready in the reserve for other cells, after one lesson start and a 360 s wait. Both prepare traces ended `ready` with generated content (11 s and 3.5 s), there were no red-team rejections, and the last refusal was none. The same objective passed on `5acd13a7` on 12-17 (2 reviewed lessons ready).
+  - **Staging is no longer pausing fresh lessons:** both prepares were served. The pause seen through 01:28 has been lifted outside git.
+  - `certify`, `dispatch-model-qualification` and `dispatch-mobile-e2e` were skipped, so no device lane ran.
+- The copy-secrets workflow from #612 ran twice by workflow_dispatch (18:23 failed, 18:29 succeeded). The file and its token are still in place; its header says to delete both after use.
