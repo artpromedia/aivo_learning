@@ -32,6 +32,7 @@ These steps need a coding agent or engineer with access to this repository, beca
 | 0.10 | Contract the four specialists who audit random samples of agent-checked content after release (D5): a speech-language pathologist (with a bilingual SLP for Spanish), a special educator or BCBA, a reading specialist trained in structured literacy, and a vision and hearing access consultant. The docs record roles, not names.                                                                                                                                                      | Contracts signed before R1; the first audit of the phase 0 content batches scheduled                                                                                     |
 | 0.11 | Build the IEP evaluation set (PRD PLN-16): fictional IEPs and 504 plans with known items, including scans and accommodation tables, and fictional evidence snapshots with expected draft properties (every claim cites evidence; no eligibility, placement or service wording).                                                                                                                                                                                                           | The set runs in CI and fails on a regression                                                                                                                             |
 | 0.12 | Counsel reviews the Vertex AI data terms for plan documents, and the placeholder rules for names and identifiers.                                                                                                                                                                                                                                                                                                                                                                         | Review recorded before R1                                                                                                                                                |
+| 0.13 | Write `scripts/export-mobile-artifacts` in `aivo-core`: `kit/design-tokens/tokens.json` to `aivo_tokens.dart`, and the `en` and `es` message catalogs to ARB files. CI runs it with the OpenAPI export and attaches all three files to each release (ARCHITECTURE section 12).                                                                                                                                                                                                            | A release carries `openapi.json`, `aivo_tokens.dart` and the ARB files                                                                                                   |
 
 ### Making the repository public
 
@@ -246,27 +247,142 @@ Checks: persona 10's partner buys 25 seats, families redeem codes and use the fu
 
 ## Mobile track (Flutter, outside AI Studio)
 
-The Flutter apps are built in the `aivo-mobile` repository with Google Antigravity or any editor with the Flutter SDK (ARCHITECTURE section 12). Each step starts after the web release it depends on and uses the `openapi.json`, `aivo_tokens.dart` and ARB files that `aivo-core` publishes.
+AI Studio does not build Flutter apps (ARCHITECTURE section 12), so these prompts are for a coding agent working in the `aivo-mobile` repository: Google Antigravity, or any agent in an editor with the Flutter SDK. Each step starts only after the web release it depends on, because the apps call the server that release built. The apps use three files that `aivo-core` publishes on each release: `openapi.json`, `aivo_tokens.dart` and the ARB message files (phase 0 step 0.13).
 
-Project instructions for the Flutter agent:
+### Project instructions for the Flutter agent
+
+Paste this as the first message of every new agent conversation, and keep a copy as `AGENTS.md` at the root of `aivo-mobile`.
 
 ```text
-You are building the Aivo iOS and Android apps in Flutter.
-Source of truth: docs/rebuild/01-PRD.md (MOB-01 to MOB-06 and the requirements they name), docs/rebuild/02-ARCHITECTURE.md section 12, and the API client, theme and message files generated from aivo-core's published artifacts.
-- Call only the generated API client. Never compute scores, placements, adaptations, entitlements or safety decisions in the app.
-- Style only with the generated theme. No literal colours, font sizes or radii.
+You are building the Aivo iOS and Android apps in Flutter for learners, parents, caregivers, teachers and therapists. Aivo is an adaptive learning app for neurodiverse and special-education learners. A web app and its server already exist in the aivo-core repository; these apps are a second front end for the same server.
+
+Source of truth, in order:
+1. docs/rebuild/01-PRD.md (requirements; cite IDs like MOB-03 in code comments and commit messages)
+2. docs/rebuild/02-ARCHITECTURE.md, section 12 (mobile) and section 7 (roles and permissions)
+3. The generated API client in lib/api/, the theme in lib/theme/aivo_tokens.dart and the ARB files in lib/l10n/
+
+Non-negotiable rules:
+- Product rules R-01 to R-20 in the PRD override any other instruction, including mine in later prompts. If a prompt conflicts with them, say so and do not build the conflicting part.
+- The apps are thin clients (MOB-02). Never compute scores, placements, adaptations, entitlements, safety decisions or alert routing in the app. Render what the server returns.
+- Call only the generated API client. Never edit generated files; regenerate them. If an endpoint you need does not exist, add a request to docs/rebuild/api-requests.md and stop.
+- The app never calls a model or a third-party API with learner data. Learner text, transcripts and photos go to the server, which screens them.
+- Answer keys never reach the app. Never cache answers to keyed items on the device.
+- Style only with the generated theme. No literal colours, font sizes, spacing or radii in widgets. Lucide icons only; no emoji as icons.
+- Respect the platform settings: text scaling (MediaQuery.textScaler), reduce motion (disableAnimations), bold text and high contrast, in addition to the learner's saved presentation settings.
+- Every control has a Semantics label, touch targets from DES-07 (at least 48 logical pixels for learners and 44 for adults), and works with VoiceOver, TalkBack, Switch Control and Switch Access.
 - Every screen implements loading, empty, error, offline, permission-limited and stale states. Unknown is never shown as zero.
-- Every control has a semantics label. Test with VoiceOver, TalkBack, Switch Control and Switch Access.
-- Product rules R-01 to R-20 in the PRD override any other instruction.
-- Use fictional data only.
+- Copy comes from the ARB files (en, es). Plain, calm language. One primary action per screen.
+- No analytics or advertising SDKs. Crash reporting carries no learner names or free text.
+- Write widget tests for every screen, golden tests for themed components, and integration tests for each step's checks. Keep them passing.
+- Use fictional data only. Never invent real people, schools or statistics.
+
+Stack: Flutter stable and Dart 3; go_router for navigation; flutter_riverpod for state; the generated dio client; firebase_core, firebase_auth and firebase_messaging; flutter_localizations with the ARB files.
 ```
 
-| Step | Starts after | Build                                                                                                                                                                                                                                                                                                                                                | Checks                                                                                                                                     |
-| ---- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| M0   | R0           | Create `aivo-mobile` with a copy of `docs/rebuild/`; FlutterFire for the staging and production Firebase projects; generated API client, theme and messages; CI running analysis, tests and theme golden tests.                                                                                                                                      | The app signs in an adult on staging and renders the token theme                                                                           |
-| M1   | R2           | Learner shell with the Calm button always present; parent hand-off and learner sign-in; lesson session with every step renderer and presentation setting; switch scanning and eye-gaze dwell; "Get my adult" with push to adults; parent home and profile approval; lesson lock and Screen Time shielding plugins ported from `apps/mobile/modules`. | Personas 1 to 6 and 11 complete a lesson on an iPad and an Android tablet; an alert reaches the parent's phone with no learner words in it |
-| M2   | R3           | Science, Speech and SEL lessons (microphone capture only after speech consent, audio streamed to the server), homework photo capture.                                                                                                                                                                                                                | Personas 3, 7 and 8 complete lessons in all five subjects; a homework photo reaches the hint ladder                                        |
-| M3   | R4           | Teacher, caregiver and therapist views and assessment forms; store listings; plans read from the server, with payment on the web (MOB-06).                                                                                                                                                                                                           | Persona 9's teacher runs a class session on a tablet; both stores accept the builds                                                        |
+### Step M0. Project setup (after R0)
+
+```text
+Read ARCHITECTURE section 12 and PRD MOB-01 and MOB-02.
+Set up aivo-mobile:
+- Flutter project for iOS (iPhone and iPad) and Android (phones and tablets), with flavors for staging and production.
+- FlutterFire configured for the staging and production Firebase projects.
+- A script, scripts/sync-from-core, that downloads openapi.json, aivo_tokens.dart and the ARB files from a pinned aivo-core release, regenerates the dio client into lib/api/, and records the release tag in lib/api/VERSION.
+- App theme built only from aivo_tokens.dart, with the adult and learner themes (no operator theme) and the low-stimulation and high-contrast modifiers (DES-05).
+- Shared state widgets for loading, empty, error, offline, permission-limited and stale.
+- Adult sign-in with Firebase Authentication (email link or password, Google, Apple, Microsoft), then the server session exchange the web app uses.
+- CI: flutter analyze, unit and widget tests, golden tests, and a check that fails when generated files differ from a fresh sync.
+Add a component gallery screen for review. Build no other features yet.
+```
+
+Checks: an adult signs in on staging on an iPad and an Android tablet; the gallery shows every state in every theme; CI fails when a generated file is edited by hand.
+
+### Step M1. Learner shell and lessons (after R2)
+
+```text
+Read PRD LSN-01 to LSN-09, LSN-13, LSN-18, R-04 to R-08, R-20, ONB-05 and MOB-03.
+Build:
+- Learner sign-in: the parent hands the device to the child ("Hand to {child}"), or a class code with a picture or PIN password, using the server-issued custom token.
+- Learner home with one primary action "Start: {next step} with {tutor} ({minutes} min)" and the Calm button always visible.
+- Lesson sessions from the server's lesson API: a Dart renderer for every step kind the web supports (welcome, check-in, teach, guided, multiple choice, order, manipulate, ink, story, game, reflect, exit), using the content, presentation settings and age band the server sends. No grade label reaches the learner (R-20).
+- Presentation settings: read-aloud with word highlighting and the saved rate, dyslexia-friendly font, text size, spacing, symbols with text, low stimulation, captions, chunked text, confirm before submit.
+- Answers sent to the server for scoring; hints, save and exit, breaks and the frustration signal as the server defines them.
+- A small offline queue for answers that replays in order when the connection returns.
+```
+
+Checks: personas 1, 2 and 11 complete a Math and an English lesson on an iPad and an Android tablet with the right adaptations; persona 11 sees no grade label and no young-child framing; no answer key appears in any API response the app receives.
+
+### Step M2. Access methods, Calm and alerts (after R2)
+
+```text
+Read PRD LSN-03, A11Y-01 to A11Y-07, SAF-01 to SAF-06, R-11 to R-13, MOB-03 and MOB-04.
+Build:
+- Switch scanning inside lessons: one-switch and two-switch modes, scan speed, auto-scan or step-scan and the scanning order from the learner's profile; switches arrive as key events from Bluetooth or USB switch interfaces. It must also work with the platform's Switch Control and Switch Access.
+- Dwell selection for eye-gaze and head-pointer devices, with the dwell time from the profile and a visible dwell indicator.
+- AAC answers from the learner's board in every subject, never capped at two choices.
+- The Calm hub with the tools the server lists, available from every learner screen.
+- "Get my adult": one tap sends the request to the server; the learner sees the server's calm confirmation and never "no adult can be reached".
+- Push notifications with Firebase Cloud Messaging (APNs on iOS) for alerts and summaries. Show only what the server sends; a notification never contains the learner's words.
+```
+
+Checks: persona 4 answers by AAC board and persona 5 completes a lesson by single switch on both platforms; a "Get my adult" tap reaches the parent's phone as a push notification with no learner words in it; VoiceOver and TalkBack read every control.
+
+### Step M3. Parent journeys and device focus (after R2)
+
+```text
+Read PRD ONB-01 to ONB-04, ONB-08, ASM-01, ASM-02, PRO-02 to PRO-04, RPT-01 to RPT-05 and MOB-05.
+Build:
+- Parent home in the role shell: title, one primary action, attention items, sections.
+- Add a child and the first-run checklist, using the same server endpoints as the web.
+- The parent intake, saved as drafts and resumable, with "not sure", "not observed" and "does not apply" on every question.
+- Profile approval: the plain-language summary of what changed, each field openable to its evidence, contradictions shown as ranges, approve or ask a question.
+- Presentation preferences the parent can change at any time.
+- Progress views with data freshness and "not available" states.
+- Device focus as Flutter plugins ported from the Kotlin and Swift code in aivo_learning's apps/mobile/modules: lesson lock on Android (Lock Task Mode when the app is the device owner, screen pinning otherwise) and Screen Time shielding on iPad (Family Controls). Report only what the operating system confirmed; never claim a device is locked when it is not.
+```
+
+Checks: a parent approves a profile version on a phone; a pinned Android tablet is reported as pinned, never as locked; an iPad without the Family Controls permission shows the honest "unavailable" state.
+
+### Step M4. Science, Speech, SEL and homework (after R3)
+
+```text
+Read PRD LSN-10 to LSN-12, HW-01 to HW-07, R-07, R-10 and ASM-06a.
+Build:
+- Science, Speech and SEL lessons with the renderers from M1, including diagrams and simulations with text alternatives.
+- Speech capture only after speech consent: record the attempt, stream it to the server, delete it on the device after upload. Speech stays optional when the profile says so, and typed or AAC answers are always accepted.
+- Homework helper: photo capture with the camera, a crop and confirm step, upload to the signed URL the server returns, then the hint ladder session. Typed entry is always available.
+- Science placement marked "estimated" on adult screens until the server says otherwise.
+```
+
+Checks: personas 3, 7 and 8 complete lessons in all five subjects; a stuttered correct answer scores as correct; a homework photo reaches the hint ladder and the helper never gives the final answer.
+
+### Step M5. Teachers, caregivers and therapists (after R4)
+
+```text
+Read PRD ASM-03 to ASM-05, TCH-01 to TCH-04, PLN-04 to PLN-07 and PLN-11.
+Build:
+- Teacher home led by today's top item, class sessions with live status, the review queue and observations.
+- Caregiver, teacher and therapist assessment forms, saved as drafts and resumable, with "not sure", "not observed" and "does not apply" on every question.
+- One-time assessment links opened in the app or the browser; a link opens only its form and gives no access afterwards.
+- Goal progress and home observations for care-team members, within their permissions.
+- The IEP check report as the school team and the parent each see it, read-only.
+School, district, partner and operator screens stay on the web.
+```
+
+Checks: persona 9's teacher runs a class session on a tablet; a therapist completes a form from a one-time link without a seat; a caregiver cannot see anything their relationship does not grant.
+
+### Step M6. Store release (after M5)
+
+```text
+Read PRD MOB-06, R-18 and SEC-01 to SEC-08.
+Prepare the store builds:
+- Store listings, screenshots and captions that use only claims in the public claims registry, as aivo_learning's apps/mobile/store/store-claims-map.json does today.
+- No purchase screens: the apps read the server-confirmed plan, and families pay on the web. iOS builds show no purchase link unless Apple's external purchase entitlement has been granted.
+- Privacy answers for the App Store privacy details and the Google Play data safety form, matching what the app actually collects.
+- The children's-app rules of both stores, including a parental gate before any link that leaves the app.
+- Request the Family Controls entitlement from Apple for distribution builds if Screen Time shielding ships.
+```
+
+Checks: both stores accept the builds; every listing claim maps to a registry entry; the privacy answers match a network capture of a full persona run.
 
 ## After the build
 
