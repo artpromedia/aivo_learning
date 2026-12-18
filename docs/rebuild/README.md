@@ -12,9 +12,9 @@ The refocus serves learners in pre-K to grade 12 and keeps five subjects (Math, 
 
 | Document                                                   | Read it for                                                                                                                                                                                      |
 | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [01-PRD.md](./01-PRD.md)                                   | What the product must do: rules, users, requirements with IDs, design, accessibility, privacy, AI, release plan, launch personas and open decisions                                              |
+| [01-PRD.md](./01-PRD.md)                                   | What the product must do: rules, users, requirements with IDs, design, accessibility, privacy, AI, release plan, launch personas and owner decisions                                             |
 | [02-ARCHITECTURE.md](./02-ARCHITECTURE.md)                 | How the rebuilt system is structured: one repository, three Cloud Run services, Postgres, Firebase Authentication, Gemini on Vertex AI, and the "kit" of tested code lifted from this repository |
 | [03-KEEP-PORT-DROP.md](./03-KEEP-PORT-DROP.md)             | The fate of every existing feature and component, with paths                                                                                                                                     |
-| [04-AI-STUDIO-BUILD-PLAN.md](./04-AI-STUDIO-BUILD-PLAN.md) | Phase 0 preparation, the project instructions for AI Studio, and twelve build prompts with checks                                                                                                |
+| [04-AI-STUDIO-BUILD-PLAN.md](./04-AI-STUDIO-BUILD-PLAN.md) | Phase 0 preparation, the project instructions for AI Studio, twelve build prompts with checks, and a mobile track for the Flutter apps                                                           |
 
-Order of work: the owner settles the open decisions in PRD section 17, phase 0 prepares the new repository, then the build prompts run in order.
+Order of work: the owner settles the remaining open decisions in PRD section 17, phase 0 prepares the new repository, then the build prompts run in order.
