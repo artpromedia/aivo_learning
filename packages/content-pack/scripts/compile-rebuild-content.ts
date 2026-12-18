@@ -752,7 +752,46 @@ function encode(text: string, format: JsonFormat): OutputFile {
 }
 
 /** Every file the compiler writes for `format`, keyed by path relative to --out, sorted. */
-export function renderFiles(c: Compilation, format: JsonFormat): Map<string, OutputFile> {
+/** One grade of the science probe file (`science-probe/items.json`), for COVERAGE.md. */
+export interface ProbeGradeRow {
+  grade: string;
+  ageBand: string;
+  target: number;
+  items: number;
+  byCheckStatus: Record<string, number>;
+}
+
+const PROBE_GRADE_ORDER = ["prek", "k", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"];
+
+/**
+ * Counts the science probe items per grade against each grade's target and by
+ * check status. The probe file is written by build plan step 0.9, not by this
+ * compiler; COVERAGE.md reports it because the step's acceptance names it.
+ */
+export function summariseProbe(json: unknown): ProbeGradeRow[] {
+  if (!json || typeof json !== "object") throw new Error("science-probe/items.json is not an object");
+  const byGrade = json as Record<string, { ageBand?: unknown; targetCount?: unknown; items?: unknown }>;
+  const extra = Object.keys(byGrade).filter((g) => !PROBE_GRADE_ORDER.includes(g));
+  if (extra.length) throw new Error(`science-probe/items.json has unknown grade keys: ${extra.join(", ")}`);
+  return PROBE_GRADE_ORDER.filter((g) => g in byGrade).map((g) => {
+    const entry = byGrade[g]!;
+    const items = Array.isArray(entry.items) ? (entry.items as Array<{ checkStatus?: unknown }>) : [];
+    const byCheckStatus: Record<string, number> = {};
+    for (const it of items) {
+      const status = typeof it.checkStatus === "string" ? it.checkStatus : "missing";
+      byCheckStatus[status] = (byCheckStatus[status] ?? 0) + 1;
+    }
+    return {
+      grade: g,
+      ageBand: typeof entry.ageBand === "string" ? entry.ageBand : "",
+      target: typeof entry.targetCount === "number" ? entry.targetCount : 0,
+      items: items.length,
+      byCheckStatus,
+    };
+  });
+}
+
+export function renderFiles(c: Compilation, format: JsonFormat, probe: ProbeGradeRow[] | null = null): Map<string, OutputFile> {
   const out = new Map<string, OutputFile>();
   const sizes = new Map<string, SubjectSize>();
   for (const [base, value] of c.jsonFiles) {
@@ -764,7 +803,7 @@ export function renderFiles(c: Compilation, format: JsonFormat): Map<string, Out
   const hold = encode(serialise(c.holdList, format), format);
   out.set(holdName, hold);
   out.set("README.md", encode(readme(c, format, sizes, { text: Buffer.byteLength(hold.text), disk: hold.data.length }), "compact"));
-  out.set("COVERAGE.md", encode(coverageReport(c), "compact"));
+  out.set("COVERAGE.md", encode(coverageReport(c, probe), "compact"));
   out.set("HOLD-REPORT.md", encode(holdReport(c, holdName), "compact"));
   return new Map([...out.entries()].sort(([a], [b]) => (a < b ? -1 : 1)));
 }
@@ -937,7 +976,7 @@ In the source, \`planSession\` in \`packages/tutor-runtime\` composed a session 
 `;
 }
 
-function coverageReport(c: Compilation): string {
+function coverageReport(c: Compilation, probe: ProbeGradeRow[] | null = null): string {
   const items = allItems(c);
   const scored = items.filter((i) => i.scored);
   const lines: string[] = [];
@@ -1105,7 +1144,33 @@ function coverageReport(c: Compilation): string {
 
   lines.push("## Science probe items");
   lines.push("");
-  lines.push("Not written by this compiler. Another step of the build plan adds them in `science-probe/`, which this compiler neither writes nor checks.");
+  if (!probe) {
+    lines.push("No `science-probe/items.json` was found in the output folder. Build plan step 0.9 writes it; this compiler only reports it.");
+    lines.push("");
+    return lines.join("\n");
+  }
+  const statuses = [...new Set(probe.flatMap((r) => Object.keys(r.byCheckStatus)))].sort();
+  const sum = (f: (r: ProbeGradeRow) => number) => probe.reduce((n, r) => n + f(r), 0);
+  lines.push(
+    "Build plan step 0.9 writes `science-probe/items.json`; this compiler does not write or check it and only counts it here. Every probe item is field-test only: it never counts toward placement and is not calibrated. A check status starting with `agent_` means a separate agent run checked the item; none has been reviewed by a person.",
+  );
+  lines.push("");
+  lines.push(
+    table(
+      ["Grade", "Age band", "Target", "Items", "Short of target", ...statuses.map((s) => `\`${s}\``)],
+      [
+        ...probe.map((r) => [
+          r.grade,
+          r.ageBand,
+          r.target,
+          r.items,
+          Math.max(0, r.target - r.items),
+          ...statuses.map((s) => r.byCheckStatus[s] ?? 0),
+        ]),
+        ["Total", "", sum((r) => r.target), sum((r) => r.items), sum((r) => Math.max(0, r.target - r.items)), ...statuses.map((s) => sum((r) => r.byCheckStatus[s] ?? 0))],
+      ],
+    ),
+  );
   lines.push("");
   return lines.join("\n");
 }
@@ -1368,8 +1433,10 @@ async function main(argv: string[]): Promise<number> {
     return 3;
   }
 
-  const files = renderFiles(c, format);
   const outDir = resolve(args.out!);
+  const probePath = join(outDir, "science-probe", "items.json");
+  const probe = existsSync(probePath) ? summariseProbe(JSON.parse(readFileSync(probePath, "utf8"))) : null;
+  const files = renderFiles(c, format, probe);
   if (args.check) {
     const problems: string[] = [];
     for (const [rel, file] of files) {

@@ -1,7 +1,8 @@
-// One known seed item compiles to the expected id, skill nodes and age band.
+// One known seed item compiles to the expected id, skill nodes and age band,
+// and the science probe summary counts items per grade and check status.
 // Run: vitest run --config compile-rebuild-content.vitest.config.ts
 // (`describe`, `it` and `expect` are globals; the source repository has no node_modules.)
-import { compilePack, loadSeedPack } from "./compile-rebuild-content.js";
+import { compilePack, loadSeedPack, summariseProbe } from "./compile-rebuild-content.js";
 
 describe("compile-rebuild-content", () => {
   it("compiles math-g7-ccss-math-7-ee-b-3-independent from its seed", async () => {
@@ -28,5 +29,19 @@ describe("compile-rebuild-content", () => {
     expect(item!.presentationLevels).toEqual(["STANDARD", "SUPPORTED", "LOW_VERBAL"]);
     expect(item!.activity.adaptations?.variants?.NON_VERBAL).toBeUndefined();
     expect(result.heldLevels.some((h) => h.itemId === item!.id && h.level === "NON_VERBAL")).toBe(true);
+  });
+
+  it("summarises the science probe per grade, in grade order", () => {
+    const rows = summariseProbe({
+      "1": { ageBand: "prek-2", targetCount: 5, items: [{ checkStatus: "agent_checked" }, { checkStatus: "agent_flagged" }] },
+      prek: { ageBand: "prek-2", targetCount: 5, items: [{ checkStatus: "unchecked" }] },
+    });
+
+    expect(rows.map((r) => r.grade)).toEqual(["prek", "1"]);
+    expect(rows[1]).toEqual({ grade: "1", ageBand: "prek-2", target: 5, items: 2, byCheckStatus: { agent_checked: 1, agent_flagged: 1 } });
+  });
+
+  it("refuses a probe file with an unknown grade key", () => {
+    expect(() => summariseProbe({ "13": { items: [] } })).toThrow(/unknown grade keys: 13/);
   });
 });
