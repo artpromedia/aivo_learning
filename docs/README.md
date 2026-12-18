@@ -27,6 +27,7 @@ This index lists the **single canonical document** for each major topic in the r
 | Topic | Canonical Document | Owner |
 | --- | --- | --- |
 | Repository overview & quick start | [`README.md`](../README.md) | engineering-platform |
+| Refocused rebuild: PRD, architecture, keep/port/drop, AI Studio build plan | [`docs/rebuild/README.md`](./rebuild/README.md) | product |
 | Subscription package catalog | [`docs/subscription-package-catalog.md`](./subscription-package-catalog.md) | billing-team |
 | Parent signup & plan selection | [`docs/parent-signup-plan-selection.md`](./parent-signup-plan-selection.md) | billing-team |
 | Stripe trial & checkout integration | [`docs/payment-provider-trial-integration.md`](./payment-provider-trial-integration.md) | billing-team |

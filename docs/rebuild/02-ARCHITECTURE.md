@@ -1,0 +1,339 @@
+---
+status: current
+owner: engineering-platform
+last_verified: 2026-12-18
+---
+
+# Aivo rebuild: architecture
+
+This document describes the system Google AI Studio should build for the requirements in [01-PRD.md](./01-PRD.md), and how it reuses the existing code. [03-KEEP-PORT-DROP.md](./03-KEEP-PORT-DROP.md) lists every component's fate; [04-AI-STUDIO-BUILD-PLAN.md](./04-AI-STUDIO-BUILD-PLAN.md) turns this into build steps.
+
+## 1. Constraints that shape the design
+
+**What AI Studio Build produces.** Build mode generates a React frontend (TypeScript by default) and a Node.js server runtime that can call APIs, connect to databases and use npm packages. It can import a project from GitHub and sync back to a repository, publishes to Cloud Run with the Gemini key held on the server, and can set up Firebase Authentication and Cloud Firestore for an app. These facts come from Google's AI Studio and Firebase documentation as summarized by search results on 2026-12-18; check the current Build mode documentation before starting, because the product changes quickly.
+
+**What that rules out.** AI Studio cannot usefully import or maintain a 40-component monorepo with Python services, Kubernetes manifests and 73 packages. The rebuild is therefore a modular monolith in one repository: one React app, one Node server, one Postgres database, plus a small set of pure TypeScript modules lifted from the current repository (the "kit").
+
+**What must survive.** The product rules in the PRD (section 4) are already encoded in tested TypeScript: the evidence ledger and profile synthesizer, the support profile, the adaptive baseline, the lesson engine, scoring, answer withholding, the crisis lexicon and the permission model. The architecture keeps that code and puts a simpler shell around it, instead of asking a code generator to rewrite rules it would get subtly wrong.
+
+## 2. System overview
+
+```mermaid
+flowchart TB
+    subgraph Clients
+        L["Learner app (React, installable PWA)"]
+        A["Adult app: parent, caregiver, educator, therapist, school, district, partner (same React app, role shells)"]
+        O["Operator console (separate React build)"]
+    end
+    subgraph GCP["Google Cloud project (US region)"]
+        IAP["Identity-Aware Proxy"]
+        APP["Cloud Run: aivo-app (Node server: API + static app)"]
+        OPS["Cloud Run: aivo-ops (Node server: operator API + console)"]
+        WRK["Cloud Run: aivo-worker (outbox, jobs)"]
+        SQL[("Cloud SQL for PostgreSQL 16 with row-level security")]
+        GCS[("Cloud Storage: homework images, work samples, plan documents, symbols")]
+        AUTH["Firebase Authentication / Identity Platform"]
+        VX["Vertex AI: Gemini models"]
+        STT["Speech-to-Text and Text-to-Speech"]
+        TASKS["Cloud Tasks and Cloud Scheduler"]
+        SM["Secret Manager"]
+    end
+    EXT["Stripe, email provider, SMS provider, Clever / ClassLink"]
+    L --> APP
+    A --> APP
+    O --> IAP --> OPS
+    APP --> SQL
+    APP --> GCS
+    APP --> AUTH
+    APP --> VX
+    APP --> STT
+    APP --> TASKS
+    TASKS --> WRK
+    WRK --> SQL
+    WRK --> EXT
+    OPS --> SQL
+    APP --> EXT
+```
+
+Three deployables built from one repository:
+
+| Service       | Contents                                                                                           | Exposure                                                  |
+| ------------- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `aivo-app`    | Customer API under `/api`, the learner and adult React app, marketing pages                        | Public, behind Cloud Armor rate limits                    |
+| `aivo-ops`    | Operator API under `/ops-api` and the operator console                                             | Only through Identity-Aware Proxy for Aivo staff accounts |
+| `aivo-worker` | Outbox processing, notifications, synthesis runs, retention jobs, weekly summaries, rostering sync | Private; invoked by Cloud Tasks and Cloud Scheduler only  |
+
+`aivo-app` and `aivo-ops` are built from separate server entry points and separate client bundles, so the customer image contains no operator code. This keeps the separation the current Platform Admin enforces (`docs/admin/platform-admin-separation.md`) without a second repository.
+
+## 3. Repository layout
+
+A new, small repository is created for the rebuild and imported into AI Studio. Importing the current repository is not recommended: it is too large for the Build agent to work in, and most of it is out of scope.
+
+```text
+aivo-core/
+  docs/rebuild/          the four rebuild documents (copied from this repository)
+  kit/                   pure TypeScript modules lifted from the current repository, with their tests
+    API.md               the entry points the app may call; the Build agent reads this, not the internals
+  content/               compiled lesson and item JSON for the five subjects (generated, not hand-edited)
+  db/                    Drizzle schema, migrations with reviewed down migrations, seed for fictional users
+  server/                Node server: modules described in section 5
+    customer.ts          entry point for aivo-app
+    operator.ts          entry point for aivo-ops
+    worker.ts            entry point for aivo-worker
+  src/                   React app (the location the AI Studio template uses)
+  ops-ui/                React operator console
+  tests/                 API, permission and persona tests
+```
+
+Rules for the kit:
+
+1. The kit is copied by an engineer (or a coding agent working in this repository) before AI Studio starts, with its tests passing. See [04-AI-STUDIO-BUILD-PLAN.md](./04-AI-STUDIO-BUILD-PLAN.md), phase 0.
+2. AI Studio treats `kit/` as read-only. It calls the functions listed in `kit/API.md`. If a kit change is needed, it is requested in `docs/rebuild/kit-requests.md` and made outside AI Studio with tests.
+3. Kit modules have no database, network, clock or framework dependencies. The server passes them data and stores their results.
+
+## 4. The kit: what is lifted from the current repository
+
+| Kit module               | Source in this repository                                                                                                                                                                                           | What it provides                                                                                                                                                  |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `kit/contracts`          | `packages/aivo-intelligence-contracts/src` (learner-support, learner-safety, discovery, subject-measurement, vocabulary)                                                                                            | `LearnerSupportProfile` with `presentationFor`, `academicTargetFor`, `subjectsAndTutorsFor`; the crisis lexicon `matchLearnerSafetyLexicon` (English and Spanish) |
+| `kit/accessibility`      | `packages/accessibility-contract`                                                                                                                                                                                   | The 19-field accessibility profile and its schema                                                                                                                 |
+| `kit/pedagogy`           | `packages/pedagogy/src` (adaptive, spaced review, scaffolding, readability)                                                                                                                                         | Access plan, curriculum target that never lowers the grade for a support need, support catalog, spaced repetition                                                 |
+| `kit/instruments`        | `packages/prelearner/src` (constructs, crosswalk, draft-session; React controller omitted)                                                                                                                          | `roleInstrument(role, name, { ageBand })` for parent, caregiver, teacher and therapist forms; construct IDs                                                       |
+| `kit/baseline`           | `packages/adaptive-baseline`, plus `adaptive-baseline-runner.ts` and `discovery-coverage-blueprint.ts` from `services/assessment-svc/src/services`                                                                  | Item selection, stopping rules, theta and placement bands, replay protection                                                                                      |
+| `kit/item-bank`          | `packages/item-bank` (math, ELA, writing, science, speech, SEL only)                                                                                                                                                | Baseline items with IRT parameters                                                                                                                                |
+| `kit/synthesis`          | `evidence-extractor.ts`, `profile-synthesizer.ts`, `access-language-cap.ts`, `parent-insight.ts`, `support-profile.ts` builders and the speech and SEL profile builders from `services/assessment-svc/src/services` | Evidence extraction per role, deterministic profile revisions with provenance and contradictions, the parent-facing summary that refuses diagnostic claims        |
+| `kit/lesson-engine`      | `packages/lesson-shell/src` trimmed to Nova, Sage, Spark, Echo, Harmony and the homework frame                                                                                                                      | Lesson types, six stages, adaptation to a render profile, selection, composition, the answer state machine, answer-key projection, choice shuffle                 |
+| `kit/scoring`            | `packages/scoring` (math equivalence, science claim-evidence-reasoning, ELA evidence checkers)                                                                                                                      | Deterministic scoring and mastery updates                                                                                                                         |
+| `kit/answer-withholding` | `packages/answer-withholding` with its shared fixtures                                                                                                                                                              | Pass, rewrite or block verdicts on tutor text                                                                                                                     |
+| `kit/surface-protocol`   | `packages/tutor-surface-protocol`                                                                                                                                                                                   | Validated requests for a scratch pad, number line, graph, manipulative or diagram; maps to model function calls                                                   |
+| `kit/stage`              | `packages/stage-engine`, `packages/scratch-pad`                                                                                                                                                                     | Manipulative scenes, ink capture model, handwriting guides                                                                                                        |
+| `kit/skill-graphs`       | `packages/skill-graphs` (CCSS math and ELA, NGSS, ASHA, CASEL graphs and the early-learning graph)                                                                                                                  | Skill nodes and prerequisites for the five subjects                                                                                                               |
+| `kit/plan-progress`      | `services/iep-svc/src/domain/progress/compute.ts` and `linkage.ts`, with the types they need from `packages/iep-contracts`                                                                                          | Goal progress by decision rule (consecutive vs aimline, trend vs aimline, mastery criterion, goal attainment scaling)                                             |
+| `kit/security`           | `packages/security/src` roles, permissions and learner-permissions (secrets client and AWS SDK omitted)                                                                                                             | Role and permission sets, per-learner relationship permissions and presets, `effectivePermissions`, audit hash function                                           |
+| `kit/billing-catalog`    | `packages/billing-entitlements/src` plans, subjects, tutors and seat rates, trimmed to the five tutors (Redis code omitted)                                                                                         | Plan catalog, entitlements, collaboration limits                                                                                                                  |
+| `kit/calm`               | `apps/web/src/components/learner/regulation/registry.ts`                                                                                                                                                            | The nine Calm tools and which cannot be hidden                                                                                                                    |
+| `kit/aac`                | `packages/aac-bridge` (switch scan, head pointer, partner-assisted scan and eye-gaze controllers, OBF import and export, core vocabulary)                                                                           | Access controllers and AAC board data                                                                                                                             |
+| `kit/design-tokens`      | `packages/design-tokens` (`tokens.json` and the generated CSS)                                                                                                                                                      | All colours, type, spacing, radii, motion and themes                                                                                                              |
+| `kit/ui-states`          | `packages/state-contract`, `packages/identity-display`                                                                                                                                                              | The shared state taxonomy and the display-name rule                                                                                                               |
+
+The lesson content is not copied as TypeScript. A one-time compiler (phase 0) reads the seed packs for the five subjects in `packages/content-pack/src/seeds`, validates each activity against the content floor and the level checks, maps it to skill-graph nodes, and writes JSON files under `content/` with an authorship and check record per item. Items that fail are listed in a hold report instead of being written.
+
+## 5. Server modules
+
+The server is organized by domain. Each module owns its tables, exposes typed handlers under `/api/{module}`, and calls kit functions for its rules.
+
+| Module       | Responsibility                                                                         | Kit used                                                    | Main tables                                                                                                                |
+| ------------ | -------------------------------------------------------------------------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `identity`   | Sign-in, sessions, learner hand-off and class-code sign-in, roles, memberships         | security                                                    | `users`, `memberships`, `learner_credentials`                                                                              |
+| `tenancy`    | Districts, schools, classes, partners, families; the tenant context on every request   |                                                             | `tenants`, `organizations`, `classes`, `class_enrollments`                                                                 |
+| `careteam`   | Per-learner relationships, invitations and grants                                      | security                                                    | `learner_relationships`, `learner_access_grants`, `invitations`                                                            |
+| `consent`    | Parental consent, AI and speech consent, sharing with a partner, withdrawal            |                                                             | `consents`                                                                                                                 |
+| `assessment` | Instruments, drafts, submissions, baseline runs, evidence ledger, synthesis            | instruments, baseline, item-bank, synthesis                 | `assessment_requests`, `assessment_submissions`, `baseline_sessions`, `assessment_evidence`, `assessment_bundle_snapshots` |
+| `profile`    | Profile versions, parent approval, presentation preferences, topic exclusions          | contracts, accessibility                                    | `learner_profile_versions`, `profile_approvals`, `learner_preferences`, `content_exclusions`                               |
+| `plans`      | IEP, 504 and MTSS inputs, accommodation mapping, goals, goal data, progress            | plan-progress                                               | `plans`, `plan_accommodations`, `accommodation_mappings`, `plan_goals`, `goal_data_points`                                 |
+| `content`    | Content register, skill lookups, adult flags, withdrawn batches                        | skill-graphs                                                | `content_register`, `content_flags`                                                                                        |
+| `lessons`    | Planner, lesson sessions, step answers, scoring, mastery                               | lesson-engine, pedagogy, scoring                            | `lesson_sessions`, `step_outcomes`, `skill_mastery`                                                                        |
+| `homework`   | Intake, subject routing, tutoring turns, scratch pad, summaries                        | lesson-engine (homework frame), answer-withholding, scoring | `homework_sessions`, `homework_turns`                                                                                      |
+| `speech`     | Consent-gated capture, transcription, gentle feedback                                  |                                                             | `speech_attempts` (no audio stored by default)                                                                             |
+| `safety`     | Crisis screen, Calm events, "Get my adult", alert routing, moderation, retention       | contracts (learner-safety), calm                            | `safety_events`, `adult_alerts`, `alert_recipients`, `safeguarding_contacts`, `retention_rules`                            |
+| `reports`    | Parent, educator, school, district and partner read models with small-cell suppression |                                                             | materialized views                                                                                                         |
+| `billing`    | Family subscriptions, district contracts, seat pools, partner programs, vouchers       | billing-catalog                                             | `subscriptions`, `seat_pools`, `seat_assignments`, `partner_programs`, `vouchers`                                          |
+| `notify`     | In-app, email and SMS with preferences                                                 |                                                             | `notifications`, `notification_preferences`                                                                                |
+| `ai`         | The only module that talks to a model (section 8)                                      | answer-withholding, surface-protocol                        | `ai_calls` (metadata only)                                                                                                 |
+| `audit`      | Append-only hash-chained audit events                                                  | security (hash)                                             | `audit_events`                                                                                                             |
+| `flags`      | Feature flags per environment and tenant                                               |                                                             | `feature_flags`                                                                                                            |
+| `outbox`     | Transactional outbox for events                                                        |                                                             | `outbox`                                                                                                                   |
+
+Cross-module calls go through each module's exported service functions, never through another module's tables.
+
+## 6. Data
+
+### 6.1 Store
+
+Cloud SQL for PostgreSQL 16, accessed with Drizzle ORM. Postgres is chosen over Firestore because:
+
+- The tenancy model is relational (district, school, class, learner, care team) and the permission engine already in this repository is written against it (`packages/db/src/learner-policy/action-policy.ts`).
+- Row-level security gives a database-level tenant fence, which the current platform relies on (`packages/db/src/tenant-context.ts`, `withTenantContext`).
+- The evidence ledger, seat accounting and audit chain need transactions across several tables.
+- District and partner reports need aggregate queries with small-cell suppression.
+- The existing Drizzle schema in `packages/db/src/schema` can be ported table by table, keeping names, which makes an optional data migration (section 13) straightforward.
+
+Firebase Authentication is still used for sign-in (section 7); only the data store differs from AI Studio's default Firebase setup.
+
+### 6.2 Tenancy and row-level security
+
+Every tenant-owned table has a `tenant_id` column and a row-level security policy that compares it with the transaction setting `app.tenant_id`. The server opens every request's transaction with the tenant context derived from the verified session; a query outside a tenant context fails. This closes the gap the audit found, where several learner tables had no row-level security and some had no tenant column (finding DB1).
+
+A family is a tenant. A school or district is a tenant. A learner belongs to one home tenant and may be linked to a school tenant through an enrollment; cross-tenant reads happen only through explicit enrollment and care-team grants checked by the permission engine.
+
+### 6.3 Core tables
+
+Names follow the current schema where one exists.
+
+| Table                              | Purpose                                                                                                  | Notes                                                                                                                |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `assessment_evidence`              | One row per observation or result                                                                        | Append-only; corrections chain through `supersedes_evidence_id`; columns from ADR 0009 section 1                     |
+| `assessment_bundle_snapshots`      | The exact evidence set used by one synthesis run                                                         | Content hash                                                                                                         |
+| `learner_profile_versions`         | Academic placements plus the `LearnerSupportProfile`, field provenance, contradictions, missing evidence | Merges today's `learner_adaptive_profiles`, `learners.support_profile` and the brain state into one versioned record |
+| `profile_approvals`                | Parent approve or request-change per version                                                             | Only an approved version, or plan accommodations, change lessons                                                     |
+| `skill_mastery`                    | Per learner, per skill: independent and supported mastery, last evidence                                 | Written only by the lessons module from scored work                                                                  |
+| `step_outcomes`                    | Each answered step: result, attempts, hints, response mode, independence                                 | Feeds mastery and goal data                                                                                          |
+| `plan_goals`, `goal_data_points`   | Goals linked to skills; data from lessons and home observations                                          | Independent and supported points kept apart                                                                          |
+| `adult_alerts`, `alert_recipients` | Every alert and who received it                                                                          | Excerpts readable only inside the app, with every read logged                                                        |
+| `audit_events`                     | Hash-chained audit log                                                                                   | `prev_hash`, `hash`                                                                                                  |
+
+Every learner-keyed table is registered in a lifecycle inventory with its export and erasure owner before it holds production data (PRD SEC-06).
+
+### 6.4 Files
+
+Cloud Storage buckets with uniform access and signed URLs: `homework-uploads` (lifecycle deletion after the session unless the parent keeps a portfolio), `work-samples`, `plan-documents` (malware-scanned before use), `symbols` (public, cached; Mulberry Symbols with attribution).
+
+## 7. Identity, roles and permissions
+
+**Sign-in.** Firebase Authentication with Identity Platform: email link or password, Google, Microsoft and Apple for adults; SAML or OIDC per district through Identity Platform tenants; multi-factor authentication required for school admins, district admins, partner admins and all Aivo staff. The server verifies the Firebase ID token once and issues an HTTP-only session cookie (Firebase session cookies), so tokens never sit in browser storage.
+
+**Learners.** A learner session is created by the server, never by a learner password reset flow:
+
+- hand-off from a signed-in parent or teacher device ("Hand to {child}"), with an adult PIN to exit;
+- class code plus a picture or PIN password set by the teacher;
+- district SSO where the district provides student accounts.
+
+The server mints a Firebase custom token with claims `{ role: "learner", learnerId, tenantId }`.
+
+**Roles.** The rebuild's account roles map onto the current enum in `packages/security/src/roles.ts`:
+
+| Rebuild role                                              | Current roles                                                                                                                   |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| learner                                                   | LEARNER                                                                                                                         |
+| parent                                                    | PARENT                                                                                                                          |
+| caregiver                                                 | CAREGIVER                                                                                                                       |
+| educator                                                  | TEACHER, PARAPROFESSIONAL, CASE_MANAGER, COUNSELOR, SPED_LEAD, INTERVENER, SCHOOL_NURSE (kept as relationship types, see below) |
+| therapist                                                 | THERAPIST (discipline as an attribute)                                                                                          |
+| school_admin                                              | SCHOOL_ADMIN                                                                                                                    |
+| district_admin                                            | DISTRICT_ADMIN                                                                                                                  |
+| partner_admin                                             | NONPROFIT_ADMIN, FOUNDATION_ADMIN (organization type as an attribute)                                                           |
+| partner_facilitator                                       | COMMUNITY_FACILITATOR                                                                                                           |
+| staff_admin, staff_support, staff_finance, staff_security | PLATFORM_ADMIN, SUPPORT and CUSTOMER_CARE, FINANCE, SECURITY (SALES, MARKETING, DEVOPS and ENGINEERING deferred)                |
+
+**Relationships.** Per-learner access comes from `learner_relationships` rows with a type (teacher, paraprofessional, intervener, case_manager, counselor, nurse, caregiver, therapist with discipline) and a status. Each type maps to a permission preset from `packages/security/src/learner-permissions.ts` (45 per-learner keys, 10 presets, 5 sensitive categories). An action is allowed only when the account role allows it, an active relationship exists, and, for sensitive categories (clinical, health, plan record, education record, legal consent), the category is granted. The decision function is ported from `packages/db/src/learner-policy/action-policy.ts` and runs inside the tenant transaction.
+
+## 8. AI layer
+
+### 8.1 One gateway
+
+All model calls go through `server/ai`. No other module imports a model SDK, and a test enforces it (replacing today's `audit:no-hosted-sdk-imports`, which forbids vendor SDKs outside the Python ai-svc).
+
+```mermaid
+flowchart LR
+    M["Calling module (lessons, homework, speech, reports)"] --> G["ai gateway"]
+    G --> C1["Build request: task template, learner presentation constraints, topic exclusions, no names"]
+    C1 --> V["Vertex AI Gemini with JSON schema or function calls"]
+    V --> C2["Validate schema"]
+    C2 --> C3["Guards: crisis screen on learner text, answer withholding, literal language, reading load, choice count, dispositive language, output safety"]
+    C3 -->|pass| R["Return to module"]
+    C3 -->|fail| F["Authored fallback or honest unavailable state"]
+```
+
+### 8.2 Provider and data handling
+
+- Production and staging use Gemini through **Vertex AI** with the `@google/genai` SDK in Vertex mode, authenticated by the Cloud Run service account. Learner data stays under the Google Cloud data processing terms.
+- A Gemini API key from AI Studio is used only in development with fictional data. The free tier of the Gemini API is never used with learner data, because its terms allow Google to use submitted content to improve its products (PRD SEC-05).
+- Model names are configuration (`AI_MODEL_TUTOR`, `AI_MODEL_CONTENT`, `AI_MODEL_VISION`), not code. A faster model serves tutoring turns and homework; a stronger model generates and checks content offline.
+- Requests carry a pseudonymous learner reference, the presentation constraints from `presentationFor(profile)`, the skill and the step, never the learner's name, diagnosis labels or plan text.
+
+### 8.3 Uses
+
+| Use                                                               | Input                                                        | Output                                                                     | Fallback                   |
+| ----------------------------------------------------------------- | ------------------------------------------------------------ | -------------------------------------------------------------------------- | -------------------------- |
+| Homework page reading                                             | Photo                                                        | Extracted problems as JSON, with a confirmation step for the learner       | Typed entry                |
+| Homework tutoring turn                                            | Problem, learner's work, hint rung, presentation constraints | Next tutor message and optional surface request (scratch pad, number line) | Authored hint ladder lines |
+| Lesson step generation (offline, adult-reviewed or agent-checked) | Skill node, level, lesson-v1 schema                          | Lesson JSON                                                                | Not served until checked   |
+| Speech feedback                                                   | Transcript and target                                        | Gentle feedback text                                                       | Fixed encouraging line     |
+| Adult summaries                                                   | Structured profile diff, progress data                       | Plain-language summary in the adult's language                             | Template summary           |
+| Accommodation mapping proposal                                    | Plan free text                                               | Proposed tokens for the case manager to confirm                            | Manual mapping             |
+
+Not uses: profile synthesis, placement, keyed scoring, plan decisions, alert routing, diagnosis or eligibility (PRD R-03, R-16).
+
+### 8.4 Evaluation
+
+`tests/ai-evals/` holds cases per subject and per presentation level, including the launch personas. Each prompt or model change runs the suite and stores the results with the change. The homework held-out cases and the answer-withholding fixtures from the current repository are the starting set.
+
+## 9. Key flows
+
+### 9.1 Assessment to profile
+
+```mermaid
+sequenceDiagram
+    participant Adult as Parent / teacher / therapist
+    participant API as aivo-app
+    participant DB as Postgres
+    participant W as aivo-worker
+    Adult->>API: Submit form (idempotency key)
+    API->>DB: Insert submission, outbox row (one transaction)
+    API-->>Adult: Status "submitted"
+    DB-->>W: Outbox event via Cloud Tasks
+    W->>W: kit/synthesis extract evidence for the role
+    W->>DB: Append evidence rows, snapshot bundle
+    W->>W: synthesizeProfileRevision(bundle)
+    W->>DB: Insert profile version (pending parent approval)
+    W->>DB: Notify parent
+    Note over Adult,DB: Parent approves; lessons read the approved version
+```
+
+### 9.2 A lesson step
+
+1. The learner opens the next step. `lessons` loads the approved profile version, plan accommodations, preferences and exclusions.
+2. `kit/lesson-engine` composes the lesson for the skill from `content/`, picks the variant for the presentation (R-06), applies the render profile, and projects the step without its answer key.
+3. The learner answers by tap, keyboard, switch, eye gaze, AAC, ink or speech. The answer state machine scores it on the server with `kit/scoring`.
+4. The outcome updates `skill_mastery` (independent or supported), appends evidence, and adds a goal data point if the skill is linked to a plan goal.
+5. A frustration or idle signal triggers the break offer and, where configured, an alert.
+
+### 9.3 Safety
+
+Every learner text and transcript passes `matchLearnerSafetyLexicon` before anything else handles it. A match creates a `safety_events` row, shows the fixed calm reply with verified resources for the learner's country and language, and creates alerts routed by context (school or home) and category, following PRD R-12 and R-13. Recipients come from the roster, care team and `safeguarding_contacts`. Alerts are sent in the request transaction through the outbox, with retries, and the operator console shows any alert not acknowledged within the set time.
+
+## 10. Speech
+
+- Capture happens in the browser only after speech consent. Audio streams to the server for the attempt and is discarded after transcription unless the parent opts in to keeping samples.
+- Transcription uses Google Cloud Speech-to-Text (word timings and confidence), or Gemini audio input where Speech-to-Text lacks a language.
+- Scoring follows PRD R-07 and LSN-11: unclear speech is never scored wrong, disfluency is never penalized, and AAC or typed answers are accepted when speech is optional. The current speech-eval heuristic (`services/speech-eval-svc`) is a reference, not a clinical score, and its output stays labelled that way.
+- Read-aloud uses the browser's speech synthesis with the learner's saved rate and word highlighting, with Cloud Text-to-Speech as the option for consistent voices.
+
+## 11. Front end
+
+- React with TypeScript, React Router, TanStack Query for server state, and Tailwind mapped to the CSS variables generated from `kit/design-tokens` (arbitrary values forbidden by lint).
+- Role shells: one `RoleHomeShell` (title, primary action, attention items, sections) for every adult role; one learner shell with the Calm button always present.
+- Every view consumes the shared state taxonomy (loading, empty, error, offline, permission-limited, stale) from `kit/ui-states`.
+- Learner app installable as a progressive web app, with a small offline queue for answers.
+- Internationalization with message catalogs (English and Spanish), `lang` and `dir` set per locale.
+- The current React components are design references, not code to import: `apps/web/src/components/learner/lesson-shell`, `apps/web/src/components/learner/regulation`, `packages/stage-ui`, `packages/studio-slices` and `design/prototype`.
+
+## 12. Operations
+
+| Concern       | Approach                                                                                                                                                  |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Environments  | `dev` (fictional data, Gemini API key allowed), `staging` and `production` (Vertex AI, separate projects)                                                 |
+| Secrets       | Secret Manager, mounted into Cloud Run; nothing in code or client bundles                                                                                 |
+| CI            | GitHub Actions: typecheck, lint, kit tests, server tests, migration up, down and up, permission tests, axe on key routes, AI eval suite on prompt changes |
+| Logging       | Structured logs with learner identifiers pseudonymized and free text redacted; Error Reporting; uptime checks on sign-in, next step and alert delivery    |
+| Backups       | Cloud SQL automated backups and point-in-time recovery; quarterly restore drill                                                                           |
+| Feature flags | `flags` table, changed only through audited operator actions                                                                                              |
+| Releases      | Staging first, persona tests, then production with a rollback to the previous Cloud Run revision                                                          |
+
+## 13. Moving from the current system
+
+1. **Freeze scope in the current repository.** Keep it running for existing users while the rebuild proceeds; fix only safety issues there.
+2. **Build the kit and content (phase 0).** Copy the kit modules with tests; run the content compiler; produce the hold report.
+3. **Build R0 to R5 in AI Studio** against fictional data (see the build plan).
+4. **Decide on data migration** (PRD open decision 5). If accounts move: export per family with consent through the existing data-governance export, transform into the new tables (evidence rows keep their provenance; profile versions are re-synthesized, not copied; learners whose brains were built from the old per-level templates get a fresh profile proposal for parent approval, as D12 requires), and import into staging for verification.
+5. **Cut over** families and pilots in groups, with the old system read-only for 30 days.
+
+## 14. Risks
+
+| Risk                                                                                 | Mitigation                                                                                                                           |
+| ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| AI Studio rewrites kit logic instead of calling it                                   | Kit is read-only by instruction, `kit/API.md` is the documented surface, and CI fails if kit files change outside a kit pull request |
+| Content coverage is lower than the current claims once R-06 holds templated variants | The coverage report (PRD LSN-17) shows real numbers; launch grades follow coverage (PRD open decision 3)                             |
+| Model output varies                                                                  | Schemas, guards, fallbacks and the eval suite; no model in scoring or synthesis                                                      |
+| Single region                                                                        | Cloud SQL high availability and backups; region failover is a later step                                                             |
+| Losing hard-won fixes from the current repository                                    | Each audit finding in the PRD has a requirement ID and a persona test                                                                |

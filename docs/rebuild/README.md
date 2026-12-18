@@ -1,0 +1,20 @@
+---
+status: current
+owner: product
+last_verified: 2026-12-18
+---
+
+# Aivo rebuild pack
+
+This folder defines the refocused Aivo and how to rebuild it with Google AI Studio.
+
+The refocus keeps five subjects (Math, English, Science, Speech, Social-Emotional Learning), a homework helper, the assessments that build each learner's profile (parent, caregiver, teacher, therapist and the learner's own baseline), and the school, district, partner and platform-admin journeys. Everything else is deferred or dropped.
+
+| Document                                                   | Read it for                                                                                                                                                                                      |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [01-PRD.md](./01-PRD.md)                                   | What the product must do: rules, users, requirements with IDs, design, accessibility, privacy, AI, release plan, launch personas and open decisions                                              |
+| [02-ARCHITECTURE.md](./02-ARCHITECTURE.md)                 | How the rebuilt system is structured: one repository, three Cloud Run services, Postgres, Firebase Authentication, Gemini on Vertex AI, and the "kit" of tested code lifted from this repository |
+| [03-KEEP-PORT-DROP.md](./03-KEEP-PORT-DROP.md)             | The fate of every existing feature and component, with paths                                                                                                                                     |
+| [04-AI-STUDIO-BUILD-PLAN.md](./04-AI-STUDIO-BUILD-PLAN.md) | Phase 0 preparation, the project instructions for AI Studio, and twelve build prompts with checks                                                                                                |
+
+Order of work: the owner settles the open decisions in PRD section 17, phase 0 prepares the new repository, then the build prompts run in order.
