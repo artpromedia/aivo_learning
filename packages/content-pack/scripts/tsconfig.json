@@ -1,0 +1,20 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2023"],
+    "strict": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "types": ["node"],
+    "baseUrl": "../../..",
+    "paths": {
+      "@aivo/skill-graphs": ["packages/skill-graphs/src/index.ts"],
+      "@aivo/aivo-intelligence-contracts": ["packages/aivo-intelligence-contracts/src/index.ts"]
+    }
+  },
+  "include": ["compile-rebuild-content*.ts"]
+}
