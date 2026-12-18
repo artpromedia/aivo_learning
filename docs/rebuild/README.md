@@ -8,7 +8,7 @@ last_verified: 2026-12-18
 
 This folder defines the refocused Aivo and how to rebuild it with Google AI Studio.
 
-The refocus keeps five subjects (Math, English, Science, Speech, Social-Emotional Learning), a homework helper, the assessments that build each learner's profile (parent, caregiver, teacher, therapist and the learner's own baseline), and the school, district, partner and platform-admin journeys. Everything else is deferred or dropped.
+The refocus serves learners in pre-K to grade 8 and keeps five subjects (Math, English, Science, Speech, Social-Emotional Learning), a homework helper, the assessments that build each learner's profile (parent, caregiver, teacher, therapist and the learner's own baseline), and the school, district, partner and platform-admin journeys. Everything else is deferred or dropped.
 
 | Document                                                   | Read it for                                                                                                                                                                                      |
 | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
