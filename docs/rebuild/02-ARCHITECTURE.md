@@ -76,7 +76,7 @@ aivo-core/
   docs/rebuild/          the four rebuild documents (copied from this repository)
   kit/                   pure TypeScript modules lifted from the current repository, with their tests
     API.md               the entry points the app may call; the Build agent reads this, not the internals
-  content/               compiled lesson and item JSON for the five subjects (generated, not hand-edited)
+  content/               compiled lesson and item JSON (gzip) for the five subjects (generated, not hand-edited)
   db/                    Drizzle schema, migrations with reviewed down migrations, seed for fictional users
   server/                Node server: modules described in section 5
     customer.ts          entry point for aivo-app
