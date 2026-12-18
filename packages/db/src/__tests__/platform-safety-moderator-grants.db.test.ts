@@ -234,6 +234,13 @@ describe.runIf(!!url)("migration 0509 platform safety moderator grants (live Pos
       expect((await refused(tx, (sp) => sp.unsafe(DOWN))).message).toMatch(/\d+ safety moderator grants exist/);
     });
     await asOwner(async (tx) => {
+      // Dropping the table drops its foreign keys to users, which takes an
+      // ACCESS EXCLUSIVE lock on users after the one on the table itself. A
+      // parallel suite deleting a user holds users and then waits for this
+      // table (ON DELETE CASCADE), so the two deadlocked (scheduled migration
+      // cycle 50231512518). Take the users lock first, so that suite finishes
+      // or waits instead.
+      await tx`LOCK TABLE users IN ACCESS EXCLUSIVE MODE`;
       const [{ existing }] = await tx<{ existing: number }[]>`SELECT count(*)::int AS existing FROM platform_safety_moderator_grants`;
       if (existing > 0) return; // A shared database with real grants: the refusal above is the case that matters.
       const objects = async () => {
