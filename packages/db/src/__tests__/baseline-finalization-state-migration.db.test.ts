@@ -73,6 +73,14 @@ const ROLLBACK = new Error("rollback (test)");
 async function rolledBack(sql: Sql, fn: (tx: TransactionSql) => Promise<void>): Promise<void> {
   try {
     await sql.begin(async (tx) => {
+      // These transactions take ACCESS EXCLUSIVE locks on tables that hang off
+      // tenants, users and learners (adaptive_baseline_sessions,
+      // baseline_requirement_sets, consents, privacy_erasure_fences). A
+      // parallel suite deleting a user or tenant holds the parent, then
+      // cascades into those tables, so the two deadlocked (CI 50351298420,
+      // migration-cycle). Lock the parents first, in the order the sibling
+      // suites use: a delete then finishes before this starts, or waits.
+      await tx`LOCK TABLE tenants, users, learners IN SHARE ROW EXCLUSIVE MODE`;
       await fn(tx);
       throw ROLLBACK;
     });
