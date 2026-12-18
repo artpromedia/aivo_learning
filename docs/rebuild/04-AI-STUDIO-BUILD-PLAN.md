@@ -36,7 +36,7 @@ These steps need a coding agent or engineer with access to this repository, beca
 
 ### Making the repository public
 
-The owner plans to make `aivo_learning` public so AI Studio can read it. Phase 0 makes that unnecessary: AI Studio only needs `aivo-core`. Before publishing `aivo_learning` anyway, consider that it contains the internal security model (`SECURITY_MODEL.md`), red-team audits that describe open safety and privacy weaknesses in detail, staff and operator procedures, and infrastructure configuration. Run a full-history secret scan and remove those documents from what is published, or publish a cleaned copy instead.
+The owner plans to make `aivo_learning` public so AI Studio can read it. Phase 0 makes that unnecessary: AI Studio only needs `aivo-core`. Since 2026-12-18 the seed packs, the compiler, the last kit modules and the records these documents cite are in `aivo-core-prod` too ([03-KEEP-PORT-DROP.md](./03-KEEP-PORT-DROP.md), section 3), so building and checking the rebuild needs no access to `aivo_learning`. Before publishing `aivo_learning` anyway, consider that it contains the internal security model (`SECURITY_MODEL.md`), red-team audits that describe open safety and privacy weaknesses in detail, staff and operator procedures, and infrastructure configuration. Run a full-history secret scan and remove those documents from what is published, or publish a cleaned copy instead.
 
 ## Project instructions for AI Studio
 
@@ -368,7 +368,7 @@ Build:
 - The learner PIN step after the first approval (PRO-11): a four-digit PIN entered twice, or skip; then the learner's learning space. Later versions are approved without a PIN step.
 - Presentation preferences the parent can change at any time.
 - Progress views with data freshness and "not available" states.
-- Device focus as Flutter plugins ported from the Kotlin and Swift code in aivo_learning's apps/mobile/modules: lesson lock on Android (Lock Task Mode when the app is the device owner, screen pinning otherwise) and Screen Time shielding on iPad (Family Controls). Report only what the operating system confirmed; never claim a device is locked when it is not.
+- Device focus as Flutter plugins ported from the Kotlin and Swift modules of the old React Native app (in aivo-core, npm run legacy:reference:unpack writes them to docs/legacy/reference/mobile/modules): lesson lock on Android (Lock Task Mode when the app is the device owner, screen pinning otherwise) and Screen Time shielding on iPad (Family Controls). Report only what the operating system confirmed; never claim a device is locked when it is not.
 ```
 
 Checks: on an iPad, a parent takes the device back after persona 1's baseline, watches the Virtual Brain animation, opens a stage's evidence, approves, skips the PIN, and persona 1 lands in the learning space; on a phone, a parent approves a later version with no PIN step; a pinned Android tablet is reported as pinned, never as locked; an iPad without the Family Controls permission shows the honest "unavailable" state.
@@ -408,7 +408,7 @@ Checks: persona 9's teacher runs a class session on a tablet; a therapist comple
 ```text
 Read PRD MOB-06, R-18 and SEC-01 to SEC-08.
 Prepare the store builds:
-- Store listings, screenshots and captions that use only claims in the public claims registry, as aivo_learning's apps/mobile/store/store-claims-map.json does today.
+- Store listings, screenshots and captions that use only claims in the public claims registry (kit/claims in aivo-core). docs/legacy/mobile/store-claims-map.json in aivo-core shows how the old app mapped each line to a claim; do not reuse its lines that name tutors.
 - No purchase screens: the apps read the server-confirmed plan, and families pay on the web. iOS builds show no purchase link unless Apple's external purchase entitlement has been granted.
 - Privacy answers for the App Store privacy details and the Google Play data safety form, matching what the app actually collects.
 - The children's-app rules of both stores, including a parental gate before any link that leaves the app.
