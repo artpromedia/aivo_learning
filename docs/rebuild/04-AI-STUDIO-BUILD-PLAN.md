@@ -136,29 +136,39 @@ Checks: a teacher and an SLP for persona 4 submit forms; each appears in the par
 ### Step 5. Evidence ledger, synthesis and parent approval (R1)
 
 ```text
-Read PRD sections 4 (R-01 to R-03, R-09) and 8.3, ARCHITECTURE section 9.1, and kit/API.md for kit/synthesis.
+Read PRD sections 4 (R-01 to R-03, R-09) and 8.3, ARCHITECTURE section 9.1, and kit/API.md for kit/synthesis and kit/virtual-brain.
 Build the worker flow:
 - On each submission event, call the kit extractor for the submitter's role, append evidence rows, snapshot the bundle, call synthesizeProfileRevision, store a new profile version with status pending parent approval, and notify the parent.
 - Parent approval screen: plain-language summary of what changed (from parent-insight), each field openable to its evidence, contradictions shown as ranges, approve or ask a question (PRO-02, PRO-03).
 - Presentation preferences the parent can change at any time (PRO-04).
+- Build status (ARCHITECTURE 9.1): a profile_builds row for each synthesis run, its status set only when the worker actually reaches that step, retries on failure, and GET /api/learners/{learnerId}/profile-builds/latest returning the status and the storyboard from kit/virtual-brain. The learner storyboard never carries placements, settings, plan content or diagnoses.
+- The approval screen opens with the Virtual Brain build story (PRO-12): one brain, the explanatory stages with the evidence each one cites, "Step N of M" and never a percentage, and pause, skip, replay and "Read as text" controls. Use the words "Virtual Brain", never "Brain Clone".
 - IEP and 504 import (PLN-09): upload to the plan-documents bucket, rule-based extraction with kit/plans plus the model extraction pass through server/ai (PLN-16), an item review screen where a person accepts, edits or rejects each item, and official-record evidence for accepted items. A parent's import stays private until the parent shares it.
 - The IEP check (PLN-10, PLN-11): the six check groups, a parent view of questions to raise and a school view of the itemized list, each item citing its rule or evidence.
 Never let a model decide profile contents. Send IEP text to a model only through the IEP functions in server/ai (PLN-16).
 ```
 
-Checks: a teacher report that contradicts the parent shows as a range citing both; persona 13's IEP import needs a decision on every item before any accommodation applies, and its check report cites a rule or evidence for every item; the IEP extraction evaluation passes; an adult report never changes a placement; an unapproved version does not change anything a learner sees.
+Checks: a teacher report that contradicts the parent shows as a range citing both; persona 13's IEP import needs a decision on every item before any accommodation applies, and its check report cites a rule or evidence for every item; the IEP extraction evaluation passes; an adult report never changes a placement; an unapproved version does not change anything a learner sees; the build story cites evidence for every stage and shows no percentage; a forced synthesis failure shows the failed state and retries, never success; storyboardTruthProblems and checkCopy pass on every storyboard the endpoint returns.
 
 ### Step 6. The learner baseline (R1)
 
 ```text
-Read PRD ASM-06, ASM-06a, ASM-07 and kit/API.md for kit/baseline and kit/item-bank.
+Read PRD ASM-06, ASM-06a, ASM-07, PRO-07 to PRO-13 and kit/API.md for kit/baseline, kit/item-bank and kit/virtual-brain.
 Build the Discovery baseline for Math and English with the server-side runner: untimed, resumable across sessions, scored on the server, accepting tap, keyboard, switch scanning, eye-gaze dwell, AAC board and speech responses as the profile allows. An access barrier is recorded as such, never as a wrong answer. Add the speech sample and SEL check-in as descriptive activities. Implement the launch science estimate from ASM-06a (the higher of the Math and English placements, capped at the enrolled grade) and label it "estimated" on every adult screen.
 For learners with no intentional symbol use, switch to the observational protocol on the early learning graph, recorded by the adult.
 Placement runs from pre-K to the end of grade 12, independent of the enrolled grade; a learner above the ceiling is reported as "at or above grade 12" in that subject, never silently capped.
 Results become evidence rows and trigger synthesis.
+When the learner finishes their first complete baseline, show the Virtual Brain moment (PRO-07 to PRO-11):
+- Poll the latest-build endpoint from step 5. While the build runs, show a calm forming outline with no stages, step counts or percentages; never use a timer as progress. If it runs long, let the learner leave and notify the parent when it is ready. If it fails, show the calm "we'll finish this later" line, and never show success.
+- When the version exists, draw one brain in the learner's hue with one region per subject in the learner's plan. Light the regions the learner's own baseline work covered, one after another, and leave the others outlined with "still to explore". Science stays outlined at launch.
+- Never show scores, placements, grade labels, support settings, plan content or diagnoses. Look and wording follow the age band the storyboard sends (R-20).
+- About 15 seconds once the build has finished. One action skips it from every access method, including switch and dwell. The device's reduced-motion setting, the low-stimulation theme or the photosensitive flag shows the still image with the same text. Nothing flashes. Each line is read aloud with captions and announced in a polite live region; no sound effect plays unless the learner's sound is on.
+- End with one primary action and a line saying who reviews the profile next: the parent, the case manager, or the learner who holds their own rights, who goes on to the approval screen. Until a version is approved, the learner home shows a calm waiting state.
+- For the observational protocol, the adult chooses whether to show it, as the still image with one spoken line. A later re-check ends with the still image and one line.
+- Build it as SVG with CSS transitions from the storyboard data; no video or animation files. All copy comes from the message catalogs, and a test runs checkCopy over it.
 ```
 
-Checks: personas 1 to 6 finish the baseline with their response mode; persona 6 is never placed at the enrolled grade as "not measured".
+Checks: personas 1 to 6 finish the baseline with their response mode; persona 6 is never placed at the enrolled grade as "not measured". Persona 1 sees the forming outline until the server reports the version, then the Math and English regions light up; persona 5 skips the moment with a single switch; with reduced motion on, the still image appears with the same text; persona 11 sees no grade label and no young-child framing; persona 12 goes from the moment to their own approval screen; persona 6's adult can show the still image or skip it; a forced build failure never shows success; no learner response from the endpoint contains a placement or a setting.
 
 ### Step 7. Lessons for Math and English (R2)
 
@@ -296,20 +306,22 @@ Add a component gallery screen for review. Build no other features yet.
 
 Checks: an adult signs in on staging on an iPad and an Android tablet; the gallery shows every state in every theme; CI fails when a generated file is edited by hand.
 
-### Step M1. Learner shell and lessons (after R2)
+### Step M1. Learner shell, baseline and lessons (after R2)
 
 ```text
-Read PRD LSN-01 to LSN-09, LSN-13, LSN-18, R-04 to R-08, R-20, ONB-05 and MOB-03.
+Read PRD ASM-06, ASM-07, PRO-07 to PRO-11, LSN-01 to LSN-09, LSN-13, LSN-18, R-04 to R-08, R-20, ONB-05 and MOB-03, and ARCHITECTURE sections 9.1 and 12.
 Build:
 - Learner sign-in: the parent hands the device to the child ("Hand to {child}"), or a class code with a picture or PIN password, using the server-issued custom token.
 - Learner home with one primary action "Start: {next step} with {tutor} ({minutes} min)" and the Calm button always visible.
+- The Discovery baseline, rendered from the server's baseline API with the same step renderers and response modes as lessons. Scoring stays on the server.
+- The Virtual Brain moment after the first complete baseline, drawn from the storyboard that the latest-build endpoint returns, with CustomPainter and implicit animations. Follow PRO-07 to PRO-11 exactly as the web does: no stages or percentages before the server reports the version; regions lit only for subjects with the learner's own baseline work; no scores, placements or grade labels; one action skips it, including by switch; MediaQuery.disableAnimations, the low-stimulation theme or the photosensitive flag shows the still image with the same text; each line read aloud with captions and announced through Semantics; nothing flashes.
 - Lesson sessions from the server's lesson API: a Dart renderer for every step kind the web supports (welcome, check-in, teach, guided, multiple choice, order, manipulate, ink, story, game, reflect, exit), using the content, presentation settings and age band the server sends. No grade label reaches the learner (R-20).
 - Presentation settings: read-aloud with word highlighting and the saved rate, dyslexia-friendly font, text size, spacing, symbols with text, low stimulation, captions, chunked text, confirm before submit.
 - Answers sent to the server for scoring; hints, save and exit, breaks and the frustration signal as the server defines them.
 - A small offline queue for answers that replays in order when the connection returns.
 ```
 
-Checks: personas 1, 2 and 11 complete a Math and an English lesson on an iPad and an Android tablet with the right adaptations; persona 11 sees no grade label and no young-child framing; no answer key appears in any API response the app receives.
+Checks: persona 1 finishes the baseline on an iPad and sees the regions light only after the server reports the version; with Reduce Motion (iOS) or Remove animations (Android) on, the still image appears; persona 5 skips the moment by switch; personas 1, 2 and 11 complete a Math and an English lesson on an iPad and an Android tablet with the right adaptations; persona 11 sees no grade label and no young-child framing; no answer key appears in any API response the app receives.
 
 ### Step M2. Access methods, Calm and alerts (after R2)
 
@@ -329,18 +341,18 @@ Checks: persona 4 answers by AAC board and persona 5 completes a lesson by singl
 ### Step M3. Parent journeys and device focus (after R2)
 
 ```text
-Read PRD ONB-01 to ONB-04, ONB-08, ASM-01, ASM-02, PRO-02 to PRO-04, RPT-01 to RPT-05 and MOB-05.
+Read PRD ONB-01 to ONB-04, ONB-08, ASM-01, ASM-02, PRO-02 to PRO-04, PRO-12, RPT-01 to RPT-05 and MOB-05.
 Build:
 - Parent home in the role shell: title, one primary action, attention items, sections.
 - Add a child and the first-run checklist, using the same server endpoints as the web.
 - The parent intake, saved as drafts and resumable, with "not sure", "not observed" and "does not apply" on every question.
-- Profile approval: the plain-language summary of what changed, each field openable to its evidence, contradictions shown as ranges, approve or ask a question.
+- Profile approval, opening with the Virtual Brain build story from the storyboard (PRO-12): explanatory stages with their evidence, "Step N of M" and never a percentage, and pause, skip, replay and "Read as text". Then the plain-language summary of what changed, each field openable to its evidence, contradictions shown as ranges, approve or ask a question.
 - Presentation preferences the parent can change at any time.
 - Progress views with data freshness and "not available" states.
 - Device focus as Flutter plugins ported from the Kotlin and Swift code in aivo_learning's apps/mobile/modules: lesson lock on Android (Lock Task Mode when the app is the device owner, screen pinning otherwise) and Screen Time shielding on iPad (Family Controls). Report only what the operating system confirmed; never claim a device is locked when it is not.
 ```
 
-Checks: a parent approves a profile version on a phone; a pinned Android tablet is reported as pinned, never as locked; an iPad without the Family Controls permission shows the honest "unavailable" state.
+Checks: a parent watches the build story, opens a stage's evidence and approves a profile version on a phone; a pinned Android tablet is reported as pinned, never as locked; an iPad without the Family Controls permission shows the honest "unavailable" state.
 
 ### Step M4. Science, Speech, SEL and homework (after R3)
 
