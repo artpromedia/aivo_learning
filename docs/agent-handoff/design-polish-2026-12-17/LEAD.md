@@ -27,6 +27,8 @@ Claude Code is the lead for this wave. It is the only agent that opens pull requ
 
 _None yet. Questions P1 to P11 are in `README.md` section 8._
 
+- 2026-12-18: the owner will answer P1 to P11 after seeing Codex's C1 samples. C1 therefore comes first in Codex's lane; C2 to C4, Antigravity's A1 and Devin's D1 wait for the answers. Phase 0 work (C0, A0, D0) goes ahead.
+
 ## Review log
 
 | Date | Agent | Commit | Item | Result |
