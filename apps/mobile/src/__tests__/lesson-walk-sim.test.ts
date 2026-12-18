@@ -852,3 +852,50 @@ test("a Learner Stage prompt that hides the whole step body is scrolled past, by
     if (mode === "fast+loop") assert.equal(run.loopPasses, 0, "the fast path finished the lesson, so the loop was skipped");
   }
 });
+
+/**
+ * #611 Mobile E2E 50187754080 (android shard 1): a generated Studio mark step
+ * under the Learner Stage was answered wrong. TutorStage drew the practice
+ * coach and the attempt card between the Studio workspace and the retry
+ * banner, so the fast path's Android scroll down to the banner after Send
+ * took the whole workspace out of the tree. The fast path went idle, and the
+ * loop's retry branch, seeing no Studio, scrolled up for shell choices the
+ * step does not have and failed. The fast path now scrolls back up to
+ * studio-send when Next did not appear, and the loop's retry scroll also
+ * stops on studio-send.
+ */
+test("a Studio workspace the retry banner's reveal pushed above the fold is scrolled back to, by the fast path and by the loop alone", () => {
+  const steps: Step[] = [{ kind: "teach" }, { kind: "generated", options: 3, correct: 1 }, { kind: "teach" }, { kind: "choice", correct: 0 }];
+  const run = walk({ steps, belowFold: true, studioCoachBelow: true }, "Android", "fast+loop");
+  assert.equal(run.failure, null);
+  assert.equal(run.screen.completed, true, "completed");
+  assert.deepEqual(run.screen.wasted, [], "a tap landed on a control that could not act");
+  assert.equal(run.loopPasses, 0, "the fast path finished the lesson, so the loop was skipped");
+  const sends = (trail: string[]) => trail.filter((t) => t === "tap studio-send").length;
+  assert.equal(sends(run.sim.trail), 2, "the wrong pick, then the next option, were sent");
+  assert.ok(run.sim.trail.includes("tap studio-option-1"), "the pick moved to the next option");
+
+  // The loop meets the same state when the fast path has already stopped:
+  // a wrong Send, then a scroll down to the banner.
+  const screen = new LessonScreen({ steps: steps.slice(1), belowFold: true, studioCoachBelow: true });
+  screen.tap({ id: "studio-option-0" }, 0);
+  screen.tap({ id: "studio-send", enabled: true }, 0);
+  screen.elements(5_000);
+  screen.scroll("DOWN", 5_000);
+  const ids = screen.elements(5_000).map((e) => e.id);
+  assert.ok(ids.includes("feedback-retry") && !ids.includes("generated-studio-workspace-native"), `the banner without the workspace: ${ids.join(", ")}`);
+  const sim = new MaestroSim({ platform: "Android", screen, files: parsed });
+  sim.now = 6_000;
+  sim.lastInteraction = sim.now;
+  let failure: string | null = null;
+  try {
+    sim.run(flow[loopAt]);
+  } catch (error) {
+    if (!(error instanceof FlowFailed)) throw error;
+    failure = error.message;
+  }
+  assert.equal(failure, null, "loop alone");
+  assert.equal(screen.completed, true, "loop alone: completed");
+  assert.equal(sends(sim.trail), 1, "loop alone: the Studio was answered again");
+  assert.ok(sim.trail.includes("tap studio-option-1"), "loop alone: the pick moved to the next option");
+});

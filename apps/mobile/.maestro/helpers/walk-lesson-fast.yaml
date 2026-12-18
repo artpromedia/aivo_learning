@@ -118,6 +118,18 @@ appId: com.aivo.mobile
                             direction: DOWN
                             timeout: 10000
                             optional: true
+                        # A wrong answer: the practice coach sits between the
+                        # workspace and the retry banner, so the reveal above
+                        # can push the whole Studio above the fold, and the
+                        # next pass would not find it (#611 Mobile E2E
+                        # 50187754080, android shard 1). Come back up to Send.
+                        # When Next is showing, this stops at once.
+                        - scrollUntilVisible:
+                            element:
+                              id: "(studio-send|lesson-next)"
+                            direction: UP
+                            timeout: 10000
+                            optional: true
                   - evalScript: '${output.lwActed = true}'
             - evalScript: '${output.lwTryStudio = false}'
             - runFlow:
@@ -277,6 +289,18 @@ appId: com.aivo.mobile
                             element:
                               id: "(lesson-next|feedback-retry)"
                             direction: DOWN
+                            timeout: 10000
+                            optional: true
+                        # A wrong answer: the practice coach sits between the
+                        # workspace and the retry banner, so the reveal above
+                        # can push the whole Studio above the fold, and the
+                        # next pass would not find it (#611 Mobile E2E
+                        # 50187754080, android shard 1). Come back up to Send.
+                        # When Next is showing, this stops at once.
+                        - scrollUntilVisible:
+                            element:
+                              id: "(studio-send|lesson-next)"
+                            direction: UP
                             timeout: 10000
                             optional: true
                   - evalScript: '${output.lwStudio = true}'

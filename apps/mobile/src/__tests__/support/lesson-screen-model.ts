@@ -100,6 +100,17 @@ export interface ModelOptions {
    * android shard 1, step 3 of 8 (a Learn step the Stage does not own).
    */
   stagePrompt?: boolean;
+  /**
+   * Android, generated Studio mark step, after a wrong verdict: TutorStage
+   * draws the practice coach (hint, "Revise my answer", the explain-your-
+   * thinking choices) and the attempt card between the Studio workspace and
+   * the retry banner. Right after Send the column still shows the workspace
+   * and the banner is below the fold; scrolling down to the banner takes the
+   * whole workspace (options, studio-revise, studio-send) out of the tree
+   * until the column is scrolled up again. #611 Mobile E2E 50187754080,
+   * android shard 1, step 2 of 8.
+   */
+  studioCoachBelow?: boolean;
 }
 
 type Phase =
@@ -152,6 +163,8 @@ export class LessonScreen implements Screen {
   private centered = new Set<string>();
   private topOvershoot = false;
   private scrolledToTop = false;
+  /** studioCoachBelow: the column was scrolled down to the retry banner */
+  private coachScrolled = false;
   private opts: ModelOptions;
 
   constructor(opts: ModelOptions) {
@@ -170,6 +183,7 @@ export class LessonScreen implements Screen {
     this.centered = new Set();
     this.topOvershoot = false;
     this.scrolledToTop = false;
+    this.coachScrolled = false;
     this.focusedInput = null;
   }
   private later(ms: number, then: () => void, now: number) {
@@ -304,6 +318,11 @@ export class LessonScreen implements Screen {
         break;
       case "generated": {
         const open = this.phase === "ask" || this.phase === "retry";
+        const coachBelow = this.opts.studioCoachBelow === true && this.phase === "retry";
+        if (coachBelow && this.coachScrolled) {
+          out.push({ id: "attempt-sync-saved", y: 300 }, { id: "feedback-retry", y: 420 });
+          break;
+        }
         out.push({ id: "generated-studio-workspace-native", y: 150 });
         for (let i = 0; i < step.options; i += 1) {
           const oid = `studio-option-${i}`;
@@ -312,8 +331,10 @@ export class LessonScreen implements Screen {
         if (this.phase !== "ask") out.push({ id: "studio-revise", y: 460 });
         // The shell's wrong-verdict banner shows over a generated step too
         // (lessonShell.tsx feedback-retry; iOS run 47707721442 shard 1).
-        if (this.phase === "retry") out.push({ id: "feedback-retry", y: 420 });
-        push(this.ending("studio-send", open && this.picked.size > 0));
+        if (this.phase === "retry" && !coachBelow) out.push({ id: "feedback-retry", y: 420 });
+        // With the coach below, Send stays where the learner just tapped it.
+        if (coachBelow) out.push({ id: "studio-send", enabled: open && this.picked.size > 0, y: SLOT_Y - 100 });
+        else push(this.ending("studio-send", open && this.picked.size > 0));
         if (this.phase === "feedback") {
           push(this.ending("lesson-next"));
           if (this.opts.finishArmed && lastFeedback) out.push({ id: "lesson-finish-armed", y: 10 });
@@ -474,10 +495,15 @@ export class LessonScreen implements Screen {
         if (el.id && re.test(el.id)) this.centered.add(el.id);
       }
     }
+    const coach = this.opts.studioCoachBelow === true && this.step?.kind === "generated" && this.phase === "retry";
     if (direction === "DOWN") {
       this.revealed = true;
       this.scrolledToTop = false;
+      // A centring scroll keeps its target on screen; only a scroll that
+      // runs on down the column reaches the banner.
+      if (coach && !opts?.center) this.coachScrolled = true;
     } else {
+      this.coachScrolled = false;
       this.topOvershoot = false;
       if (this.phase === "retry") this.revealed = true;
       if (this.opts.docked && this.step?.kind === "band" && this.phase === "retry") this.settled = true;

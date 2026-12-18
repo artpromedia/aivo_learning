@@ -439,6 +439,12 @@ tags:
                   # choices: drive-generated-studio moves its pick on the next
                   # pass (studio-revise, then Send). iOS run 47707721442
                   # shard 1 failed here scrolling for shell choices.
+                  # On Android the reveal of the banner can push the whole
+                  # Studio workspace above the fold (the practice coach sits
+                  # between them), so this scroll also stops on studio-send:
+                  # the other taps below find nothing, and the next pass
+                  # drives the Studio again (#611 Mobile E2E 50187754080,
+                  # android shard 1, step 2 of 8).
                   - runFlow:
                       when:
                         notVisible:
@@ -446,7 +452,7 @@ tags:
                       commands:
                         - scrollUntilVisible:
                             element:
-                              id: "(lesson-choice-1|lesson-scene-attest|band-check)"
+                              id: "(lesson-choice-1|lesson-scene-attest|band-check|studio-send)"
                             direction: UP
                             timeout: 10000
                         - runFlow:
