@@ -1535,3 +1535,26 @@ The owner asked the lead to fix the remaining CI failures instead of waiting for
 - **`c87d7c944` and `d3c61a1b9` work together.** `c87d7c944` applies cleanly to `07ac01c56`. With it applied there, 81 of 81 tests pass in the walk-sim, lesson-chrome, flow-contract, stage-switch and learner-session-reuse files. Cherry-picking it into #611 remains the call of #611's owner.
 - **Lanes.** iOS shard 2 of 50171992660 was cancelled by #611's new push. Lane 50187754080 on `07ac01c56` was planning at 00:06. It runs #611's flows, so a long Learn prompt can stall its lesson walk the same way, and the staging pause in the "23:56 UTC" entry still blocks fresh lessons until someone with staging access releases it.
 - **No other change.** Main is still `5acd13a71`. The Codex, Devin and Antigravity fix branches have nothing that is not on main. The `classifyAiSvcFailure` gap is unchanged.
+
+### Claude Code, 2026-12-18 01:56 UTC, main 5acd13a7: #611's lane 50187754080 failed the lesson walk on a wrong Studio answer (walk fixed on the lead branch); staging still pauses fresh lessons
+
+- **Lane 50187754080 on `07ac01c56` finished with failures at 01:44.** Plan, seed-preflight, both builds and `ios-turn` passed. Served-release found web, identity-svc, family-svc, tutor-svc and learning-svc on staging at `5acd13a71`.
+  - Android shard 2 passed `login-parent`, `parent-learner-switch`, `login-learner`, `android-back-navigation` and `entry-check-rhythm`. `login-learner` passed this time.
+  - iOS shard 2 passed `login-parent`, `login-learner` and `parent-learner-switch`.
+  - Android shard 1 failed `learner-lesson-complete`, `deeplink-stage-homework-mode` and `learner-lesson-complete-recovery`. iOS shard 1 failed `learner-lesson-complete`.
+- **`learner-lesson-complete`, Android: a wrong answer on a generated Studio step hid the Studio.** Step 2 of 8 was a Studio mark task under the Stage (`stage-host-layout`). The walk picked option 0 and sent it at 306 s, and the server answered "not yet".
+  - TutorStage then drew the practice coach ("Hint: ...", "Revise my answer", the explain-your-thinking choices) and `attempt-sync-saved` between the Studio workspace and `feedback-retry`.
+  - The fast path's Android scroll after Send, down to `(lesson-next|feedback-retry)`, brought the banner into view at 309 s and took the whole workspace out of the tree. `generated-studio-workspace-native` was gone, so `drive-generated-studio` stood down and the fast path idled out.
+  - The loop's retry branch saw no Studio, scrolled up for `(lesson-choice-1|lesson-scene-attest|band-check)`, which a Studio step does not have, and failed after 10 s.
+  - This is a walk gap, not a product fault: the workspace was above the fold, not missing.
+- **Fix: `e8f19b3b3` on `ccr-586d77dd-r9ib4p`.**
+  - `walk-lesson-fast.yaml`: after the Android post-Send reveal, both Studio branches scroll back up until `(studio-send|lesson-next)` shows. When Next is on screen the scroll stops at once.
+  - `learner-lesson-complete`, `-recovery` and `-lock`: the retry branch's scroll up also stops on `studio-send`. The other taps in that branch then find nothing, and the next pass drives the Studio again.
+  - The lesson screen model gains `studioCoachBelow` for this state. The new walk-sim test fails on the previous flows with the device's message and passes now, both for the fast path and for the loop starting in the scrolled state. `lesson-chrome.test.ts` pins the wider target.
+  - The simulated Android challenge lesson goes from 254 s to 256 s against its 258 s budget. Its missed-lookup time is unchanged.
+  - Checks on the lead branch: 122 tests in the walk-sim, flow-contract, stage-switch, lesson-chrome, learner-session-reuse and run-maestro-flows files; 144 in the E2E plan, coverage, timing and fixture files; 96 in the `scripts/ci` tests that read flows. `check-learner-surface-flag-flows` passes.
+  - On #611's head `07ac01c56` with `c87d7c944` and `e8f19b3b3` applied (no conflicts), the same flow files plus `stage-studio-next.test.ts` pass 125 of 125, and the surface-flag check passes.
+  - The lane runs #611's flows, so both fixes reach it only when #611's owner cherry-picks them.
+- **Staging still pauses fresh lessons.** `learner-lesson-complete-recovery` (Android, 01:05) and `learner-lesson-complete` (iOS, 01:28) both stopped on `lesson-paused-screen` inside `lesson-root-error-recoverable`. The Android walk opened its lesson at 00:54. The "23:56 UTC" entry gives the cause and who can release it.
+- **`deeplink-stage-homework-mode` failed as in lane 50171992660**: `lesson-prepare-refusal` under `lesson-root-error-recoverable`, with no `lesson-exit` or `exit` on screen. Still Antigravity's call.
+- **No other change.** Main is still `5acd13a71`. The Codex, Devin and Antigravity fix branches have nothing that is not on main. The design-polish integration branch adds review docs only. The `classifyAiSvcFailure` gap is unchanged.
