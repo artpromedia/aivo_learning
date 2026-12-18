@@ -104,7 +104,7 @@ Checks: the cross-tenant test from phase 0 still passes through the API; audit c
 Read PRD sections 8.1 and 8.2 (ASM-01, ASM-02, ASM-08, ASM-09) and kit/API.md for kit/instruments.
 Build:
 - Parent first-run checklist with one primary action at a time (ONB-04).
-- Add a child (ONB-02), accepting only pre-K to grade 8, with a plain "not yet" message and waiting list for older children.
+- Add a child (ONB-02): suggest the enrolled grade with suggestGrade from kit/grade-placement, let the parent correct it (resolveGradeForCreate), and accept only an enrolled grade of pre-K to grade 8, whatever the child's working level. For grade 9 and above, show a plain "not yet" message and a waiting list that records the enrolled grade.
 - The parent intake rendered from roleInstrument("parent", childName, { ageBand }), saved as drafts, resumable, with "not sure", "not observed" and "does not apply" on every question and a short "why we ask" on each.
 - Atomic, idempotent submission that writes a submission row and an outbox row in one transaction and shows status (draft, submitted, processing, included in profile version N).
 Do not write to the profile directly.
