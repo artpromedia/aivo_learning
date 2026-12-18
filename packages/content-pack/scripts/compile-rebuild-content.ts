@@ -758,6 +758,8 @@ export interface ProbeGradeRow {
   ageBand: string;
   target: number;
   items: number;
+  /** Items a separate agent run passed: check status `agent_checked` or `agent_checked_with_corrections`. */
+  checked: number;
   byCheckStatus: Record<string, number>;
 }
 
@@ -786,6 +788,7 @@ export function summariseProbe(json: unknown): ProbeGradeRow[] {
       ageBand: typeof entry.ageBand === "string" ? entry.ageBand : "",
       target: typeof entry.targetCount === "number" ? entry.targetCount : 0,
       items: items.length,
+      checked: Object.entries(byCheckStatus).reduce((n, [k, v]) => (k.startsWith("agent_checked") ? n + v : n), 0),
       byCheckStatus,
     };
   });
@@ -1152,22 +1155,23 @@ function coverageReport(c: Compilation, probe: ProbeGradeRow[] | null = null): s
   const statuses = [...new Set(probe.flatMap((r) => Object.keys(r.byCheckStatus)))].sort();
   const sum = (f: (r: ProbeGradeRow) => number) => probe.reduce((n, r) => n + f(r), 0);
   lines.push(
-    "Build plan step 0.9 writes `science-probe/items.json`; this compiler does not write or check it and only counts it here. Every probe item is field-test only: it never counts toward placement and is not calibrated. A check status starting with `agent_` means a separate agent run checked the item; none has been reviewed by a person.",
+    "Build plan step 0.9 writes `science-probe/items.json`; this compiler does not write or check it and only counts it here. Every probe item is field-test only: it never counts toward placement and is not calibrated. Checked items are those a separate agent run passed (`agent_checked` or `agent_checked_with_corrections`); only they may be served, so the target is compared with them. None has been reviewed by a person.",
   );
   lines.push("");
   lines.push(
     table(
-      ["Grade", "Age band", "Target", "Items", "Short of target", ...statuses.map((s) => `\`${s}\``)],
+      ["Grade", "Age band", "Target", "Items", "Checked", "Checked short of target", ...statuses.map((s) => `\`${s}\``)],
       [
         ...probe.map((r) => [
           r.grade,
           r.ageBand,
           r.target,
           r.items,
-          Math.max(0, r.target - r.items),
+          r.checked,
+          Math.max(0, r.target - r.checked),
           ...statuses.map((s) => r.byCheckStatus[s] ?? 0),
         ]),
-        ["Total", "", sum((r) => r.target), sum((r) => r.items), sum((r) => Math.max(0, r.target - r.items)), ...statuses.map((s) => sum((r) => r.byCheckStatus[s] ?? 0))],
+        ["Total", "", sum((r) => r.target), sum((r) => r.items), sum((r) => r.checked), sum((r) => Math.max(0, r.target - r.checked)), ...statuses.map((s) => sum((r) => r.byCheckStatus[s] ?? 0))],
       ],
     ),
   );

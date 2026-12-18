@@ -38,7 +38,7 @@ describe("compile-rebuild-content", () => {
     });
 
     expect(rows.map((r) => r.grade)).toEqual(["prek", "1"]);
-    expect(rows[1]).toEqual({ grade: "1", ageBand: "prek-2", target: 5, items: 2, byCheckStatus: { agent_checked: 1, agent_flagged: 1 } });
+    expect(rows[1]).toEqual({ grade: "1", ageBand: "prek-2", target: 5, items: 2, checked: 1, byCheckStatus: { agent_checked: 1, agent_flagged: 1 } });
   });
 
   it("refuses a probe file with an unknown grade key", () => {
