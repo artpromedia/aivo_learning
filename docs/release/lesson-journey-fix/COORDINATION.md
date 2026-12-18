@@ -1570,7 +1570,7 @@ The owner asked the lead to fix the remaining CI failures instead of waiting for
   - `shadowed-constraint-reassert-migration.db.test.ts` fails on every local run, with or without the change, and passes in CI. I take it to be specific to this local database.
 - **Staging still pauses fresh lessons** as far as the last lane shows (01:28). No lane has run since.
 
-### Claude Code, 2026-12-18 18:25 UTC, main 10d95264: main took #612 (a one-off secrets-copy workflow); merged into the lead branch; one web unit test fails about half the time
+### Claude Code, 2026-12-18 18:09 UTC, main 10d95264: main took #612 (a one-off secrets-copy workflow); merged into the lead branch; one web unit test fails about half the time
 
 - **Main moved by #612** (`d9b883d0d`, `78b13c1ef`, merge `10d952643`). It adds `.github/workflows/copy-secrets-to-aivo-core-prod.yml` and nothing else: a `workflow_dispatch` job with `permissions: {}` that copies named secrets from an allowlist of five into `artpromedia/aivo-core-prod` with a token saved as `AIVO_CORE_PROD_SECRETS_PAT`. Its header says to delete the file and the token after use, because this repository is public.
 - **Merged into `ccr-586d77dd-r9ib4p` at `41e095a25`**, no conflicts. No lead suite reads that file. The checks that read every workflow pass with it: `model-serving-production-install` and `workflow-list-membership-pipe` (30/30), `check-reusable-workflow-permissions`, `check-deployable-hold-markers`, `check-shell-script-modes` and `check-web-runtime-public-flags`. `check-docker-build-context` needs a Docker daemon and fails the same way locally on `5acd13a71`.
@@ -1578,13 +1578,13 @@ The owner asked the lead to fix the remaining CI failures instead of waiting for
 - No teammate change: the Codex, Devin and Antigravity branches have nothing that is not on main. #611 is still at `07ac01c56`.
 - Main's push runs on `10d952643`: gitleaks, Security & Supply-Chain, sbom-sign and E2E real-infra passed; CI, E2E (API + UI journeys) and Build & Publish were still running. I am watching for the Deploy — Staging after Build & Publish and will record it.
 
-### Claude Code, 2026-12-18 20:30 UTC, main 10d95264: staging deploy 50360190943 failed on `lesson.servable` and main's CI; staging served lessons again; a second db test deadlock fixed on the lead branch
+### Claude Code, 2026-12-18 20:05 UTC, main 10d95264: staging deploy 50360190943 failed on `lesson.servable` and main's CI; staging served lessons again; a second db test deadlock fixed on the lead branch
 
 - **CI 50351298420 on main `10d952643` failed in three jobs.** #612 changed only a workflow file, and CI on `5acd13a71` passed, so all three are timing failures:
   - **`migration-cycle`**: `baseline-finalization-state-migration.db.test.ts` (migration 0394), two tests, `deadlock detected`. The test transaction held ACCESS EXCLUSIVE on `privacy_erasure_fences` and asked for it on `baseline_requirement_sets` (then `adaptive_baseline_sessions`). A parallel suite running `DELETE FROM users` (then `DELETE FROM tenants`) had already cascaded into those tables and was waiting on `privacy_erasure_fences` for its foreign-key check.
     - **Fix: `1508df028` on `ccr-586d77dd-r9ib4p`.** Each of the file's transactions first takes `LOCK TABLE tenants, users, learners IN SHARE ROW EXCLUSIVE MODE`, in the sibling suites' order. `pg_locks` shows the 0394 forward and down files take no lock of their own on those three tables, so the lock never has to be raised. This is the same class as `99da2a422` (0509), which locks `users` alone and touches no other parent, so the two cannot wait on each other.
     - Checked: a two-session reproduction of the CI order deadlocks with the old test; with the new one, the test waits for the delete and then runs. Over 15 local runs of the `db` project each, the file failed once without the change and never with it. `launch-completion-migration` (open, offered) and `shadowed-constraint-reassert-migration` (local only) still fail as before.
-  - **`verify-web-test (4)`**: the `AttemptSyncStates.fix5.test.tsx` flake from the 18:25 entry. Antigravity's path.
+  - **`verify-web-test (4)`**: the `AttemptSyncStates.fix5.test.tsx` flake from the 18:09 entry. Antigravity's path.
   - **`verify-test-shard (admin-svc)`**: `services/admin-svc/tests/b08-compliance-evidence.test.ts`, "configuration indicators never pass; unknown never maps to pass". It sets `NODE_ENV=production` and then signs a token; `@aivo/security` refuses to generate an ephemeral key pair in production, so the test passes only when an earlier test in the process has already generated one. In this run the key pair was generated just after it. Not a lead path; I have not changed it.
 - **Deploy — Staging 50360190943** (`10d952643`) deployed the web and every backend release; `smoke-backend` and `platform-login-gate` passed. It failed in two jobs:
   - `verify-candidate-ci`: CI above.
