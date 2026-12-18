@@ -68,14 +68,24 @@ R1 to R6 were done on branch `claude/quirky-johnson-9o6g3d` of `aivo-core-prod`,
 
 - **R1, done.** `docs/rebuild/` holds the current documents. This file, 02 and 04 were updated during the repairs.
 - **R2, done, with one gap.** All 24 modules in ARCHITECTURE section 4 are in `kit/`, with `kit/learner-import`, `kit/claims` and the safety record retention rules in `kit/contracts`. `field-test-unmeasured-subjects.ts` was not ported because every item in it belongs to a dropped subject; the kit item types still accept `status: "experimental"` and `cohortWeight: 0` for the science probe. The gap: the `virtual-brain-governance` claim still carries 2026-08-15 and 2026-11-15, because the dates of the confirmed review were not available. The owner supplies them as a `kit(claims):` change. The claims `tutor-count` and `subject-count` are withdrawn: they stated 14 tutors and 16 subjects, which R-18 forbids for a product with five tutors. A replacement claim needs the owner's wording.
-- **R3, done.** `kit/security` has no secrets client, AWS SDK, Fastify handler or `jose`; `src/types/kit-ambient.d.ts` is gone; `kit/billing-catalog` lists the five tutors. The Pro plan's `selectableSubjectLimit` is 1, matching PRD BIL-01 (the source had 2). `npm run lint:kit` type-checks the kit in strict mode and `npm run test:kit` runs 3,507 tests in 257 files. `npm run check:kit-changes` fails a commit that changes `kit/` or `content/` without a `kit:` or `content:` subject, and CI runs it. KR-001 is applied to the tokens, `src/index.css`, `ops-ui/ops.css`, `ops-ui/index.html` and `aivo_tokens.dart`, and `kit-requests.md` marks it done. The web app loads the typefaces from Google Fonts (the app's `index.html` already did); the Flutter apps must bundle them. `kit/README.md` and `kit/API.md` are written. Some functions still fall back to the clock or `process.env` when the caller passes nothing; `kit/README.md` lists them.
+- **R3, done.** `kit/security` has no secrets client, AWS SDK, Fastify handler or `jose`; `src/types/kit-ambient.d.ts` is gone; `kit/billing-catalog` lists the five tutors (since replaced by subject areas, below). The Pro plan's `selectableSubjectLimit` is 1, matching PRD BIL-01 (the source had 2). `npm run lint:kit` type-checks the kit in strict mode and `npm run test:kit` runs 3,507 tests in 257 files. `npm run check:kit-changes` fails a commit that changes `kit/` or `content/` without a `kit:` or `content:` subject, and CI runs it. KR-001 is applied to the tokens, `src/index.css`, `ops-ui/ops.css`, `ops-ui/index.html` and `aivo_tokens.dart`, and `kit-requests.md` marks it done. The web app loads the typefaces from Google Fonts (the app's `index.html` already did); the Flutter apps must bundle them. `kit/README.md` and `kit/API.md` are written. Some functions still fall back to the clock or `process.env` when the caller passes nothing; `kit/README.md` lists them.
 - **R4, done, with one probe item to rewrite.** The compiler lives in `aivo_learning` (`packages/content-pack/scripts/compile-rebuild-content.ts`) and wrote 70 files, `content/{math,english,science,speech,sel}/{prek,k,1..12}.json.gz`, with 16,550 items mapped to skill-graph nodes. It held 392 items (the 14 intervention packs) and 18,607 presentation variants that failed its checks; `content/HOLD-REPORT.md` summarizes them, `content/hold-report.json.gz` lists each one, and `content/COVERAGE.md` shows the thin grades (English grades 10 and 12; math and science above grade 9). No item records a specialist review, and 436 items have no recorded author. The science probe is in `content/science-probe/items.json`: 58 items, pre-K to grade 12, with targets of 5, 3, 3 and 5 items per grade for the four bands, set by simulating placements with `kit/baseline`. One agent run wrote them and a separate run checked them: 52 passed, 5 passed after small corrections, and `sci-probe-g3-0002` is flagged because it does not test its node. Grade 3 therefore has 2 servable items against its target of 3 until that item is rewritten and checked again. Four pre-K and K items need picture cards that do not exist yet. `npm run check:science-probe` checks the file in CI, and `content/COVERAGE.md` lists the probe per grade against the target.
 - **R5, done.** `drizzle/0000_initial_schema.sql` comes from `drizzle-kit generate`; `0001_force_row_level_security.sql` forces row-level security on the 55 tables that have it; `drizzle/down/` holds the reviewed down migrations. `npm run db:migrate` runs `up`, `down` and `status` as the owner role and grants the runtime role, which owns no tables and cannot bypass row-level security. `npm run db:seed` adds the feature flags, with `crisis_live_routing` off. Plan prices are not seeded because they come from `kit/billing-catalog`. The personas move to F20, because they need the identity model from F1 and F2. The 13 tables without row-level security are F2's work.
 - **R6, done for `aivo-app`.** `esbuild` is pinned to `^0.27.0` and `npm ci` works. `npm run build` compiles `server.js` and the migrate and seed scripts, and `npm start` runs the compiled server with production dependencies only. `.github/workflows/ci.yml` runs every step R6 lists, the kit checks, and a smoke test of the compiled server. `dist-ops/` is no longer committed. The `Dockerfile` and `deploy/cloudrun/` cover `aivo-app` and the migration job; `aivo-ops` and `aivo-worker` follow from F18 and F19, which compile their entry points. Not yet seen: a Docker build (this environment has no Docker daemon) and a CI run on GitHub.
 
-**Open from the repairs.** KR-002 in `docs/rebuild/kit-requests.md`: the kit's default placement policy places any learner working above about grade 4.7 at their enrolled grade, which breaks PRD ASM-06, and the baseline stop rule uses the same boundaries. It needs the owner's go-ahead before the kit change, and F5 depends on it. The probe run also found twelve high-school seed science items pointing at skill nodes that no graph has; `kit/item-bank` now uses the graph's ids.
+**After the repairs (2026-12-18).** Three owner decisions changed the kit (PRD section 17).
 
-**File count.** AI Studio's GitHub import reportedly keeps only about the first 1,000 files of a repository, in path order (forum reports; one says 999, and Google's documentation does not mention a limit). After these repairs `aivo-core-prod` tracks exactly 1,000 files, 257 of them kit test files. The last files in path order are the root `tsconfig.json`, `vite.config.ts` and `vite.ops.config.ts`, so they would be the first lost. Reduce the count before the next import; moving the kit tests out of this repository is one way.
+- **KR-002, done.** Placement uses the measured grade, kept between K and the enrolled grade, and the baseline stop rule uses one band per grade (`kit-requests.md`). F5 no longer waits on it. The probe run also found twelve high-school seed science items pointing at skill nodes that no graph has; `kit/item-bank` now uses the graph's ids.
+- **No tutors.** The kit is keyed by the subject areas `math`, `english`, `science`, `speech` and `sel`, with `SUBJECT_AREAS`, `subjectAreaFor` and `COACH` in `kit/contracts`; each changed module's API.md lists the old and new names. `kit/cloud-coach` holds the 13 Cloud Coach drawings and the rules for using them. F21 brings the app in line.
+- **Two grades.** PRD PRO-13, PRO-14 and LSN-02 define the school enrolled grade and the learning profile grade, and F22 builds them.
+
+Still open in the kit: the claims registry entry that says "Sage teaches Reading and Writing" needs the owner's wording for a subject claim, and the contract version stays 1.8.0 although some wire names changed (nothing in the app uses the old names).
+
+**File count.** AI Studio's GitHub import reportedly keeps only about the first 1,000 files of a repository, in path order (forum reports; one says 999, and Google's documentation does not mention a limit). The repository tracked exactly 1,000 files after the repairs. The 281 kit test files now live in one bundle, `kit/tests.bundle.json.gz`: `npm run lint:kit` and `npm run test:kit` unpack it first, so CI still runs every kit test, and `npm run check:file-count` fails CI above 900 files. The repository now tracks 738.
+
+To bring these changes into AI Studio, merge `claude/quirky-johnson-9o6g3d` into `main` on GitHub, then use Pull Changes in AI Studio before the next session. Do not push from a session that started before the latest pull. After each push, open the commit on GitHub and check that it deletes no file you meant to keep.
+
+`public/assets/aistudio/` holds older copies of 01, 02 and 04 that were uploaded to AI Studio. They still describe tutors and the old placement. The app does not use them; delete them or upload the current files, so AI Studio reads one version.
 
 ## 3. Add these rules to the project instructions
 
@@ -94,11 +104,13 @@ Additional rules after the first build review (docs/rebuild/05-FOLLOW-UP-PROMPTS
 - The UI and the server import the same zod schemas from src/contracts. openapi.json is generated from those schemas, never written by hand.
 - Tests drive each action with the role the PRD names: a learner session for learner actions, a case manager for case-manager actions, a partner admin for partner actions. Every router has tests for permission denied, wrong tenant and the happy path. A test never passes without asserting.
 - All copy, including learner and operator screens, lives in the en and es message catalogs.
+- There are no tutors. The subject and topic identify the work, and the Cloud Coach from kit/cloud-coach is the only learner-facing guide, in lessons and in the homework helper.
+- Every learner has a school enrolled grade and, per subject, a learning profile grade. Lessons aim at the enrolled grade and are delivered at the learning profile grade. Learners never see either grade.
 ```
 
 ## 4. Follow-up prompts
 
-Send them in order, one at a time, after the repairs in section 2. After each prompt, read the diff, run the suites and the checks listed, and sync to GitHub before the next. F1 to F4 fix the foundation that every later prompt depends on.
+Send them in order, one at a time, after the repairs in section 2. After each prompt, read the diff, run the suites and the checks listed, and sync to GitHub before the next. F1 to F4 fix the foundation that every later prompt depends on. F21 and F22 were added after the owner's decisions of 2026-12-18 (PRD section 17); send them right after F12.
 
 ### F1. Sign-in, sessions, PINs and invitations
 
@@ -178,7 +190,7 @@ Checks: `openapi.json` lists every `/api` route and nothing else; the contract t
 Read PRD ASM-01, ASM-06, ASM-06a, ASM-07, R-03, R-04 and R-17, and kit/API.md for kit/baseline, kit/item-bank and kit/aac.
 Fix:
 - The baseline runs in a learner session inside the learner shell with Calm, started from the first-run checklist when the adult hands the device to the learner. Remove it from the adult workspace (IdentityWorkspacePage.tsx).
-- Use the kit/baseline runner and coverage blueprint with the default stopping rule (20 items, or a settled estimate), not minItems 5 and maxItems 8. Difficulties come from kit/item-bank, not from parsing item IDs; include the pre-K items; do not start the estimate from the enrolled grade. Placement and the stop rule use the ladder from KR-002 once it is done; do not set AIVO_DELIVERY_POLICY yourself.
+- Use the kit/baseline runner and coverage blueprint with the default stopping rule (20 items, or a settled estimate), not minItems 5 and maxItems 8. Difficulties come from kit/item-bank, not from parsing item IDs; include the pre-K items; do not start the estimate from the enrolled grade. Placement and the stop rule use the kit's grade ladder (KR-002, done): the kit/baseline runner passes PLACEMENT_GRADE_BOUNDARIES, kit/scoring places with delivery policy 2, and there is no AIVO_DELIVERY_POLICY setting. Store each subject's learning profile grade as F22 describes.
 - /complete places a subject only when enough items were scored; otherwise the subject is "not measured yet" and the learner can resume. Access barriers never count. The supported placement is measured from supported responses, not the independent placement plus one grade.
 - Accept the response modes the profile allows: tap, keyboard, switch scanning, eye-gaze dwell, AAC board (kit/aac) and speech. Refuse a mode the profile does not allow.
 - Build the observational protocol screen (ASM-07) for the adult, recorded and attributed to that adult, on the early learning graph.
@@ -197,7 +209,7 @@ Read PRD ONB-04, ONB-08, PRO-02 to PRO-04, PRO-07 to PRO-12 and R-09, ARCHITECTU
 Fix:
 - Hand-back: the adult enters their PIN or signs in again, checked on the server through /api/auth/learner/exit. Remove the browser-only check in DiscoveryBaselinePanel.tsx. A learner session never reaches the animation, its data or approval.
 - profile_builds: create the row when the synthesis event is queued and set queued, recording_evidence, building, awaiting_approval or failed only when the worker reaches that step; record the failure code, the attempt count and the snapshot ID. GET latest returns the real row or "no build", never an invented queued state. /retry checks permissions.
-- Build the storyboard with kit/virtual-brain: the stages for evidence, strengths and starting points, supports, how the five tutors use the profile, then review. Each stage cites only evidence from the build's snapshot. Run storyboardTruthProblems and checkCopy on every response. Copy comes from the catalogs.
+- Build the storyboard with kit/virtual-brain: the stages for evidence, strengths and starting points, supports, how each of the five subjects uses the profile, then review. Each stage cites only evidence from the build's snapshot. Run storyboardTruthProblems and checkCopy on every response. Copy comes from the catalogs.
 - The animation: one brain in the learner's hue, polling every two seconds and every ten after the first minute; a stage reads "in progress" only when the server has reached it; remove the 3.2-second timer in VirtualBrainProfilePanel.tsx; "Step N of M"; pause, skip, replay and "Read as text"; announcements in a polite live region; the still version under reduced motion; approve appears only once the version exists.
 - Approval (PRO-02, PRO-03, PRO-04): each field opens to its evidence, contradictions show as ranges with both sources, a summary of what changed, "ask a question", and presentation preferences that load and apply immediately.
 - After the first approval, the PIN step (PRO-11): four digits entered twice, or Skip, which leaves no PIN. The device adds the learner to its PIN sign-in chooser. Then the learner's learning space. A school learner goes to the class sign-in. Later versions have no PIN step.
@@ -238,11 +250,11 @@ Checks: the persona 13 checks in build plan step 5; the evaluation set passes; a
 ### F9. Lessons
 
 ```text
-Read PRD LSN-01 to LSN-18, R-04 to R-08, R-14, R-17, R-20, BIL-04 and BIL-05, and kit/API.md for kit/lesson-engine, kit/pedagogy, kit/skill-graphs, kit/scoring and kit/answer-withholding.
+Read PRD LSN-01 to LSN-19, PRO-13, R-04 to R-08, R-14, R-17, R-20, BIL-04 and BIL-05, and kit/API.md for kit/lesson-engine, kit/pedagogy, kit/skill-graphs, kit/scoring and kit/answer-withholding.
 Fix:
-- Replace the hard-coded lessons in lessonRoutes.ts with kit/lesson-engine composing from content/ for the skill the planner picks. The planner uses kit/pedagogy with the approved placement, spaced review and plan goals.
+- Replace the hard-coded lessons in lessonRoutes.ts with kit/lesson-engine composing from content/ for the skill the planner picks. The planner uses kit/pedagogy with the approved placement, spaced review and plan goals, and targets the gap between the two grades as F22 describes.
 - content/ holds gzip-compressed JSON, one file per subject and grade (content/README.md gives the format). Load a subject and grade on first use with zlib.gunzipSync and cache it; never load every file at start. Never edit or rewrite these files.
-- Use the tutor names Nova, Sage, Spark, Echo and Harmony everywhere.
+- Use subject names, never tutor names. The Cloud Coach is the one guide (F21).
 - Answer keys never reach the browser: project steps through the lesson engine, shuffle choices and order items, and never put the answer in a prompt.
 - Scoring: only kit/scoring and the lesson engine score; an unknown step type or missing key is an error, never correct. The step index must equal the session's current step; each answer carries an idempotency key; the server serves hints one at a time and records hints and scaffolds itself; only learner sessions submit learner answers. Delete /offline-sync.
 - Presentation: every lesson reads the presentation preferences, plan accommodations and topic exclusions and uses presentationFor. Read-aloud with rate and word highlighting, dyslexia-friendly font, text size, spacing, symbols with text, captions, chunking, confirm before submit and low stimulation; the R-14 health flags including photosensitive.
@@ -255,7 +267,7 @@ Fix:
 - Offline queue (src/pwa/offlineAnswerQueue.ts): keyed by learner and cleared at sign-out; each answer carries its idempotency key and the server returns the stored result on replay; a 4xx removes the item with a visible note instead of blocking the queue; a safety reply on replay is shown to the learner.
 ```
 
-Checks: the step 7 checks in the build plan; a learner placed at grade 3 in math gets grade 3 math whatever the enrolled grade; no response contains an answer key; resubmitting a step does not change mastery; an adult session cannot submit a learner answer; a Free learner cannot open Science; replaying a queued answer twice scores it once.
+Checks: the step 7 checks in the build plan; a learner placed at grade 3 in math gets grade 3 math whatever the enrolled grade, as bridges toward the enrolled grade's objectives; no response contains an answer key; resubmitting a step does not change mastery; an adult session cannot submit a learner answer; a Free learner cannot open Science; replaying a queued answer twice scores it once.
 
 ### F10. Calm, "Get my adult" and safety
 
@@ -271,7 +283,7 @@ Fix:
 - The learner sees the server's message, never "No adult alert channel is active right now". Offline, the request is queued and the learner is told it will send.
 - SAF-05: an "Are you OK?" check when the learner stops responding, and the adult alert when the profile has "check when unresponsive".
 - SAF-06: safety records are not deleted with the learner (remove the cascade) and follow the retention rules from the kit; an abuse disclosure is never destroyed automatically.
-- Screen the confirmed homework problem text and every learner turn; add the SAF-07 output guard to tutor output.
+- Screen the confirmed homework problem text and every learner turn; add the SAF-07 output guard to Cloud Coach output.
 ```
 
 Checks: the step 8 checks in the build plan; a parent never sees an abuse disclosure; the teacher of an active class session receives "Get my adult"; a failed delivery retries and escalates; a caregiver without a relationship cannot read an excerpt.
@@ -421,6 +433,36 @@ Fix:
 ```
 
 Checks: CI is green from a fresh database; release exit criteria R0 to R5 in PRD section 15 are each covered by at least one journey.
+
+### F21. Five subjects and the Cloud Coach in place of tutors
+
+```text
+Read PRD section 17 ("No tutors; one Cloud Coach"), LSN-01, LSN-19, HW-02, HW-03, DES-04, A11Y-05, AI-05 and R-20, and kit/API.md for kit/cloud-coach, kit/contracts (SUBJECT_AREAS, subjectAreaFor, COACH), kit/lesson-engine and kit/design-tokens.
+Fix:
+- Remove the tutors. Delete TUTOR_BY_SUBJECT in src/server/routes/lessonRoutes.ts and homeworkRoutes.ts, and every tutor name, tutor id and tutor avatar in src/ (LearnerLearningHub.tsx, LayoutTwoLearnerStudio.tsx, ThreeLayoutsStudio.tsx, the data files, src/server/ai/index.ts). Lessons, homework sessions, entitlements and reports are keyed by subject area (math, english, science, speech, sel); subjectAreaFor maps a canonical subject key. Leave "tutor legal" in the Spanish catalog alone: it means legal guardian.
+- In src/db/schema.ts, drop tutor_name from lesson_sessions and homework_sessions and record homework turns with the speaker "coach" instead of "tutor", through a generated migration (npm run db:generate) with its down migration. Rename runHomeworkTutorTurn to runHomeworkCoachTurn; its model instruction names the Cloud Coach.
+- The learner home shows "Start: {next step} in {subject} ({minutes} min)" with the Cloud Coach beside it.
+- In a lesson, the Coach offers five fixed help actions in this keyboard and switch order: Read it to me, Show me again, Hint, Break, Get my adult. Each is a labelled target of at least 64 by 64 px and shows the pose kit/cloud-coach names for it. A lesson has no chat. Hint walks the lesson's hint ladder; Break and Get my adult use the existing break and help flows.
+- In the homework helper, the Coach holds the conversation: it explains the concept, gives a similar worked example and walks the hint ladder. Every Coach message passes kit/answer-withholding and the SAF-07 output guard. The Coach never claims to be a person.
+- Forms: learners enrolled in grade 6 or above see the teen form; low stimulation shows the still quiet form; when the profile calls for one object at a time, show the CVI face, keep the Coach out of the task and its scan order, show it only after the learner asks for help, and restore the task and focus afterwards. Mirror the figure in right-to-left layouts, never the lesson, numerals or mathematics. Nothing animates.
+- Import the SVG files from kit/cloud-coach (Vite turns them into asset URLs) and never edit them. Remove every other Coach or tutor image. Alt text and Coach copy live in the en and es catalogs; copy never ties encouragement to badges or rewards and never describes help as unlimited.
+```
+
+Checks: no file in src/ contains Nova, Sage, Spark, Echo, Harmony, Numera or Lexis as a tutor, or a tutor id; a math lesson and an SEL lesson show the same Coach; a grade 7 learner sees the teen form; low stimulation shows the quiet form; a CVI profile's task screen shows one object and the help control; the five actions are reached by keyboard in the LSN-19 order; a homework reply that states the final answer is blocked or rewritten; the migration applies and rolls back on a fresh database.
+
+### F22. The school enrolled grade and the learning profile grade
+
+```text
+Read PRD PRO-01, PRO-13, PRO-14, LSN-02, RPT-01, RPT-02, ONB-02 and R-20, and kit/API.md for kit/scoring (measuredGradeFromTheta, deliveryLevelFromTheta, resolveMeasurementClaim), kit/baseline and kit/pedagogy (resolveGradeTargets, walkPrerequisites, resolveCurriculumTarget).
+Fix:
+- Use the two names everywhere: the school enrolled grade (learners.enrolled_grade) and the learning profile grade, per subject. Remove the default '3' from learners.enrolled_grade in a generated migration with its down migration: the grade comes from ONB-02 or the school roster, and a learner record without one is refused, not defaulted.
+- When a baseline completes, store per placed subject the learning profile grade from measuredGradeFromTheta (never clamped to the enrolled grade; "at or above grade 12" kept), its theta and standard error, the measurement claim from resolveMeasurementClaim, and the delivery grade from deliveryLevelFromTheta. A subject without enough evidence gets none of these and stays "not measured yet". Speech and SEL have no learning profile grade.
+- Lessons: build the planner input with resolveGradeTargets (target: the enrolled grade; delivery: the subject's delivery grade), and choose skills with walkPrerequisites and resolveCurriculumTarget, so a lesson below the enrolled grade is a bridge toward an enrolled-grade objective and does not count as mastery of it. Replace targetGrade: learner.enrolledGrade as the delivery grade in lessonRoutes.ts. Never lower the target for a support need; only an authorized modified curriculum does that.
+- Adult screens (profile review, parent progress, educator view): per subject, the enrolled grade, the learning profile grade as the claim label (a band until a calibration is approved) and the gap, and how the gap moved since the last baseline or retest.
+- Learner screens and every response a learner session receives carry neither grade and no gap.
+```
+
+Checks: persona 11 (enrolled in grade 10, math around grade 7): the adult sees "Enrolled in grade 10" and a math band around grades 6 to 8; the lesson's target grade is 10 and its delivery grade 7; the learner's lesson response carries no grade; creating a learner without an enrolled grade is refused; a learner who places above the enrolled grade keeps the higher learning profile grade and is delivered at the enrolled grade.
 
 ## 5. Owner answers (2026-12-18)
 

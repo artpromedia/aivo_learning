@@ -21,7 +21,7 @@ These steps need a coding agent or engineer with access to this repository, beca
 | Step | Work                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | Done when                                                                                                                                                                |
 | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | 0.1  | Create a new repository `aivo-core` (private is recommended; see "Making the repository public" below). Copy `docs/rebuild/` into it.                                                                                                                                                                                                                                                                                                                                                     | Repository exists with the four documents                                                                                                                                |
-| 0.2  | Build `kit/`: copy each module in [02-ARCHITECTURE.md](./02-ARCHITECTURE.md) section 4 with its tests; remove the nine dropped tutors from the lesson engine, registry, billing catalog, scoring and skill graphs; replace `@aivo/*` workspace imports with relative kit imports; remove the AWS SDK, Redis and React dependencies from kit modules.                                                                                                                                      | `kit` tests pass with the counts recorded in `kit/README.md`                                                                                                             |
+| 0.2  | Build `kit/`: copy each module in [02-ARCHITECTURE.md](./02-ARCHITECTURE.md) section 4 with its tests; remove the dropped subjects from the lesson engine, registry, billing catalog, scoring and skill graphs, and key what remains by the five subject areas in place of tutors; replace `@aivo/*` workspace imports with relative kit imports; remove the AWS SDK, Redis and React dependencies from kit modules.                                                                      | `kit` tests pass with the counts recorded in `kit/README.md`                                                                                                             |
 | 0.3  | Write `kit/API.md`: for each module, the functions and types the app may call, with one example each.                                                                                                                                                                                                                                                                                                                                                                                     | Every function the build prompts name is listed                                                                                                                          |
 | 0.4  | Write the content compiler: the seed packs for math, ELA, writing, science, speech, SEL and interventions (all pre-K to grade 12, except the transition pack) to `content/{subject}/{grade}.json.gz` (gzip-compressed JSON, so the repository stays within AI Studio's import limits), mapped to skill-graph nodes, each item carrying `authoredBy`, its check record and its age band; items failing the content floor or the level checks go to `content/HOLD-REPORT.md`.               | `content/COVERAGE.md` shows servable scored lessons per subject, grade, presentation level and age band, and baseline items per subject and grade from pre-K to grade 12 |
 | 0.5  | Port the database subset to `db/` with Drizzle: the tables in the architecture document section 5, row-level security policies on every tenant table, reviewed down migrations, and a seed with the sixteen fictional launch personas from PRD section 16.                                                                                                                                                                                                                                | Migrations run up, down and up on a scratch database; a test proves two tenants cannot read each other's rows                                                            |
@@ -172,17 +172,18 @@ Checks: personas 1 to 6 finish the baseline with their response mode; persona 6 
 ### Step 7. Lessons for Math and English (R2)
 
 ```text
-Read PRD sections 8.5 (LSN-01 to LSN-09, LSN-13, LSN-15 to LSN-18), R-04 to R-08, R-20, and ARCHITECTURE section 9.2.
+Read PRD sections 8.3 (PRO-13, PRO-14) and 8.5 (LSN-01 to LSN-09, LSN-13, LSN-15 to LSN-19), R-04 to R-08, R-20, and ARCHITECTURE section 9.2.
 Build:
-- Learner home with one primary action "Start: {next step} with {tutor} ({minutes} min)".
-- The planner choosing the next skill from placement, mastery, plan goals and spaced review (kit/pedagogy). Never lower the target grade for a support need.
+- Learner home with one primary action "Start: {next step} in {subject} ({minutes} min)" with the Cloud Coach beside it.
+- The planner targeting the gap between the school enrolled grade and each subject's learning profile grade (PRO-13, LSN-02): aim at enrolled-grade skills, deliver at the learning profile grade, and bridge through prerequisites with kit/pedagogy (resolveGradeTargets, walkPrerequisites, resolveCurriculumTarget). Never lower the target grade for a support need.
+- The Cloud Coach in every lesson with its five help actions (Read it to me, Show me again, Hint, Break, Get my adult) and no chat (LSN-19).
 - Lesson sessions composed by kit/lesson-engine from content/, with the variant for the learner's presentation and age band; answer keys stripped before sending. No grade label reaches the learner, and young-child content is never served to a learner in grade 6 or above (R-20).
 - Step renderers for welcome, check-in, teach, guided, multiple choice, order, manipulate (kit/stage), ink, story, game, reflect and exit, each honouring read-aloud with rate and highlighting, dyslexia-friendly font, text size, spacing, symbols, low stimulation, captions, chunking, confirm before submit, switch scanning, eye-gaze dwell and AAC answers.
 - Server scoring and mastery updates (independent and supported kept apart), hint ladder, save and exit, breaks, frustration signal.
 - An adult-facing coverage page that reads content/COVERAGE.md data.
 ```
 
-Checks: personas 1 to 6 and 11 complete a lesson in each subject with correct adaptations; persona 11 sees no grade label and no young-child framing; persona 4 sees the normal number of choices; a self-reported "got it" changes no mastery.
+Checks: personas 1 to 6 and 11 complete a lesson in each subject with correct adaptations; persona 11 is delivered math at grade 7 while the planner aims at grade 10 skills, and sees no grade label and no young-child framing; persona 4 sees the normal number of choices; a self-reported "got it" changes no mastery.
 
 ### Step 8. Calm, "Get my adult" and crisis safety (R2)
 
@@ -203,7 +204,7 @@ Checks: the lexicon fixtures route correctly in a school context and a home cont
 
 ```text
 Read PRD LSN-10, LSN-11, LSN-12 and ARCHITECTURE section 10.
-Add Spark, Echo and Harmony to the lesson flow.
+Add science, speech and SEL to the lesson flow, with the Cloud Coach as in step 7.
 - Speech: consent-gated capture, transcription through Speech-to-Text, gentle feedback through server/ai, no audio kept by default, speech optional when the profile says so, AAC or typed answers accepted, never marking unclear speech wrong or penalising disfluency.
 - SEL: unscored except comprehension checks, "Feeling stronger" meter, literal language, no eye-contact or masking demands.
 - Science: diagrams and simulations with text alternatives and read-aloud. Science lesson evidence replaces the estimated placement skill by skill. Serve the science probe items as field-test items inside science lessons; their responses never change placement. A worker job runs kit calibration when an item reaches 20 responses and reports per grade band how many items are calibrated.
@@ -217,14 +218,14 @@ Checks: personas 3, 7 and 8 complete lessons in all five subjects; a stuttered c
 Read PRD section 8.6 and R-10, and ARCHITECTURE section 8.
 Build:
 - Intake by photo, typing, speech or subject chip; photo reading through server/ai with a confirm step.
-- One subject detector routing to the five tutors or to the general study-support frame.
-- Tutoring turns through server/ai with the hint ladder and surface requests (scratch pad, number line, diagram) validated by kit/surface-protocol.
-- kit/answer-withholding on every tutor message before it reaches the learner; block or rewrite as it decides.
+- One subject detector routing to the five subjects or to the general study-support frame.
+- Cloud Coach turns through server/ai with the hint ladder and surface requests (scratch pad, number line, diagram) validated by kit/surface-protocol.
+- kit/answer-withholding on every Coach message before it reaches the learner; block or rewrite as it decides.
 - Parent and teacher summaries without transcripts unless the parent enables them; uploads deleted after the session unless the parent keeps a portfolio.
 Add AI evaluation cases from the answer-withholding fixtures.
 ```
 
-Checks: no fixture case leaks a final answer; a photo of a fractions worksheet routes to Nova and is coached, not solved.
+Checks: no fixture case leaks a final answer; a photo of a fractions worksheet routes to math and is coached, not solved.
 
 ### Step 11. Teachers, schools, districts and plans (R4)
 
@@ -325,10 +326,10 @@ Checks: an adult signs in on staging on an iPad and an Android tablet; the galle
 ### Step M1. Learner shell, baseline and lessons (after R2)
 
 ```text
-Read PRD ASM-06, ASM-07, PRO-07, PRO-08, LSN-01 to LSN-09, LSN-13, LSN-18, R-04 to R-08, R-20, ONB-05 and MOB-03, and ARCHITECTURE sections 9.1 and 12.
+Read PRD ASM-06, ASM-07, PRO-07, PRO-08, LSN-01 to LSN-09, LSN-13, LSN-18, LSN-19, R-04 to R-08, R-20, ONB-05 and MOB-03, and ARCHITECTURE sections 9.1 and 12.
 Build:
 - Learner sign-in: the parent hands the device to the child ("Hand to {child}"), or a class code with a picture or PIN password, using the server-issued custom token.
-- Learner home with one primary action "Start: {next step} with {tutor} ({minutes} min)" and the Calm button always visible.
+- Learner home with one primary action "Start: {next step} in {subject} ({minutes} min)" with the Cloud Coach beside it and the Calm button always visible.
 - The Discovery baseline, rendered from the server's baseline API with the same step renderers and response modes as lessons. Scoring stays on the server.
 - After the baseline, the learner's done screen (no Virtual Brain, no profile content) and the hand-back to the adult, which needs the adult's PIN or a fresh sign-in before the parent flow in step M3 opens. If no adult is there, the calm "all done" screen and, until a version is approved, a calm waiting state on the learner home.
 - Lesson sessions from the server's lesson API: a Dart renderer for every step kind the web supports (welcome, check-in, teach, guided, multiple choice, order, manipulate, ink, story, game, reflect, exit), using the content, presentation settings and age band the server sends. No grade label reaches the learner (R-20).
