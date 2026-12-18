@@ -24,7 +24,7 @@ These steps need a coding agent or engineer with access to this repository, beca
 | 0.2  | Build `kit/`: copy each module in [02-ARCHITECTURE.md](./02-ARCHITECTURE.md) section 4 with its tests; remove the nine dropped tutors from the lesson engine, registry, billing catalog, scoring and skill graphs; replace `@aivo/*` workspace imports with relative kit imports; remove the AWS SDK, Redis and React dependencies from kit modules.                                                                                                                                      | `kit` tests pass with the counts recorded in `kit/README.md`                                                                                                             |
 | 0.3  | Write `kit/API.md`: for each module, the functions and types the app may call, with one example each.                                                                                                                                                                                                                                                                                                                                                                                     | Every function the build prompts name is listed                                                                                                                          |
 | 0.4  | Write the content compiler: the seed packs for math, ELA, writing, science, speech, SEL and interventions (all pre-K to grade 12, except the transition pack) to `content/{subject}/{grade}.json`, mapped to skill-graph nodes, each item carrying `authoredBy`, its check record and its age band; items failing the content floor or the level checks go to `content/HOLD-REPORT.md`.                                                                                                   | `content/COVERAGE.md` shows servable scored lessons per subject, grade, presentation level and age band, and baseline items per subject and grade from pre-K to grade 12 |
-| 0.5  | Port the database subset to `db/` with Drizzle: the tables in the architecture document section 5, row-level security policies on every tenant table, reviewed down migrations, and a seed with the fourteen fictional launch personas from PRD section 16.                                                                                                                                                                                                                               | Migrations run up, down and up on a scratch database; a test proves two tenants cannot read each other's rows                                                            |
+| 0.5  | Port the database subset to `db/` with Drizzle: the tables in the architecture document section 5, row-level security policies on every tenant table, reviewed down migrations, and a seed with the sixteen fictional launch personas from PRD section 16.                                                                                                                                                                                                                                | Migrations run up, down and up on a scratch database; a test proves two tenants cannot read each other's rows                                                            |
 | 0.6  | Google Cloud: one project each for staging and production; Cloud SQL for PostgreSQL 16; Firebase Authentication with Identity Platform; Vertex AI API enabled; Secret Manager; buckets `homework-uploads`, `work-samples`, `plan-documents`, `symbols`; Identity-Aware Proxy for the operator service.                                                                                                                                                                                    | Connection details stored in Secret Manager                                                                                                                              |
 | 0.7  | Import `aivo-core` into AI Studio Build mode (Add files, Import from GitHub) and set the project instructions below.                                                                                                                                                                                                                                                                                                                                                                      | AI Studio shows the repository and the instructions                                                                                                                      |
 | 0.8  | Contract a licensed school mental-health clinician (for example a school psychologist, school social worker or school counselor) to sign the crisis content (D5, D14): the suicide, self-harm and abuse lexicon in English and Spanish and its test fixtures, the calm fixed replies, every crisis resource shown to a learner, and the safety moderator's escalation procedure. The clinician signs again whenever any of these change. The docs record the role, not the person's name. | Contract signed before step 8 starts; sign-off dated before the first production release with real learners                                                              |
@@ -241,7 +241,24 @@ Build:
 
 Checks: persona 9's class is rostered by CSV, sessions run, an alert reaches the teacher, and goal data appears from lessons without manual entry; activating a 504 plan changes lessons and notifies the parent. The IEP drafting evaluation passes, and requests for eligibility, placement or service decisions are refused.
 
-### Step 12. Partners, billing and the operator console (R5)
+### Step 12. Family and school connections (R4)
+
+```text
+Read PRD section 8.16 (LNK-01 to LNK-09), ONB-03, ONB-06, R-09, NTF-02, TCH-03 and ADM-02 to ADM-06, and ARCHITECTURE sections 6.2, 6.3 and 7.
+Build one invitation system on the invitations table for every invitation kind, then:
+- Cross-tenant access: the permission check looks for an enrollment, a guardian link or a care-team relationship before it refuses a read from another tenant.
+- School to family (LNK-02): school admins, district admins and the learner's case manager send guardian invitations for one learner or in bulk from the roster. Keep the parent email from the CSV import and the guardian contacts from Clever or ClassLink. Show the counts (to send, no contact, already linked) before sending. Deliver by email in the family's language, by SMS only to a number the family gave the school, or as a printable letter with a short code and a QR code. Single use; 14 days by email or SMS and 30 days on a letter; resending voids the earlier one. Name the school, never the child, in the email or SMS.
+- Accepting (LNK-03): open the link or enter the code, sign in or create an account, confirm the child's date of birth (five wrong tries lock the invitation and tell the school), record the parent's consent (ONB-03), then move profile approval to the parent (R-09) and unlock the parent-only features (ONB-06). An existing account gets the link when it signs in.
+- The same child at home (LNK-04): when the parent already has a learner with the same first name and date of birth, ask whether it is the same child. On yes, turn the roster entry into an enrollment of that learner, add the school's evidence to its ledger with sources kept, write a learner_joins row and an audit event, and run synthesis for the parent's approval. Never join automatically; send partial matches to support in the operator console.
+- Family to school (LNK-05): the parent finds a school that uses Aivo by name and town or enters its code, sees what the school's staff will be able to see and do, and sends the request. Nothing is shared until a school admin accepts it in their inbox, matching it to a roster entry through LNK-04 where one exists, assigning educators and deciding on a seat. Either side can end a connection the family started.
+- Family to one teacher (LNK-06): on Premium the parent invites a teacher by email; the learner appears in the teacher's "Invited by families" list, apart from class rosters; the school admin sees no learner data; a district data setting turns family invitations off for its staff.
+- Leaving a school (LNK-07). Seats (LNK-08): never cancel, change or charge a family plan automatically; tell the parent what the seat covers.
+- Every invitation, link, join and ending goes to the audit log and is shown to both sides (LNK-09).
+```
+
+Checks: persona 15's parent accepts the district invitation, confirms it is the same child, and ends with one learner whose new version waits for approval, with no charge or cancellation; persona 16's parent links with the letter's code and the date of birth; a wrong date of birth five times locks the invitation; a parent who already has an account gets the link on sign-in; a linked parent can read a school-rostered learner and an unlinked parent cannot; a family request is invisible to school staff until an admin accepts it; a teacher invited by a family sees that learner only under "Invited by families", and the school admin sees no learner data.
+
+### Step 13. Partners, billing and the operator console (R5)
 
 ```text
 Read PRD sections 8.11, 8.12 and 8.13 and ARCHITECTURE sections 2 and 7.
@@ -368,20 +385,22 @@ Build:
 
 Checks: personas 3, 7 and 8 complete lessons in all five subjects; a stuttered correct answer scores as correct; a homework photo reaches the hint ladder and the helper never gives the final answer.
 
-### Step M5. Teachers, caregivers and therapists (after R4)
+### Step M5. Teachers, caregivers, therapists and school connections (after R4)
 
 ```text
-Read PRD ASM-03 to ASM-05, TCH-01 to TCH-04, PLN-04 to PLN-07 and PLN-11.
+Read PRD ASM-03 to ASM-05, TCH-01 to TCH-04, PLN-04 to PLN-07, PLN-11 and LNK-01 to LNK-09.
 Build:
 - Teacher home led by today's top item, class sessions with live status, the review queue and observations.
 - Caregiver, teacher and therapist assessment forms, saved as drafts and resumable, with "not sure", "not observed" and "does not apply" on every question.
 - One-time assessment links opened in the app or the browser; a link opens only its form and gives no access afterwards.
 - Goal progress and home observations for care-team members, within their permissions.
 - The IEP check report as the school team and the parent each see it, read-only.
+- For parents: accept a school's invitation from its link or a letter's code, confirm the child's date of birth and consent, answer the same-child question, connect a learner to a school, and invite a teacher on Premium (LNK-03 to LNK-06). Invitation links open the app when it is installed (iOS universal links, Android App Links) and the web otherwise.
+- For teachers: the "Invited by families" list, apart from class rosters (LNK-06).
 School, district, partner and operator screens stay on the web.
 ```
 
-Checks: persona 9's teacher runs a class session on a tablet; a therapist completes a form from a one-time link without a seat; a caregiver cannot see anything their relationship does not grant.
+Checks: persona 9's teacher runs a class session on a tablet; a therapist completes a form from a one-time link without a seat; a caregiver cannot see anything their relationship does not grant; persona 16's parent links on an Android phone with the letter's code; an invitation link opens the installed app.
 
 ### Step M6. Store release (after M5)
 
