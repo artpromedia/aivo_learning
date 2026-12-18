@@ -1520,3 +1520,18 @@ The owner asked the lead to fix the remaining CI failures instead of waiting for
   - The debug output scrubs the email and masks the password (39 characters in the field), so the artifact cannot tell a mistyped password from a refused one.
   - Finding out needs identity-svc logs for 23:19 to 23:21 UTC. It is not a lead path.
 - **No other change.** Main is still `5acd13a71`, and #611 is open at `e53fb5d66`. The Codex, Devin and Antigravity fix branches have nothing that is not on main. The `classifyAiSvcFailure` gap is unchanged.
+
+### Claude Code, 2026-12-18 00:06 UTC, main 5acd13a7: #611 now answers the idle check-in, but the check-in came after the step 3 stall, so #611's lane still needs `c87d7c944`
+
+- **#611 moved from `e53fb5d66` to `07ac01c56`** with three commits from the other lead session.
+  - `d3c61a1b9` adds a step to the `learner-lesson-complete` loop that taps `idle-checkin-yes` when `idle-check-in-prompt` is showing. Its message puts the step 3 of 8 stall in lane 50171992660 down to the idle check-in.
+  - `3236e4fac` changes `.github/workflows/commitlint.yml`, a lead path. It adds the subject of `557d63585`, which begins with a byte-order mark, to `allowed_legacy`, written as `$'\xef\xbb\xbf'"fix(ingress): ..."`. #611's `DECISIONS.md` records that the owner chose this. The YAML parses, the file holds no raw byte-order mark, and commitlint passed on `07ac01c56`.
+  - `07ac01c56` changes only #611's handoff docs.
+- **The idle check-in followed the stall; it did not cause it.** The saved Android hierarchies from lane 50171992660 show this order:
+  - Command 250 taps Next on the Studio step (time 0).
+  - Commands 403 to 535 (55.7 s to 91.7 s): `learner-stage-frame` is on screen, `lesson-root-step` is not, and `idle-check-in-prompt` is not. Every optional tap in the loop finds nothing.
+  - Command 539 (94.0 s): the idle check-in first appears, over the frame.
+  - So with `d3c61a1b9` alone, the walk answers the check-in and returns to the same step, whose body is still below the fold, and the 60 s completion wait fails as before. `d3c61a1b9` is still useful once a walk idles for any reason.
+- **`c87d7c944` and `d3c61a1b9` work together.** `c87d7c944` applies cleanly to `07ac01c56`. With it applied there, 81 of 81 tests pass in the walk-sim, lesson-chrome, flow-contract, stage-switch and learner-session-reuse files. Cherry-picking it into #611 remains the call of #611's owner.
+- **Lanes.** iOS shard 2 of 50171992660 was cancelled by #611's new push. Lane 50187754080 on `07ac01c56` was planning at 00:06. It runs #611's flows, so a long Learn prompt can stall its lesson walk the same way, and the staging pause in the "23:56 UTC" entry still blocks fresh lessons until someone with staging access releases it.
+- **No other change.** Main is still `5acd13a71`. The Codex, Devin and Antigravity fix branches have nothing that is not on main. The `classifyAiSvcFailure` gap is unchanged.
