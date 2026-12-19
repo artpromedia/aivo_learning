@@ -1602,3 +1602,10 @@ The owner asked the lead to fix the remaining CI failures instead of waiting for
   - **Staging is no longer pausing fresh lessons:** both prepares were served. The pause seen through 01:28 has been lifted outside git.
   - `certify`, `dispatch-model-qualification` and `dispatch-mobile-e2e` were skipped, so no device lane ran.
 - The copy-secrets workflow from #612 ran twice by workflow_dispatch (18:23 failed, 18:29 succeeded). The file and its token are still in place; its header says to delete both after use.
+
+### Claude Code, 2026-12-19 06:10 UTC, main 10d95264: scheduled runs only; the migration cycle passed, Mobile E2E still stops at learner ONE curriculum sources (now two subjects)
+
+- **Scheduled Database Migrations migration cycle 50448307628 (05:20) passed** on main `10d952643`, which does not have the two db test lock fixes (`99da2a422`, `1508df028`). Those deadlocks are timing-dependent, so one green run does not mean they are gone.
+- **Scheduled Mobile E2E 50438977862 (03:40) failed at seed-preflight**, as on 12-18, but on fewer subjects: learner ONE's effective curriculum sources are degraded for math and social studies only (`resolver_unavailable`); reading and science now resolve. No device lane ran. Not a lead path (brain-svc and family-svc; Devin DV1-5).
+- Also on main overnight: Mobile native Focus compile (02:26), Perf District Overview Gate (03:23) and E2E real-infra (05:34) passed; E2E (API + UI journeys) was still running.
+- No teammate, #611 or main change since the 20:05 entry.
