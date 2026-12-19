@@ -29,17 +29,17 @@ export interface InkPanelProps {
 const INK_COLORS = ["var(--brand-600)", "#F59E0B"] as const;
 
 const SHAPE_MARKERS = [
-  { id: "circle", label: "Circle" },
-  { id: "square", label: "Square" },
-  { id: "star", label: "Star" },
-  { id: "line", label: "Line" },
-  { id: "arrow", label: "Arrow" },
+  { id: "circle" },
+  { id: "square" },
+  { id: "star" },
+  { id: "line" },
+  { id: "arrow" },
 ] as const;
 
 const MARKER_POSITIONS = [
-  { id: "left", label: "Left", x: 22, y: 50 },
-  { id: "center", label: "Center", x: 50, y: 50 },
-  { id: "right", label: "Right", x: 78, y: 50 },
+  { id: "left", x: 22, y: 50 },
+  { id: "center", x: 50, y: 50 },
+  { id: "right", x: 78, y: 50 },
 ] as const;
 
 type ShapeMarkerId = (typeof SHAPE_MARKERS)[number]["id"];
@@ -48,9 +48,7 @@ type MarkerPositionId = (typeof MARKER_POSITIONS)[number]["id"];
 interface PlacedShapeMarker {
   id: string;
   shape: ShapeMarkerId;
-  shapeLabel: string;
   position: MarkerPositionId;
-  positionLabel: string;
   x: number;
   y: number;
   color: string;
@@ -58,6 +56,10 @@ interface PlacedShapeMarker {
 
 export function InkPanel({ scene, tutor, awaitingNext, sound, onSubmit }: InkPanelProps) {
   const t = useTranslations("learner.lesson.stage");
+  // i18n-dynamic: shape ids are the closed SHAPE_MARKERS set
+  const shapeLabel = (id: ShapeMarkerId) => t(`inkBuilder.shape.${id}`);
+  // i18n-dynamic: position ids are the closed MARKER_POSITIONS set
+  const positionLabel = (id: MarkerPositionId) => t(`inkBuilder.position.${id}`);
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
   const hostRef = React.useRef<HTMLDivElement | null>(null);
   const strokesRef = React.useRef<InkStroke[]>([]);
@@ -129,9 +131,7 @@ export function InkPanel({ scene, tutor, awaitingNext, sound, onSubmit }: InkPan
     const next: PlacedShapeMarker = {
       id: `${shapeMeta.id}-${posMeta.id}-${markers.length + 1}`,
       shape: shapeMeta.id,
-      shapeLabel: shapeMeta.label,
       position: posMeta.id,
-      positionLabel: posMeta.label,
       x: posMeta.x,
       y: Math.max(18, Math.min(82, posMeta.y + ((markers.length % 3) - 1) * 16)),
       color: INK_COLORS[colorIndex],
@@ -146,11 +146,15 @@ export function InkPanel({ scene, tutor, awaitingNext, sound, onSubmit }: InkPan
   };
 
   const srSummary = [
-    strokeCount > 0 ? `${strokeCount} free-draw ${strokeCount === 1 ? "stroke" : "strokes"}` : null,
+    strokeCount > 0 ? t("inkBuilder.srStrokes", { count: strokeCount }) : null,
     markers.length > 0
-      ? `Placed markers: ${markers.map((m) => `${m.shapeLabel} at ${m.positionLabel}`).join(", ")}`
-      : "No shape markers placed yet",
-    drawingDescription.trim() ? `Description: ${drawingDescription.trim()}` : null,
+      ? t("inkBuilder.srPlaced", {
+          list: markers
+            .map((m) => t("inkBuilder.srMarker", { shape: shapeLabel(m.shape), position: positionLabel(m.position) }))
+            .join(", "),
+        })
+      : t("inkBuilder.srNone"),
+    drawingDescription.trim() ? t("inkBuilder.srDescription", { text: drawingDescription.trim() }) : null,
   ]
     .filter(Boolean)
     .join(". ");
@@ -161,7 +165,7 @@ export function InkPanel({ scene, tutor, awaitingNext, sound, onSubmit }: InkPan
         <p aria-live="polite" role="status" className="text-sm font-extrabold text-muted">
           {scene.greet ?? scene.prompt}
         </p>
-        <div role="group" aria-label="Drawing input method" className="inline-flex gap-1.5">
+        <div role="group" aria-label={t("inkBuilder.inputMethod")} className="inline-flex gap-1.5">
           <button
             type="button"
             aria-pressed={inputMode === "draw"}
@@ -173,7 +177,7 @@ export function InkPanel({ scene, tutor, awaitingNext, sound, onSubmit }: InkPan
               FOCUS_RING,
             )}
           >
-            Free draw
+            {t("inkBuilder.freeDraw")}
           </button>
           <button
             type="button"
@@ -186,7 +190,7 @@ export function InkPanel({ scene, tutor, awaitingNext, sound, onSubmit }: InkPan
               FOCUS_RING,
             )}
           >
-            Keyboard &amp; switch builder
+            {t("inkBuilder.builderToggle")}
           </button>
         </div>
       </div>
@@ -224,7 +228,7 @@ export function InkPanel({ scene, tutor, awaitingNext, sound, onSubmit }: InkPan
             className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-pill border-2 bg-white/95 px-2.5 py-1 text-xs font-extrabold text-ink shadow-sm"
             style={{ left: `${marker.x}%`, top: `${marker.y}%`, borderColor: marker.color }}
           >
-            {marker.shapeLabel}
+            {shapeLabel(marker.shape)}
           </span>
         ))}
       </div>
@@ -233,12 +237,12 @@ export function InkPanel({ scene, tutor, awaitingNext, sound, onSubmit }: InkPan
         <div
           data-testid="ink-equivalent-mode"
           role="region"
-          aria-label="Keyboard and switch drawing builder"
+          aria-label={t("inkBuilder.builderRegion")}
           className="space-y-3 rounded-lg border border-subtle bg-surface p-4"
         >
           <div>
-            <p className="mb-1.5 text-xs font-extrabold text-ink">1. Choose a labeled shape marker</p>
-            <div role="radiogroup" aria-label="Shape markers" className="flex flex-wrap gap-2">
+            <p className="mb-1.5 text-xs font-extrabold text-ink">{t("inkBuilder.chooseShape")}</p>
+            <div role="radiogroup" aria-label={t("inkBuilder.shapeGroup")} className="flex flex-wrap gap-2">
               {SHAPE_MARKERS.map((s) => (
                 <button
                   key={s.id}
@@ -254,14 +258,14 @@ export function InkPanel({ scene, tutor, awaitingNext, sound, onSubmit }: InkPan
                     FOCUS_RING,
                   )}
                 >
-                  {s.label}
+                  {shapeLabel(s.id)}
                 </button>
               ))}
             </div>
           </div>
           <div>
-            <p className="mb-1.5 text-xs font-extrabold text-ink">2. Choose where to place it</p>
-            <div role="radiogroup" aria-label="Marker position" className="flex flex-wrap gap-2">
+            <p className="mb-1.5 text-xs font-extrabold text-ink">{t("inkBuilder.choosePosition")}</p>
+            <div role="radiogroup" aria-label={t("inkBuilder.positionGroup")} className="flex flex-wrap gap-2">
               {MARKER_POSITIONS.map((p) => (
                 <button
                   key={p.id}
@@ -277,7 +281,7 @@ export function InkPanel({ scene, tutor, awaitingNext, sound, onSubmit }: InkPan
                     FOCUS_RING,
                   )}
                 >
-                  {p.label}
+                  {positionLabel(p.id)}
                 </button>
               ))}
             </div>
@@ -290,7 +294,7 @@ export function InkPanel({ scene, tutor, awaitingNext, sound, onSubmit }: InkPan
               onClick={placeShapeMarker}
               className={cn("min-h-[44px] rounded-input bg-action px-4 text-xs font-bold text-white", FOCUS_RING)}
             >
-              Place {SHAPE_MARKERS.find((s) => s.id === selectedShape)?.label} at {MARKER_POSITIONS.find((p) => p.id === selectedPos)?.label}
+              {t("inkBuilder.place", { shape: shapeLabel(selectedShape), position: positionLabel(selectedPos) })}
             </button>
             <button
               type="button"
@@ -299,12 +303,12 @@ export function InkPanel({ scene, tutor, awaitingNext, sound, onSubmit }: InkPan
               onClick={removeLastMarker}
               className={cn("min-h-[44px] rounded-input border border-subtle bg-white px-3.5 text-xs font-bold text-ink disabled:opacity-40", FOCUS_RING)}
             >
-              Remove last marker
+              {t("inkBuilder.removeLast")}
             </button>
           </div>
           <div>
             <label htmlFor="ink-description-input" className="block text-xs font-extrabold text-ink">
-              Describe your drawing (optional)
+              {t("inkBuilder.describeLabel")}
             </label>
             <textarea
               id="ink-description-input"
@@ -313,7 +317,7 @@ export function InkPanel({ scene, tutor, awaitingNext, sound, onSubmit }: InkPan
               disabled={awaitingNext}
               value={drawingDescription}
               onChange={(e) => setDrawingDescription(e.target.value)}
-              placeholder="Describe what you drew or what your markers show..."
+              placeholder={t("inkBuilder.describePlaceholder")}
               className="mt-1.5 w-full rounded-input border border-subtle bg-white p-2.5 text-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-action"
             />
           </div>

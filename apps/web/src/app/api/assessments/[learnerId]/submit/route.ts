@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { authorize, fail, guard, ok } from "@/server/core/http";
 import { getDb } from "@/server/db/client";
-import { canAssess, getOrCreateAssessment, markSubmitted } from "@/server/services/assessment/store";
+import { assessmentAccess, getOrCreateAssessment, markSubmitted } from "@/server/services/assessment/store";
 import {
   enqueueAssessmentSync,
   processAssessmentOutbox,
@@ -82,7 +82,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ learner
     } | null;
 
     const db = await getDb();
-    if (!(await canAssess(db, auth.actor, learnerId))) {
+    const access = await assessmentAccess(db, auth.actor, learnerId);
+    if (!access) {
       return fail("FORBIDDEN", "You can’t provide an assessment for this learner.", 403);
     }
 
@@ -111,8 +112,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ learner
     // hybrid must map ≥1 subject; no two primaries per subject) surface
     // through the SAME 422 INCOMPLETE contract so the parent sees one
     // complete list.
+    // A co-parent seat never carries education-decision authority (ADR 0009
+    // §3), so its answers never rewrite the learner's canonical context.
     const projection =
-      role === "parent"
+      role === "parent" && access !== "co_parent"
         ? buildEducationContextProjection(answers)
         : { present: false, problems: [], payload: null, confirmed: false };
     for (const p of projection.problems) if (!missing.includes(p)) missing.push(p);

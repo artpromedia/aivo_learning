@@ -14,6 +14,7 @@
  *   - Calm degraded fallback if a media source fails to load (transcript stays usable).
  */
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import type { Activity, Asset } from "@aivo/content-pack";
 
 export interface ResolvedMediaActivityAssets {
@@ -61,8 +62,8 @@ function formatVttTimestamp(ms: number): string {
 }
 
 /** Synthesize an inline WebVTT track when a draft/fallback pack omits an external VTT file. */
-export function buildInlineFallbackVtt(text: string, durationMs = 15_000, lang = "en"): string {
-  const clean = text.replace(/\r?\n+/g, " ").trim() || "Lesson media";
+export function buildInlineFallbackVtt(text: string, durationMs = 15_000, lang = "en", emptyText = ""): string {
+  const clean = text.replace(/\r?\n+/g, " ").trim() || emptyText;
   const end = formatVttTimestamp(Math.max(2000, durationMs));
   return `WEBVTT\nKind: captions\nLanguage: ${lang}\n\n1\n00:00:00.000 --> ${end}\n${clean}\n`;
 }
@@ -87,6 +88,7 @@ export function ContentPackMediaActivity({
   onComplete,
   onEvent,
 }: ContentPackMediaActivityProps) {
+  const t = useTranslations("learner.lesson.media");
   const resolved = React.useMemo(
     () => resolveMediaActivityAssets(activity, assets),
     [activity, assets],
@@ -106,9 +108,10 @@ export function ContentPackMediaActivity({
       resolved.transcriptText,
       resolved.primary?.durationMs ?? 15_000,
       locale,
+      t("lessonMedia"),
     );
     return `data:text/vtt;charset=utf-8,${encodeURIComponent(vtt)}`;
-  }, [resolved.transcriptText, resolved.primary?.durationMs, locale]);
+  }, [resolved.transcriptText, resolved.primary?.durationMs, locale, t]);
 
   const captionTracks = React.useMemo(() => {
     if (resolved.captions.length > 0) {
@@ -116,7 +119,7 @@ export function ContentPackMediaActivity({
         id: track.id,
         src: track.src,
         lang: track.lang ?? locale,
-        label: track.label ?? `Captions (${(track.lang ?? locale).toUpperCase()})`,
+        label: track.label ?? t("captionsTrack", { lang: (track.lang ?? locale).toUpperCase() }),
         isDefault: Boolean(track.default ?? idx === 0),
       }));
     }
@@ -125,11 +128,11 @@ export function ContentPackMediaActivity({
         id: `${activity.id}-inline-captions`,
         src: fallbackVttDataUri,
         lang: locale,
-        label: `Captions (${locale.toUpperCase()})`,
+        label: t("captionsTrack", { lang: locale.toUpperCase() }),
         isDefault: true,
       },
     ];
-  }, [resolved.captions, activity.id, fallbackVttDataUri, locale]);
+  }, [resolved.captions, activity.id, fallbackVttDataUri, locale, t]);
 
   const handleEnded = React.useCallback(() => {
     setCompleted(true);
@@ -188,7 +191,7 @@ export function ContentPackMediaActivity({
               onPlay={() => onEvent?.("content_pack_media_played", { activityId: activity.id, type: "video" })}
               onEnded={handleEnded}
               onError={() => {
-                setMediaError("Video could not be loaded. Use the transcript below to continue.");
+                setMediaError(t("videoError"));
                 onEvent?.("content_pack_media_error", { activityId: activity.id, type: "video" });
               }}
             >
@@ -216,7 +219,7 @@ export function ContentPackMediaActivity({
               onPlay={() => onEvent?.("content_pack_media_played", { activityId: activity.id, type: "audio" })}
               onEnded={handleEnded}
               onError={() => {
-                setMediaError("Audio could not be loaded. Use the transcript below to continue.");
+                setMediaError(t("audioError"));
                 onEvent?.("content_pack_media_error", { activityId: activity.id, type: "audio" });
               }}
             >
@@ -251,13 +254,13 @@ export function ContentPackMediaActivity({
           data-testid="media-fallback-notice"
           className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950"
         >
-          {mediaError ?? "Media file is unavailable right now. You can read the transcript below."}
+          {mediaError ?? t("unavailable")}
         </div>
       )}
 
       {resolved.visualDescription && (
         <p className="text-xs text-slate-600" data-testid="media-alt-description">
-          <span className="font-semibold">Visual description:</span> {resolved.visualDescription}
+          <span className="font-semibold">{t("visualDescription")}</span> {resolved.visualDescription}
         </p>
       )}
 
@@ -277,10 +280,10 @@ export function ContentPackMediaActivity({
           className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-60"
         >
           {forceSubtitles
-            ? "Captions: Always On"
+            ? t("captionsAlwaysOn")
             : effectiveCaptionsOn
-              ? "Captions: On"
-              : "Captions: Off"}
+              ? t("captionsOn")
+              : t("captionsOff")}
         </button>
 
         <button
@@ -290,12 +293,12 @@ export function ContentPackMediaActivity({
           onClick={handleToggleTranscript}
           className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-800 hover:bg-slate-50"
         >
-          {transcriptOpen ? "Hide transcript" : "Show transcript"}
+          {transcriptOpen ? t("hideTranscript") : t("showTranscript")}
         </button>
 
         {completed && (
           <span className="ml-auto text-xs font-semibold text-emerald-700" role="status">
-            Finished
+            {t("finished")}
           </span>
         )}
       </div>
@@ -304,7 +307,7 @@ export function ContentPackMediaActivity({
         <div
           id={transcriptId}
           role="region"
-          aria-label="Transcript"
+          aria-label={t("transcript")}
           data-testid="content-pack-media-transcript"
           className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm leading-relaxed text-slate-800 whitespace-pre-line"
         >

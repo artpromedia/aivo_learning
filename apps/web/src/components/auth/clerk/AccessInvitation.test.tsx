@@ -61,6 +61,20 @@ describe("invitation access", () => {
     expect(JSON.parse(options.body)).toEqual({ contextId: invite.contextId });
   });
 
+  it.each(["parent", "co_parent"])("sends a family %s invite to their own assessment of the child, then the child's workspace", async (role) => {
+    fixture.signedIn = true;
+    fixture.request.mockReset()
+      .mockResolvedValueOnce(ok({ ...invite, role: role.toUpperCase() }))
+      .mockResolvedValueOnce(ok({ ok: true, learnerId: "learner-example", source: "family" }));
+    render(<AccessInvitation token={null} capabilities={defaultAuthCapabilities()} />);
+    fireEvent.click(await screen.findByRole("button", { name: "access.acceptInvite" }));
+    const next = new URL((await screen.findByText("Exchange started")).dataset.next!, "https://app.example");
+    expect(next.pathname).toBe("/onboarding/assessment");
+    expect(next.searchParams.get("learnerId")).toBe("learner-example");
+    const screenId = role === "parent" ? "P1" : "P2";
+    expect(next.searchParams.get("returnTo")).toBe(`/adult-workspace?screen=${screenId}&learnerId=learner-example&source=family`);
+  });
+
   it.each([true, false])("continues a private invitation after a public miss (signed in: %s)", async (signedIn) => {
     fixture.signedIn = signedIn;
     fixture.request.mockReset().mockResolvedValueOnce({ ok: false, status: 404, json: async () => ({ error: "invite_invalid" }) });

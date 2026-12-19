@@ -348,7 +348,9 @@ const CASES: Array<{ id: string; description: string; contract: TeachingContract
   },
   {
     id: "none-on-file-mixed-mapped-and-unmapped",
-    description: "No approved profile on file, confirmed mapped (read_aloud) and unmapped (visual_timer, first_then) supports carried together.",
+    // B6.7 catalogued visual_timer and first_then, so this case now carries
+    // two confirmed tokens the catalogue still does not map.
+    description: "No approved profile on file, confirmed mapped (read_aloud) and unmapped (transition_warnings, confirm_before_submit) supports carried together.",
     contract: ok(
       build(
         {
@@ -356,12 +358,30 @@ const CASES: Array<{ id: string; description: string; contract: TeachingContract
           approved: false,
           noneOnFileRequired: [
             { token: "read_aloud", authority: "iep" },
-            { token: "visual_timer", authority: "iep" },
-            { token: "first_then", authority: "parent" },
+            { token: "transition_warnings", authority: "iep" },
+            { token: "confirm_before_submit", authority: "parent" },
           ],
         },
         "reading",
         { tutorKey: "sage", offeredResponseModes: ["touch", "typing"] },
+      ),
+    ),
+  },
+  {
+    id: "none-on-file-regulation-supports",
+    description: "B6.7: no approved profile on file, confirmed visual_timer (iep) and first_then (parent) are required supports, none unmapped.",
+    contract: ok(
+      build(
+        {
+          storedGrade: "2",
+          approved: false,
+          noneOnFileRequired: [
+            { token: "visual_timer", authority: "iep" },
+            { token: "first_then", authority: "parent" },
+          ],
+        },
+        "math",
+        { tutorKey: "nova", offeredResponseModes: ["touch"] },
       ),
     ),
   },

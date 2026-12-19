@@ -130,6 +130,7 @@ export function HomeworkWorkspace({
   const tsum = useTranslations("homeworkHelper.summaryScreen");
   const tp = useTranslations("homeworkHelper.presym");
   const ts = useTranslations("homeworkHelper.session");
+  const tHw = useTranslations("learner.lesson.homework");
   const tw = useTranslations("learner.work");
   const locale = useLocale();
   const router = useRouter();
@@ -648,7 +649,7 @@ export function HomeworkWorkspace({
     const notes = (workNotes[index] ?? "").trim();
     const baseMsg = tl("checkMessage", { n: questionNumber, answer });
     const fullMsg =
-      notes && notes !== answer ? `${baseMsg}\nMy steps/notes: ${notes}` : baseMsg;
+      notes && notes !== answer ? `${baseMsg}\n${tl("checkMessageNotes", { notes })}` : baseMsg;
     void sendChatTurn(fullMsg, { isCheck: true });
   };
 
@@ -1005,7 +1006,7 @@ export function HomeworkWorkspace({
 
                 <div className="mt-2 flex flex-wrap items-center gap-3">
                   <p className="text-xs font-semibold" style={{ color: "var(--learner-warm-ink-soft)" }}>
-                    {showOriginalText[index] ? "Showing exact worksheet wording" : t("adaptedNote")}
+                    {showOriginalText[index] ? t("originalShowing") : t("adaptedNote")}
                   </p>
                   {fidelity.hasDistinctOriginal && (
                     <button
@@ -1018,8 +1019,8 @@ export function HomeworkWorkspace({
                       style={{ color: "var(--brand-700)" }}
                     >
                       {showOriginalText[index]
-                        ? "Show adapted reading view"
-                        : "Show original worksheet wording"}
+                        ? t("originalShowAdapted")
+                        : t("originalShowOriginal")}
                     </button>
                   )}
                   {session.artifactId && typeof api.getHomeworkArtifact === "function" && (
@@ -1030,7 +1031,7 @@ export function HomeworkWorkspace({
                       className={cn("text-xs font-extrabold underline", FOCUS_RING)}
                       style={{ color: "#0F766E" }}
                     >
-                      {artifactOpen ? "Hide uploaded page" : "View uploaded page"}
+                      {artifactOpen ? t("artifactHide") : t("artifactView")}
                     </button>
                   )}
                 </div>
@@ -1041,23 +1042,23 @@ export function HomeworkWorkspace({
                     data-testid="homework-artifact-preview"
                   >
                     {artifactState.status === "loading" && (
-                      <p className="text-xs font-bold text-muted">Loading uploaded worksheet page…</p>
+                      <p className="text-xs font-bold text-muted">{t("artifactLoading")}</p>
                     )}
                     {artifactState.status === "ready" && artifactState.dataUri && (
                       <img
                         src={artifactState.dataUri}
-                        alt="Uploaded homework worksheet page"
+                        alt={t("artifactAlt")}
                         className="max-h-[340px] w-auto rounded-md border border-subtle object-contain"
                       />
                     )}
                     {artifactState.status === "ready" && !artifactState.dataUri && (
                       <p className="text-xs font-bold text-muted">
-                        Uploaded document ({artifactState.mimeType}) is stored on your assignment; use Original Worksheet Wording above to inspect exact text.
+                        {t("artifactStoredDocument", { mimeType: artifactState.mimeType })}
                       </p>
                     )}
                     {artifactState.status === "unavailable" && (
                       <p className="text-xs font-bold text-amber-800">
-                        Uploaded worksheet image preview isn&apos;t available right now.
+                        {t("artifactPreviewUnavailable")}
                       </p>
                     )}
                   </div>
@@ -1093,16 +1094,11 @@ export function HomeworkWorkspace({
                     {domainSpec?.studioTitle ?? t("studioWhichSubject")}
                   </span>
                 </div>
-                {tutorName && (
-                  <span className="rounded-pill px-2.5 py-0.5 text-xs font-extrabold" style={{ background: tutor?.tint ?? "#F0FDFA", color: "#0F766E" }}>
-                    Guided by {tutorName}
-                  </span>
-                )}
               </div>
 
               <div
                 role="tablist"
-                aria-label="Tutor-led homework steps"
+                aria-label={t("studioStepsLabel")}
                 className="mt-3 grid grid-cols-1 gap-1.5 sm:grid-cols-3"
               >
                 {HOMEWORK_STUDIO_PHASES.map((phaseMeta) => {
@@ -1127,7 +1123,8 @@ export function HomeworkWorkspace({
                           : { background: "#FBF9F6", border: "1px solid var(--learner-warm-control-border)", color: "#5E5750" }
                       }
                     >
-                      {phaseMeta.label}
+                      {/* i18n-dynamic: phase ids are the closed HOMEWORK_STUDIO_PHASES set */}
+                      {t(`studioPhase.${phaseMeta.id}`)}
                     </button>
                   );
                 })}
@@ -1177,7 +1174,8 @@ export function HomeworkWorkspace({
                             onClick={() => setStudioDomainOverrides((current) => ({ ...current, [index]: domain.domainKey }))}
                             className={cn("rounded-pill border border-teal-300 bg-white px-3 py-1.5 text-xs font-extrabold text-teal-900", FOCUS_RING)}
                           >
-                            {domain.label}
+                            {/* i18n-dynamic: domain keys are the closed HOMEWORK_DOMAIN_CATALOG set */}
+                            {tHw(`subject_${domain.domainKey}`)}
                           </button>
                         ))}
                       </div>
@@ -1198,7 +1196,7 @@ export function HomeworkWorkspace({
               {activePhase === "guided" && domainSpec && (exampleCardAuthorization.guidedAllowed || exampleCardAuthorization.suggestedRepliesAllowed) && (
                 <div className="mt-3 rounded-md bg-[#FBF9F6] p-3.5" data-testid="homework-studio-guided-panel">
                   <p className="text-xs font-extrabold uppercase tracking-[0.04em] text-teal-900">
-                    Guided strategy checkpoints
+                    {t("studioGuidedCheckpoints")}
                   </p>
                   {exampleCardAuthorization.guidedAllowed && <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs font-semibold text-ink" data-testid="homework-studio-guided-prompts">
                     {domainSpec.guidedPrompts.map((gp, gi) => <li key={gi}>{gp}</li>)}
@@ -1227,7 +1225,7 @@ export function HomeworkWorkspace({
                     onClick={() => selectStudioPhase("attempt")}
                     className={cn("mt-3 rounded-pill bg-teal-700 px-3.5 py-1.5 text-xs font-extrabold text-white", FOCUS_RING)}
                   >
-                    My Attempt & Check →
+                    {t("studioGoAttempt")}
                   </button>
                 </div>
               )}

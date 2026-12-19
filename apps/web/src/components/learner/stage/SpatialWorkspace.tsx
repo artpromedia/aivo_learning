@@ -112,22 +112,22 @@ export function SpatialWorkspace({ context, scene }: { context: LearnerStageRend
   const placedBoardSummary = scene.objects
     .map((obj) => {
       const pos = positions.get(obj.id);
-      if (!pos?.targetId) return `${obj.label} at start`;
+      if (!pos?.targetId) return t("fraction.atStart", { object: obj.label });
       const targetLabel = scene.targets.find((tgt) => tgt.id === pos.targetId)?.label ?? pos.targetId;
-      return `${obj.label} on ${targetLabel}`;
+      return t("fraction.onTarget", { object: obj.label, target: targetLabel });
     })
     .join("; ");
   const fractionSrSummary = isFractionBar
-    ? `Whole 1: ${whole1Placed.length} of ${whole1Denom} equal parts placed (${whole1Placed.length}/${whole1Denom}). Whole 2: ${whole2Placed.length} of ${whole2Denom} equal parts placed (${whole2Placed.length}/${whole2Denom}). ${
-        equalCoverage
-          ? "Both wholes cover the same amount of the same-size whole."
-          : "Place or revise pieces on both equal wholes to compare their lengths."
-      } Board placements: ${placedBoardSummary}.`
+    ? t("fraction.srSummary", {
+        placed1: whole1Placed.length,
+        denom1: whole1Denom,
+        placed2: whole2Placed.length,
+        denom2: whole2Denom,
+        coverage: equalCoverage ? t("fraction.coverageEqual") : t("fraction.coverageUnequal"),
+        board: placedBoardSummary,
+      })
     : "";
-  const EXPLAIN_STARTERS = [
-    "Both cover the same amount of the same-size whole.",
-    "The parts are smaller, so it takes more pieces to make the same length.",
-  ];
+  const EXPLAIN_STARTERS = [t("fraction.starterSameAmount"), t("fraction.starterSmallerParts")];
   const geometry = { left: bounds.left - (workRef.current?.getBoundingClientRect().left ?? bounds.left), top: bounds.top - (workRef.current?.getBoundingClientRect().top ?? bounds.top), width: bounds.width, height: bounds.height };
   return <section className={styles.workspace} data-testid="spatial-workspace" data-kind={scene.representation} data-revision={context.state.snapshot!.ref.revision} data-selecting={Boolean(work.selected)} data-view={view} data-aligned-wholes={isFractionBar ? String(alignWholes) : undefined} aria-label={scene.name} onKeyDown={keys}>
     <div className={styles.tabs} role="group" aria-label={t("views")}>
@@ -138,8 +138,8 @@ export function SpatialWorkspace({ context, scene }: { context: LearnerStageRend
       <StageAction actionId="canvas-undo" label={t("undo")} disabled={!work.canUndo || !work.enabled} onPress={work.undo}>{t("undo")}</StageAction>
       <StageAction actionId="canvas-mode" label={t(work.writing ? "moveMode" : "writeMode")} selected={work.writing} disabled={!work.enabled} onPress={() => { selectedSource.current = document.activeElement as HTMLButtonElement; work.setWriting(!work.writing); }}>{t(work.writing ? "moveMode" : "writeMode")}</StageAction>
       {isFractionBar && (
-        <StageAction actionId="canvas-align-wholes" label="Align two equal wholes" selected={alignWholes} disabled={!work.enabled} onPress={() => setAlignWholes((v) => !v)}>
-          Align two equal wholes
+        <StageAction actionId="canvas-align-wholes" label={t("fraction.alignWholes")} selected={alignWholes} disabled={!work.enabled} onPress={() => setAlignWholes((v) => !v)}>
+          {t("fraction.alignWholes")}
         </StageAction>
       )}
       <StageAction actionId="canvas-done" label={t("done")} disabled={!work.enabled} onPress={() => { work.done(); closeWriting(); }}>{t("done")}</StageAction>
@@ -151,23 +151,23 @@ export function SpatialWorkspace({ context, scene }: { context: LearnerStageRend
           <div
             data-testid="aligned-wholes-panel"
             role="region"
-            aria-label="Aligned equal wholes comparison"
+            aria-label={t("fraction.alignedRegion")}
             className="mb-3 rounded-lg border border-subtle bg-card p-3.5"
           >
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs font-extrabold text-ink">
-                Compare two equal wholes — click, tap, or press Enter/Space to place or revise pieces
+                {t("fraction.compareHint")}
               </p>
               <span className="text-xs font-bold text-muted">
-                {whole1Placed.length}/{whole1Denom} vs {whole2Placed.length}/{whole2Denom}
+                {t("fraction.versus", { left: `${whole1Placed.length}/${whole1Denom}`, right: `${whole2Placed.length}/${whole2Denom}` })}
               </span>
             </div>
             <div className="space-y-2.5">
               <div>
                 <p className="mb-1 text-xs font-bold text-muted">
-                  Whole 1 ({whole1Denom} equal parts · {whole1Placed.length}/{whole1Denom} placed)
+                  {t("fraction.wholeHeading", { n: 1, denom: whole1Denom, placed: whole1Placed.length })}
                 </p>
-                <div role="group" aria-label={`Whole 1 divided into ${whole1Denom} equal parts`} className="flex w-full gap-1">
+                <div role="group" aria-label={t("fraction.wholeGroup", { n: 1, denom: whole1Denom })} className="flex w-full gap-1">
                   {Array.from({ length: whole1Denom }, (_, idx) => {
                     const placed = whole1Placed.includes(idx);
                     return (
@@ -193,9 +193,9 @@ export function SpatialWorkspace({ context, scene }: { context: LearnerStageRend
               </div>
               <div>
                 <p className="mb-1 text-xs font-bold text-muted">
-                  Whole 2 ({whole2Denom} equal parts · {whole2Placed.length}/{whole2Denom} placed)
+                  {t("fraction.wholeHeading", { n: 2, denom: whole2Denom, placed: whole2Placed.length })}
                 </p>
-                <div role="group" aria-label={`Whole 2 divided into ${whole2Denom} equal parts`} className="flex w-full gap-1">
+                <div role="group" aria-label={t("fraction.wholeGroup", { n: 2, denom: whole2Denom })} className="flex w-full gap-1">
                   {Array.from({ length: whole2Denom }, (_, idx) => {
                     const placed = whole2Placed.includes(idx);
                     return (
@@ -286,9 +286,9 @@ export function SpatialWorkspace({ context, scene }: { context: LearnerStageRend
         {isFractionBar && (
           <div data-testid="fraction-explain-section" className="mt-3 rounded-md border border-subtle bg-surface p-3">
             <label htmlFor={`${scene.sceneId}-explain`} className="block text-xs font-extrabold text-ink">
-              Explain or show why they are equal
+              {t("fraction.explainLabel")}
             </label>
-            <div className="mt-1.5 flex flex-wrap gap-1.5" role="group" aria-label="Explanation starters">
+            <div className="mt-1.5 flex flex-wrap gap-1.5" role="group" aria-label={t("fraction.startersGroup")}>
               {EXPLAIN_STARTERS.map((starter, idx) => (
                 <button
                   key={idx}
@@ -310,7 +310,7 @@ export function SpatialWorkspace({ context, scene }: { context: LearnerStageRend
               disabled={!work.enabled}
               value={work.note}
               onChange={(e) => work.setNote(e.target.value)}
-              placeholder="Explain in your own words why these two fractions are equal..."
+              placeholder={t("fraction.explainPlaceholder")}
               className="mt-2 w-full rounded-sm border border-subtle bg-card p-2 text-xs text-ink"
             />
           </div>

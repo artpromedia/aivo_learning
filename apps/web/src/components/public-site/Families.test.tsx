@@ -13,6 +13,10 @@ import type { FamilyPlanVM, FamilyPricingViewModel } from "@/lib/marketing/famil
 import * as reads from "@/lib/marketing/public-site-reads";
 import Families, { generateMetadata as familyMeta } from "@/app/(marketing)/families/page";
 import Pricing, { generateMetadata as pricingMeta } from "@/app/(marketing)/families/pricing/page";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import gate3Family from "@/components/gate3/Family.module.css";
+import families from "./Families.module.css";
 
 let enabled: boolean;
 let locale: Locale;
@@ -148,6 +152,18 @@ describe("public family pages", () => {
       Element.prototype.scrollIntoView = scroll;
       history.replaceState(null, "", original);
     }
+  });
+
+  it("styles the family FAQ with its own D1 rules, not the gate3 Family module", async () => {
+    const group = (await doc(await Families())).querySelector("details#iep")?.parentElement;
+    expect(group?.classList.contains(families.questions)).toBe(true);
+    expect(group?.classList.contains(gate3Family.questions)).toBe(false);
+    // gate3 .questions uses var(--line), which only the gate3 .root defines.
+    const css = readFileSync(join(__dirname, "Families.module.css"), "utf8");
+    const rules = [...css.matchAll(/([^{}]*\.questions[^{}]*)\{([^{}]*)\}/g)];
+    expect(rules.some(([, sel, body]) => /details/.test(sel) && /1px solid var\(--access-line\)/.test(body))).toBe(true);
+    expect(rules.some(([, sel, body]) => /summary/.test(sel) && /min-block-size:\s*(44px|var\(--access-adult-target\))/.test(body))).toBe(true);
+    expect(css).not.toMatch(/var\(--line\)/);
   });
 
   it("preserves the served interval, estimator and Focus links in the new presentation", async () => {

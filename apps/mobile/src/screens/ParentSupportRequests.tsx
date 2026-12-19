@@ -1,4 +1,7 @@
 import { View } from "react-native";
+import { SUPPORT_CARD_SECTIONS } from "@aivo/aivo-intelligence-contracts";
+import { supportSectionKey } from "@/i18n/enum-message-keys";
+import { previewTexts } from "@/lib/learning-experience/support-card-text";
 import { Text } from "../components/ApprovedType";
 import { C, FONT, SPACE } from "@mobile/theme";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
@@ -79,21 +82,13 @@ function SupportInbox({ learnerId }: { learnerId: string | null }) {
               {entryStale ? (
                 <ListGroupRow title={t("supportRequests.stale")} />
               ) : null}
-              {(["strengths", "preferences", "usefulSupports", "requests"] as const).flatMap((field) => {
-                const values = share.preview[field];
-                if (!Array.isArray(values) || !values.length) return [];
-                const title = t(`voice.cardFields.${field === "usefulSupports" ? "helpfulSupport" : field}`);
-                return values.map((value, index) => {
-                  const item = value as { key?: string; expression?: { value?: string }; requestKey?: string };
-                  return (
-                    <ListGroupRow
-                      key={`${field}-${index}`}
-                      title={title}
-                      meta={item.expression?.value ?? item.key ?? item.requestKey}
-                    />
-                  );
-                });
-              })}
+              {(() => {
+                // Design sweep P3: requests show their message, never the key.
+                const texts = previewTexts(share.preview, (key) => t(`voice.requestKeys.${key}`));
+                return SUPPORT_CARD_SECTIONS.flatMap((section) => texts[section].map((text, index) => (
+                  <ListGroupRow key={`${section}-${index}`} title={t(`voice.cardFields.${supportSectionKey(section)}`)} meta={text} />
+                )));
+              })()}
               {share.ackStatus === "pending" ? (
                 <View style={{ padding: SPACE.sm }}>
                   <MobileButton

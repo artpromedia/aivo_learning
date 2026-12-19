@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { createPrelearnerApi, type Source } from "@aivo/prelearner";
 import { LearnerBaselineClient } from "./LearnerBaselineClient";
 
@@ -24,6 +25,8 @@ export function PreparedBaseline({
   urlLearnerId?: string;
   urlName?: string;
 }) {
+  const t = useTranslations("learner.discoveryReady.prepared");
+  const tPrep = useTranslations("assessmentEcosystem.preparation.notices");
   const router = useRouter(),
     [verified, setVerified] = useState(""),
     [failed, setFailed] = useState(false),
@@ -80,16 +83,16 @@ export function PreparedBaseline({
   if (failed)
     return (
       <section>
-        <h1>Your discovery is getting ready.</h1>
-        <p>You can come back later.</p>
+        <h1>{tPrep("discoveryGettingReady")}</h1>
+        <p>{t("comeBackLater")}</p>
         <button type="button" onClick={() => setRetry((n) => n + 1)}>
-          Check again
+          {t("checkAgain")}
         </button>
       </section>
     );
   return verified === key ? (
     <LearnerBaselineClient />
   ) : (
-    <p role="status">Opening your discovery…</p>
+    <p role="status">{t("opening")}</p>
   );
 }

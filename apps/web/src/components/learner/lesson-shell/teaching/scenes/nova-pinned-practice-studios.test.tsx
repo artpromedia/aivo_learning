@@ -8,11 +8,17 @@
  * compiled segments of these two lessons to it.
  */
 import * as React from "react";
-import { renderToStaticMarkup } from "react-dom/server";
+import { renderToStaticMarkup as renderMarkup } from "react-dom/server";
+import { NextIntlClientProvider } from "next-intl";
+import en from "../../../../../../messages/en.json";
 import { describe, expect, it } from "vitest";
 import { composeLesson, getStudioPracticeTemplates, projectLessonForClient, type TutorAdaptationProfile } from "@aivo/lesson-shell";
 import { TEACHING_STUDIO_DOMAINS_BY_TUTOR, getTeachingStudioForSegment } from "../domains/registry";
 import { BATCH_TWO_SCENES } from "./index";
+
+/** Scenes label their SVG through the catalog; render them as the app does, under the en catalog. */
+const renderToStaticMarkup = (ui: React.ReactElement) =>
+  renderMarkup(<NextIntlClientProvider locale="en" timeZone="UTC" messages={en as never}>{ui}</NextIntlClientProvider>);
 
 const adaptation = {
   learnerTenantId: "t", tutorSlug: "nova", subject: "math", gradeLevel: null, targetGradeLevel: null,

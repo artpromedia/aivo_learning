@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -65,6 +65,12 @@ it.each([false, true])("keeps the instrument, provenance, save and exit when the
   expect(screen.getAllByRole("img", { name: english.brand.logoAlt })).toHaveLength(1);
   expect(screen.getByText(copy.roleRunner.provenance.teacher)).toBeTruthy();
   expect(screen.getByRole("link", { name: copy.roleRunner.saveExit }).getAttribute("href")).toBe("/teacher");
+  // The runner replaces its answers with the loaded draft when the load
+  // settles; click only after that, as a loaded CI runner can lag.
+  await waitFor(() => expect(transport.mock.calls.some(([url]) => url === "/api/assessments/synthetic")).toBe(true));
+  await act(async () => {
+    await Promise.allSettled(transport.mock.results.map((r) => r.value));
+  });
   fireEvent.click(first);
   expect(first.getAttribute("aria-pressed")).toBe("true");
   fireEvent.click(screen.getByRole("button", { name: copy.roleRunner.saveContinue }));

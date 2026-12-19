@@ -68,6 +68,24 @@
 export const LESSON_PROMPT_VERSION = "lesson-shell/2.7.0";
 
 /**
+ * D7-B7: V2 lesson-shell prompt/contract version key so V2 cache cells never
+ * collide with V1 rows while leaving V1 (`LESSON_PROMPT_VERSION`) untouched.
+ */
+export const LESSON_PROMPT_VERSION_V2 = "lesson-shell/3.0.0-v2";
+
+/**
+ * Every V2 lesson-shell prompt version ends with this suffix and no V1
+ * version does, so a stored reserve row's experience version is read from
+ * its prompt version: V1 and V2 rows are separate namespaces, and an
+ * obsolete prompt version is judged only within its own namespace.
+ */
+export const LESSON_PROMPT_V2_SUFFIX = "-v2";
+
+export function lessonPromptVersionFor(experienceVersion: "v1" | "v2"): string {
+  return experienceVersion === "v2" ? LESSON_PROMPT_VERSION_V2 : LESSON_PROMPT_VERSION;
+}
+
+/**
  * Version of the model policy (which model class/settings may write lesson
  * scripts, and the quality/safety thresholds bound to it — see
  * docs/quality/model-thresholds.md). Sealed scorecards bind to this value.

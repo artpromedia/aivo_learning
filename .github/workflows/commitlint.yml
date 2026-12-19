@@ -292,6 +292,12 @@ jobs:
             "feat(iep-svc,web): add IEP serving lesson skill picker list and resolver (DV2-11 part 1)"
             "feat(iep-svc,assessment-svc): emit and consume iep.plan.accommodations_changed into governed profile (DV2-2)"
             "fix(learning-svc,iep-svc): carry lesson skill-graph refs to IEP goals and objectives"
+            # Pushed straight to the #611 head (557d63585) by another session with a
+            # UTF-8 byte-order mark before "fix". The branch is never force-pushed,
+            # so the subject stays; the owner chose to grandfather it on
+            # 2026-12-17. The mark is spelled as bytes so the file holds no
+            # invisible character.
+            $'\xef\xbb\xbf'"fix(ingress): route access-entry invitation context and accept to web-learner"
           )
           conventional='^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([A-Za-z0-9._/-]+\))?(!)?: .+'
           failed=0

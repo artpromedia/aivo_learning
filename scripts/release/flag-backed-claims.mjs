@@ -17,8 +17,10 @@ const PROD_LEARNING_VALUES_REL = "infra/helm/aivo-service/values-production-lear
 const HELM_VALUES = "infra/helm/aivo-service";
 const WEB_SHOP_REL = "infra/k8s/web/base/web-shop.yaml";
 // The web app (marketing, parent and learner pages) reads its own flag
-// ConfigMap; the production web overlay patches no AIVO_FEATURE_* keys.
+// ConfigMap, which the production web overlay patches.
 const WEB_FLAGS_REL = "infra/k8s/web/base/feature-flags-configmap.yaml";
+const WEB_PROD_OVERLAY_REL = "infra/k8s/web/overlays/production/kustomization.yaml";
+const WEB_FLAGS_CONFIGMAP = "aivo-web-flags";
 
 /**
  * Parse simple `KEY: "value"` / `KEY: value` YAML lines from our ConfigMap and
@@ -31,6 +33,32 @@ export function parseYamlKeyValues(text) {
     const m = /^\s+([A-Z][A-Z0-9_]{2,})\s*:\s*(?:"([^"]*)"|'([^']*)'|([^\s]+))\s*$/.exec(line);
     if (!m) continue;
     out[m[1]] = (m[2] ?? m[3] ?? m[4] ?? "").trim();
+  }
+  return out;
+}
+
+/**
+ * The `/data/<KEY>` values the production web overlay sets on the web flag
+ * ConfigMap, read from its one-line JSON-patch ops
+ * (`- { op: replace, path: /data/KEY, value: "v" }`). Ops on any other target,
+ * and `remove` ops, are not values and are left out.
+ */
+export function parseWebOverlayFlagPatches(text) {
+  const out = {};
+  let inWebFlags = false;
+  for (const rawLine of text.split("\n")) {
+    // Every `- target:` opens a new patch; only the one-line web-flags target counts.
+    const target = /^\s*-\s*target:(.*)$/.exec(rawLine);
+    if (target) {
+      const inline = /^\s*\{([^}]*)\}\s*$/.exec(target[1]);
+      inWebFlags = Boolean(inline)
+        && /\bkind:\s*ConfigMap\b/.test(inline[1])
+        && new RegExp(`\\bname:\\s*${WEB_FLAGS_CONFIGMAP}\\b`).test(inline[1]);
+      continue;
+    }
+    if (!inWebFlags) continue;
+    const op = /^\s*-\s*\{\s*op:\s*(?:replace|add)\s*,\s*path:\s*\/data\/([A-Za-z0-9_]+)\s*,\s*value:\s*(?:"([^"]*)"|'([^']*)'|([^\s}]+))\s*\}\s*$/.exec(rawLine);
+    if (op) out[op[1]] = op[2] ?? op[3] ?? op[4] ?? "";
   }
   return out;
 }
@@ -52,7 +80,12 @@ export function loadProductionFlags(root) {
   // The web ConfigMap governs the pages that carry public copy. Where it and
   // the backend disagree, the stricter value wins: a claim is backed only when
   // every surface that serves it has the feature on.
-  for (const [key, value] of Object.entries(readFlags(WEB_FLAGS_REL))) {
+  const overlayFile = path.join(root, WEB_PROD_OVERLAY_REL);
+  const webFlags = {
+    ...readFlags(WEB_FLAGS_REL),
+    ...(fs.existsSync(overlayFile) ? parseWebOverlayFlagPatches(fs.readFileSync(overlayFile, "utf8")) : {}),
+  };
+  for (const [key, value] of Object.entries(webFlags)) {
     if (!(key in flags) || (flags[key] === "true" && value !== "true")) flags[key] = value;
   }
   const shared = readFlags(`${HELM_VALUES}/values-production.yaml`);

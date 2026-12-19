@@ -3,6 +3,8 @@ import * as React from "react";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { NextIntlClientProvider } from "next-intl";
+import en from "../../../../messages/en.json";
 import { LearnerStageFrame } from "./LearnerStageFrame";
 import { StageAction } from "./StageAction";
 import type { StagePreferences } from "../../../../../../packages/stage-ui/src/learner-stage-types";
@@ -14,11 +16,15 @@ document.body.append(host);
 let root = createRoot(host);
 afterEach(async () => { await act(async () => root.unmount()); root = createRoot(host); });
 vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+/** The frame's own copy ("Get help") comes from the real en catalog. */
+const withIntl = (ui: React.ReactElement) => (
+  <NextIntlClientProvider locale="en" messages={{ common: { actions: { getHelp: en.common.actions.getHelp } } }}>{ui}</NextIntlClientProvider>
+);
 
 describe("LearnerStageFrame", () => {
   it("keeps prompt, workspace, coach, exit and actions in semantic order without truncating the prompt", async () => {
-    await act(async () => root.render(<LearnerStageFrame preferences={preferences} onEvent={vi.fn()}
-      slots={{ prompt: "مرحبا", workspace: "Workspace", coach: "Coach", exit: <button>Exit</button>, actions: <button>Next</button> }} />));
+    await act(async () => root.render(withIntl(<LearnerStageFrame preferences={preferences} onEvent={vi.fn()}
+      slots={{ prompt: "مرحبا", workspace: "Workspace", coach: "Coach", exit: <button>Exit</button>, actions: <button>Next</button> }} />)));
     const frame = host.querySelector("section")!;
     expect(frame.dir).toBe("rtl");
     expect(frame.getAttribute("aria-labelledby")).toBe("learner-stage-prompt");
@@ -30,13 +36,13 @@ describe("LearnerStageFrame", () => {
     expect(document.documentElement.style.overflow).toBe("hidden");
   });
   it("retains exit and actions with empty content and no coach", async () => {
-    await act(async () => root.render(<LearnerStageFrame preferences={preferences} onEvent={vi.fn()}
-      slots={{ prompt: "", workspace: null, exit: <button>Exit</button>, actions: <button>Retry</button> }} />));
+    await act(async () => root.render(withIntl(<LearnerStageFrame preferences={preferences} onEvent={vi.fn()}
+      slots={{ prompt: "", workspace: null, exit: <button>Exit</button>, actions: <button>Retry</button> }} />)));
     expect(host.querySelector("aside")).toBeNull();
     expect(host.querySelectorAll("button")).toHaveLength(2);
   });
   it("places progress and phaseTrack in the header and renders full multi-clause prompts visibly", async () => {
-    await act(async () => root.render(<LearnerStageFrame preferences={preferences} onEvent={vi.fn()}
+    await act(async () => root.render(withIntl(<LearnerStageFrame preferences={preferences} onEvent={vi.fn()}
       slots={{
         prompt: "These pizzas started the same size. Compare how much pizza is left at the same speed.",
         phaseTrack: <ol><li>Learn</li><li>Practice</li><li>Check</li></ol>,
@@ -45,7 +51,7 @@ describe("LearnerStageFrame", () => {
         coach: <div>Tutor guidance</div>,
         exit: <button>Exit</button>,
         actions: null,
-      }} />));
+      }} />)));
     expect(host.querySelector("header")!.textContent).toContain("2 / 11");
     expect(host.querySelector("header")!.textContent).toContain("Learn");
     expect(host.querySelector("#learner-stage-prompt")!.textContent).toBe(

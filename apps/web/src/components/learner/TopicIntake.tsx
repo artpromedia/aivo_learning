@@ -12,7 +12,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { getTutorShell } from "@aivo/lesson-shell/client";
-import { Button } from "@/components/primitives/Button";
+import { subjectKeyForTutor } from "@/components/learner/stage/subject-identity";
+import { subjectDisplayName } from "@/lib/subjects/canonical";
 import { submitTopicIntake, type TopicIntakeResult } from "@/lib/api/topic-intake";
 
 const FALLBACK_TUTORS = ["nova", "sage", "spark"] as const;
@@ -34,6 +35,7 @@ export function suggestedTutors(r: TopicIntakeResult): string[] {
 
 export function TopicIntake({ learnerId, compact = false }: { learnerId: string; compact?: boolean }) {
   const t = useTranslations("learner.topicIntake");
+  const tSubject = useTranslations("subjectNames");
   const router = useRouter();
   const [text, setText] = React.useState("");
   const [state, setState] = React.useState<"idle" | "working" | "error">("idle");
@@ -61,14 +63,29 @@ export function TopicIntake({ learnerId, compact = false }: { learnerId: string;
     }
   };
 
+  const disabled = !text.trim() || state === "working";
+
   return (
     <section
       data-testid="topic-intake"
-      className={compact ? "mt-3" : "mt-4 rounded-lg border border-subtle bg-surface p-4"}
+      className={compact ? "mt-3" : "mt-4 rounded-xl border p-4"}
+      style={
+        compact
+          ? undefined
+          : {
+              background: "var(--stage-color-card, var(--surface))",
+              borderColor: "var(--stage-color-border, var(--border-subtle))",
+            }
+      }
       aria-labelledby={`${inputId}-label`}
     >
       <form onSubmit={submit} className="flex flex-wrap items-end gap-2">
-        <label id={`${inputId}-label`} htmlFor={inputId} className="block w-full font-heading text-base font-bold text-ink">
+        <label
+          id={`${inputId}-label`}
+          htmlFor={inputId}
+          className="block w-full font-heading text-base font-bold"
+          style={{ color: "var(--stage-color-ink, var(--ink))" }}
+        >
           {t("title")}
         </label>
         <input
@@ -78,48 +95,80 @@ export function TopicIntake({ learnerId, compact = false }: { learnerId: string;
           maxLength={200}
           onChange={(e) => setText(e.target.value)}
           placeholder={t("placeholder")}
-          className="min-h-[44px] min-w-0 flex-1 rounded-lg border border-subtle bg-white px-3 text-sm text-ink"
+          className="min-w-0 flex-1 rounded-xl border px-4 text-base"
+          style={{
+            minHeight: "var(--stage-geometry-target, 64px)",
+            background: "var(--stage-color-card, var(--surface))",
+            borderColor: "var(--stage-color-border, var(--border-subtle))",
+            color: "var(--stage-color-ink, var(--ink))",
+          }}
         />
-        <Button
+        <button
           type="submit"
           data-testid="topic-intake-submit"
-          aria-disabled={!text.trim() || state === "working"}
+          aria-disabled={disabled}
           aria-describedby={!text.trim() ? `${inputId}-disabled-reason` : undefined}
-          variant={!text.trim() || state === "working" ? "outline" : "primary"}
-          className="text-ink"
+          className="inline-flex items-center justify-center rounded-pill border px-6 text-base font-bold"
+          style={{
+            minHeight: "var(--stage-geometry-target, 64px)",
+            minWidth: "var(--stage-geometry-target, 64px)",
+            background: disabled ? "var(--stage-color-card, var(--surface))" : "var(--stage-color-accent, var(--brand-600))",
+            color: disabled ? "var(--stage-color-ink, var(--ink))" : "var(--stage-color-onAccent, var(--surface))",
+            borderColor: disabled ? "var(--stage-color-border, var(--border-subtle))" : "var(--stage-color-accent, var(--brand-600))",
+          }}
           onClick={(event) => {
-            if (!text.trim() || state === "working") event.preventDefault();
+            if (disabled) event.preventDefault();
           }}
         >
           {state === "working" ? t("working") : t("submit")}
-        </Button>
+        </button>
       </form>
       {!text.trim() ? (
-        <p id={`${inputId}-disabled-reason`} className="mt-2 text-sm font-semibold text-slate-700">
+        <p
+          id={`${inputId}-disabled-reason`}
+          className="mt-2 text-sm font-semibold"
+          style={{ color: "var(--stage-color-muted, var(--muted))" }}
+        >
           {t("disabledReason")}
         </p>
       ) : null}
       {state === "error" && (
-        <p role="status" data-testid="topic-intake-error" className="mt-2 text-sm font-semibold text-ink">
+        <p
+          role="status"
+          data-testid="topic-intake-error"
+          className="mt-2 text-sm font-semibold"
+          style={{ color: "var(--stage-color-ink, var(--ink))" }}
+        >
           {t("error")}
         </p>
       )}
       {suggestions && (
         <div data-testid="topic-intake-unresolved" role="status" className="mt-3">
-          <p className="font-heading text-sm font-bold text-ink">{t("unresolvedTitle")}</p>
-          <p className="text-sm text-ink-soft">{t("unresolvedSub")}</p>
+          <p className="font-heading text-sm font-bold" style={{ color: "var(--stage-color-ink, var(--ink))" }}>
+            {t("unresolvedTitle")}
+          </p>
+          <p className="text-sm" style={{ color: "var(--stage-color-muted, var(--muted))" }}>
+            {t("unresolvedSub")}
+          </p>
           <div className="mt-2 flex flex-wrap gap-2">
             {suggestions.map((slug) => {
               const shell = getTutorShell(slug);
+              const rawSubject = subjectKeyForTutor(slug) ?? shell?.subject ?? slug;
+              const subjectLabel = subjectDisplayName(rawSubject, tSubject);
               return (
                 <Link
                   key={slug}
                   href={`/learner/stages/${encodeURIComponent(slug)}`}
                   data-testid={`topic-intake-suggestion-${slug}`}
-                  className="inline-flex min-h-[44px] items-center rounded-pill border border-subtle px-4 text-sm font-bold"
-                  style={shell ? { background: shell.tint, color: shell.color, borderColor: shell.border } : undefined}
+                  className="inline-flex items-center rounded-pill border px-5 text-sm font-bold"
+                  style={{
+                    minHeight: "var(--stage-geometry-target, 64px)",
+                    background: "var(--stage-color-card, var(--surface))",
+                    color: "var(--stage-color-ink, var(--ink))",
+                    borderColor: "var(--stage-color-border, var(--border-subtle))",
+                  }}
                 >
-                  {shell?.name ?? slug}
+                  {subjectLabel}
                 </Link>
               );
             })}

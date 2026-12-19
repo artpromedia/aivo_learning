@@ -216,6 +216,54 @@ Now:
   cost of four lanes sharing one learner until the per-run identities of §5
   exist.
 
+### A cancelled step's processes are stopped before the release
+
+Deploy — Staging run 1300 (15 Dec 2026) cancelled a scheduled Mobile E2E run.
+In its `ios-device-e2e (small-iphone)` job the smoke step ended cancelled at
+07:43:17, the release step ran from 07:43:19 to 07:43:26, and
+`learner.alpha.progress` was taken by that lane at 07:43:38. No step was left
+to release it, so it stood for its whole 135 minutes and refused the staging
+converge.
+
+The cause is how GitHub cancels a step. It signals the step's entry process
+only (the shell of a `run:` step, node for a JavaScript action): SIGINT,
+SIGTERM 7.5 s later, and a kill of the process tree only if that one process
+ignores both. A shell that is waiting for its child sits the SIGINT out and
+dies of the SIGTERM without stopping the child. So the flow runner, the gate
+it started and the gate's controller live on until the job ends, still
+waiting for the lease, and take it when a peer lane releases. The same holds
+for a controller that a `run:` step started directly and that is waiting out
+`--lease-wait-seconds`.
+
+- **Registry.** The flow runner, the exclusive gate, the controller and
+  `seed-fixture-families.mjs` each write `<pid>.json` into
+  `$RUNNER_TEMP/fixture-lease-processes/` when they start and remove it when
+  they exit (`scripts/ci/lease-process-registry.mjs`). Outside CI nothing is
+  written.
+- **Stop, then release.** Every step of `mobile-e2e.yml` that releases leases
+  (the four lane jobs and both `seed-preflight` release steps) first runs
+  `scripts/ci/stop-lease-processes.mjs`. It takes the registered processes
+  that are still alive and whose command line still names the registered
+  script, freezes them and everything they started, kills them, and waits
+  for them to go, for at most 10 seconds. Then the step releases as before; release is by owner,
+  so it also releases what a stopped process had taken. Nothing else is
+  killed: not a process outside the registry and its descendants, not a pid
+  that now runs another program, not the step's own ancestors.
+- **Unchanged.** No journey, floor, wait, timeout or retry. A release step
+  with nothing to stop behaves as before, and so does a lane that certifies a
+  release older than the script (the step skips the stop when the checkout
+  has no such file).
+- **Not covered.** A job that GitHub ends before its release step runs (the
+  5-minute cancellation limit, a lost runner) still leaves its leases to
+  expire. A converge in another workflow has no such stop. The wait is
+  bounded: a process still alive after 10 seconds is named as a survivor and
+  the script exits 1, but the release step ignores that exit (`|| true`) and
+  releases anyway, so a finished release step does not prove that every
+  registered process stopped. Its log line does.
+
+`scripts/ci/__tests__/stop-lease-processes.test.mjs` cancels a real flow
+step the way GitHub does and runs each release step from the workflow file.
+
 ### Shard plans come from measured timings (P06)
 
 Every scheduled iOS run since 35179413228 exhausted its fixed 3300 s budget

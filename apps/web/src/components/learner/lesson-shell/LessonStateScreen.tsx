@@ -16,7 +16,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { PrepareLessonResponse, TutorShellIdentity } from "@aivo/lesson-shell/client";
-import { TutorAvatar } from "@/components/brand/TutorAvatar";
+import { SubjectIcon } from "@/components/learner/stage/SubjectIcon";
 import { Button } from "@/components/primitives/Button";
 import type { LearnerRegister } from "@/lib/lesson-shell/learnerOutcome";
 import { tutorOrFallback } from "./identity";
@@ -205,8 +205,8 @@ export function LessonStateScreen({
       ) {
         // Learner-safe plan update notice: never expose diagnosis, IEP excerpt,
         // or presumed ability level on stage.
-        title = "Your learning plan was just updated";
-        sub = "Your work so far is safe. Head back to your tutors to pick your next activity.";
+        title = t("states.planUpdatedTitle");
+        sub = t("states.planUpdatedSub");
         ctas = [backCta(t("states.noLessonForGradeCta"))];
         break;
       }
@@ -218,8 +218,8 @@ export function LessonStateScreen({
       if (context?.reason === "profile_temporarily_unavailable") {
         // Recoverable temporary profile/support outage: calm retry without
         // exposing clinical details or losing work.
-        title = `${name} is taking a quick pause`;
-        sub = "Your learning supports couldn't be checked right now. Nothing was lost — try again in a moment.";
+        title = t("session.safe.profileUnavailable.title");
+        sub = t("states.profileUnavailableSub");
         ctas = [
           { label: t("states.unavailableCta"), onClick: onRetry, variant: "primary", testId: "lesson-gate-retry" },
           backCta(t("states.unavailableCta2"), "ghost"),
@@ -322,7 +322,7 @@ export function LessonStateScreen({
             className="absolute -bottom-1 -right-1.5 grid size-7 place-items-center rounded-full border bg-card text-sm shadow-card"
             style={{ borderColor: tutor.border }}
           >
-            <TutorAvatar slug={tutor.slug} size={24} />
+            <SubjectIcon tutorId={tutor.slug} className="size-4" />
           </span>
         </div>
         <h1 className="font-heading text-xl font-bold text-ink">{title}</h1>

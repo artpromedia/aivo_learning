@@ -1,4 +1,6 @@
 import Institutions from "@/components/gate3/Institutions";
+import { InstitutionsDiscovery } from "@/components/public-site/InstitutionsDiscovery";
+import { oneProductPublicSiteEnabled } from "@/lib/one-product/area-flags";
 import { MarketingSurface } from "@/components/marketing/inner-pages/MarketingSurface";
 import type { Metadata } from "next";
 import { getTranslations, getLocale } from "next-intl/server";
@@ -63,6 +65,14 @@ async function PrepareBand() {
 }
 
 export default async function DiscoveryPage() {
+  if (oneProductPublicSiteEnabled()) {
+    return (
+      <>
+        <GtmStructuredData ns="discovery" path="/institutions/discovery" />
+        {await InstitutionsDiscovery()}
+      </>
+    );
+  }
   const locale = await getLocale();
   if (locale === "en") return <><GtmStructuredData ns="discovery" path="/institutions/discovery" /><Institutions path="/institutions/discovery" locale={locale} /></>;
   return (

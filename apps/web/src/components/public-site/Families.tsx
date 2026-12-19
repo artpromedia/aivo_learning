@@ -147,7 +147,7 @@ export function FamiliesOverview({ locale }: { locale: Locale }) {
       <section className={styles.band}>
         <h2>{common.faq}</h2>
         <div className={styles.panel}>
-          <Questions>
+          <Questions className={styles.questions}>
             <details id="iep"><summary>{common.iep}</summary><p>{common.iepbody}</p></details>
             <details id="homeschool"><summary>{common.homeschool}</summary><p>{common.homebody}</p></details>
             <details id="privacyq"><summary>{common.privacyq}</summary>

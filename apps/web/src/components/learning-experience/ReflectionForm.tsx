@@ -70,7 +70,7 @@ export function ReflectionForm({
         </label>
       ))}
       {!projectMode && (
-        <label className="mt-3 flex min-h-11 items-center gap-3 text-sm font-semibold text-ink">
+        <label className="mt-3 flex min-h-16 items-center gap-3 text-sm font-semibold text-ink">
           <input type="checkbox" checked={assisted} onChange={(event) => setAssisted(event.target.checked)} />
           {t("reflection.assistedByAdult")}
         </label>

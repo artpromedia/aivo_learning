@@ -6,6 +6,8 @@ import { Card } from "@/components/primitives/Card";
 import { LxUnavailable } from "@/components/learning-experience/LxUnavailable";
 import { useSupportRequests } from "@/hooks/useSupportRequests";
 import type { LearnerVoiceShare } from "@/lib/api/learning-experience/learner-voice";
+import { CARD_SECTIONS, previewTexts } from "@/components/learning-experience/support-card-chips";
+import { supportSectionKey } from "@/i18n/enum-message-keys";
 import styles from "./SupportRequests.module.css";
 
 interface SharedSupportCard {
@@ -53,24 +55,21 @@ function SupportInbox({ learners, rosterState, onRosterRetry }: Pick<Props, "lea
       {!complete && items.length > 0 ? <p role="status">{t("supportRequests.partial")}</p> : null}
       {complete && items.length === 0 ? <p className="rounded-xl bg-surface p-5 text-sm text-muted">{t("supportRequests.empty")}</p> : null}
       {items.map((item) => {
-        const preview = item.share.preview as Record<string, unknown>;
+        const texts = previewTexts(item.share.preview as Record<string, unknown>, (key) => t(`voice.requestKeys.${key}`));
         const attribution = item.share.createdByKind === "adult_assisted" ? t("supportRequests.attributionAdult") : t("supportRequests.attributionLearner");
         return (
           <Card key={JSON.stringify([item.learnerId, item.share.id])}>
             <h2 className="font-heading text-lg font-bold text-ink">{t("supportRequests.sharedBy", { learner: item.learnerLabel })}</h2>
             <p className="mt-1 text-xs text-muted">{t("supportRequests.writtenWithHelp", { helper: attribution })}</p>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              {(["strengths", "preferences", "usefulSupports", "requests"] as const).map((field) => {
-                const values = preview[field];
-                if (!Array.isArray(values) || values.length === 0) return null;
+              {CARD_SECTIONS.map((section) => {
+                const values = texts[section];
+                if (values.length === 0) return null;
                 return (
-                  <section key={field}>
-                    <h3 className="text-sm font-bold text-ink">{t(`voice.cardFields.${field === "usefulSupports" ? "helpfulSupport" : field}`)}</h3>
+                  <section key={section}>
+                    <h3 className="text-sm font-bold text-ink">{t(`voice.cardFields.${supportSectionKey(section)}`)}</h3>
                     <ul className="mt-1 space-y-1 text-sm text-muted">
-                      {values.map((value, index) => {
-                        const entry = value as { key?: string | null; expression?: { value?: string | null } | null; requestKey?: string };
-                        return <li key={`${field}-${index}`}>{entry.expression?.value ?? entry.key ?? entry.requestKey}</li>;
-                      })}
+                      {values.map((value, index) => <li key={`${section}-${index}`}>{value}</li>)}
                     </ul>
                   </section>
                 );

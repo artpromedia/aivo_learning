@@ -65,11 +65,8 @@ data:
   # admin.aivolearning.com and CF_ACCESS_AUD is delivered from Vault. Staging
   # has no Access application and must stay "false".
   CF_ACCESS_ENFORCE: "false"
-  # D14: the rebuilt platform home, on its own switch. It is not
-  # AIVO_PLATFORM_CONTROL_PLANE_V2, which also changes sign-in, the shell and
-  # other pages and stays unset. Off here and in production until the owner
-  # approves each step; the staging overlay turns it on when the lead
-  # integrates the rebuilt home. Only the exact value "true" enables it.
+  # D14: the overlays opt in to the platform home separately from
+  # AIVO_PLATFORM_CONTROL_PLANE_V2 (sign-in, shell and console pages).
   AIVO_PLATFORM_HOME_V3: "false"
   PLATFORM_SESSION_AUDIENCE: "aivo:platform-admin"
   PLATFORM_SESSION_ISSUER: "aivo:identity-svc"

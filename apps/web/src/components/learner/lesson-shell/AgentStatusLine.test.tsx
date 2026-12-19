@@ -10,7 +10,7 @@
  *  3. nothing renders for no-status input (null), a refused action can
  *     never be announced because the hook never sets agentStatus for one;
  *  4. `say` renders NO status sentence, the full utterance renders in
- *     AgentSayBubble under the "{tutor} says:" prefix, complete text,
+ *     AgentSayBubble under the "Coach says:" prefix, complete text,
  *     reachable in tab order, never focus-stealing.
  */
 
@@ -100,7 +100,7 @@ describe("catalog pinning", () => {
   });
 
   it("en.json carries the confirm-dialog and say-prefix strings", () => {
-    expect(enAgent.sayPrefix).toBe("{tutor} says:");
+    expect(enAgent.sayPrefix).toBe("Coach says:");
     expect(enAgent.breakOfferTitle).toBe("Want a quick break?");
     expect(enAgent.breakOfferYes).toBe("Yes, break");
     expect(enAgent.breakOfferKeep).toBe("Keep going");
@@ -156,12 +156,12 @@ describe("AgentStatusLine", () => {
 });
 
 describe("AgentSayBubble", () => {
-  it("renders the COMPLETE utterance under the tutor-name prefix, tab-reachable, without stealing focus", () => {
+  it("renders the COMPLETE utterance under the Coach says prefix, tab-reachable, without stealing focus", () => {
     const text = "You lined the denominators up perfectly, that is exactly the move.";
     render(<AgentSayBubble text={text} tutor={tutor} />);
     const region = document.querySelector('[data-testid="agent-say-bubble"]')!;
     expect(region.getAttribute("aria-live")).toBe("polite");
-    expect(region.textContent).toContain("Nova says:");
+    expect(region.textContent).toContain("Coach says:");
     expect(region.textContent).toContain(text);
     const bubble = region.querySelector('[tabindex="0"]');
     expect(bubble).not.toBeNull();

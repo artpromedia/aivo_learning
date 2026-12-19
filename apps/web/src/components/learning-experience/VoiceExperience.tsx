@@ -1,11 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import type * as React from "react";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import type { LearnerExpression, ReflectionPrompt, VoiceShareAudience } from "@aivo/aivo-intelligence-contracts";
-import { Button } from "@/components/primitives/Button";
-import { Card } from "@/components/primitives/Card";
+import { X } from "lucide-react";
+import { VOICE_SHARE_AUDIENCES, type LearnerExpression, type ReflectionPrompt, type SupportCardSection, type VoiceShareAudience } from "@aivo/aivo-intelligence-contracts";
+import { StageAction } from "@/components/learner/stage/StageAction";
+import { LearnerStagePage, stageStyles as s } from "@/components/learning-experience/LearnerStagePage";
+import { CARD_SECTIONS, cardChips, previewTexts, supportCardInput, visibleChips, type CardChips } from "@/components/learning-experience/support-card-chips";
+import { supportSectionKey } from "@/i18n/enum-message-keys";
 import { LxOffline } from "@/components/learning-experience/LxOffline";
 import { LxUnavailable } from "@/components/learning-experience/LxUnavailable";
 import { ReflectionForm, type ReflectionAnswers } from "@/components/learning-experience/ReflectionForm";
@@ -26,8 +30,6 @@ import {
 import { newIdempotencyKey } from "@/lib/api/learning-experience/transport";
 
 const GOAL_CHOICES = ["practice", "project", "independent", "help"] as const;
-const CARD_FIELDS = ["strengths", "preferences", "helpfulSupport", "requests"] as const;
-type CardField = (typeof CARD_FIELDS)[number];
 
 function textExpression(value: string, mode: LearnerExpression["mode"] = "text"): LearnerExpression {
   return { mode, value, symbolRefs: [] };
@@ -35,24 +37,6 @@ function textExpression(value: string, mode: LearnerExpression["mode"] = "text")
 
 function expressionText(expression: LearnerExpression | null | undefined): string {
   return expression?.value ?? "";
-}
-
-function cardFields(card: LearnerSupportCard): Record<CardField, string[]> {
-  return {
-    strengths: card.strengths.map((item) => expressionText(item.expression) || item.key || ""),
-    preferences: card.preferences.map((item) => expressionText(item.expression)),
-    helpfulSupport: card.usefulSupports.map((item) => expressionText(item.expression)),
-    requests: card.requests.map((item) => expressionText(item.expression) || item.requestKey),
-  };
-}
-
-function supportCardInput(fields: Record<CardField, string[]>) {
-  return {
-    strengths: fields.strengths.filter(Boolean).map((value) => ({ key: null, expression: textExpression(value) })),
-    preferences: fields.preferences.filter(Boolean).map((value) => ({ context: "general", expression: textExpression(value) })),
-    usefulSupports: fields.helpfulSupport.filter(Boolean).map((value) => ({ expression: textExpression(value), example: null })),
-    requests: fields.requests.filter(Boolean).map((value) => ({ requestKey: "own_words" as const, expression: textExpression(value), context: null })),
-  };
 }
 
 export function VoiceExperience({
@@ -73,9 +57,12 @@ export function VoiceExperience({
   workId?: string;
 }) {
   const t = useTranslations("learningExperience");
+  const chipsFor = (value: Pick<LearnerSupportCard, "strengths" | "preferences" | "usefulSupports" | "requests">) =>
+    cardChips(value, (key) => t(`voice.requestKeys.${key}`));
+  const sectionTitle = (section: SupportCardSection) => t(`voice.cardFields.${supportSectionKey(section)}`);
   const [goals, setGoals] = useState<LearnerVoiceGoal[] | null>(null);
   const [card, setCard] = useState<LearnerSupportCard | null>(null);
-  const [audiences] = useState<VoiceShareAudience[]>(["guardians", "teachers", "care_team"]);
+  const audiences: readonly VoiceShareAudience[] = VOICE_SHARE_AUDIENCES;
   const [failed, setFailed] = useState(false);
   const [offline, setOffline] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -86,10 +73,10 @@ export function VoiceExperience({
   const [reduceMinutes, setReduceMinutes] = useState(false);
   const [editingGoal, setEditingGoal] = useState<string | null>(null);
   const [editText, setEditText] = useState("");
-  const [fieldDraft, setFieldDraft] = useState<Record<CardField, string>>({
-    strengths: "", preferences: "", helpfulSupport: "", requests: "",
+  const [fieldDraft, setFieldDraft] = useState<Record<SupportCardSection, string>>({
+    strengths: "", preferences: "", useful_supports: "", requests: "",
   });
-  const [fields, setFields] = useState<Record<CardField, string[]> | null>(null);
+  const [fields, setFields] = useState<CardChips | null>(null);
   const [selectedAudience, setSelectedAudience] = useState<VoiceShareAudience | "">("");
   const [preview, setPreview] = useState<LearnerVoicePreview | null>(null);
   const previewMatchesSelection = Boolean(
@@ -126,7 +113,7 @@ export function VoiceExperience({
       };
       setGoals(overviewResult.data.goals);
       setCard(nextCard);
-      setFields(cardFields(nextCard));
+      setFields(cardChips(nextCard, (key) => t(`voice.requestKeys.${key}`)));
       setFailed(false);
       setOffline(false);
     } else {
@@ -137,7 +124,7 @@ export function VoiceExperience({
       setOffline([overviewResult, cardResult].some((result) => result.status === "error" && result.error?.code === "SERVICE_UNREACHABLE"));
     }
     setLoading(false);
-  }, [enabled]);
+  }, [enabled, t]);
 
   useEffect(() => { void reload(); }, [reload]);
 
@@ -202,10 +189,10 @@ export function VoiceExperience({
     }
   };
 
-  const addCardChip = (field: CardField) => {
+  const addCardChip = (field: SupportCardSection) => {
     const value = fieldDraft[field].trim();
     if (!value || !fields) return;
-    setFields({ ...fields, [field]: [...fields[field], value] });
+    setFields({ ...fields, [field]: [...fields[field], { text: value }] });
     setFieldDraft({ ...fieldDraft, [field]: "" });
     setCardDirty(true);
     setPreview(null);
@@ -250,7 +237,7 @@ export function VoiceExperience({
     }
     const nextCard = { ...result.data.card, revisionId: result.data.revisionId, shares: card.shares ?? [] };
     setCard(nextCard);
-    setFields(cardFields(nextCard));
+    setFields(chipsFor(nextCard));
     setCardDirty(false);
     setPendingCardKey(null);
     setPendingShareKey(null);
@@ -335,164 +322,178 @@ export function VoiceExperience({
     setPendingReflectionDraft(null);
   };
 
-  if (!enabled) return <LxUnavailable onRetry={() => window.location.reload()} backHref="/learner/work" />;
-  if (loading) return <p className="p-6 text-muted">{t("voice.opening")}</p>;
-  if (offline) return <LxOffline onRetry={() => void reload()} backHref="/learner/work" />;
-  if (failed || !goals || !card || !fields) return <LxUnavailable onRetry={() => void reload()} backHref="/learner/work" />;
+  const page = (children: React.ReactNode) => <LearnerStagePage testId="learner-voice">{children}</LearnerStagePage>;
+  if (!enabled) return page(<LxUnavailable onRetry={() => window.location.reload()} backHref="/learner/work" />);
+  if (loading) return page(<p role="status" className={s.lead}>{t("voice.opening")}</p>);
+  if (offline) return page(<LxOffline onRetry={() => void reload()} backHref="/learner/work" />);
+  if (failed || !goals || !card || !fields) return page(<LxUnavailable onRetry={() => void reload()} backHref="/learner/work" />);
+
+  const touchCard = () => { setCardDirty(true); setPreview(null); setPendingCardKey(null); setPendingShareKey(null); };
 
   return (
-    <main className="mx-auto max-w-3xl space-y-6 px-4 py-6 sm:px-6" data-testid="learner-voice">
-      <header>
-        <h1 className="font-heading text-3xl font-bold text-ink">{t("voice.title")}</h1>
-        <p className="mt-1 text-sm text-muted">{t("voice.subtitle")}</p>
-        {objectiveId && objectiveLabel ? <p className="mt-2 text-sm font-semibold text-primary">{t("voice.goalFor", { objective: objectiveLabel })}</p> : null}
+    <LearnerStagePage testId="learner-voice" labelledBy="learner-voice-title">
+      <header className={s.header}>
+        <h1 id="learner-voice-title">{t("voice.title")}</h1>
+        <p className={s.lead}>{t("voice.subtitle")}</p>
+        {objectiveId && objectiveLabel ? <p><strong>{t("voice.goalFor", { objective: objectiveLabel })}</strong></p> : null}
       </header>
 
-      <Card>
-        <h2 className="font-heading text-xl font-bold text-ink">{t("voice.goalsTitle")}</h2>
-        {goals.length === 0 ? <p className="mt-2 text-sm text-muted">{t("voice.noGoals")}</p> : null}
-        <ul className="mt-3 space-y-3">
+      <section className={s.card} aria-labelledby="voice-goals">
+        <h2 id="voice-goals">{t("voice.goalsTitle")}</h2>
+        {goals.length === 0 ? <p className={s.muted}>{t("voice.noGoals")}</p> : null}
+        <ul className={s.list}>
           {goals.map((goal) => (
-            <li key={goal.id} className="rounded-xl border border-subtle p-4">
+            <li key={goal.id} className={s.item}>
               {editingGoal === goal.id ? (
                 <>
-                  <label className="block text-sm font-bold">{t("voice.changeWords")}
-                    <textarea className="mt-2 min-h-20 w-full rounded-input border border-default p-3" value={editText} onChange={(event) => setEditText(event.target.value)} />
+                  <label className={s.field}>{t("voice.changeWords")}
+                    <textarea value={editText} onChange={(event) => setEditText(event.target.value)} />
                   </label>
-                  <div className="mt-3 flex gap-2">
-                    <Button onClick={() => void reviseGoal(goal)}>{t("voice.saveChanges")}</Button>
-                    <Button variant="secondary" onClick={() => setEditingGoal(null)}>{t("voice.cancel")}</Button>
+                  <div className={s.actions}>
+                    <StageAction actionId={`goal-save-${goal.id}`} label={t("voice.saveChanges")} primary onPress={() => reviseGoal(goal)}>{t("voice.saveChanges")}</StageAction>
+                    <StageAction actionId={`goal-cancel-${goal.id}`} label={t("voice.cancel")} onPress={() => setEditingGoal(null)}>{t("voice.cancel")}</StageAction>
                   </div>
                 </>
               ) : (
                 <>
-                  <p className="font-bold text-ink">{expressionText(goal.statement)}</p>
-                  <p className="mt-1 text-xs font-semibold text-muted">{t(`voice.goalStates.${goal.status}`)}</p>
-                  {goal.nextStep?.value ? <p className="mt-2 text-sm text-primary">{t("voice.nextStep", { step: goal.nextStep.value })}</p> : null}
-                  {goal.workloadFit === "exceeds_capacity" ? <p className="mt-2 text-sm font-semibold text-amber-800">{t("voice.overBudget")}</p> : null}
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {goal.status === "withdrawn" ? null : <Button className="min-h-12" size="sm" variant="secondary" onClick={() => { setEditingGoal(goal.id); setEditText(expressionText(goal.statement)); }}>{t("voice.changeWords")}</Button>}
-                  </div>
+                  <p><strong>{expressionText(goal.statement)}</strong></p>
+                  <p className={s.small}>{t(`voice.goalStates.${goal.status}`)}</p>
+                  {goal.nextStep?.value ? <p>{t("voice.nextStep", { step: goal.nextStep.value })}</p> : null}
+                  {goal.workloadFit === "exceeds_capacity" ? <p className={s.notice}>{t("voice.overBudget")}</p> : null}
+                  {goal.status === "withdrawn" ? null : (
+                    <div className={s.actions}>
+                      <StageAction actionId={`goal-edit-${goal.id}`} label={t("voice.changeWords")} onPress={() => { setEditingGoal(goal.id); setEditText(expressionText(goal.statement)); }}>{t("voice.changeWords")}</StageAction>
+                    </div>
+                  )}
                 </>
               )}
             </li>
           ))}
         </ul>
-        <fieldset className="mt-5">
-          <legend className="text-sm font-bold text-ink">{t("voice.goalPrompt")}</legend>
-          <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
-            {GOAL_CHOICES.map((id) => (
-              <button key={id} type="button" aria-pressed={choice === id} onClick={() => { setChoice(id); setPendingGoalKey(null); }}
-                className={`min-h-12 rounded-xl border px-4 py-3 text-left font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${choice === id ? "border-primary bg-primary/10 text-primary" : "border-default bg-card text-ink"}`}>
-                {t(`voice.goalChoices.${id}`)}
-              </button>
-            ))}
-          </div>
-          <label className="mt-3 block text-sm font-bold">{t("voice.optionalGoalWords")}
-            <textarea className="mt-1 min-h-20 w-full rounded-input border border-default p-3 font-normal" value={goalText} onChange={(event) => { setGoalText(event.target.value); setPendingGoalKey(null); }} />
-          </label>
-          <label className="mt-3 block text-sm font-bold" htmlFor="voice-minutes-per-week">{t("voice.minutesPerWeek")}
-            <input id="voice-minutes-per-week" className="mt-1 min-h-12 w-full rounded-input border border-default px-3 font-normal" type="number" min="1" max="1200"
-              value={minutesPerWeek} onChange={(event) => { setMinutesPerWeek(event.target.value); setPendingGoalKey(null); }} />
-          </label>
-          {objectiveId ? <p className="mt-2 text-xs text-muted">{t("voice.goalConnectObjective", { objective: objectiveLabel ?? t("voice.selectedObjective") })}</p> : null}
-          {projectId ? <p className="mt-2 text-xs text-muted">{t("voice.goalConnectProject")}</p> : null}
-          {workloadChoices.length ? (
-            <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={t("voice.overBudget")}>
-              {workloadChoices.map((option) => (
-                <Button key={option} className="min-h-12" size="sm" variant="secondary" onClick={() => {
+        <fieldset className={s.choices}>
+          <legend>{t("voice.goalPrompt")}</legend>
+          {GOAL_CHOICES.map((id) => {
+            // i18n-dynamic: GOAL_CHOICES is a closed local list, each keyed in voice.goalChoices.
+            const label = t(`voice.goalChoices.${id}`);
+            return (
+              <StageAction key={id} actionId={`goal-choice-${id}`} label={label} selected={choice === id}
+                onPress={() => { setChoice(id); setPendingGoalKey(null); }}>
+                {label}
+              </StageAction>
+            );
+          })}
+        </fieldset>
+        <label className={s.field}>{t("voice.optionalGoalWords")}
+          <textarea value={goalText} onChange={(event) => { setGoalText(event.target.value); setPendingGoalKey(null); }} />
+        </label>
+        <label className={s.field} htmlFor="voice-minutes-per-week">{t("voice.minutesPerWeek")}
+          <input id="voice-minutes-per-week" type="number" min="1" max="1200"
+            value={minutesPerWeek} onChange={(event) => { setMinutesPerWeek(event.target.value); setPendingGoalKey(null); }} />
+        </label>
+        {objectiveId ? <p className={s.small}>{t("voice.goalConnectObjective", { objective: objectiveLabel ?? t("voice.selectedObjective") })}</p> : null}
+        {projectId ? <p className={s.small}>{t("voice.goalConnectProject")}</p> : null}
+        {workloadChoices.length ? (
+          <div className={s.actions} role="group" aria-label={t("voice.overBudget")}>
+            {workloadChoices.filter((option) => t.has(`voice.workloadChoices.${option}`)).map((option) => {
+              // Options come from the server's workload_conflict body; one with no message is left out.
+              // i18n-dynamic: guarded by the t.has filter above.
+              const label = t(`voice.workloadChoices.${option}`);
+              return (
+                <StageAction key={option} actionId={`workload-${option}`} label={label} onPress={() => {
                   setPendingGoalKey(null);
                   if (option === "reduce_minutes") setReduceMinutes(true);
                   else void createGoal(option);
-                }}>{t(`voice.workloadChoices.${option}`)}</Button>
-              ))}
-            </div>
-          ) : null}
-          <Button className="mt-3 min-h-12" disabled={!choice} onClick={() => void createGoal(reduceMinutes ? "reduce_minutes" : undefined)}>{t("voice.addGoal")}</Button>
-        </fieldset>
-      </Card>
+                }}>{label}</StageAction>
+              );
+            })}
+          </div>
+        ) : null}
+        <div className={s.actions}>
+          <StageAction actionId="goal-add" label={t("voice.addGoal")} primary disabled={!choice} onPress={() => createGoal(reduceMinutes ? "reduce_minutes" : undefined)}>{t("voice.addGoal")}</StageAction>
+        </div>
+      </section>
 
-      {workKind && workId ? <ReflectionForm onSubmit={onReflection} /> : null}
+      {workKind && workId ? <section className={s.card}><ReflectionForm onSubmit={onReflection} /></section> : null}
 
-      <Card>
-        <h2 className="font-heading text-xl font-bold text-ink">{t("voice.cardTitle")}</h2>
-        <p className="mt-1 text-sm text-muted">{t("voice.cardDescription")}</p>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          {CARD_FIELDS.map((field) => (
-            <section key={field} aria-label={t(`voice.cardFields.${field === "helpfulSupport" ? "helpfulSupport" : field}`)}>
-              <h3 className="font-bold text-ink">{t(`voice.cardFields.${field === "helpfulSupport" ? "helpfulSupport" : field}`)}</h3>
-              <ul className="mt-2 flex flex-wrap gap-2">
-                {fields[field].map((chip, index) => (
-                    <li key={`${chip}-${index}`} className="flex min-h-12 items-center gap-2 rounded-full bg-surface px-3 text-sm">
-                    {chip}
-                    <button type="button" aria-label={t("voice.removeChip", { chip })} className="grid size-11 place-items-center rounded-full font-bold focus-visible:ring-2 focus-visible:ring-primary"
-                      onClick={() => { setFields({ ...fields, [field]: fields[field].filter((_, i) => i !== index) }); setCardDirty(true); setPreview(null); setPendingCardKey(null); setPendingShareKey(null); }}>×</button>
+      <section className={s.card} aria-labelledby="voice-card">
+        <h2 id="voice-card">{t("voice.cardTitle")}</h2>
+        <p className={s.muted}>{t("voice.cardDescription")}</p>
+        <div className={s.split}>
+          {CARD_SECTIONS.map((field) => (
+            <section key={field} className={s.stack} aria-label={sectionTitle(field)} data-section={field}>
+              <h3>{sectionTitle(field)}</h3>
+              <ul className={s.chips}>
+                {visibleChips(fields[field]).map((chip) => (
+                  <li key={`${chip.text}-${chip.index}`} className={s.chip}>
+                    {chip.text}
+                    <button type="button" aria-label={t("voice.removeChip", { chip: chip.text })} className={s.chipRemove}
+                      onClick={() => { setFields({ ...fields, [field]: fields[field].filter((_, i) => i !== chip.index) }); touchCard(); }}>
+                      <X aria-hidden="true" className={s.chipIcon} />
+                    </button>
                   </li>
                 ))}
               </ul>
-              <div className="mt-2 flex gap-2">
-                <label className="sr-only" htmlFor={`support-${field}`}>{t("voice.addToField", { field: t(`voice.cardFields.${field === "helpfulSupport" ? "helpfulSupport" : field}`) })}</label>
-                <input id={`support-${field}`} className="min-h-12 min-w-0 flex-1 rounded-input border border-default px-3" value={fieldDraft[field]}
-                  onChange={(event) => setFieldDraft({ ...fieldDraft, [field]: event.target.value })} />
-                <Button className="min-h-12" size="sm" variant="secondary" onClick={() => addCardChip(field)}>{t("voice.add")}</Button>
+              <div className={s.actions}>
+                <label className={s.field}>
+                  <span className={s.small}>{t("voice.addToField", { field: sectionTitle(field) })}</span>
+                  <input id={`support-${field}`} value={fieldDraft[field]}
+                    onChange={(event) => setFieldDraft({ ...fieldDraft, [field]: event.target.value })} />
+                </label>
+                <StageAction actionId={`support-add-${field}`} label={t("voice.add")} onPress={() => addCardChip(field)}>{t("voice.add")}</StageAction>
               </div>
             </section>
           ))}
         </div>
-        <Button className="mt-4 min-h-12" onClick={() => void saveCard()}>{t("voice.saveCard")}</Button>
-        <label className="mt-4 block text-sm font-bold">{t("voice.chooseAudience")}
-          <select className="mt-1 min-h-12 w-full rounded-input border border-default bg-card px-3" value={selectedAudience} onChange={(event) => {
-            setSelectedAudience(event.target.value as VoiceShareAudience | "");
-            setPreview(null);
-            setPendingShareKey(null);
-          }}>
-            <option value="">{t("voice.chooseSomeone")}</option>
-            {audiences.map((audience) => <option key={audience} value={audience}>{t(`supportRequests.audiences.${audience}`)}</option>)}
-          </select>
-        </label>
-        <Button className="mt-3 min-h-12" variant="secondary" disabled={!selectedAudience} onClick={() => void previewCard()}>{t("voice.previewBeforeSharing")}</Button>
+        <div className={s.actions}>
+          <StageAction actionId="support-card-save" label={t("voice.saveCard")} primary onPress={async () => { await saveCard(); }}>{t("voice.saveCard")}</StageAction>
+        </div>
+        <fieldset className={s.choices}>
+          <legend>{t("voice.chooseAudience")}</legend>
+          {audiences.map((audience) => (
+            <StageAction key={audience} actionId={`voice-audience-${audience}`} label={t(`supportRequests.audiences.${audience}`)} selected={selectedAudience === audience}
+              onPress={() => { setSelectedAudience(audience); setPreview(null); setPendingShareKey(null); }}>
+              {t(`supportRequests.audiences.${audience}`)}
+            </StageAction>
+          ))}
+        </fieldset>
+        <div className={s.actions}>
+          <StageAction actionId="support-card-preview" label={t("voice.previewBeforeSharing")} disabled={!selectedAudience} onPress={() => previewCard()}>{t("voice.previewBeforeSharing")}</StageAction>
+        </div>
         {previewMatchesSelection && preview ? (
-          <section className="mt-4 rounded-xl border border-primary/30 bg-primary/5 p-4" aria-label={t("voice.cardPreview")}>
-            <h3 className="font-bold text-ink">{t("voice.previewAudience", { audience: preview.audience.map((item) => item.displayName).join(", ") || t("voice.chosenPerson") })}</h3>
-            <p className="mt-1 text-xs text-muted">{t("portfolio.pinnedVersion")}</p>
-            {(() => {
-              const projected = preview.preview as Partial<LearnerSupportCard>;
-              const projectionFields = cardFields({
-                revisionId: preview.subjectId,
-                revision: card.revision,
-                strengths: projected.strengths ?? [],
-                preferences: projected.preferences ?? [],
-                usefulSupports: projected.usefulSupports ?? [],
-                requests: projected.requests ?? [],
-              });
-              return <ul className="mt-2 space-y-1 text-sm">
-                {CARD_FIELDS.flatMap((field) => projectionFields[field].map((value, index) => <li key={`${field}-${index}`}>{value}</li>))}
-              </ul>;
-            })()}
-            {preview.policyNotice.notice ? <p className="mt-3 text-sm">{preview.policyNotice.notice}</p> : null}
+          <section className={s.pane} aria-label={t("voice.cardPreview")}>
+            <h3>{t("voice.previewAudience", { audience: preview.audience.map((item) => item.displayName).join(", ") || t("voice.chosenPerson") })}</h3>
+            <p className={s.small}>{t("portfolio.pinnedVersion")}</p>
+            <ul className={s.list}>
+              {CARD_SECTIONS.flatMap((field) => previewTexts(preview.preview, (key) => t(`voice.requestKeys.${key}`))[field].map((text, index) => <li key={`${field}-${index}`}>{text}</li>))}
+            </ul>
+            {preview.policyNotice.notice ? <p>{preview.policyNotice.notice}</p> : null}
           </section>
         ) : null}
-        {selectedAudience ? <Button className="mt-3 min-h-12" disabled={!previewMatchesSelection || !preview?.audienceAvailable} onClick={() => void shareCard()}>{t("voice.shareCard")}</Button> : null}
-        {policyMessage ? <p role="status" className="mt-3 rounded-xl bg-amber-50 p-3 text-sm font-semibold text-amber-900">{policyMessage}</p> : null}
+        {selectedAudience ? (
+          <div className={s.actions}>
+            <StageAction actionId="support-card-share" label={t("voice.shareCard")} primary disabled={!previewMatchesSelection || !preview?.audienceAvailable} onPress={() => shareCard()}>{t("voice.shareCard")}</StageAction>
+          </div>
+        ) : null}
+        {policyMessage ? <p role="status" className={s.notice}>{policyMessage}</p> : null}
         {card.shares?.length ? (
-          <section className="mt-5">
-            <h3 className="font-bold text-ink">{t("voice.peopleSharedWith")}</h3>
-            <ul className="mt-2 space-y-2">
+          <section className={s.stack} aria-labelledby="voice-shared-with">
+            <h3 id="voice-shared-with">{t("voice.peopleSharedWith")}</h3>
+            <ul className={s.list}>
               {card.shares.map((share) => (
-                <li key={share.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-subtle p-3">
-                  <span className="text-sm">{t(`supportRequests.audiences.${share.audience}`)} · {t(`voice.shareStates.${share.reviewState ?? (share.status === "revoked" ? "revoked" : share.ackStatus === "pending" ? "sent" : share.ackStatus)}`)}</span>
-                  {share.status === "active" ? <Button className="min-h-12" size="sm" variant="ghost" onClick={async () => {
+                <li key={share.id} className={`${s.item} ${s.itemRow}`}>
+                  <span>{t(`supportRequests.audiences.${share.audience}`)} · {t(`voice.shareStates.${share.reviewState ?? (share.status === "revoked" ? "revoked" : share.ackStatus === "pending" ? "sent" : share.ackStatus)}`)}</span>
+                  {share.status === "active" ? <StageAction actionId={`voice-revoke-${share.id}`} label={t("voice.revoke")} onPress={async () => {
                     const result = await revokeLearnerVoiceShare(share.id);
                     if (result.status === "success") void reload();
-                  }}>{t("voice.revoke")}</Button> : null}
+                  }}>{t("voice.revoke")}</StageAction> : null}
                 </li>
               ))}
             </ul>
           </section>
         ) : null}
-      </Card>
-      {notice ? <p role="status" className="text-sm font-semibold text-muted">{notice}</p> : null}
-      <Link href="/learner/work" className="inline-flex min-h-12 items-center font-bold text-primary underline">{t("voice.backToWork")}</Link>
-    </main>
+      </section>
+      {notice ? <p role="status" className={s.notice}>{notice}</p> : null}
+      <Link href="/learner/work" className={s.link}>{t("voice.backToWork")}</Link>
+    </LearnerStagePage>
   );
 }

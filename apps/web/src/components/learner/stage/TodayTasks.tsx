@@ -10,6 +10,7 @@ export type { TodayTasksProps } from "@/lib/today-task-props";
 import { StageAudioButton } from "./StageAudioControls";
 import { sharedWebStageAudio } from "./webMediaPort";
 import { StageAction } from "./StageAction";
+import { SubjectIcon } from "./SubjectIcon";
 import styles from "./TodayTasks.module.css";
 import { openHelp } from "@/lib/help";
 
@@ -30,7 +31,7 @@ export function TodayTasks({ vm, onActivate, onTaskFocus, onRefresh, onChoose, c
   const visibleAdditional = (vm?.additional ?? []).filter((task) => !stopping || task.state !== "completed");
   const spoken = disposition === "finished" ? t("finished") : disposition === "deferred" ? t("deferred") : primary?.title ?? t("title");
   const date = vm?.civilDay ? new Intl.DateTimeFormat(locale, { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(`${vm.civilDay}T12:00:00Z`)) : null;
-  const artwork = (task: TodayTask) => "tutorId" in task.target ? <img className={styles.avatar} src={`/images/tutors/${task.target.tutorId}.png`} alt="" /> : task.target.kind === "discovery" ? <Compass aria-hidden className={styles.avatar} /> : task.target.kind === "calm" ? <Leaf aria-hidden className={styles.avatar} /> : <BookOpen aria-hidden className={styles.avatar} />;
+  const artwork = (task: TodayTask) => "tutorId" in task.target ? <SubjectIcon tutorId={task.target.tutorId} className={styles.avatar} /> : task.target.kind === "discovery" ? <Compass aria-hidden className={styles.avatar} /> : task.target.kind === "calm" ? <Leaf aria-hidden className={styles.avatar} /> : <BookOpen aria-hidden className={styles.avatar} />;
   const label = (task: TodayTask) => task.target.kind === "resume" ? t("resume") : task.target.kind === "choice" ? t("choose") : t("start");
   const canStart = (task: TodayTask) => (task.state === "ready" || task.state === "in-progress") && vm?.availability !== "cached" && vm?.availability !== "unavailable";
   const taskAction = (task: TodayTask, main = false) => task.target.kind === "choice" ? (

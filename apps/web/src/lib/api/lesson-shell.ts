@@ -425,10 +425,36 @@ export function rejectHomeworkIntake(intakeId: string): Promise<Result<{ intakeI
   );
 }
 
-/** Downgrade only the renderer flags explicitly rejected by an older service.
+/** Capability keys a client may drop, once, when an older learning-svc rejects them by name. */
+const PREPARE_DROPPABLE_CAPABILITIES: ReadonlySet<string> = new Set([
+  "evidence_form",
+  "generated_actions",
+  // B6.7: a service built before the regulation-support widgets has no such
+  // supports, so it cannot have required them.
+  "first_then",
+  "visual_timer",
+  // D7-B2: a service built before D7 can only serve V1. The two keys go together.
+  "learner_experience_v2",
+  "supported_activity_contract",
+]);
+
+/** Downgrade only the renderer and widget flags explicitly rejected by an older service.
  * Keep unrelated support requirements and the original preparation key. */
 function legacyCapabilities(error: Result<PrepareLessonResponse>["error"], input?: ClientCapabilities) {
-  const details = error?.details;
+  return capabilitiesWithoutRejected(error, input, PREPARE_DROPPABLE_CAPABILITIES);
+}
+
+/**
+ * The declared capabilities minus the keys an older service rejected as
+ * unrecognised, or null when the refusal is anything else or names a key
+ * outside `droppable` (a support capability is never silently dropped).
+ */
+export function capabilitiesWithoutRejected<T extends Record<string, unknown>>(
+  error: { code?: string; details?: Record<string, unknown> } | undefined,
+  input: T | undefined,
+  droppable: ReadonlySet<string>,
+): T | null {
+  const details = error?.details as { code?: unknown; httpStatus?: unknown; issues?: unknown } | undefined;
   if (!input || error?.code !== "SVC_400" || details?.code !== "invalid_client_capabilities" ||
       (details.httpStatus !== undefined && details.httpStatus !== 400)) return null;
   const issues = details.issues;
@@ -436,12 +462,24 @@ function legacyCapabilities(error: Result<PrepareLessonResponse>["error"], input
       !Array.isArray(issues[0].path) || issues[0].path.length !== 0) return null;
   const keys: unknown = issues[0].keys;
   if (!Array.isArray(keys) || !keys.length || new Set(keys).size !== keys.length) return null;
-  const capabilities: ClientCapabilities & { generated_actions?: boolean } = { ...input };
+  const capabilities: Record<string, unknown> = { ...input };
   for (const key of keys as unknown[]) {
-    if ((key !== "evidence_form" && key !== "generated_actions") || capabilities[key] !== true) return null;
-    delete capabilities[key];
+    if (typeof key !== "string" || !droppable.has(key) || !declared(key, (input as Record<string, unknown>)[key])) return null;
+    for (const partner of CAPABILITY_GROUPS[key] ?? [key]) delete capabilities[partner];
   }
-  return capabilities;
+  return capabilities as T;
+}
+
+/** Keys that are only meaningful together: dropping one drops the whole group. */
+const V2_EXPERIENCE_KEYS = ["learner_experience_v2", "supported_activity_contract"] as const;
+const CAPABILITY_GROUPS: Readonly<Record<string, readonly string[]>> = {
+  learner_experience_v2: V2_EXPERIENCE_KEYS,
+  supported_activity_contract: V2_EXPERIENCE_KEYS,
+};
+
+/** Was this key actually declared by the client (so dropping it is a real downgrade)? */
+function declared(key: string, value: unknown): boolean {
+  return key === "supported_activity_contract" ? value === "v2" : value === true;
 }
 
 /** Older services can serve authored lessons. Accept their lesson content only with
@@ -707,23 +745,39 @@ export async function prepareLessonShell(input: {
       }
     : input;
   const startedAt = Date.now();
-  const initial = await postPrepareWithDeadline(path, wireBody, idempotencyKey, {
+  let initial = await postPrepareWithDeadline(path, wireBody, idempotencyKey, {
     signal: opts?.signal,
     timeoutMs: opts?.writeTimeoutMs,
   });
-
-  const initialData = initial.result.status === "success" ? (initial.result.data as unknown as Record<string, unknown> | undefined) : undefined;
-  const isPending =
+  let initialData = initial.result.status === "success" ? (initial.result.data as unknown as Record<string, unknown> | undefined) : undefined;
+  let isPending =
     initial.httpStatus === 202 &&
     (initialData?.status === "preparing" || initialData?.operationState === "pending");
+  // An older service that rejects the new capability keys gets one downgraded
+  // POST under the same key, with the same deadline, cancellation and
+  // reconciliation as the first.
+  let downgraded = false;
 
   if (!isPending && !initial.ambiguous) {
     const first = refusedPrepareAsError(initial.result);
     const capabilities = first.status === "error" ? legacyCapabilities(first.error, input.clientCapabilities) : null;
     if (!capabilities) return resolveServiceResult(first, "/api/lesson-shell/prepare", input);
-    const second = await jsonCall<PrepareLessonResponse>(path, { ...wireBody, clientCapabilities: capabilities }, "POST", "LESSON", "classify", idempotencyKey);
-    return verifyLegacyLesson(second, input);
+    downgraded = true;
+    initial = await postPrepareWithDeadline(path, { ...wireBody, clientCapabilities: capabilities }, idempotencyKey, {
+      signal: opts?.signal,
+      timeoutMs: opts?.writeTimeoutMs,
+    });
+    if (initial.result.status === "error" && initial.result.error?.code === "ABORTED") return initial.result;
+    initialData = initial.result.status === "success" ? (initial.result.data as unknown as Record<string, unknown> | undefined) : undefined;
+    isPending =
+      initial.httpStatus === 202 &&
+      (initialData?.status === "preparing" || initialData?.operationState === "pending");
+    if (!isPending && !initial.ambiguous) return verifyLegacyLesson(initial.result, input);
   }
+  const reconciled = await reconcilePreparedLesson(idempotencyKey);
+  return downgraded ? verifyLegacyLesson(reconciled, input) : reconciled;
+
+  async function reconcilePreparedLesson(idempotencyKey: string): Promise<Result<PrepareLessonResponse>> {
 
   // Cold-path 202 `preparing` or ambiguous write (timeout / network / 504):
   // reconcile ONLY via authorized read `GET /lesson-shell/prepare` with the
@@ -800,6 +854,7 @@ export async function prepareLessonShell(input: {
   return initial.ambiguous
     ? initial.result
     : { status: "error", error: timeoutError() };
+  }
 }
 
 export interface AdaptLessonResponse {

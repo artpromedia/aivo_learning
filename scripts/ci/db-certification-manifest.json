@@ -2196,6 +2196,16 @@
           "minCases": 7
         },
         {
+          "file": "tests/b67-regulation-supports.integration.test.ts",
+          "shard": 3,
+          "minCases": 3
+        },
+        {
+          "file": "tests/d7-v2-eligibility.integration.test.ts",
+          "shard": 3,
+          "minCases": 4
+        },
+        {
           "file": "tests/r15-k-photo-erasure.test.ts",
           "shard": 2,
           "minCases": 1
@@ -2414,7 +2424,8 @@
         ],
         "d20-disconnect-receipt-and-token-encryption": [
           "src/__tests__/d20-proposal6-disconnect-revoke-and-purge.test.ts",
-          "src/__tests__/d20-proposal7-token-encryption-key-and-rotation.test.ts"
+          "src/__tests__/d20-proposal7-token-encryption-key-and-rotation.test.ts",
+          "src/__tests__/d20-guardian-erase-and-purge.test.ts"
         ]
       },
       "nonDbSkipGates": [
@@ -2587,6 +2598,10 @@
         {
           "file": "src/__tests__/d20-proposal7-token-encryption-key-and-rotation.test.ts",
           "minCases": 3
+        },
+        {
+          "file": "src/__tests__/d20-guardian-erase-and-purge.test.ts",
+          "minCases": 2
         }
       ]
     },

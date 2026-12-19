@@ -318,7 +318,7 @@ async function renderSettled(view: Record<string, unknown> = {}, opts: { tablet?
   mockWindow.width = opts.tablet ? 1100 : 360;
   mockView = viewAt({ status: "loading", step: null, lesson: null, tutor: null, sessionId: null });
   render(<TutorStage />);
-  await waitFor(() => expect(screen.getByText(/is getting your lesson ready/, Q)).toBeTruthy(), WAIT);
+  await waitFor(() => expect(screen.getByText(/Getting your lesson ready/, Q)).toBeTruthy(), WAIT);
   // Flush the profile read + envelope hydration while no step is active.
   await act(async () => {});
   await act(async () => {});
@@ -363,7 +363,7 @@ test("session chip: saving and complete render only from the machine's own statu
 test("no session chip before a session is real (loading state)", async () => {
   mockView = viewAt({ status: "loading", step: null, lesson: null, tutor: null, sessionId: null });
   render(<TutorStage />);
-  await waitFor(() => expect(screen.getByText(/is getting your lesson ready/, Q)).toBeTruthy(), WAIT);
+  await waitFor(() => expect(screen.getByText(/Getting your lesson ready/, Q)).toBeTruthy(), WAIT);
   expect(screen.queryByTestId("lesson-session-chip", Q)).toBeNull();
 });
 

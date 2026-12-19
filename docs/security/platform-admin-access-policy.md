@@ -47,7 +47,7 @@ settings it was created with; the dashboard is the source of truth.
 | Login method | One-time PIN | a code is emailed to the address the user types |
 | Policy | Allow, listing staff email addresses | only listed addresses can pass the gate |
 | Session duration | 30 min | short-lived edge session for admin risk |
-| Cookie | HttpOnly, binding cookie, SameSite Strict | edge session hardening |
+| Cookie | HttpOnly, binding cookie, SameSite Lax | edge session hardening; Strict is not used because the browser drops a Strict cookie on the return from `aivolearning.cloudflareaccess.com`, and Access then loops the sign-in (`ERR_TOO_MANY_REDIRECTS`). Set to Lax in the dashboard on 2026-12-17. |
 
 Staff email addresses live in the dashboard Allow policy only. They are never
 written into this repository. Access is default-deny: an address that is not

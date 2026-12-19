@@ -1,6 +1,8 @@
 "use client";
 
 import * as React from "react";
+import { useEducatorChoice } from "@/components/teacher/EducatorChoice";
+import { SessionLog, SessionTime } from "./SessionLog";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import type { Session } from "@/lib/contracts/types";
@@ -27,6 +29,7 @@ const COLORS = ["var(--action-bg)"];
 const initials = (name: string) => name.split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
 
 export default function TherapistSessionsPage() {
+  const educator = useEducatorChoice();
   const t = useTranslations("therapist.sessions");
   const tc = useTranslations("common");
   const { toast } = useToast();
@@ -220,7 +223,9 @@ export default function TherapistSessionsPage() {
           <ErrorState title={t("errorTitle")} code={sessions.error?.code} onRetry={sessions.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
         )}
         {sessions.status === "success" && rows.length === 0 && <EmptyState title={hasExactQuery ? tc("states.notFoundTitle") : t("empty")} body={hasExactQuery ? tc("states.notFoundBody") : undefined} variant="compact" />}
-        {sessions.status === "success" && rows.length > 0 && (
+        {sessions.status === "success" && rows.length > 0 && (educator ? (
+          <SessionLog rows={rows} now={now} onOpen={openSession} />
+        ) : (
           <div className="flex flex-col gap-2.5">
             {rows.map((s) => {
               const upcoming = Date.parse(s.startsAt) >= now;
@@ -245,14 +250,17 @@ export default function TherapistSessionsPage() {
               );
             })}
           </div>
-        )}
+        ))}
       </div>
 
       <Modal
         open={active !== null}
         onClose={closeModal}
         title={active ? `${activeUpcoming ? t("prep") : t("note")} · ${active.title}` : undefined}
-        description={active ? `${formatTime(active.startsAt)}${active.focus ? ` · ${active.focus}` : ""}` : undefined}
+        closeLabel={educator ? tc("actions.close") : undefined}
+        description={active && educator ? (
+          <><SessionTime at={active.startsAt} />{active.focus && <> · <bdi>{active.focus}</bdi></>}</>
+        ) : active ? `${formatTime(active.startsAt)}${active.focus ? ` · ${active.focus}` : ""}` : undefined}
         footer={
           <>
             <button type="button" onClick={closeModal} disabled={saving} className="rounded-md border border-subtle bg-card px-4 py-2 text-sm font-extrabold text-muted-strong hover:bg-surface disabled:opacity-50">{tc("actions.cancel")}</button>
@@ -266,8 +274,9 @@ export default function TherapistSessionsPage() {
             and this section renders only the reduced fields (supports, breaks,
             confidence, honest per-session counts). */}
         {active?.learnerId && <GentleLessonShellSummariesSection learnerId={active.learnerId} className="mb-5 mt-0" />}
-        <label className="mb-2 block text-sm font-extrabold text-slate-700">{t("note")}</label>
+        <label htmlFor={educator ? "session-note" : undefined} className="mb-2 block text-sm font-extrabold text-slate-700">{t("note")}</label>
         <textarea
+          id={educator ? "session-note" : undefined}
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           rows={5}
@@ -291,7 +300,7 @@ export default function TherapistSessionsPage() {
                     : n.version > 1
                       ? t("noteVersion", { version: n.version })
                       : t("note")}{" "}
-                  · {formatTime(n.createdAt)}
+                  · {educator ? <SessionTime at={n.createdAt} /> : formatTime(n.createdAt)}
                 </div>
                 <div className="whitespace-pre-wrap text-sm text-ink">{n.body}</div>
               </div>

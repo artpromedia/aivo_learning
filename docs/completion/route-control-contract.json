@@ -6,7 +6,7 @@
       "web": {
         "routes": 408,
         "apis": 309,
-        "controls": 795
+        "controls": 800
       },
       "platform-admin": {
         "routes": 84,
@@ -28,7 +28,7 @@
       "routes": 509,
       "apis": 339,
       "screens": 119,
-      "controls": 1925
+      "controls": 1930
     }
   },
   "apps": {
@@ -1572,7 +1572,22 @@
           "route": "/aivo-pad",
           "file": "apps/web/src/app/(marketing)/aivo-pad/page.tsx",
           "persona": "public",
-          "controls": []
+          "controls": [
+            {
+              "name": "createPadDeposit",
+              "wire": "next-local",
+              "store": "web-bff",
+              "path": "/api/waitlist/deposit",
+              "auditWired": false
+            },
+            {
+              "name": "submitPadWaitlist",
+              "wire": "next-local",
+              "store": "web-bff",
+              "path": "/api/waitlist",
+              "auditWired": false
+            }
+          ]
         },
         {
           "route": "/aivo-pad/reserve",
@@ -1599,7 +1614,22 @@
           "route": "/aivo-pad/thank-you",
           "file": "apps/web/src/app/(marketing)/aivo-pad/thank-you/page.tsx",
           "persona": "public",
-          "controls": []
+          "controls": [
+            {
+              "name": "createPadDeposit",
+              "wire": "next-local",
+              "store": "web-bff",
+              "path": "/api/waitlist/deposit",
+              "auditWired": false
+            },
+            {
+              "name": "submitPadWaitlist",
+              "wire": "next-local",
+              "store": "web-bff",
+              "path": "/api/waitlist",
+              "auditWired": false
+            }
+          ]
         },
         {
           "route": "/assessment-request/[token]",
@@ -6638,7 +6668,15 @@
           "route": "/partners",
           "file": "apps/web/src/app/(marketing)/partners/page.tsx",
           "persona": "public",
-          "controls": []
+          "controls": [
+            {
+              "name": "submitEnquiry",
+              "wire": "next-local",
+              "store": "web-bff",
+              "path": "/api/marketing/enquiry",
+              "auditWired": false
+            }
+          ]
         },
         {
           "route": "/partners/enquiry",

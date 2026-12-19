@@ -1,0 +1,132 @@
+.reader {
+  container: plan-reader / inline-size;
+  min-inline-size: 0;
+  max-inline-size: 74rem;
+  margin-inline: auto;
+  color: var(--access-ink);
+  font: 400 1rem/1.5 var(--font-body, Inter), "Noto Sans Arabic", sans-serif;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.reader :is(h2, section, div)[id] {
+  scroll-margin-block-start: 5rem;
+}
+
+.reader :is(h2, section, div):target {
+  outline: 2px solid var(--access-focus);
+  outline-offset: 3px;
+}
+
+.reader :is(button, a, input, textarea, select, [tabindex]):focus-visible {
+  outline: 3px solid var(--access-focus);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+
+.reader :is(a, button, input:not([type="checkbox"], [type="radio"]), textarea, select) {
+  min-block-size: 44px;
+  max-inline-size: 100%;
+}
+
+.reader a {
+  display: inline-flex;
+  align-items: center;
+}
+
+.reader :global(.text-sm) {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.reader :global(.text-xs) {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.reader[data-text-scale="large"] :global(.text-sm) {
+  font-size: 1.125rem;
+}
+
+.reader[data-text-scale="large"] :global(.text-xs) {
+  font-size: 1rem;
+}
+
+.reader :global(.bg-action) {
+  background: var(--access-ink);
+  color: var(--access-surface);
+}
+
+.sections,
+.reader header,
+.columns > div > section,
+.columns > aside > section {
+  min-inline-size: 0;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  border: 1px solid var(--access-line);
+  border-radius: var(--access-card-radius);
+  background: var(--access-surface);
+  box-shadow: var(--access-shadow);
+}
+
+.sections {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 0.5rem;
+  gap: 0.25rem;
+}
+
+.sections a {
+  flex: 1 1 auto;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.625rem 0.875rem;
+  border-radius: var(--access-field-radius);
+  color: var(--access-ink);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.sections svg {
+  flex: none;
+}
+
+.sections a:hover {
+  background: var(--access-soft);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+.columns > * {
+  min-inline-size: 0;
+}
+
+@container plan-reader (min-width: 54rem) {
+  .columns {
+    grid-template-columns: minmax(0, 2fr) minmax(18rem, 1fr);
+  }
+}
+
+@media (forced-colors: active) {
+  .reader :focus-visible,
+  .reader :target {
+    outline-color: Highlight;
+  }
+}
+
+@media print {
+  .sections {
+    display: none;
+  }
+}
+
+/* In a narrow plan, move the action onto its own line before the signer's
+   name or the report description collapses to a single character. */
+.reader :global(.flex-wrap) > span:global(.flex-1) { flex-basis: 9rem; }
+.reader :global(.flex-wrap) > div:global(.flex-1) { flex-basis: 14rem; }

@@ -73,6 +73,18 @@ ACCOMMODATION_FLAGS: dict[str, str] = {
     "switch_access": "switchScan",
     "switch_scanning": "switchScan",
     "switch_scan": "switchScan",
+    # B6.7: the regulation-support widgets. Optional flags: set only when
+    # requested, absent otherwise (lesson-shell renderProfileSchema), and the
+    # same tokens as the @aivo/pedagogy support catalogue.
+    "first_then": "firstThen",
+    "firstthen": "firstThen",
+    "first_then_board": "firstThen",
+    "first_then_strip": "firstThen",
+    "firstthen_board": "firstThen",
+    "visual_timer": "visualTimer",
+    "visualtimer": "visualTimer",
+    "time_timer": "visualTimer",
+    "a_visual_timer": "visualTimer",
 }
 
 # Learner-friendly support-chip names (specs/01 §Made-for-you). Insertion order
@@ -182,6 +194,9 @@ def support_profile_accommodations(profile: object) -> list[str]:
         ("sign_language", "sign" in modes),
         ("reduced_motion", sensory.get("photosensitive") is True or sensory.get("lowStimulation") is True),
         ("movement_breaks", "movement_break" in regulation),
+        # B6.7: the two regulation supports the lesson widgets render.
+        ("first_then", "first_then" in regulation),
+        ("visual_timer", "visual_timer" in regulation),
     ]
     return [name for name, requested in accommodations if requested]
 

@@ -289,8 +289,10 @@
   .page[data-marketing-surface="legal"] article { border: 0; padding: 0; }
 }
 
-/* Keep the CMS, policy readers and live access forms in their native layouts. */
-.page[data-marketing-surface] {
+/* Keep the CMS, policy readers and live access forms in their native layouts.
+   The warm Gate 3 look below belongs to the old shell only (flag off). Under the
+   one-product public site ([data-public-site]) the tokens give the D1 page, ink and Inter. */
+:global([data-gate3]) .page[data-marketing-surface] {
   --marketing-line: #ced6c9;
   --marketing-soft: #e0eddb;
   --marketing-muted: #425c52;
@@ -299,14 +301,20 @@
   --font-display: Manrope, sans-serif;
   font-family: var(--font-body-adult);
 }
-.page[data-marketing-surface] :is(h1,h2,h3,h4) { font-family:var(--font-display); }
-.page:is([data-marketing-surface="editorial"],[data-marketing-surface="journey"],[data-marketing-surface="legal"],[data-marketing-surface="form"]) > section:first-of-type {
+:global([data-gate3]) .page[data-marketing-surface] :is(h1,h2,h3,h4) { font-family:var(--font-display); }
+:global([data-gate3]) .page:is([data-marketing-surface="editorial"],[data-marketing-surface="journey"],[data-marketing-surface="legal"],[data-marketing-surface="form"]) > section:first-of-type {
   background:#fffaf1;
   color:#143f35;
 }
-.page[data-marketing-surface]:not([data-marketing-surface="article"]) > section:first-of-type > div:has(> h1) {text-align:center;}
-.page[data-marketing-surface]:not([data-marketing-surface="article"]) > section:first-of-type > div:has(> h1) > :is(p,h1) {margin-inline:auto;}
-.page[data-marketing-surface] > section:first-of-type > div:has(> h1) > div[class~="flex"]{justify-content:center;}
-.page[data-marketing-surface="editorial"] a:has(> img) {border-radius:6px 40px 6px 22px;}
-.page[data-marketing-surface="article"] h1 {margin-inline:auto;text-align:center;}
-.page[data-marketing-surface="legal"] article {line-height:1.7;}
+:global([data-gate3]) .page[data-marketing-surface]:not([data-marketing-surface="article"]) > section:first-of-type > div:has(> h1) {text-align:center;}
+:global([data-gate3]) .page[data-marketing-surface]:not([data-marketing-surface="article"]) > section:first-of-type > div:has(> h1) > :is(p,h1) {margin-inline:auto;}
+:global([data-gate3]) .page[data-marketing-surface] > section:first-of-type > div:has(> h1) > div[class~="flex"]{justify-content:center;}
+:global([data-gate3]) .page[data-marketing-surface="editorial"] a:has(> img) {border-radius:6px 40px 6px 22px;}
+:global([data-gate3]) .page[data-marketing-surface="article"] h1 {margin-inline:auto;text-align:center;}
+:global([data-gate3]) .page[data-marketing-surface="legal"] article {line-height:1.7;}
+
+/* D1 focus under the public-site shell: blue, not the violet --action-bg. */
+:global([data-public-site]) .page :is(a, button, input, select, textarea, summary):focus-visible {
+  outline: 3px solid var(--access-focus);
+  outline-offset: 3px;
+}

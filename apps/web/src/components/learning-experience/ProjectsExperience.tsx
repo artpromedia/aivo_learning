@@ -3,10 +3,13 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Button } from "@/components/primitives/Button";
-import { Card } from "@/components/primitives/Card";
+import { FolderOpen } from "lucide-react";
+import { StageAction } from "@/components/learner/stage/StageAction";
 import { LxOffline } from "@/components/learning-experience/LxOffline";
 import { LxUnavailable } from "@/components/learning-experience/LxUnavailable";
+import { LearnerStagePage, RESPONSE_METHOD_ICONS, stageStyles as s } from "@/components/learning-experience/LearnerStagePage";
+import { methodNoteKey, methodOptions } from "@/components/learning-experience/project-methods";
+import { subjectDisplayName } from "@/lib/subjects/canonical";
 import type { ProjectCapabilityCell } from "@aivo/aivo-intelligence-contracts";
 import {
   createProject,
@@ -19,6 +22,7 @@ import {
 
 export function ProjectsExperience({ learnerId, enabled }: { learnerId: string; enabled: boolean }) {
   const t = useTranslations("learningExperience");
+  const tsn = useTranslations("subjectNames");
   const [projects, setProjects] = useState<ProjectSummary[] | null>(null);
   const [templates, setTemplates] = useState<ProjectTemplate[] | null>(null);
   const [capabilityCells, setCapabilityCells] = useState<ProjectCapabilityCell[] | null>(null);
@@ -73,64 +77,105 @@ export function ProjectsExperience({ learnerId, enabled }: { learnerId: string; 
     else setMessage(t("projects.startFailed"));
   };
 
-  if (loading) return <p className="p-6 text-muted">{t("projects.opening")}</p>;
-  if (!enabled) return <LxUnavailable onRetry={() => window.location.reload()} backHref="/learner/work" />;
-  if (offline) return <LxOffline onRetry={() => void reload()} backHref="/learner/work" />;
-  if (failed || !projects || !templates || !capabilityCells) return <LxUnavailable onRetry={() => void reload()} backHref="/learner/work" />;
+  if (loading) return <LearnerStagePage testId="learner-projects"><p role="status" className={s.lead}>{t("projects.opening")}</p></LearnerStagePage>;
+  if (!enabled) return <LearnerStagePage testId="learner-projects"><LxUnavailable onRetry={() => window.location.reload()} backHref="/learner/work" /></LearnerStagePage>;
+  if (offline) return <LearnerStagePage testId="learner-projects"><LxOffline onRetry={() => void reload()} backHref="/learner/work" /></LearnerStagePage>;
+  if (failed || !projects || !templates || !capabilityCells) return <LearnerStagePage testId="learner-projects"><LxUnavailable onRetry={() => void reload()} backHref="/learner/work" /></LearnerStagePage>;
+
+  const chosen = templates.find((item) => item.templateId === templateId) ?? null;
+  const options = chosen ? methodOptions(chosen, capabilityCells) : [];
+  const notes = options.flatMap((option) => {
+    const key = methodNoteKey(option);
+    return key ? [key] : [];
+  });
 
   return (
-    <main className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:px-6">
-      <header className="border-b border-subtle pb-6">
-        <h1 className="font-heading text-3xl font-bold text-ink">{t("projects.title")}</h1>
-        <p className="mt-1 text-sm text-muted">{t("projects.subtitle")}</p>
+    <LearnerStagePage testId="learner-projects" labelledBy="learner-projects-title">
+      <header className={s.header}>
+        <h1 id="learner-projects-title">{t("projects.title")}</h1>
+        <p className={s.lead}>{t("projects.subtitle")}</p>
       </header>
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
-      <section className="min-w-0">
-      {projects.length > 0 ? (
-        <ul className="grid gap-3">
-          {projects.map((project) => (
-            <li key={project.projectId}>
-              <Card className="h-full">
-                <h2 className="font-heading text-lg font-bold text-ink">{project.question}</h2>
-                <Link className="mt-4 inline-flex min-h-12 items-center font-bold text-primary underline" href={`/learner/projects/${encodeURIComponent(project.projectId)}`}>{t("projects.openProject")}</Link>
-              </Card>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <Card>
-          <h2 className="font-heading text-xl font-bold text-ink">{t("projects.spaceReady")}</h2>
-          <p className="mt-1 text-sm text-muted">{t("projects.spaceReadyHint")}</p>
-        </Card>
-      )}
-      </section>
-      <Card className="min-w-0">
-        <h2 className="font-heading text-xl font-bold text-ink">{t("projects.startTitle")}</h2>
-        <ul className="mt-2 space-y-1 text-sm text-muted">
-          {capabilityCells.map((cell) => <li key={`${cell.subjectKey}-${cell.responseMethod}`}>
-            {cell.subjectKey}: {cell.support === "unsupported" ? cell.explanation : t(`projects.responseModes.${cell.responseMethod}`)}
-          </li>)}
-        </ul>
-        {templates.length === 0 ? (
-          <p className="mt-2 text-sm text-muted">{t("projects.noTemplates")}</p>
-        ) : (
-          <>
-            <label className="mt-3 block text-sm font-bold">{t("projects.chooseStartingPoint")}
-              <select className="mt-1 min-h-12 w-full rounded-input border border-default bg-card px-3" value={templateId} onChange={(event) => setTemplateId(event.target.value)}>
-                <option value="">{t("projects.chooseTemplate")}</option>
-                {templates.map((template) => <option key={template.templateId} value={template.templateId}>{template.title}</option>)}
-              </select>
-            </label>
-            <label className="mt-3 block text-sm font-bold">{t("projects.questionPrompt")}
-              <textarea maxLength={280} className="mt-1 min-h-20 w-full rounded-input border border-default p-3 font-normal" value={question} onChange={(event) => setQuestion(event.target.value)} />
-            </label>
-            <Button className="mt-3 min-h-12" disabled={!templateId || !question.trim()} onClick={() => void startProject()}>{t("projects.createProject")}</Button>
-          </>
-        )}
-        {message ? <p aria-live="polite" className="mt-2 text-sm text-muted">{message}</p> : null}
-      </Card>
+      <div className={s.columns}>
+        <section className={s.stack} aria-label={t("projects.myProjects")}>
+          {projects.length > 0 ? (
+            <ul className={s.list}>
+              {projects.map((project) => (
+                <li key={project.projectId} className={s.card}>
+                  <h2>{project.question}</h2>
+                  <Link className={s.link} href={`/learner/projects/${encodeURIComponent(project.projectId)}`}>
+                    <FolderOpen aria-hidden="true" className={s.chipIcon} />
+                    {t("projects.openProject")}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className={s.card}>
+              <h2>{t("projects.spaceReady")}</h2>
+              <p className={s.muted}>{t("projects.spaceReadyHint")}</p>
+            </div>
+          )}
+        </section>
+        <section className={s.card} aria-labelledby="learner-projects-start">
+          <h2 id="learner-projects-start">{t("projects.startTitle")}</h2>
+          {templates.length === 0 ? (
+            <p className={s.muted}>{t("projects.noTemplates")}</p>
+          ) : (
+            <>
+              <fieldset className={s.choices}>
+                <legend>{t("projects.chooseStartingPoint")}</legend>
+                {templates.map((template) => (
+                  <StageAction
+                    key={template.templateId}
+                    actionId={`project-template-${template.templateId}`}
+                    label={template.title}
+                    selected={template.templateId === templateId}
+                    onPress={() => { setTemplateId(template.templateId); setMessage(""); }}
+                  >
+                    {template.title}
+                  </StageAction>
+                ))}
+              </fieldset>
+              <section aria-labelledby="learner-projects-ways" className={s.stack} data-testid="project-ways-to-show">
+                <h3 id="learner-projects-ways">{t("projects.waysToShow")}</h3>
+                {chosen ? (
+                  <>
+                    {chosen.subjectKeys.length > 0 ? (
+                      <p className={s.small}>{t("projects.templateSubjects", { subjects: chosen.subjectKeys.map((key) => subjectDisplayName(key, tsn)).join(", ") })}</p>
+                    ) : null}
+                    <ul className={s.chips}>
+                      {options.map((option) => {
+                        const Icon = RESPONSE_METHOD_ICONS[option.method];
+                        return (
+                          <li key={option.method} className={s.chip} data-method={option.method}>
+                            <Icon aria-hidden="true" className={s.chipIcon} />
+                            <span>{t(`projects.responseModes.${option.method}`)}</span>
+                            {option.withAdult ? <span className={s.tag}>{t("projects.withAdult")}</span> : null}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                    {notes.map((key) => <p key={key} className={s.small}>{t(`projects.methodNote.${key}`)}</p>)}
+                  </>
+                ) : (
+                  <p className={s.muted}>{t("projects.waysToShowHint")}</p>
+                )}
+              </section>
+              <label className={s.field}>
+                {t("projects.questionPrompt")}
+                <textarea maxLength={280} value={question} onChange={(event) => setQuestion(event.target.value)} />
+              </label>
+              <div className={s.actions}>
+                <StageAction actionId="project-create" label={t("projects.createProject")} primary disabled={!templateId || !question.trim()} onPress={() => startProject()}>
+                  {t("projects.createProject")}
+                </StageAction>
+              </div>
+            </>
+          )}
+          {message ? <p aria-live="polite" className={s.notice}>{message}</p> : null}
+        </section>
       </div>
-      <Link href="/learner/portfolio" className="inline-flex min-h-12 items-center font-bold text-primary underline">{t("projects.goToPortfolio")}</Link>
-    </main>
+      <Link href="/learner/portfolio" className={s.link}>{t("projects.goToPortfolio")}</Link>
+    </LearnerStagePage>
   );
 }

@@ -38,6 +38,8 @@ patches:
       metadata:
         name: web-platform-admin-config
       data:
+        AIVO_PLATFORM_HOME_V3: "true"
+        AIVO_PLATFORM_CONTROL_PLANE_V2: "true"
         PLATFORM_ADMIN_ALLOWED_HOSTS: "admin.aivolearning.com,web-platform-admin.aivo-prod.svc.cluster.local"
         # Cloudflare Access (dashboard-managed application for
         # admin.aivolearning.com, Zero Trust team "aivolearning"). The
@@ -63,17 +65,11 @@ patches:
         # model-readiness / intel consoles; without it they stay "not configured".
         MODEL_SERVING_SVC_URL: "http://model-serving-svc.aivo-prod.svc.cluster.local:3000"
         SENTRY_ENVIRONMENT: "platform-admin-prod"
-        # Workforce SSO settings. Staff sign-in does not require Okta while
-        # PLATFORM_STAFF_SSO_REQUIRED is "false"; /api/ready demands every
-        # setting in src/lib/auth/sso-config.ts SSO_REQUIRED_ENV only when it
-        # is "true". The workforce console still uses them. Same Okta app
-        # as staging (client id from Vault aivo-prod/platform-admin). Issuer,
-        # client id, JWKS URL and ACR must match identity-svc verbatim
-        # (infra/helm/aivo-service/values-production-identity-svc.yaml). The
-        # client secret comes from web-platform-admin-secrets.
-        PLATFORM_SSO_ISSUER: "https://trial-7047755.okta.com/oauth2/default"
-        PLATFORM_SSO_CLIENT_ID: "0oa1apkknh5AUDVz0698"
-        PLATFORM_SSO_AUTHORIZE_URL: "https://trial-7047755.okta.com/oauth2/default/v1/authorize"
-        PLATFORM_SSO_TOKEN_URL: "https://trial-7047755.okta.com/oauth2/default/v1/token"
-        PLATFORM_SSO_JWKS_URL: "https://trial-7047755.okta.com/oauth2/default/v1/keys"
-        WORKFORCE_PHISHING_RESISTANT_ACR: "phr"
+        # Okta has been discontinued (2026-12-16). Staff sign in with email +
+        # password + MFA behind Cloudflare Access (PLATFORM_STAFF_SSO_REQUIRED
+        # "false" in the base), so no PLATFORM_SSO_* settings are set here and
+        # the sign-in page offers no SSO button. Workforce SSO needs a new
+        # identity provider before it can return: then set the flag to "true"
+        # and add the PLATFORM_SSO_* settings and WORKFORCE_PHISHING_RESISTANT_ACR
+        # (they must match identity-svc,
+        # infra/helm/aivo-service/values-production-identity-svc.yaml).

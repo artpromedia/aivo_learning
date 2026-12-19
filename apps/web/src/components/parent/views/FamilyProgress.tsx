@@ -5,7 +5,7 @@ import { initialsFrom } from "@aivo/identity-display";
 import { LearnerIdentity } from "@/components/adult-workspace/patterns/WorkspaceParts";
 import { BookOpen } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
-import { getMasteryMap } from "@/lib/api";
+import { getLearner, getMasteryMap } from "@/lib/api";
 import { getProgressToGradeLevel, type SubjectProgress } from "@/lib/api/adaptive-learning";
 import { useResult } from "@/lib/api/useResult";
 import type { MasteryMap } from "@/lib/contracts/types";
@@ -62,9 +62,10 @@ function AsOf({ at }: { at?: string | null }) {
   return <time dateTime={at}>{t("readiness.asOf", { time })}</time>;
 }
 
-function SubjectCard({ row, asOf, hasEvidence }: {
-  row: Subject; asOf?: string; hasEvidence: boolean;
+function SubjectCard({ row, asOf, hasEvidence, inProfile }: {
+  row: Subject; asOf?: string; hasEvidence: boolean; inProfile: boolean;
 }) {
+  const Heading = inProfile ? "h3" : "h2";
   const labels = useTranslations("subjectNames");
   const t = useTranslations("parent");
   const mastery = useTranslations("levels");
@@ -78,7 +79,7 @@ function SubjectCard({ row, asOf, hasEvidence }: {
   ];
   return (
     <section className={patterns.card} data-subject={row.key}>
-      <h2><BookOpen aria-hidden size={22} />{name}</h2>
+      <Heading><BookOpen aria-hidden size={22} />{name}</Heading>
       {result && (
         <div>
           <p className={s.score}>{mastery("skillMastery")} <bdi>{format.number(result.pct / 100, { style: "percent", maximumFractionDigits: 1 })}</bdi></p>
@@ -112,7 +113,24 @@ function SubjectCard({ row, asOf, hasEvidence }: {
   );
 }
 
-export function FamilyProgress({ learnerId, name }: { learnerId: string; name: string }) {
+/** Preserve the existing profile detail read, including its learner scope. */
+export function FamilyProfileProgress({ learnerId }: { learnerId: string }) {
+  const t = useTranslations("common");
+  const learner = useResult(() => getLearner(learnerId), [learnerId]);
+  const record = learner.status === "success" && learner.data?.id === learnerId ? learner.data : null;
+  return (
+    <>
+      {!record && learner.status !== "loading" && (
+        <ErrorState code={learner.error?.code} onRetry={learner.reload} />
+      )}
+      <FamilyProgress learnerId={learnerId} name={record?.firstName || t("aLearner")} inProfile />
+    </>
+  );
+}
+
+export function FamilyProgress({ learnerId, name, inProfile = false }: {
+  learnerId: string; name: string; inProfile?: boolean;
+}) {
   const t = useTranslations("parent.progress");
   const empty = useTranslations("parent.learnerProfile.progress");
   const common = useTranslations("common");
@@ -128,13 +146,17 @@ export function FamilyProgress({ learnerId, name }: { learnerId: string; name: s
   const loading = levels.status === "loading" || map.status === "loading";
   return (
     <div className={s.page}>
-      <header>
-        <h1>{t("bySubject.heading")}</h1>
-        <div className={s.scope}>
-          <LearnerIdentity name={name} portrait={{initials: initialsFrom(name)}} />
-          <Link href={profile}>{t("openProfile")}</Link>
-        </div>
-      </header>
+      {inProfile ? (
+        <h2 className={s.title}>{t("bySubject.heading")}</h2>
+      ) : (
+        <header>
+          <h1>{t("bySubject.heading")}</h1>
+          <div className={s.scope}>
+            <LearnerIdentity name={name} portrait={{initials: initialsFrom(name)}} />
+            <Link href={profile}>{t("openProfile")}</Link>
+          </div>
+        </header>
+      )}
       {loading && <Loading label={common("states.loading")} />}
       {incompleteResults && map.status !== "loading" && (
         <ErrorState title={t("bySubject.resultsUnavailable")} code={map.error?.code}
@@ -149,7 +171,7 @@ export function FamilyProgress({ learnerId, name }: { learnerId: string; name: s
         <>
           {rows.some(row => row.evidence) && <p>{t("bySubject.latest")}</p>}
           <div className={s.grid}>
-            {rows.map(row => <SubjectCard key={row.key} row={row} asOf={results?.sourceAsOf} hasEvidence={!!support} />)}
+            {rows.map(row => <SubjectCard key={row.key} row={row} inProfile={inProfile} asOf={results?.sourceAsOf} hasEvidence={!!support} />)}
           </div>
           {!incompleteSupport && rows.some(row => row.evidence) && <LevelVsGradeDetails learnerId={learnerId} name={name} levels={levels}
             subjectLabel={t("bySubject.subject")} recommendationsHref={`${profile}#recommendations`} />}

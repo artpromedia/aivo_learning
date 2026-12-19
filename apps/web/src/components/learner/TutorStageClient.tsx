@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import { ChevronLeft, Volume2, RotateCcw, Mic, Send } from "lucide-react";
 import type { Tutor } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
@@ -38,12 +38,11 @@ function stageStartGate(message: string | null, reason?: string | null): StageSt
   return null;
 }
 
-/** Kid-friendly label for when the weekly learning time unlocks again. */
-function resetLabel(resetsAt: string | null | undefined): string {
-  if (!resetsAt) return "soon";
+/** When the weekly learning time unlocks again, or null when the date is unknown. */
+function resetDate(resetsAt: string | null | undefined): Date | null {
+  if (!resetsAt) return null;
   const d = new Date(resetsAt);
-  if (Number.isNaN(d.getTime())) return "soon";
-  return `on ${d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}`;
+  return Number.isNaN(d.getTime()) ? null : d;
 }
 
 export function TutorStageClient({ learnerId, tutorId }: { learnerId: string; tutorId: string }) {
@@ -51,6 +50,15 @@ export function TutorStageClient({ learnerId, tutorId }: { learnerId: string; tu
   const tStages = useTranslations("learner.stages");
   const tt = useTranslations("tutors");
   const tc = useTranslations("common");
+  const tl = useTranslations("learner.lesson");
+  const format = useFormatter();
+  /** Kid-friendly sentence for when the weekly learning time unlocks again. */
+  const quotaBody = (resetsAt: string | null | undefined) => {
+    const d = resetDate(resetsAt);
+    return d
+      ? t("gates.quotaBodyOn", { day: format.dateTime(d, { weekday: "long", month: "long", day: "numeric" }) })
+      : t("gates.quotaBody");
+  };
   const router = useRouter();
 
   const tutors = useResult(() => api.listTutorsForLearner(learnerId), [learnerId]);
@@ -118,13 +126,13 @@ export function TutorStageClient({ learnerId, tutorId }: { learnerId: string; tu
               {runner.status === "withdrawn"
                 ? t("withdrawal.title")
                 : runner.status === "complete"
-                ? "Complete"
-                : `Beat ${Math.min(runner.beatIndex + 1, Math.max(1, runner.beats.length))} of ${Math.max(1, runner.beats.length)}`}
+                ? t("statusComplete")
+                : t("beatOf", { current: Math.min(runner.beatIndex + 1, Math.max(1, runner.beats.length)), total: Math.max(1, runner.beats.length) })}
             </div>
           </div>
           {quotaWarning != null && runner.status !== "withdrawn" && (
             <span role="status" className="rounded-pill bg-amber-50 px-2.5 py-1 text-xs font-extrabold text-amber-700">
-              {quotaWarning} {quotaWarning === 1 ? "minute" : "minutes"} left this week
+              {tl("minutesLeftWeek", { minutes: quotaWarning })}
             </span>
           )}
           {runner.status !== "withdrawn" && (
@@ -197,16 +205,16 @@ export function TutorStageClient({ learnerId, tutorId }: { learnerId: string; tu
               {gate === "quota" && (
                 <PermissionDenied
                   title={msg("gates.quotaTitle", "You've used your learning time for this week")}
-                  body={`Amazing work this week! More learning time unlocks ${resetLabel(runner.errorDetails?.resetsAt ?? quota?.resetsAt)}. You can rest in the calm corner while you wait.`}
+                  body={quotaBody(runner.errorDetails?.resetsAt ?? quota?.resetsAt)}
                   actionLabel={msg("gates.quotaAction", "Visit the calm corner")}
                   actionHref="/learner/calm"
                 />
               )}
               {gate === "subscription" && (
                 <PermissionDenied
-                  title={msg("gates.subscriptionTitle", "This stage needs a grown-up to unlock it")}
-                  body={msg("gates.subscriptionBody", "This tutor isn't part of your plan yet. Ask your grown-up to add it — you can send them a note from your stages page.")}
-                  actionLabel={msg("gates.subscriptionAction", "Back to my stages")}
+                  title={msg("gates.subscriptionTitle", "This subject is waiting for you")}
+                  body={msg("gates.subscriptionBody", "This subject isn’t part of your plan yet. Ask your grown-up to add it from your subjects page.")}
+                  actionLabel={msg("gates.subscriptionAction", "Back to my subjects")}
                   actionHref="/learner/stages"
                 />
               )}
@@ -230,9 +238,9 @@ export function TutorStageClient({ learnerId, tutorId }: { learnerId: string; tu
         {quotaExhausted && runner.status !== "fetching" && runner.status !== "error" && runner.status !== "complete" && runner.status !== "saving" && runner.status !== "completeError" && runner.status !== "withdrawn" && (
           <div className="mx-auto max-w-md py-10">
             <PermissionDenied
-              title="You've used your learning time for this week"
-              body={`Amazing work! More learning time unlocks ${resetLabel(quota?.resetsAt)}. You can rest in the calm corner while you wait.`}
-              actionLabel="Visit the calm corner"
+              title={t("gates.quotaTitle")}
+              body={quotaBody(quota?.resetsAt)}
+              actionLabel={t("gates.quotaAction")}
               actionHref="/learner/calm"
             />
           </div>
@@ -321,7 +329,7 @@ export function TutorStageClient({ learnerId, tutorId }: { learnerId: string; tu
                 <button
                   type="button"
                   onClick={toggleMic}
-                  aria-label="Voice"
+                  aria-label={tl("voice")}
                   aria-pressed={listening}
                   className={cn("grid size-12 shrink-0 place-items-center rounded-full bg-gradient-primary", listening && "ring-4 ring-primary/25 motion-safe:animate-pulse")}
                 >
@@ -336,7 +344,7 @@ export function TutorStageClient({ learnerId, tutorId }: { learnerId: string; tu
                   placeholder={t("composer")}
                   className="h-[38px] flex-1 border-none bg-transparent font-rounded text-base text-ink outline-none placeholder:text-muted-faint"
                 />
-                <button type="button" onClick={send} aria-label="Send" className="grid size-10 place-items-center rounded-full bg-gradient-primary">
+                <button type="button" onClick={send} aria-label={tl("send")} className="grid size-10 place-items-center rounded-full bg-gradient-primary">
                   <Send className="size-[18px] text-white" aria-hidden />
                 </button>
               </div>

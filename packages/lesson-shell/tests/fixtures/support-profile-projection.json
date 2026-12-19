@@ -1,0 +1,35 @@
+{
+  "note": "B6.7 projection parity. Read by packages/lesson-shell/tests/b67-regulation-supports.test.ts and services/brain-svc/tests/test_b67_regulation_supports.py. Both supportProfileAccommodations twins must give exactly these tokens and render flags. Synthetic profiles only.",
+  "cases": [
+    {
+      "id": "both-regulation-supports",
+      "supportProfile": { "regulation": { "supports": ["first_then", "visual_timer"] } },
+      "accommodations": ["first_then", "visual_timer"],
+      "renderFlags": { "firstThen": true, "visualTimer": true }
+    },
+    {
+      "id": "with-movement-break",
+      "supportProfile": { "regulation": { "supports": ["movement_break", "visual_timer"] } },
+      "accommodations": ["movement_breaks", "visual_timer"],
+      "renderFlags": { "breakReminders": true, "firstThen": null, "visualTimer": true }
+    },
+    {
+      "id": "first-then-only",
+      "supportProfile": { "regulation": { "supports": ["first_then"] } },
+      "accommodations": ["first_then"],
+      "renderFlags": { "firstThen": true, "visualTimer": null }
+    },
+    {
+      "id": "neither",
+      "supportProfile": { "regulation": { "supports": ["calm_space"] } },
+      "accommodations": [],
+      "renderFlags": { "firstThen": null, "visualTimer": null }
+    },
+    {
+      "id": "no-profile",
+      "supportProfile": null,
+      "accommodations": [],
+      "renderFlags": { "firstThen": null, "visualTimer": null }
+    }
+  ]
+}

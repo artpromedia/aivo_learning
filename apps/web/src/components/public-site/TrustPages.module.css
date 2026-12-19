@@ -1,0 +1,66 @@
+.page {
+  --font-heading: var(--font-inter, Inter), sans-serif;
+  font-family: var(--font-inter, Inter), sans-serif;
+  text-align: start;
+}
+.page :is(a, button, [tabindex]):focus-visible {
+  outline: 3px solid var(--access-focus);
+  outline-offset: 3px;
+}
+.page p a, .page button {
+  color: var(--access-ink);
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+.page nav p, .table span {
+  margin-block-start: .375rem;
+  color: var(--access-muted);
+  font-size: 1rem;
+  line-height: 1.5;
+  font-weight: 400;
+}
+.page button {
+  margin-block-start: 1rem;
+  min-block-size: 44px;
+  font: inherit;
+  font-weight: 700;
+}
+.table {
+  margin-block-start: 1.5rem;
+  container-type: inline-size;
+}
+.table table {
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+.table :is(th, td) {
+  border-block-end: 1px solid var(--access-line);
+  padding: 1rem .875rem;
+  vertical-align: top;
+  text-align: start;
+  line-height: 1.5;
+}
+.table thead { background: var(--access-soft); }
+.table th:first-child { inline-size: 31%; }
+.table span {
+  display: flex;
+  align-items: center;
+  gap: .375rem;
+}
+
+.date { white-space: nowrap; }
+.table td span { display: none; }
+@container (max-width: 44rem) {
+  .table :is(table, tbody, tr, td, th) { display: block; }
+  .table thead {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .table tr { border-block-end: 1px solid var(--access-line); padding-block: 1rem; }
+  .table :is(td, th) { border: 0; padding: .25rem 0; }
+  .table th:first-child { inline-size: auto; }
+  .table td span { display: block; font-size: .875rem; font-weight: 700; }
+}

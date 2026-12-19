@@ -497,3 +497,21 @@ describe("row metadata and target-size contract", () => {
     }
   });
 });
+
+describe("D1 focus and line on the light trigger (the public-site header)", () => {
+  it("the light trigger draws no violet focus ring and no hard-coded border colour", async () => {
+    anonymousNetwork();
+    await render(
+      <LocaleLiveRegion>
+        <LanguageSwitcher variant="light" compact />
+      </LocaleLiveRegion>,
+    );
+    const cls = trigger().className;
+    // A brand-coloured focus utility (scripts/ci/check-design-ratchets.mjs FOCUS_RE) or a bare
+    // outline-none would replace the blue --focus-ring-color / --access-focus outline.
+    expect(cls).not.toMatch(/ring-primary|outline-action|ring-violet|ring-purple|ring-brand/);
+    expect(cls).not.toContain("focus-visible:outline-none");
+    expect(cls).not.toMatch(/border-\[#/);
+    expect(cls).toContain("border-[var(--access-line)]");
+  });
+});

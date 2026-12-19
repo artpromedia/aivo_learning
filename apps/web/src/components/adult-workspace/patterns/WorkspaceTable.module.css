@@ -1,0 +1,86 @@
+.scroller {
+  max-inline-size: 100%;
+  overflow: auto;
+  overscroll-behavior-inline: contain;
+}
+.caption {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.table :where(button, a) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 44px;
+  min-block-size: max(44px, var(--access-adult-target, 44px));
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+  padding: .625rem .875rem;
+  color: var(--access-ink);
+  background: var(--access-surface);
+  border: 1px solid var(--access-control);
+  border-radius: var(--access-field-radius);
+  font: inherit;
+  font-weight: 600;
+}
+.table {
+  text-align: start;
+  font-size: max(1rem, 16px);
+  inline-size: 100%;
+  color: var(--access-ink);
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.table :is(th, td) {
+  min-inline-size: 8rem;
+  text-align: start;
+  overflow-wrap: anywhere;
+  padding: .875rem 1rem;
+  vertical-align: middle;
+  border-block-end: 1px solid var(--access-line);
+}
+.table th[scope=row] { min-inline-size: 10rem; }
+.table thead, .table tfoot { background: var(--access-soft); }
+.table thead th { font-weight: 600; }
+.scroller:focus-visible, .table :focus-visible {
+  outline: 3px solid var(--focus-ring-color);
+  outline-offset: -3px;
+}
+@media (max-width: 48rem) {
+  .table :is(th,td) { min-inline-size: 6rem; padding-inline: .75rem; }
+  .table th[scope=row] { min-inline-size: 8rem; }
+}
+.filters {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 1rem;
+}
+.filters label {
+  display: grid;
+  flex: 1 1 12rem;
+  min-inline-size: 0;
+  gap: .375rem;
+  font-weight: 600;
+}
+.filters input, .filters select, .filters button {
+  min-block-size: max(44px, var(--access-adult-target, 44px));
+  padding: .625rem .875rem;
+  color: var(--access-ink);
+  background: var(--access-surface);
+  border: 1px solid var(--access-control);
+  border-radius: var(--access-field-radius);
+  font-size: 1rem;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.filters button { font-weight: 600; overflow-wrap: anywhere; }
+.filters :focus-visible {
+  outline: 3px solid var(--focus-ring-color);
+  outline-offset: -3px;
+}

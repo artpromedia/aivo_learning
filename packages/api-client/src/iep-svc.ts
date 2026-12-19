@@ -5996,7 +5996,7 @@ export interface operations {
                 source: "iep" | "section_504" | "parent";
                 planId?: string;
                 accommodationText: string;
-                supportToken: "read_aloud" | "extended_time" | "captions" | "audio_description" | "large_text" | "high_contrast" | "reduced_motion" | "chunking" | "simplified_language" | "visual_supports" | "reduced_choices" | "breaks" | "switch_access" | "aac" | "keyboard_input" | "speech_to_text" | "scribe" | "alternative_response" | "calculator" | "manipulatives" | "graphic_organizer" | "dyslexia_font" | "low_stimulation" | "visual_timer" | "movement_breaks" | "confirm_before_submit" | "speech_optional" | "fluency_support" | "speech_intelligibility_support" | "first_then" | "transition_warnings" | "visual_schedule" | "declarative_language" | "literal_language" | "haptic_cues" | "cvi_presentation" | "screen_reader";
+                supportToken: "read_aloud" | "extended_time" | "captions" | "audio_description" | "large_text" | "high_contrast" | "reduced_motion" | "chunking" | "simplified_language" | "visual_supports" | "reduced_choices" | "breaks" | "switch_access" | "aac" | "keyboard_input" | "speech_to_text" | "scribe" | "alternative_response" | "calculator" | "manipulatives" | "graphic_organizer" | "dyslexia_font" | "low_stimulation" | "visual_timer" | "first_then" | "movement_breaks" | "confirm_before_submit" | "speech_optional" | "fluency_support" | "speech_intelligibility_support" | "transition_warnings" | "visual_schedule" | "declarative_language" | "literal_language" | "haptic_cues" | "cvi_presentation" | "screen_reader";
                 mappingId?: string;
             };
             header?: never;
@@ -6034,7 +6034,7 @@ export interface operations {
                     planId?: string;
                     accommodationText: string;
                     /** @enum {string} */
-                    supportToken: "read_aloud" | "extended_time" | "captions" | "audio_description" | "large_text" | "high_contrast" | "reduced_motion" | "chunking" | "simplified_language" | "visual_supports" | "reduced_choices" | "breaks" | "switch_access" | "aac" | "keyboard_input" | "speech_to_text" | "scribe" | "alternative_response" | "calculator" | "manipulatives" | "graphic_organizer" | "dyslexia_font" | "low_stimulation" | "visual_timer" | "movement_breaks" | "confirm_before_submit" | "speech_optional" | "fluency_support" | "speech_intelligibility_support" | "first_then" | "transition_warnings" | "visual_schedule" | "declarative_language" | "literal_language" | "haptic_cues" | "cvi_presentation" | "screen_reader";
+                    supportToken: "read_aloud" | "extended_time" | "captions" | "audio_description" | "large_text" | "high_contrast" | "reduced_motion" | "chunking" | "simplified_language" | "visual_supports" | "reduced_choices" | "breaks" | "switch_access" | "aac" | "keyboard_input" | "speech_to_text" | "scribe" | "alternative_response" | "calculator" | "manipulatives" | "graphic_organizer" | "dyslexia_font" | "low_stimulation" | "visual_timer" | "first_then" | "movement_breaks" | "confirm_before_submit" | "speech_optional" | "fluency_support" | "speech_intelligibility_support" | "transition_warnings" | "visual_schedule" | "declarative_language" | "literal_language" | "haptic_cues" | "cvi_presentation" | "screen_reader";
                     /** Format: uuid */
                     mappingId?: string;
                     /** @enum {string} */

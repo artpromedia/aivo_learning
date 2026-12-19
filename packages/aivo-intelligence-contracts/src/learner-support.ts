@@ -381,12 +381,14 @@ export const SUPPORT_TOKENS = [
   "dyslexia_font", // CC2, AG2
   "low_stimulation", // CC2, AG6
   "visual_timer", // AG7
+  // B6.7: moved up beside visual_timer so pedagogy's catalogue keys stay a
+  // prefix of this list. Order only; the vocabulary is unchanged.
+  "first_then", // AG7
   "movement_breaks", // DV5, AG7
   "confirm_before_submit", // AG15
   "speech_optional", // CC13, DV14
   "fluency_support", // CC13, DV15
   "speech_intelligibility_support", // CC13
-  "first_then", // AG7
   "transition_warnings", // AG7
   "visual_schedule", // AG7
   "declarative_language", // CC7, CX3

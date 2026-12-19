@@ -102,7 +102,7 @@ import { VoiceExperience } from "./VoiceExperience";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-const runtimeMessages = { learningExperience: messages.learningExperience };
+const runtimeMessages = { learningExperience: messages.learningExperience, subjectNames: messages.subjectNames };
 
 let container: HTMLDivElement | null = null;
 let root: Root | null = null;
@@ -111,7 +111,7 @@ function render(element: React.ReactElement) {
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
-  act(() => root!.render(<NextIntlClientProvider locale="en" messages={runtimeMessages}>{element}</NextIntlClientProvider>));
+  act(() => root!.render(<NextIntlClientProvider locale="en" timeZone="UTC" messages={runtimeMessages}>{element}</NextIntlClientProvider>));
 }
 
 async function settle() {
@@ -735,8 +735,9 @@ describe("reflection and portfolio sharing", () => {
     expect(container!.textContent).not.toContain("Share my card");
     setValueAndDispatch(container!.querySelector<HTMLInputElement>("#support-strengths")!, "More time");
     click("Add");
-    const audienceSelect = container!.querySelector<HTMLSelectElement>("select")!;
-    setValueAndDispatch(audienceSelect, "guardians");
+    // Design sweep P7: the audience is a set of learner choice buttons, not a native select.
+    expect(container!.querySelector("select")).toBeNull();
+    click("Guardians");
     click("Preview before sharing");
     await settle();
     expect(lxMocks.createSupportCardRevision).toHaveBeenCalledWith(expect.objectContaining({
@@ -751,7 +752,7 @@ describe("reflection and portfolio sharing", () => {
       subjectId: "card-revision-5",
       audience: "guardians",
     });
-    setValueAndDispatch(audienceSelect, "teachers");
+    click("Teachers");
     const shareButton = [...container!.querySelectorAll("button")].find((button) => button.textContent?.trim() === "Share my card")!;
     expect(shareButton.disabled).toBe(true);
     lxMocks.previewLearnerVoiceShare.mockResolvedValue({

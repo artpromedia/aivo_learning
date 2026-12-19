@@ -422,6 +422,25 @@ test("a learner in discovery is held on every learning surface with nothing writ
   assert.equal(scratch.status, 201, scratch.raw.slice(0, 300));
   const catalog = await call(h, L, "GET", `/api/learning/offline/catalog?learnerId=${fam.learnerId}`);
   assert.equal(catalog.status, 200, catalog.raw.slice(0, 300));
+  // A new offline grant opens its served session under the approved release:
+  // the discovery_session_release trigger refuses one without the revision and brain.
+  const freshGrant = await call(h, L, "POST", "/api/learning/offline/grants", {
+    clientRequestId: `drl-approved-${randomUUID().slice(0, 8)}`,
+    learnerId: fam.learnerId,
+    packageId: s.packageId,
+    deviceId: `${s.deviceId}-approved`,
+    platform: "android",
+  });
+  assert.equal(freshGrant.status, 201, freshGrant.raw.slice(0, 400));
+  const releasedGate = (await gateOf(h.db, fam.tenantId, fam.learnerId)) as { active_revision_id: string | null; brain_id?: string | null };
+  const grantId = freshGrant.body.grant?.grantId ?? freshGrant.body.manifest?.grantId;
+  const grantSession = await h.db.execute(sql`
+    SELECT ls.profile_revision_id::text AS revision, ls.brain_state_id AS brain
+      FROM offline_package_grants g JOIN lesson_sessions ls ON ls.id = g.lesson_session_id
+     WHERE g.id::text = ${grantId}`);
+  const grantRow = (Array.isArray(grantSession) ? grantSession : grantSession.rows)[0];
+  assert.equal(grantRow?.revision, releasedGate.active_revision_id, "the grant's session carries the approved revision");
+  assert.equal(grantRow?.brain, releasedGate.brain_id, "the grant's session carries the released brain");
   const holiday = await call(h, L, "GET", `/api/learning/learners/${fam.learnerId}/holiday-today`);
   assert.equal(holiday.status, 200, holiday.raw.slice(0, 300));
   const released = await call(h, L, "GET", `/api/learning/learners/${fam.learnerId}/mission`);

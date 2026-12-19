@@ -20956,7 +20956,7 @@
         "locale": "en",
         "passedCompletenessGate": true,
         "gate": "AIVO_FEATURE_SCORED_LESSONS",
-        "gateOpenInCommittedConfig": false,
+        "gateOpenInCommittedConfig": true,
         "review": {
          "kind": "scored_lesson_forms",
          "key": "sage.self-correct-with-context",

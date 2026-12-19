@@ -135,7 +135,7 @@ const receipt = (id: string, kind: string) => ({
 // runner), so the two first paints get a wider budget than the 15s default.
 const COLD_COMPILE_MS = 60_000;
 
-test("today → why-this → review → server-scored remembered", async ({ browser, baseURL }) => {
+test("today → review → server-scored remembered, with no why-this on the learner home", async ({ browser, baseURL }) => {
   test.setTimeout(180_000);
   const context = await learnerContext(browser, baseURL!);
   const page = await context.newPage();
@@ -158,10 +158,8 @@ test("today → why-this → review → server-scored remembered", async ({ brow
 
   await page.goto("/learner");
   await expect(page.locator('[data-plan-item-id="review:rc1"]')).toBeVisible({ timeout: COLD_COMPILE_MS });
-  await page.getByRole("button", { name: "Why this next?" }).click();
-  await expect(page.getByRole("dialog", { name: "Why this next" })).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog", { name: "Why this next" })).toBeHidden();
+  // No planner rationale on the learner home (learner design sweep D9).
+  await expect(page.getByRole("button", { name: "Why this next?" })).toHaveCount(0);
   // Navigation CTAs are real links (a11y: the mission CTA is an anchor).
   await page.getByRole("link", { name: "Start", exact: true }).click();
   await expect(page).toHaveURL(/learner\/review\/rc1/, { timeout: COLD_COMPILE_MS });

@@ -11,7 +11,8 @@ import { createTestDb, type Db } from "../db/client";
 import { seed } from "../db/seed";
 import { learnerAssessments } from "../db/schema";
 import { DEFAULT_TENANT_ID as T } from "../core/rbac";
-import { canAssess, getOrCreateAssessment, saveSection } from "../services/assessment/store";
+import { assessmentAccess, canAssess, getOrCreateAssessment, saveSection } from "../services/assessment/store";
+import { applyGuardianRoster, resetGuardianScopeSyncTtl } from "../services/family/guardian-scope-sync";
 import {
   ASSESSMENT_SECTIONS,
   answerKey,
@@ -61,6 +62,23 @@ describe("cross-role assessment access (relationship-scoped, fail closed)", () =
 
   it("a learner may not provide an assessment", async () => {
     expect(await canAssess(db, learner, "liam")).toBe(false);
+  });
+
+  it("a parent holding a live co-parent seat may provide their own assessment, from their own tenant", async () => {
+    resetGuardianScopeSyncTtl();
+    const coParent = { id: "co-parent", role: "parent" as const, tenantId: "co-parent-home" };
+    expect(await assessmentAccess(db, coParent, "liam")).toBeNull();
+    await applyGuardianRoster(db, coParent, [{ id: "liam", name: "Liam", relationship: "co_parent", permissions: [] }]);
+    expect(await assessmentAccess(db, coParent, "liam")).toBe("co_parent");
+    // The seat is per learner, and it is a parent seat: no other role gains it.
+    expect(await assessmentAccess(db, coParent, "noah")).toBeNull();
+    expect(await assessmentAccess(db, { ...coParent, role: "caregiver" as const }, "liam")).toBeNull();
+    // A full guardian keeps the relationship path.
+    expect(await assessmentAccess(db, parent, "liam")).toBe("relationship");
+    // A later roster without the seat closes it again.
+    await applyGuardianRoster(db, coParent, [{ id: "noah", name: "Noah", relationship: "co_parent", permissions: [] }]);
+    expect(await assessmentAccess(db, coParent, "liam")).toBeNull();
+    resetGuardianScopeSyncTtl();
   });
 });
 

@@ -84,7 +84,7 @@ export function FamilyPreview({ panels }: {panels: Array<{label: string; body: R
 }
 
 /** Preserve deep links from the legacy IEP and homeschool routes. */
-export function Questions({ children }: {children: ReactNode}) {
+export function Questions({ children, className = css.questions }: {children: ReactNode; className?: string}) {
   const group = useRef<HTMLDivElement>(null);
   useEffect(() => {
     function reveal() {
@@ -98,5 +98,5 @@ export function Questions({ children }: {children: ReactNode}) {
     window.addEventListener("hashchange", reveal);
     return () => window.removeEventListener("hashchange", reveal);
   }, []);
-  return <div ref={group} className={css.questions}>{children}</div>;
+  return <div ref={group} className={className}>{children}</div>;
 }

@@ -1,3 +1,5 @@
+import { oneProductPublicSiteEnabled } from "@/lib/one-product/area-flags";
+import { TrustStatement } from "@/components/public-site/TrustStatement";
 import { LegalDocumentPage } from "@/components/marketing/inner/LegalDocumentPage";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
@@ -39,6 +41,13 @@ async function AcrRow() {
 }
 
 export default function TrustAccessibilityPage() {
+  if (oneProductPublicSiteEnabled()) {
+    return (
+      <TrustStatement page="accessibility">
+        <AcrRow />
+      </TrustStatement>
+    );
+  }
   return (
     <InnerPage ns="trustAccessibility" path="/trust/accessibility" audience="trust" surface="dark">
       <AcrRow />

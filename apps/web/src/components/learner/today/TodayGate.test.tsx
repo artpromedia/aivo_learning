@@ -22,6 +22,7 @@ import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 import * as React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { renderToStaticMarkup } from "react-dom/server";
 import enMessages from "../../../../messages/en.json";
 import type { SourceEnvelope, TodayPlanVM } from "@aivo/adaptive-states";
 
@@ -165,6 +166,19 @@ async function render() {
 const has = (testId: string) => Boolean(document.body.querySelector(`[data-testid="${testId}"]`));
 
 describe("TodayGate — support presentation decides the composition", () => {
+  it("renders the enabled learner's Today tasks before the client flag refresh", () => {
+    const html = renderToStaticMarkup(
+      <TodayGate
+        userId="learner-1"
+        name="Maya"
+        scope={{ accountId: "learner-1", tenantId: "a", learnerId: "learner-1" }}
+        initialStageEnabled
+      />,
+    );
+    expect(html).toContain('data-testid="today-tasks"');
+    expect(html).not.toContain('data-testid="home-v2"');
+  });
+
   it("a text-capable learner with a servable plan gets Today", async () => {
     await render();
     expect(has("plan-list")).toBe(true);
@@ -265,7 +279,7 @@ describe("TodayGate — support presentation decides the composition", () => {
     expect(fetchTodayPlan).toHaveBeenCalledTimes(2);
   });
 
-  it("shows learner-safe workload guidance, required work, deferred reasons, and plan-local dates", async () => {
+  it("shows learner-safe workload guidance, required work, and deferred reasons without incomplete-plan or date chrome", async () => {
     const item = PLAN.items[0];
     fetchTodayPlan.mockResolvedValue({
       state: "live",
@@ -309,12 +323,13 @@ describe("TodayGate — support presentation decides the composition", () => {
     });
     await render();
     const text = document.body.textContent ?? "";
-    expect(text).toContain("Thursday, January 15");
+    expect(text).toContain("Fractions on a number line");
+    expect(text).not.toContain("Thursday, January 15");
     expect(text).toContain("Needed today");
     expect(text).toContain("Read chapter");
     expect(text).toContain("Due");
     expect(text).not.toContain("About 10 minutes left today");
-    expect(text).toContain("Today's plan may be incomplete");
+    expect(text).not.toContain("Today's plan may be incomplete");
     expect(text).toContain("A grown-up will help choose what comes first");
     expect(text).not.toContain("35");
     expect(text).not.toContain("1 unknown");

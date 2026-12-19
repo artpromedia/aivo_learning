@@ -835,6 +835,18 @@ export const renderProfileSchema = z.object({
    * A typeface, not bigger text. Absent means off.
    */
   dyslexiaFont: z.boolean().optional(),
+  /**
+   * B6.7: show the first-then strip (what comes now, what comes next). Set
+   * from a `first_then` support. Absent means not requested; `false` means
+   * explicitly off. Sent only to a client that declared `first_then`.
+   */
+  firstThen: z.boolean().optional(),
+  /**
+   * B6.7: show the non-pressuring visual timer. It never fails, locks or
+   * penalises a step when the time passes. Set from a `visual_timer`
+   * support. Absent means not requested; `false` means explicitly off.
+   */
+  visualTimer: z.boolean().optional(),
   /** The learner turned haptic feedback on (CC2, audit CS7). Absent means off. */
   hapticsEnabled: z.boolean().optional(),
   /**

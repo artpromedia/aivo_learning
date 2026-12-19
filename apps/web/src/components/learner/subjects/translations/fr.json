@@ -1,0 +1,1950 @@
+{
+  "status": "machine_draft",
+  "locale": "fr",
+  "skills": {
+    "aivo.art.1.match-art-purpose": {
+      "label": "Découvrir à quoi sert une œuvre",
+      "summary": "Je peux montrer comment une image ou un objet peut aider les gens à fêter, à se souvenir ou à décorer."
+    },
+    "aivo.art.3.link-materials-place": {
+      "label": "Relier une œuvre aux ressources locales",
+      "summary": "Je peux relier un matériau présent dans une œuvre aux ressources que ses créateurs pouvaient se procurer."
+    },
+    "aivo.art.6.identify-movement-traits": {
+      "label": "Reconnaître les traditions visuelles étudiées",
+      "summary": "Je peux déduire un mouvement artistique étudié à partir de plusieurs indices visuels dans une œuvre sans étiquette."
+    },
+    "aivo.art.9.compare-context-display": {
+      "label": "Suivre le sens d'une œuvre selon son lieu d'exposition",
+      "summary": "Je peux examiner ce qu'un objet gagne ou perd lorsque son contexte de présentation change."
+    },
+    "aivo.art.prek.point-named-color": {
+      "label": "Montrer la couleur que j'entends",
+      "summary": "Je peux montrer du doigt le rouge, le bleu ou le jaune quand quelqu'un dit la couleur."
+    },
+    "aivo.art.k.mix-two-primaries": {
+      "label": "Découvrir une nouvelle couleur de peinture",
+      "summary": "Je peux créer une couleur surprise en mélangeant deux peintures et montrer celle qui apparaît."
+    },
+    "aivo.art.3.complete-twelve-wheel": {
+      "label": "Compléter le cercle chromatique",
+      "summary": "Je peux transformer un cercle de six couleurs de peinture en douze couleurs reliées entre elles."
+    },
+    "aivo.art.6.repaint-mood-palettes": {
+      "label": "Changer l'ambiance d'une scène par la couleur",
+      "summary": "Je peux donner à une même scène deux directions expressives différentes grâce à sa palette."
+    },
+    "aivo.art.9.chart-project-palette": {
+      "label": "Cartographier une palette en trois dimensions",
+      "summary": "Je peux tenir un relevé exploitable de la façon dont les couleurs de mon projet varient en teinte, en luminosité et en saturation."
+    },
+    "aivo.art.k.arrange-before-gluing": {
+      "label": "Essayer différentes places pour mon image",
+      "summary": "Je peux déplacer les morceaux de mon image jusqu'à aimer l'endroit où ils se trouvent."
+    },
+    "aivo.art.3.frame-with-viewfinder": {
+      "label": "Explorer ce qu'un cadre inclut",
+      "summary": "Je peux décider quelle partie d'une scène mérite de rester dans mon image."
+    },
+    "aivo.art.6.fix-edge-tangents": {
+      "label": "Résoudre les contacts visuels confus",
+      "summary": "Je peux clarifier la relation entre les bords lorsque deux formes se touchent presque."
+    },
+    "aivo.art.9.adapt-three-formats": {
+      "label": "Recomposer une image pour trois formats de cadre",
+      "summary": "Je peux préserver le point focal d'une image même lorsque son format change."
+    },
+    "aivo.art.prek.choose-start-making": {
+      "label": "Choisir et commencer à créer",
+      "summary": "Je peux choisir entre deux matériaux et commencer à fabriquer quelque chose avec mon choix."
+    },
+    "aivo.art.k.pick-subject-first": {
+      "label": "Choisir ce que l'œuvre va montrer",
+      "summary": "Je peux présenter mon idée artistique avec une image, un objet ou mon appareil."
+    },
+    "aivo.art.3.brainstorm-star-choice": {
+      "label": "Développer plusieurs idées distinctes",
+      "summary": "Je peux imaginer plusieurs œuvres possibles avant de m'engager dans une seule."
+    },
+    "aivo.art.6.iterate-three-stages": {
+      "label": "Garder la trace d'une idée qui évolue",
+      "summary": "Je peux faire passer une même idée par trois versions qui résolvent des problèmes différents."
+    },
+    "aivo.art.9.link-works-question": {
+      "label": "Mener une démarche artistique autour d'une question",
+      "summary": "Je peux relier plusieurs œuvres par une question commune, chacune explorant une réponse différente."
+    },
+    "ncas.arts.k2.respond.connect": {
+      "label": "Parler des émotions et du sens dans l'art",
+      "summary": "Je peux dire ce qu'une œuvre ou une histoire me fait ressentir et ce qu'elle peut vouloir dire."
+    },
+    "aivo.art.3.ask-wondering-question": {
+      "label": "Inviter un camarade à développer une idée",
+      "summary": "Je peux formuler une observation utile et une question ouverte sur l'œuvre de quelqu'un."
+    },
+    "aivo.art.6.compare-choices-first": {
+      "label": "Comparer les choix artistiques avant ses préférences",
+      "summary": "Je peux examiner comment deux artistes traitent un même sujet avant de décider ce qui me plaît."
+    },
+    "aivo.art.9.critique-own-intent": {
+      "label": "Comparer son intention au résultat visible",
+      "summary": "Je peux repérer les endroits où l'effet de mon œuvre s'écarte de ce que j'espérais produire."
+    },
+    "aivo.art.prek.match-basic-shapes": {
+      "label": "Associer les formes à leur contour",
+      "summary": "Je peux poser les formes découpées du rond, du carré et du triangle sur leur contour correspondant."
+    },
+    "aivo.art.k.build-shape-picture": {
+      "label": "Transformer des formes en image",
+      "summary": "Je peux représenter quelque chose que je connais en assemblant des formes."
+    },
+    "aivo.art.3.blend-value-scale": {
+      "label": "Maîtriser cinq valeurs au crayon",
+      "summary": "Je peux créer un dégradé de tons réguliers au crayon et l'utiliser pour donner de la lumière et des ombres à un dessin."
+    },
+    "aivo.art.6.compare-texture-kinds": {
+      "label": "Représenter une surface de deux façons",
+      "summary": "Je peux distinguer une texture suggérée visuellement d'une texture réellement présente dans la matière."
+    },
+    "aivo.art.9.diagram-master-principles": {
+      "label": "Transférer deux principes de composition",
+      "summary": "Je peux m'inspirer de l'organisation d'une autre œuvre sans en reproduire l'image."
+    },
+    "aivo.art.prek.mark-with-tools": {
+      "label": "Faire des traces avec trois outils",
+      "summary": "Je peux faire des traces sur une grande feuille avec un crayon de cire, un feutre et un gros pinceau."
+    },
+    "aivo.art.k.control-paint-brush": {
+      "label": "Garder les couleurs peintes séparées",
+      "summary": "Je peux guider mon pinceau pour déposer exactement la couleur que je veux."
+    },
+    "aivo.art.3.draw-digitally-basics": {
+      "label": "Contrôler et enregistrer un dessin numérique",
+      "summary": "Je peux corriger un trait numérique et enregistrer mon dessin pour pouvoir le retrouver."
+    },
+    "aivo.art.6.animate-short-loop": {
+      "label": "Créer une boucle d'animation fluide",
+      "summary": "Je peux créer des images animées qui reviennent naturellement à leur point de départ."
+    },
+    "aivo.art.9.drill-technique-studies": {
+      "label": "Suivre un entraînement technique ciblé",
+      "summary": "Je peux utiliser une série de courts essais pour repérer les progrès de ma maîtrise technique."
+    },
+    "ncas.arts.k2.present.share": {
+      "label": "Partager mon travail devant un petit public",
+      "summary": "Je peux montrer ou lire mon travail à un camarade, à ma classe ou à ma famille."
+    },
+    "ncas.ca.pr4.4": {
+      "label": "Choisir des œuvres à présenter avec intention",
+      "summary": "Je peux sélectionner des travaux à partager qui correspondent à mon objectif et à mon public."
+    },
+    "aivo.art.6.label-store-work": {
+      "label": "Tenir des archives artistiques faciles à retrouver",
+      "summary": "Je peux retrouver une œuvre terminée accompagnée des informations qui permettent de l'identifier."
+    },
+    "aivo.art.9.organize-by-category": {
+      "label": "Structurer un portfolio de manière cohérente",
+      "summary": "Je peux organiser mes travaux pour qu'un spectateur puisse explorer les différents volets de ma pratique."
+    },
+    "aivo.coding.prek.copy-action-pattern": {
+      "label": "Reproduire deux actions dans l'ordre",
+      "summary": "Je peux reproduire « taper sur le tambour, puis secouer la clochette » dans le même ordre."
+    },
+    "csta.1a-ap-08.follow": {
+      "label": "Suivre une recette en cartes illustrées",
+      "summary": "Je peux réaliser une recette en cartes illustrées avec des jouets en montrant chaque carte au fur et à mesure."
+    },
+    "csta.1b-ap-10": {
+      "label": "Créer des programmes avec des boucles et des événements",
+      "summary": "Je peux utiliser des boucles, des événements et des conditions pour construire un programme."
+    },
+    "csta.2-ap-10": {
+      "label": "Suivre un plan comportant une décision",
+      "summary": "Je peux schématiser une tâche avec des choix et des étapes répétées pour qu'une autre personne puisse suivre chaque chemin."
+    },
+    "csta.3a-ap-13": {
+      "label": "Tester une petite version fonctionnelle d'une idée",
+      "summary": "Je peux transformer une idée qui me tient à cœur en un petit programme fonctionnel qui teste sa fonction informatique principale."
+    },
+    "aivo.coding.prek.activate-cause-effect-toy": {
+      "label": "Faire fonctionner le jouet",
+      "summary": "Je peux appuyer exprès sur le bouton ou l'interrupteur pour qu'un jouet s'allume, bouge ou chante."
+    },
+    "csta.1a-cs-02": {
+      "label": "Associer chaque élément de l'ordinateur à son rôle",
+      "summary": "Je peux associer un écran, un clavier, un contacteur et un haut-parleur à ce que chacun m'aide à faire."
+    },
+    "csta.1b-cs-01": {
+      "label": "Suivre le parcours d'un appareil de l'entrée à la sortie",
+      "summary": "Je peux tracer le chemin depuis l'appui sur un bouton à travers les composants internes d'un appareil jusqu'au résultat."
+    },
+    "csta.2-cs-01": {
+      "label": "Repenser une interaction difficile avec un appareil",
+      "summary": "Je peux m'appuyer sur les actions d'un utilisateur pour esquisser une commande ou un retour plus facile à utiliser."
+    },
+    "csta.3a-cs-01": {
+      "label": "Comprendre ce qui se cache derrière une commande courante",
+      "summary": "Je peux distinguer ce qu'un appareil du quotidien me permet de faire des étapes cachées qui rendent cette action possible."
+    },
+    "aivo.coding.prek.match-identical-pairs": {
+      "label": "Associer les paires identiques",
+      "summary": "Je peux regrouper par paires les objets qui sont pareils."
+    },
+    "csta.1a-da-05.file-actions": {
+      "label": "Garder une copie et effacer un fichier d'essai",
+      "summary": "Je peux conserver un deuxième projet d'entraînement et supprimer un fichier d'essai dont je n'ai plus besoin."
+    },
+    "csta.1b-da-06": {
+      "label": "Organiser et présenter des données",
+      "summary": "Je peux organiser des données et les utiliser pour créer un graphique ou répondre à une question."
+    },
+    "csta.2-da-07": {
+      "label": "Coder un message selon deux ensembles de règles",
+      "summary": "Je peux représenter une même information à l'aide de deux tables de codage convenues et la retrouver à partir de l'une ou de l'autre."
+    },
+    "csta.3a-da-09": {
+      "label": "Retrouver le sens à partir de bits",
+      "summary": "Je peux lire une suite de bits selon son encodage indiqué et construire une nouvelle suite de bits pour un nombre, un caractère ou une petite image."
+    },
+    "aivo.coding.prek.handle-device-gently": {
+      "label": "Porter la tablette avec précaution",
+      "summary": "Je peux porter la tablette à deux mains et la remettre à sa place."
+    },
+    "csta.1a-ic-16": {
+      "label": "Montrer ce qui change avec l'arrivée d'un outil",
+      "summary": "Je peux comparer une ancienne façon de partager des nouvelles à un outil informatique et montrer ce que cela change pour les personnes qui l'utilisent."
+    },
+    "csta.1b-ic-18": {
+      "label": "Relier une pratique collective à un outil numérique",
+      "summary": "Je peux montrer comment les habitudes d'une communauté façonnent un outil informatique et comment cet outil peut transformer une activité partagée."
+    },
+    "csta.2-ic-20": {
+      "label": "Discuter des impacts sociétaux de l'informatique",
+      "summary": "Je peux discuter des effets positifs et négatifs de l'informatique sur la vie des gens."
+    },
+    "csta.3a-ic-24": {
+      "label": "Évaluer une évolution informatique sous plusieurs angles",
+      "summary": "Je peux analyser une évolution informatique du point de vue des personnes qui l'utilisent, la financent et en subissent les effets."
+    },
+    "csta.depth.2.ni.04": {
+      "label": "Utiliser des mots de passe pour protéger ses informations",
+      "summary": "Je peux expliquer à quoi sert un mot de passe et utiliser un mot de passe solide pour protéger mon appareil et mes informations."
+    },
+    "csta.1b-ni-04": {
+      "label": "Envoyer un message en petits morceaux",
+      "summary": "Je peux faire circuler des morceaux numérotés d'un message sur le schéma d'un réseau et reconstituer le message complet."
+    },
+    "csta.2-ni-04": {
+      "label": "Se mettre d'accord sur des règles avant d'envoyer des données",
+      "summary": "Je peux utiliser un format de message et une règle de réponse communs pour que deux modèles d'appareils se comprennent."
+    },
+    "csta.3a-ni-04.network-design": {
+      "label": "Concevoir un réseau capable de grandir et de résister aux pannes",
+      "summary": "Je peux suivre le trafic sur un schéma de réseau et montrer ce qui se passe lorsque davantage d'utilisateurs s'y connectent ou qu'une liaison tombe en panne."
+    },
+    "aivo.engineering.3.light-first-bulb": {
+      "label": "Trouver les deux points de contact d'une ampoule",
+      "summary": "Je peux allumer une ampoule avec une pile en trouvant où les deux fils doivent toucher."
+    },
+    "aivo.engineering.6.predict-bulb-brightness": {
+      "label": "Comparer l'éclat d'une lampe selon le montage du circuit",
+      "summary": "Je peux prévoir l'effet d'une dérivation sur la luminosité d'une lampe et le vérifier à l'aide d'un capteur."
+    },
+    "aivo.engineering.9.breadboard-from-schematic": {
+      "label": "Transposer un schéma électrique sur une plaque d'essai",
+      "summary": "Je peux traduire un schéma à plusieurs composants en un montage dont je peux vérifier les connexions électriques avant la mise sous tension."
+    },
+    "aivo.engineering.prek.signal-a-need": {
+      "label": "Demander plus de blocs ou de l'aide",
+      "summary": "Je peux demander plus de blocs ou de l'aide avec un geste, une image ou mon appareil."
+    },
+    "ngss.engineering.k.ets1": {
+      "label": "Poser des questions sur un problème",
+      "summary": "Je peux demander ce qu'un objet à concevoir doit pouvoir faire."
+    },
+    "ngss.eng.3-5.ets1-1": {
+      "label": "Définir un problème de conception avec ses contraintes",
+      "summary": "Je peux décrire un problème à résoudre et les règles que je dois respecter."
+    },
+    "ngss.ms-ets1-1": {
+      "label": "Définir les critères et les contraintes d'un problème de conception",
+      "summary": "Je peux définir précisément un problème de conception, y compris les critères de réussite et les contraintes à respecter."
+    },
+    "ngss.hs-ets1-1.stem": {
+      "label": "Analyser un défi mondial pour en dégager les enjeux majeurs",
+      "summary": "Je peux analyser un grand défi mondial afin de préciser des critères et des contraintes qualitatifs et quantitatifs."
+    },
+    "aivo.engineering.prek.choose-material-fix": {
+      "label": "Choisir une pièce pour combler un vide",
+      "summary": "Je peux choisir l'une des trois pièces et l'utiliser pour combler un espace dans une route en blocs."
+    },
+    "ngss.k-2-ets1-2.shape-function": {
+      "label": "Relier la forme d'un outil à son rôle",
+      "summary": "Je peux construire ou choisir un modèle et montrer la partie qui lui permet de fonctionner."
+    },
+    "ngss.eng.depth.4.compare-solutions": {
+      "label": "Comparer des solutions selon les critères et les contraintes",
+      "summary": "Je peux comparer plusieurs solutions possibles selon leur capacité à répondre aux critères et aux contraintes du problème."
+    },
+    "ngss.ms-ets1-4.data-model": {
+      "label": "Construire un modèle pour répondre à une question de test",
+      "summary": "Je peux fabriquer un modèle réglable qui me fournit des mesures utiles pour choisir un meilleur réglage."
+    },
+    "ngss.hs-ets1-2.integrated-design": {
+      "label": "Intégrer des solutions pour un problème de conception complexe",
+      "summary": "Je peux décomposer un problème de conception complexe en sous-problèmes et combiner des solutions compatibles en un ensemble cohérent."
+    },
+    "aivo.engineering.1.lever-lift-books": {
+      "label": "Appuyer vers le bas pour soulever",
+      "summary": "Je peux faire soulever un petit livre par une planche quand j'appuie sur son autre extrémité."
+    },
+    "aivo.engineering.3.label-six-machines": {
+      "label": "Repérer les machines simples dans les outils",
+      "summary": "Je peux repérer la partie d'un outil qui rend plus facile le fait de pousser, couper ou tourner."
+    },
+    "aivo.engineering.6.compare-ideal-actual": {
+      "label": "Distinguer l'avantage mécanique théorique et mesuré",
+      "summary": "Je peux expliquer l'écart entre un avantage mécanique prévu et celui que je mesure."
+    },
+    "aivo.engineering.prek.stack-five-tower": {
+      "label": "Construire une tour de cinq blocs",
+      "summary": "Je peux empiler cinq blocs pour faire une tour qui tient toute seule."
+    },
+    "aivo.engineering.k.copy-structure-model": {
+      "label": "Construire d'après une image",
+      "summary": "Je peux placer les blocs au bon endroit en associant chaque pièce au modèle illustré."
+    },
+    "aivo.engineering.3.plan-then-build": {
+      "label": "Suivre un plan pour construire",
+      "summary": "Je peux faire un dessin annoté qui me permet de vérifier chaque partie d'une tour terminée."
+    },
+    "aivo.engineering.6.build-cantilever": {
+      "label": "Soutenir une charge en porte-à-faux",
+      "summary": "Je peux construire un modèle qui dépasse d'un point d'attache sans second support en dessous."
+    },
+    "aivo.engineering.9.rank-tensile-strength": {
+      "label": "Comparer la contrainte maximale de traction de bandes",
+      "summary": "Je peux comparer des matériaux en tenant compte de la traction maximale supportée par chaque bande et de ses dimensions initiales."
+    },
+    "ngss.k-2-ets1-3.test-results": {
+      "label": "Lire ce que chaque modèle a fait lors d'un essai",
+      "summary": "Je peux associer chaque modèle à une image montrant ce qui a bien fonctionné et ce qu'il faut changer."
+    },
+    "ngss.eng.depth.4.controlled-test": {
+      "label": "Planifier un test équitable avec des variables contrôlées",
+      "summary": "Je peux planifier un essai qui modifie une seule variable à la fois en gardant les autres identiques, afin que les résultats m'éclairent sur ma conception."
+    },
+    "ngss.ms-ets1-2.constraint-screen": {
+      "label": "Filtrer les conceptions avant de les noter",
+      "summary": "Je peux écarter les options qui ne respectent pas une règle avant de comparer les points forts des autres."
+    },
+    "ngss.hs-ets1-3.stem": {
+      "label": "Évaluer une solution à un problème complexe",
+      "summary": "Je peux évaluer une solution selon des critères tels que le coût, la sécurité, la fiabilité, l'esthétique et l'impact."
+    },
+    "aivo.executive-function.prek.pretend-new-use": {
+      "label": "Faire semblant que c'est autre chose",
+      "summary": "Je peux utiliser un bloc comme un téléphone dans un jeu d'imitation après l'avoir vu faire."
+    },
+    "aivo.executive-function.k.switch-sort-rule": {
+      "label": "Repérer une nouvelle règle de tri",
+      "summary": "Je peux utiliser un nouvel indice illustré pour changer l'endroit où je range l'objet suivant."
+    },
+    "aivo.executive-function.3.shift-from-menu": {
+      "label": "Choisir une stratégie qui renouvelle mon essai",
+      "summary": "Je peux arrêter de répéter une méthode qui ne m'aide pas et choisir une autre piste."
+    },
+    "aivo.executive-function.6.failure-as-data": {
+      "label": "Transformer un essai raté en prochain test",
+      "summary": "Je peux m'appuyer sur ce qui s'est passé pour rendre mon prochain essai plus instructif."
+    },
+    "aivo.executive-function.9.argue-other-side": {
+      "label": "Défendre solidement un point de vue opposé",
+      "summary": "Je peux construire une argumentation crédible pour défendre une position différente de la mienne."
+    },
+    "aivo.executive-function.prek.match-spot-cleanup": {
+      "label": "Ranger à l'endroit de l'image",
+      "summary": "Je peux remettre le matériel à la place où se trouve son image au moment du rangement."
+    },
+    "aivo.executive-function.k.match-the-photo": {
+      "label": "Remettre en ordre un espace familier",
+      "summary": "Je peux ranger les objets à l'endroit montré sur la photo de l'espace bien rangé."
+    },
+    "aivo.executive-function.3.find-any-paper-fast": {
+      "label": "Retrouver un travail grâce à un système de classement",
+      "summary": "Je peux utiliser une étiquette et un emplacement précis pour retrouver facilement une feuille demandée."
+    },
+    "aivo.executive-function.6.digital-class-folders": {
+      "label": "Classer ses fichiers numériques par matière",
+      "summary": "Je peux organiser les fichiers de chaque cours pour les enregistrer et les retrouver facilement à mesure que de nouveaux travaux arrivent."
+    },
+    "aivo.executive-function.9.organize-shared-work": {
+      "label": "Assurer la traçabilité d'un travail partagé",
+      "summary": "Je peux aider un groupe à repérer la version actuelle d'un document et à retrouver une version précédente en cas de besoin."
+    },
+    "aivo.executive-function.prek.choice-board-pick": {
+      "label": "Choisir ma prochaine activité",
+      "summary": "Je peux choisir mon prochain jeu en posant sa photo sur le tableau de choix."
+    },
+    "aivo.executive-function.k.first-next-last-cards": {
+      "label": "Construire une courte suite d'actions",
+      "summary": "Je peux mettre une petite tâche dans un ordre qui m'aide à la terminer."
+    },
+    "aivo.executive-function.3.mark-steps-done": {
+      "label": "Rendre visible le travail qui reste à faire",
+      "summary": "Je peux utiliser mon plan pour distinguer les étapes terminées de celles qui demandent encore mon attention."
+    },
+    "aivo.executive-function.6.map-weekly-milestones": {
+      "label": "Planifier un projet sur plusieurs semaines",
+      "summary": "Je peux définir des étapes clés pour un projet long afin de rendre sa progression visible."
+    },
+    "aivo.executive-function.9.set-up-planning-tool": {
+      "label": "Configurer un outil de planification pour ses vrais cours",
+      "summary": "Je peux adapter un agenda ou un planificateur aux types de tâches et de rappels qu'exigent mes cours."
+    },
+    "aivo.executive-function.prek.show-help-card": {
+      "label": "Montrer que j'ai besoin d'aide",
+      "summary": "Je peux montrer ma carte d'aide, faire un signe ou un geste quand je suis bloqué, avant d'abandonner la tâche."
+    },
+    "aivo.executive-function.k.two-item-work-check": {
+      "label": "Vérifier son travail avec deux repères clairs",
+      "summary": "Je peux repérer deux éléments dont mon travail a besoin et corriger ce qui manque."
+    },
+    "aivo.executive-function.3.catch-errors-live": {
+      "label": "Vérifier son travail en cours de route",
+      "summary": "Je peux repérer un décalage pendant que je travaille et le corriger avant de continuer dessus."
+    },
+    "aivo.executive-function.6.checkpoint-verify": {
+      "label": "Vérifier son cap lors d'un travail prolongé",
+      "summary": "Je peux faire des pauses aux bons moments pour vérifier si mon travail répond toujours aux consignes."
+    },
+    "aivo.executive-function.9.classify-error-types": {
+      "label": "Utiliser des catégories d'erreurs pour cibler un ajustement",
+      "summary": "Je peux distinguer les types d'erreurs qui reviennent souvent afin que mon prochain entraînement réponde à un besoin réel."
+    },
+    "aivo.executive-function.prek.first-then-start": {
+      "label": "Commencer après le tableau d'abord-ensuite",
+      "summary": "Je peux commencer l'activité montrée après qu'un adulte m'a présenté le tableau d'abord-ensuite."
+    },
+    "aivo.executive-function.k.first-then-nonpreferred": {
+      "label": "Trouver une façon accessible d'entamer une tâche moins aimée",
+      "summary": "Je peux utiliser un plan d'abord-ensuite pour choisir comment commencer une tâche que j'aime moins."
+    },
+    "aivo.executive-function.3.pick-start-strategy": {
+      "label": "Identifier un obstacle au démarrage",
+      "summary": "Je peux choisir une aide au démarrage adaptée à ce qui rend la tâche difficile."
+    },
+    "aivo.executive-function.6.log-what-gets-delayed": {
+      "label": "Repérer un schéma dans le travail reporté",
+      "summary": "Je peux observer ce qui freine habituellement mon démarrage avant de supposer qu'il me suffit de faire plus d'efforts."
+    },
+    "aivo.executive-function.9.match-strategy-to-task": {
+      "label": "Choisir une méthode de démarrage adaptée à la tâche",
+      "summary": "Je peux adapter ma façon de commencer à ce qu'une tâche me demande réellement."
+    },
+    "aivo.executive-function.prek.point-to-now": {
+      "label": "Montrer ce que nous faisons maintenant",
+      "summary": "Je peux montrer l'image de ce que nous faisons en ce moment sur l'emploi du temps de la journée."
+    },
+    "aivo.executive-function.k.check-whats-next": {
+      "label": "Trouver le prochain moment de la journée",
+      "summary": "Je peux utiliser mon emploi du temps illustré pour voir ce qui vient après cette activité."
+    },
+    "aivo.executive-function.3.estimate-then-time": {
+      "label": "Comparer une estimation de durée à la durée réelle",
+      "summary": "Je peux tirer parti de l'écart entre le temps que j'avais prévu et le temps qu'une tâche a réellement pris."
+    },
+    "aivo.executive-function.6.allocate-homework-time": {
+      "label": "Répartir son travail entre plusieurs matières",
+      "summary": "Je peux organiser les devoirs de plusieurs matières dans un planning qui laisse de la place aux pauses et à mes autres besoins."
+    },
+    "aivo.executive-function.9.audit-a-real-week": {
+      "label": "Comparer son temps réel à ses priorités",
+      "summary": "Je peux analyser comment j'ai passé ma semaine avant de décider quoi modifier."
+    },
+    "aivo.executive-function.prek.follow-one-step": {
+      "label": "Faire une action qu'on me montre",
+      "summary": "Je peux exécuter une consigne donnée avec un geste ou une image, comme mettre la balle dans le bac."
+    },
+    "aivo.executive-function.k.copy-short-pattern": {
+      "label": "Reproduire une courte séquence montrée brièvement",
+      "summary": "Je peux refaire un petit motif une fois que le modèle est caché."
+    },
+    "aivo.executive-function.3.hold-interim-result": {
+      "label": "Garder un résultat intermédiaire pour une seconde étape",
+      "summary": "Je peux retenir le premier résultat d'un petit calcul pendant que je cherche la suite."
+    },
+    "aivo.executive-function.6.chunk-the-directions": {
+      "label": "Regrouper des consignes en parties qui ont du sens",
+      "summary": "Je peux rendre une longue consigne plus facile à suivre en la divisant en quelques groupes nommés."
+    },
+    "aivo.executive-function.9.layered-lecture-notes": {
+      "label": "Distinguer la structure d'un cours de ses détails",
+      "summary": "Je peux organiser les informations d'un cours pour que les idées principales restent bien visibles."
+    },
+    "aivo.geography.prek.sort-trash-recycle": {
+      "label": "Trier les déchets et le recyclage",
+      "summary": "Je peux mettre les déchets propres et les objets recyclables dans les bonnes poubelles grâce aux images."
+    },
+    "aivo.geography.k.show-water-uses": {
+      "label": "Associer l'eau à un usage",
+      "summary": "Je peux montrer l'image de l'eau qui correspond à une tâche à la maison ou au jardin."
+    },
+    "aivo.geography.3.explain-dam-changes": {
+      "label": "Suivre les changements en amont et en aval d'un barrage",
+      "summary": "Je peux utiliser une maquette de rivière pour suivre ce qui change pour les poissons, les fermes et les maisons après la construction d'un barrage."
+    },
+    "aivo.geography.6.apply-carrying-capacity": {
+      "label": "Vérifier si une ressource peut suivre le rythme",
+      "summary": "Je peux comparer la vitesse de renouvellement d'une ressource à son rythme d'utilisation et montrer pourquoi la capacité d'accueil d'un lieu peut évoluer."
+    },
+    "aivo.geography.9.analyze-exposure-inequity": {
+      "label": "Comparer l'exposition aux risques entre quartiers",
+      "summary": "Je peux superposer une carte des aléas pour voir quels îlots sont davantage exposés et vérifier si cette tendance se maintient en tenant compte de la population."
+    },
+    "aivo.geography.prek.match-helper-workplace": {
+      "label": "Associer les métiers d'aide à leur lieu de travail",
+      "summary": "Je peux associer le pompier à la caserne et le médecin au cabinet médical."
+    },
+    "aivo.geography.k.match-food-source": {
+      "label": "Relier un aliment au lieu où il est produit",
+      "summary": "Je peux choisir la carte de lieu qui correspond à l'origine ou à la fabrication d'un aliment."
+    },
+    "aivo.geography.3.map-community-land-use": {
+      "label": "Situer les activités quotidiennes sur le plan du quartier",
+      "summary": "Je peux placer les lieux de travail, de jeu et d'habitation sur un plan de la commune et utiliser les indices de trajet pour repérer l'endroit le plus animé."
+    },
+    "aivo.geography.6.analyze-migration-case": {
+      "label": "Repérer les facteurs et les obstacles dans un cas de migration",
+      "summary": "Je peux m'appuyer sur des témoignages de déplacement pour distinguer pourquoi les personnes sont parties, pourquoi elles ont choisi une destination et ce qui leur a fait obstacle."
+    },
+    "aivo.geography.9.analyze-boundary-dispute": {
+      "label": "Cartographier deux revendications sur un même territoire",
+      "summary": "Je peux représenter sur une même carte des revendications territoriales concurrentes et montrer quels éléments géographiques chaque partie avance pour défendre sa position."
+    },
+    "aivo.geography.prek.place-animal-habitat": {
+      "label": "Placer les animaux là où ils vivent",
+      "summary": "Je peux mettre le poisson dans l'eau, l'oiseau dans l'arbre et la vache dans l'herbe."
+    },
+    "aivo.geography.k.chart-daily-weather": {
+      "label": "Tenir un tableau météo en images",
+      "summary": "Je peux choisir un symbole pour le temps que je vois dehors et l'ajouter au bon jour sur notre tableau météo."
+    },
+    "aivo.geography.3.compare-two-biomes": {
+      "label": "Comparer les conditions de deux biomes",
+      "summary": "Je peux utiliser des relevés de température et de pluie pour expliquer pourquoi deux paysages abritent des êtres vivants différents."
+    },
+    "aivo.geography.6.explain-biome-location": {
+      "label": "Expliquer pourquoi un biome se trouve à un endroit",
+      "summary": "Je peux relier les saisons de chaleur et d'humidité d'une région au biome qui peut s'y développer."
+    },
+    "aivo.geography.9.analyze-biodiversity-gradient": {
+      "label": "Comparer des explications de la richesse spécifique tropicale",
+      "summary": "Je peux vérifier pourquoi un groupe d'espèces compte parfois plus d'espèces près de l'équateur en comparant les données sur l'énergie disponible et le climat à long terme."
+    },
+    "aivo.geography.prek.touch-room-features": {
+      "label": "Toucher la porte et la fenêtre",
+      "summary": "Je peux montrer du doigt ou toucher la porte, la fenêtre et d'autres éléments de la pièce quand on les nomme."
+    },
+    "aivo.geography.k.sort-land-water": {
+      "label": "Trier les scènes de terre et les scènes d'eau",
+      "summary": "Je peux repérer la surface principale sur une image ou une carte texturée et la classer avec la terre ou l'eau."
+    },
+    "aivo.geography.3.compare-home-region": {
+      "label": "Comparer ma région avec une région plus lointaine",
+      "summary": "Je peux montrer en quoi le relief et la météo diffèrent entre deux régions et relier une différence à la vie quotidienne."
+    },
+    "aivo.geography.6.classify-region-types": {
+      "label": "Distinguer trois façons de définir une région",
+      "summary": "Je peux déterminer si une région est définie par un trait commun, un lien central ou la représentation que s'en font les habitants."
+    },
+    "aivo.geography.9.critique-regionalization": {
+      "label": "Évaluer la pertinence d'une région nommée",
+      "summary": "Je peux vérifier si une appellation régionale familière convient à l'objectif d'une carte et montrer quels lieux s'y rattachent difficilement."
+    },
+    "aivo.geography.prek.follow-picture-path": {
+      "label": "Suivre le chemin d'images",
+      "summary": "Je peux suivre trois images — tapis, étagère, porte — pour retrouver un jouet caché."
+    },
+    "aivo.geography.k.find-with-class-map": {
+      "label": "Trouver un endroit grâce au plan de la classe",
+      "summary": "Je peux poser mon doigt sur un repère du plan et m'en servir pour trouver le même endroit dans notre salle ou notre maquette."
+    },
+    "aivo.geography.3.choose-garden-site": {
+      "label": "Choisir l'emplacement d'un jardin scolaire",
+      "summary": "Je peux utiliser des indices sur la lumière, l'eau et le sol pour choisir où un jardin scolaire a de bonnes chances de pousser."
+    },
+    "aivo.geography.6.combine-source-types": {
+      "label": "Répondre à une question sur un lieu avec trois sources",
+      "summary": "Je peux croiser trois types de documents pour vérifier une idée sur un même lieu et noter quelle information provient de chaque source."
+    },
+    "aivo.geography.9.apply-models-history": {
+      "label": "Utiliser un modèle géographique pour expliquer un phénomène passé",
+      "summary": "Je peux appliquer un modèle cartographique à une organisation historique et indiquer où ce modèle correspond et où il atteint ses limites."
+    },
+    "aivo.geography.prek.go-to-shown-spot": {
+      "label": "Aller à l'endroit montré sur l'image",
+      "summary": "Je peux aller jusqu'au tapis ou à la porte quand je vois sa photo ou son symbole."
+    },
+    "aivo.geography.k.build-room-model": {
+      "label": "Construire une maquette de la pièce vue d'en haut",
+      "summary": "Je peux placer de petits meubles au bon endroit sur une maquette de notre salle."
+    },
+    "aivo.geography.3.compare-map-globe": {
+      "label": "Retrouver une même terre sur un globe et sur une carte",
+      "summary": "Je peux associer une masse continentale sur un globe et sur une carte plate, et montrer comment son apparence change."
+    },
+    "aivo.geography.6.compare-projections": {
+      "label": "Comparer deux façons de mettre la Terre à plat",
+      "summary": "Je peux observer comment une même région change de taille ou de forme sur différents planisphères et repérer une déformation sur chaque carte."
+    },
+    "aivo.geography.9.frame-spatial-question": {
+      "label": "Formuler une question spatiale et choisir ses couches de données",
+      "summary": "Je peux transformer un enjeu local en question géographique et déterminer quelles cartes ou quels tableaux permettraient d'y répondre."
+    },
+    "aivo.life.k.match-helper-place": {
+      "label": "Relier un métier d'aide à son lieu",
+      "summary": "Je peux montrer où une personne exerce un métier d'aide que je connais."
+    },
+    "aivo.life.3.grocery-picture-list": {
+      "label": "Suivre une petite liste de courses",
+      "summary": "Je peux cocher chaque article trouvé pour savoir ce qu'il reste à mettre dans le panier."
+    },
+    "aivo.life.6.navigate-large-store": {
+      "label": "Choisir un itinéraire dans un grand lieu intérieur",
+      "summary": "Je peux utiliser le point de départ et les repères du plan pour rejoindre deux rayons."
+    },
+    "aivo.life.9.find-local-services": {
+      "label": "Préparer une fiche de trajet vers un service public",
+      "summary": "Je peux trouver le bureau de service public dont j'ai besoin et rassembler les informations nécessaires pour m'y rendre."
+    },
+    "aivo.life.prek.drink-open-cup": {
+      "label": "Boire dans un verre ouvert",
+      "summary": "Je peux boire dans un verre ouvert à deux mains en renversant très peu."
+    },
+    "aivo.life.k.eat-with-utensils": {
+      "label": "Utiliser des couverts pour manger",
+      "summary": "Je peux choisir et utiliser une cuillère ou une fourchette qui m'aide à manger confortablement."
+    },
+    "aivo.life.3.make-simple-meal": {
+      "label": "Préparer un déjeuner sans cuisson",
+      "summary": "Je peux préparer mes ingrédients et mon matériel avant d'assembler mon déjeuner."
+    },
+    "aivo.life.6.change-bed-clean-room": {
+      "label": "Vérifier le résultat après avoir remis une chambre en ordre",
+      "summary": "Je peux suivre le plan de ma chambre pour changer les draps et laisser l'espace propre et pratique."
+    },
+    "aivo.life.9.cook-full-dinner": {
+      "label": "Coordonner un dîner complet à partir d'un plan de cuisine",
+      "summary": "Je peux organiser les étapes d'un dîner en prévoyant le temps nécessaire pour cuisiner et servir en toute sécurité."
+    },
+    "aivo.life.1.ask-before-tapping": {
+      "label": "Faire une pause pour vérifier avant une action risquée à l'écran",
+      "summary": "Je peux demander de l'aide lorsqu'un écran me propose de partager des informations ou d'accepter une offre inattendue."
+    },
+    "aivo.life.3.get-help-popups": {
+      "label": "Savoir quand demander de l'aide face à un problème d'écran",
+      "summary": "Je peux m'arrêter devant un écran inattendu et montrer la partie pour laquelle j'ai besoin d'aide."
+    },
+    "aivo.life.6.email-a-teacher": {
+      "label": "Écrire un message auquel un enseignant peut répondre",
+      "summary": "Je peux mettre assez de précisions dans ma question pour que mon enseignant sache de quoi j'ai besoin."
+    },
+    "aivo.life.9.digital-school-tools": {
+      "label": "Suivre un travail scolaire sur plusieurs appareils",
+      "summary": "Je peux relier mon document, sa date limite et un rappel afin de retrouver facilement le même travail."
+    },
+    "aivo.life.prek.first-then-board": {
+      "label": "Finir d'abord, puis commencer la suite",
+      "summary": "Je peux terminer la première activité illustrée avant de commencer la deuxième."
+    },
+    "aivo.life.k.order-three-cards": {
+      "label": "Montrer ce qui doit se passer en premier",
+      "summary": "Je peux créer une suite d'images qui donne du sens à une petite routine."
+    },
+    "aivo.life.3.before-after-timeline": {
+      "label": "Situer une activité scolaire dans la journée",
+      "summary": "Je peux m'appuyer sur un moment de la journée pour montrer où se placent les autres événements."
+    },
+    "cec.ls.6.ef.plan": {
+      "label": "Planifier une tâche en plusieurs étapes",
+      "summary": "Je peux découper une tâche en étapes et les mettre dans l'ordre."
+    },
+    "aivo.life.k.money-not-money": {
+      "label": "Distinguer l'argent des autres objets",
+      "summary": "Je peux reconnaître quels objets sont de la monnaie et lesquels sont de simples pièces de jeu."
+    },
+    "aivo.life.3.check-change-five": {
+      "label": "Repérer une erreur de monnaie à la caisse",
+      "summary": "Je peux partir du prix d'un achat pour vérifier la somme qu'on doit me rendre."
+    },
+    "aivo.life.6.debit-card-basics": {
+      "label": "Payer par carte bancaire en protégeant son code secret",
+      "summary": "Je peux utiliser un terminal de paiement tout en cachant mon code confidentiel des regards."
+    },
+    "aivo.life.9.adjust-budget-change": {
+      "label": "Réviser un budget mensuel après une hausse de prix",
+      "summary": "Je peux repérer les postes à ajuster dans mon budget lorsqu'une facture augmente."
+    },
+    "aivo.life.prek.stay-in-boundaries": {
+      "label": "Rester à l'intérieur des limites",
+      "summary": "Je peux rester à l'intérieur de la clôture, du tapis ou de la ligne tracée pendant les activités."
+    },
+    "aivo.life.k.avoid-danger-labels": {
+      "label": "Utiliser un symbole de danger pour garder ses distances",
+      "summary": "Je peux repérer un symbole de danger et demander à un adulte avant de m'approcher de l'objet signalé."
+    },
+    "aivo.life.3.family-emergency-plan": {
+      "label": "Connaître mon rôle dans un plan d'urgence",
+      "summary": "Je peux utiliser une fiche de sécurité pour retrouver mon point de rassemblement et savoir qui peut m'aider."
+    },
+    "aivo.life.6.first-aid-burns-nosebleeds": {
+      "label": "Choisir le premier geste et savoir quand appeler à l'aide",
+      "summary": "Je peux consulter un guide pour décider quoi faire en premier en cas de petite brûlure ou de saignement de nez."
+    },
+    "aivo.life.9.carry-emergency-card": {
+      "label": "Décider quoi inscrire sur une fiche d'urgence",
+      "summary": "Je peux garder mes informations de secours faciles d'accès et décider qui a besoin de les connaître."
+    },
+    "aivo.life.prek.choose-between-two": {
+      "label": "Choisir l'un des deux",
+      "summary": "Je peux choisir entre deux choses en montrant du doigt, en tendant la main ou en regardant."
+    },
+    "aivo.life.k.choice-board-selection": {
+      "label": "Rendre visible mon choix d'activité",
+      "summary": "Je peux choisir une activité disponible et montrer comment je veux la commencer."
+    },
+    "aivo.life.3.ask-for-more-time": {
+      "label": "Demander d'adapter le rythme d'une consigne",
+      "summary": "Je peux dire à quelqu'un ce qui m'aiderait à mieux suivre une activité qui va vite."
+    },
+    "aivo.life.6.present-one-pager": {
+      "label": "Utiliser un profil d'une page pour guider une réunion",
+      "summary": "Je peux montrer comment l'une de mes forces, de mes aides ou de mes objectifs trouve sa place dans mon plan."
+    },
+    "aivo.life.9.co-lead-iep": {
+      "label": "Animer une partie de ma réunion de suivi",
+      "summary": "Je peux présenter un point de l'ordre du jour au groupe et expliquer pourquoi un objectif compte pour moi."
+    },
+    "cec.ls.pse.research.10": {
+      "label": "Explorer les options après le lycée",
+      "summary": "Je peux rechercher des universités, des écoles professionnelles et des formations qui correspondent à mes objectifs."
+    },
+    "aivo.life.6.check-work-quality": {
+      "label": "Repérer une erreur avant de rendre un travail",
+      "summary": "Je peux comparer mon travail terminé à un modèle pour vérifier qu'il respecte les consignes."
+    },
+    "aivo.life.9.job-sampling-sessions": {
+      "label": "Comparer deux essais professionnels avec les mêmes critères",
+      "summary": "Je peux m'appuyer sur ce qui s'est passé lors de chaque essai de métier pour choisir ce que je veux explorer ensuite."
+    },
+    "ccss.math.hsa.rei.c.6": {
+      "label": "Résoudre des systèmes d'équations linéaires",
+      "summary": "Je peux résoudre un système de deux équations linéaires de façon exacte ou approchée, y compris graphiquement."
+    },
+    "aivo.math.11.compare-with-boxplots": {
+      "label": "Comparer des groupes à l'aide de boîtes à moustaches alignées",
+      "summary": "Je peux utiliser l'intervalle interquartile de deux boîtes à moustaches pour déterminer quel groupe tend à avoir des valeurs plus élevées et lequel est plus dispersé."
+    },
+    "aivo.math.11.basic-derivative-rules": {
+      "label": "Dériver terme à terme",
+      "summary": "Je peux déterminer la fonction dérivée d'un polynôme ou d'une somme de sinus et de cosinus en traitant chaque terme."
+    },
+    "aivo.math.prek.give-one-each": {
+      "label": "En donner un à chacun",
+      "summary": "Je peux donner exactement une tasse à chaque animal en jouet."
+    },
+    "ccss.math.k.cc.a.1": {
+      "label": "Compter jusqu'à 100 de 1 en 1 et de 10 en 10",
+      "summary": "Je peux compter jusqu'à 100 de 1 en 1 et de 10 en 10."
+    },
+    "ccss.math.6.ee.b.5": {
+      "label": "Résoudre des équations à une inconnue",
+      "summary": "Je peux trouver la valeur de x dans une équation comme x + 3 = 7."
+    },
+    "ccss.math.3.nf.a.1": {
+      "label": "Comprendre les fractions unitaires",
+      "summary": "Je peux montrer que 1/4 représente une part d'un tout partagé en 4 parts égales."
+    },
+    "ccss.math.8.f.a.1": {
+      "label": "Comprendre la notion de fonction",
+      "summary": "Je peux déterminer si une règle correspond à une fonction (chaque entrée donne une seule sortie)."
+    },
+    "ccss.math.hsf.if.a.1": {
+      "label": "Déterminer si une relation associe une unique image",
+      "summary": "Je peux vérifier que chaque valeur autorisée en entrée a exactement une image associée et relier ces couples à une représentation graphique."
+    },
+    "ccss.math.6.g.a.1": {
+      "label": "Calculer des aires par découpage et réassemblage",
+      "summary": "Je peux trouver l'aire de triangles et d'autres polygones en les transformant en rectangles et en triangles que je connais."
+    },
+    "ccss.math.hsg.co.a.1": {
+      "label": "Utiliser des définitions géométriques précises",
+      "summary": "Je peux déterminer si une figure correspond à une définition en vérifiant les relations géométriques exigées."
+    },
+    "aivo.math.prek.follow-position-words": {
+      "label": "Placer dedans, dessus ou dessous",
+      "summary": "Je peux mettre un jouet dans, sur ou sous une boîte quand on me le demande."
+    },
+    "ccss.math.k.g.a.1": {
+      "label": "Reconnaître et nommer les formes de base",
+      "summary": "Je peux nommer les cercles, les carrés, les triangles, les rectangles et d'autres formes."
+    },
+    "ccss.math.5.g.a.1": {
+      "label": "Placer des points dans un repère",
+      "summary": "Je peux placer des points sur un graphique à l'aide de couples de coordonnées (x, y)."
+    },
+    "aivo.math.prek.full-empty-containers": {
+      "label": "Montrer plein et vide",
+      "summary": "Je peux montrer quel récipient est plein et lequel est vide."
+    },
+    "ccss.math.k.md.a.1": {
+      "label": "Décrire des grandeurs mesurables",
+      "summary": "Je peux dire si des objets sont longs, lourds ou grands."
+    },
+    "ccss.math.3.md.a.1": {
+      "label": "Lire l'heure à la minute près et calculer des durées",
+      "summary": "Je peux lire l'heure à la minute près sur une horloge et calculer combien de minutes dure une activité."
+    },
+    "ccss.math.hsn.q.a.1": {
+      "label": "Garder des unités cohérentes dans un modèle",
+      "summary": "Je peux utiliser les unités d'une situation pour structurer mes calculs et rendre un graphique lisible."
+    },
+    "aivo.math.prek.copy-two-step-pattern": {
+      "label": "Reproduire un rythme à deux couleurs",
+      "summary": "Je peux reproduire une suite rouge-bleu-rouge-bleu avec des blocs."
+    },
+    "ccss.math.1.oa.a.1": {
+      "label": "Additionner et soustraire jusqu'à 20",
+      "summary": "Je peux résoudre des problèmes en additionnant ou en soustrayant des nombres jusqu'à 20."
+    },
+    "ccss.math.3.oa.a.1": {
+      "label": "Interpréter des produits de nombres entiers",
+      "summary": "Je peux expliquer que 5 × 7 signifie 5 groupes de 7 objets."
+    },
+    "ccss.math.1.nbt.b.2": {
+      "label": "Comprendre la valeur de position (dizaines et unités)",
+      "summary": "Je peux montrer qu'un nombre à deux chiffres est formé de paquets de dix et de quelques unités."
+    },
+    "ccss.math.3.nbt.a.1": {
+      "label": "Arrondir à la dizaine ou à la centaine la plus proche",
+      "summary": "Je peux arrondir un nombre à la dizaine ou à la centaine la plus proche et expliquer comment j'ai choisi."
+    },
+    "ccss.math.6.rp.a.1": {
+      "label": "Exprimer des ratios",
+      "summary": "Je peux décrire comment deux quantités vont ensemble en utilisant des expressions de ratio comme « pour chaque » ou « pour tant de »."
+    },
+    "ccss.math.6.sp.b.5": {
+      "label": "Résumer des séries de données numériques",
+      "summary": "Je peux décrire une série de données à l'aide de la moyenne, de la médiane, du mode et de l'étendue."
+    },
+    "ccss.math.hss.cp.a.1": {
+      "label": "Construire des événements à partir d'un univers",
+      "summary": "Je peux regrouper des issues possibles en événements correspondant à l'union, l'intersection ou le complémentaire."
+    },
+    "ccss.math.6.ns.a.1": {
+      "label": "Diviser une fraction par une fraction",
+      "summary": "Je peux diviser une fraction par une autre, montrer ce que représente le résultat et l'utiliser dans un problème."
+    },
+    "aivo.music.k.create-sound-pattern": {
+      "label": "Retenir une suite sonore inventée",
+      "summary": "Je peux mettre quatre sons dans un ordre précis et reproduire mon motif."
+    },
+    "aivo.music.3.compose-pentatonic-melody": {
+      "label": "Donner une forme sur quatre mesures à une idée de cinq notes",
+      "summary": "Je peux composer une courte mélodie et laisser une partition qu'un autre musicien peut suivre."
+    },
+    "aivo.music.6.layer-tracks-daw": {
+      "label": "Construire un arrangement sur trois pistes",
+      "summary": "Je peux assembler plusieurs parties enregistrées pour qu'elles forment un seul morceau."
+    },
+    "aivo.music.9.develop-a-motif": {
+      "label": "Transformer un motif de trois manières",
+      "summary": "Je peux développer une courte idée musicale en une étude où le motif d'origine reste reconnaissable."
+    },
+    "aivo.music.prek.copy-loud-quiet": {
+      "label": "Jouer fort et doucement",
+      "summary": "Je peux taper sur le tambour fort ou doucement pour imiter l'adulte."
+    },
+    "aivo.music.k.match-dynamic-cards": {
+      "label": "Distinguer le volume de la vitesse",
+      "summary": "Je peux choisir une image indiquant si un extrait est fort ou doux, ou si ses pulsations se suivent vite ou lentement."
+    },
+    "aivo.music.3.follow-tempo-cues": {
+      "label": "Suivre un changement progressif de tempo",
+      "summary": "Je peux faire accélérer ou ralentir ma partie en même temps que le chef."
+    },
+    "aivo.music.6.apply-articulation-marks": {
+      "label": "Interpréter quatre types d'attaque et de liaison",
+      "summary": "Je peux suivre les signes d'articulation pour modifier la manière dont je relie, détache ou accentue les notes."
+    },
+    "aivo.music.9.execute-all-markings": {
+      "label": "Coordonner les indications de la partition en ensemble",
+      "summary": "Je peux utiliser les indications de ma partie pour faire évoluer les nuances et la pulsation avec les autres musiciens."
+    },
+    "aivo.music.3.one-or-two-sounds": {
+      "label": "Distinguer une note seule d'un duo de notes",
+      "summary": "Je peux repérer si un son contient une seule hauteur ou deux hauteurs différentes jouées ensemble."
+    },
+    "aivo.music.6.build-triads": {
+      "label": "Construire des accords parfaits à partir d'une fondamentale choisie",
+      "summary": "Je peux utiliser les intervalles entre les notes pour former un accord majeur ou mineur à partir d'une nouvelle note de départ."
+    },
+    "aivo.music.9.harmonize-a-melody": {
+      "label": "Planifier une suite d'accords sous une mélodie diatonique",
+      "summary": "Je peux accompagner une mélodie d'accords qui mettent en valeur ses notes importantes et ses cadences."
+    },
+    "aivo.music.prek.find-the-sound": {
+      "label": "Trouver d'où vient le son",
+      "summary": "Je peux me tourner vers l'endroit d'où vient un son ou le montrer du doigt."
+    },
+    "aivo.music.k.point-to-instrument": {
+      "label": "Reconnaître une source sonore de la classe",
+      "summary": "Je peux retrouver l'instrument qui correspond au son que j'entends."
+    },
+    "aivo.music.3.compare-two-versions": {
+      "label": "Comparer deux façons d'interpréter une chanson",
+      "summary": "Je peux montrer ce que les musiciens ont changé tout en gardant la même chanson."
+    },
+    "aivo.music.6.compare-era-styles": {
+      "label": "Relier des caractéristiques entendues à deux répertoires",
+      "summary": "Je peux m'appuyer sur des détails de deux enregistrements pour expliquer en quoi leurs approches musicales diffèrent."
+    },
+    "aivo.music.9.analyze-large-work": {
+      "label": "Suivre un thème récurrent dans un mouvement complet",
+      "summary": "Je peux suivre un thème au fil de ses retours dans les différentes sections d'un mouvement plus long."
+    },
+    "aivo.music.k.read-icon-rhythms": {
+      "label": "Transformer des longueurs d'images en rythme",
+      "summary": "Je peux me fier à un trait ou à une image pour savoir combien de temps dure un son."
+    },
+    "aivo.music.3.read-treble-patterns": {
+      "label": "Relier trois noms de notes à la portée en clé de sol",
+      "summary": "Je peux transformer un court motif sur la portée en la mélodie qu'il représente."
+    },
+    "aivo.music.6.enter-notation-software": {
+      "label": "Créer une partition numérique jouable",
+      "summary": "Je peux saisir des notes dans un logiciel pour qu'elles sonnent comme l'exemple écrit."
+    },
+    "aivo.music.9.circle-of-fifths": {
+      "label": "Trouver les armures majeures grâce au cycle des quintes",
+      "summary": "Je peux déterminer l'armure d'une tonalité majeure en repérant sa position parmi les tonalités voisines."
+    },
+    "aivo.music.prek.show-high-low": {
+      "label": "Se grandir pour les sons aigus et se baisser pour les sons graves",
+      "summary": "Je peux lever les bras bien haut pour les sons aigus et m'accroupir pour les sons graves."
+    },
+    "aivo.music.k.compare-two-pitches": {
+      "label": "Repérer si une note monte ou descend",
+      "summary": "Je peux montrer dans quel sens va la deuxième note."
+    },
+    "aivo.music.3.major-scale-patterns": {
+      "label": "Reconnaître et retrouver la tonique majeure",
+      "summary": "Je peux parcourir une gamme majeure et montrer quelle note donne l'impression de rentrer à la maison."
+    },
+    "aivo.music.6.by-ear-two-keys": {
+      "label": "Transposer une mélodie entendue par degrés de la gamme",
+      "summary": "Je peux reproduire une mélodie dans une autre tonalité tout en conservant les relations entre ses notes."
+    },
+    "aivo.music.9.hear-common-modes": {
+      "label": "Reconnaître le degré caractéristique de deux modes",
+      "summary": "Je peux entendre ce qui donne à une mélodie une couleur dorienne ou mixolydienne dès que je connais sa tonique."
+    },
+    "aivo.music.prek.copy-one-move": {
+      "label": "Reproduire un claquement de mains",
+      "summary": "Je peux imiter un claquement de mains ou un coup de pied juste après qu'on me l'a montré."
+    },
+    "aivo.music.k.keep-beat-sticks": {
+      "label": "Garder la pulsation d'une chanson",
+      "summary": "Je peux continuer à taper en rythme avec la pulsation régulière d'une chanson."
+    },
+    "aivo.music.3.conduct-simple-meters": {
+      "label": "Battre des mesures simples",
+      "summary": "Je peux associer un geste régulier et clair à une musique à deux temps ou à trois temps."
+    },
+    "aivo.music.6.subdivide-for-entries": {
+      "label": "Placer des entrées à l'intérieur de la pulsation",
+      "summary": "Je peux subdiviser le temps pour placer des notes qui commencent entre les temps ou après un silence."
+    },
+    "aivo.music.9.follow-tempo-changes": {
+      "label": "Rester ensemble pendant les changements progressifs de tempo",
+      "summary": "Je peux garder ma place pendant que le groupe accélère ou ralentit progressivement la pulsation."
+    },
+    "aivo.physical-education.k.feel-fast-heartbeat": {
+      "label": "Sentir mon cœur après le jeu",
+      "summary": "Je peux sentir ce que fait mon cœur après un jeu et montrer l'image qui correspond."
+    },
+    "aivo.physical-education.3.compare-pulse-numbers": {
+      "label": "Lire le pouls avant et après l'effort",
+      "summary": "Je peux comparer deux mesures de pouls et montrer ce qui a changé après avoir bougé."
+    },
+    "aivo.physical-education.6.describe-week-fitt": {
+      "label": "Classer une semaine d'activité en quatre catégories",
+      "summary": "Je peux utiliser le modèle FITT pour décrire à quelle fréquence je bouge, à quelle intensité, pendant combien de temps et de quelles façons."
+    },
+    "aivo.physical-education.9.apply-training-principles": {
+      "label": "Ajuster un seul paramètre d'entraînement",
+      "summary": "Je peux m'appuyer sur un carnet d'entraînement qui stagne pour décider quel élément ajuster ensuite sans passer brusquement à une séance beaucoup plus dure."
+    },
+    "aivo.physical-education.k.belly-breaths-cue": {
+      "label": "Essayer un repère visuel de respiration",
+      "summary": "Je peux utiliser une image pour prendre trois respirations douces par le ventre quand j'ai besoin d'une pause."
+    },
+    "aivo.physical-education.3.practice-asking-help": {
+      "label": "Choisir un adulte et s'entraîner à demander de l'aide",
+      "summary": "Je peux choisir un adulte de confiance à qui parler d'un souci et préparer la première phrase que je lui dirais."
+    },
+    "aivo.physical-education.6.build-coping-menu": {
+      "label": "Tester les stratégies d'adaptation qui me conviennent",
+      "summary": "Je peux inscrire cinq outils de gestion du stress sur une liste et utiliser des notes personnelles pour voir lesquels m'ont aidé selon les situations."
+    },
+    "aivo.physical-education.9.adjust-sleep-habit": {
+      "label": "Tester un changement dans sa routine du coucher",
+      "summary": "Je peux utiliser un journal de sommeil pour choisir un changement réalisable et observer ses effets au cours des deux semaines suivantes."
+    },
+    "aivo.physical-education.prek.travel-open-space": {
+      "label": "Se déplacer dans l'espace libre",
+      "summary": "Je peux traverser la pièce sans heurter les personnes ni les objets."
+    },
+    "aivo.physical-education.k.stop-start-signal": {
+      "label": "Bouger et s'arrêter avec maîtrise",
+      "summary": "Je peux avancer quand je vois la carte de départ et m'arrêter dans mon espace au signal d'arrêt."
+    },
+    "aivo.physical-education.3.dribble-while-traveling": {
+      "label": "Garder son dribble près de soi en se déplaçant",
+      "summary": "Je peux me déplacer dans un couloir avec un ballon qui reste à ma portée à chaque touche."
+    },
+    "aivo.physical-education.6.pass-receive-moving": {
+      "label": "Faire une passe dans l'espace libre d'un coéquipier",
+      "summary": "Je peux adresser une passe dans la course d'un coéquipier vers un espace libre et réceptionner une passe sans interrompre le jeu."
+    },
+    "aivo.physical-education.9.lifetime-activity-core": {
+      "label": "Utiliser les bases d'une activité choisie",
+      "summary": "Je peux combiner deux techniques fondamentales lors d'une séance de pratique d'une activité que j'ai envie de continuer."
+    },
+    "aivo.physical-education.prek.fast-slow-cues": {
+      "label": "Aller vite et lentement au signal",
+      "summary": "Je peux alterner entre des mouvements rapides et lents quand je vois l'image ou le geste."
+    },
+    "aivo.physical-education.k.high-middle-low": {
+      "label": "Montrer trois hauteurs de mouvement",
+      "summary": "Je peux suivre des cartes illustrées en déplaçant une main, une partie de mon corps ou un objet en haut, au milieu et en bas."
+    },
+    "aivo.physical-education.3.move-into-open-space": {
+      "label": "Chercher un espace libre loin du groupe",
+      "summary": "Je peux repérer une zone libre sur le terrain et m'y déplacer pour offrir une nouvelle option à un coéquipier."
+    },
+    "aivo.physical-education.6.deep-short-placement": {
+      "label": "Alterner entre coups longs et coups courts",
+      "summary": "Je peux placer un coup près ou loin sur le terrain pour obliger mon adversaire à se déplacer."
+    },
+    "aivo.physical-education.9.apply-biomechanics-cue": {
+      "label": "Ajuster ses appuis ou son lâcher",
+      "summary": "Je peux tester si des appuis plus larges ou un lâcher différent m'aident à mieux contrôler un mouvement."
+    },
+    "aivo.physical-education.k.choose-water-play": {
+      "label": "Choisir de boire après avoir bougé",
+      "summary": "Je peux montrer où je vais aller boire de l'eau quand nous faisons une pause dans le jeu."
+    },
+    "aivo.physical-education.3.find-serving-size": {
+      "label": "Distinguer une portion du paquet entier",
+      "summary": "Je peux repérer sur une étiquette les chiffres qui indiquent la taille d'une portion et le nombre de portions dans l'emballage."
+    },
+    "aivo.physical-education.6.explain-energy-nutrients": {
+      "label": "Expliquer trois rôles des aliments",
+      "summary": "Je peux montrer comment les glucides, les protéines et les lipides contribuent chacun différemment au mouvement et à la croissance."
+    },
+    "aivo.physical-education.9.build-hydration-plan": {
+      "label": "Planifier son hydratation par temps chaud",
+      "summary": "Je peux élaborer un plan d'hydratation et de rafraîchissement pour un entraînement par forte chaleur avec les conseils d'un adulte."
+    },
+    "aivo.physical-education.prek.stop-look-adult": {
+      "label": "S'arrêter et regarder au signal",
+      "summary": "Je peux arrêter de bouger et regarder l'adulte quand le signal d'arrêt retentit."
+    },
+    "aivo.physical-education.k.follow-picture-rules": {
+      "label": "Suivre les règles illustrées pendant le jeu",
+      "summary": "Je peux regarder nos règles en images pour savoir quoi faire pendant un jeu."
+    },
+    "aivo.physical-education.3.encourage-teammate": {
+      "label": "Remarquer un effort précis d'un coéquipier",
+      "summary": "Je peux montrer à un coéquipier que j'ai remarqué une action précise qu'il a essayée."
+    },
+    "aivo.physical-education.6.accept-official-calls": {
+      "label": "Utiliser la procédure prévue pour contester une décision",
+      "summary": "Je peux continuer à jouer après une décision d'arbitrage et utiliser la voie convenue si j'ai besoin de poser une question à ce sujet."
+    },
+    "aivo.physical-education.9.compete-with-composure": {
+      "label": "Choisir sa réaction face à un conflit",
+      "summary": "Je peux gérer une décision ou une remarque contrariante sans perdre de vue les règles du jeu."
+    },
+    "aivo.physical-education.prek.stay-inside-boundaries": {
+      "label": "Rester à l'intérieur des plots",
+      "summary": "Je peux rester à l'intérieur des plots ou des lignes pendant le jeu."
+    },
+    "aivo.physical-education.k.buckle-helmet-first": {
+      "label": "Vérifier son casque avant de rouler",
+      "summary": "Je peux montrer quand mon casque est bien mis, avec l'aide d'un adulte si j'en ai besoin."
+    },
+    "aivo.physical-education.3.signal-shoulder-check": {
+      "label": "Vérifier autour de soi avant de changer de voie",
+      "summary": "Je peux vérifier l'espace à côté et derrière moi et faire un signe avant de changer de direction sur un parcours d'entraînement."
+    },
+    "aivo.physical-education.6.fit-protective-gear": {
+      "label": "Vérifier l'équipement de protection pour l'activité",
+      "summary": "Je peux choisir l'équipement de protection adapté à une activité prévue et vérifier son ajustement avant de commencer."
+    },
+    "aivo.physical-education.9.assess-activity-risks": {
+      "label": "Associer une mesure de sécurité à chaque risque",
+      "summary": "Je peux repérer les dangers d'une activité prévue et décider quand il faut adapter l'équipement, l'installation ou les conditions."
+    },
+    "ccss.ela.ri.9-10.8.verification": {
+      "label": "Vérifier les affirmations et repérer les arguments trompeurs",
+      "summary": "Je peux distinguer les affirmations vérifiables d'un argument de son raisonnement et les confronter aux sources disponibles."
+    },
+    "ccss.ela.7.sl.4": {
+      "label": "Présenter des affirmations avec un raisonnement clair",
+      "summary": "Je peux faire une présentation appuyée sur des raisons et des preuves claires."
+    },
+    "ccss.ela.sl.9-10.4": {
+      "label": "Présenter ses résultats de façon claire et concise",
+      "summary": "Je peux présenter des informations de manière que le public suive mon raisonnement, avec un contact visuel et un rythme adaptés."
+    },
+    "ccss.ela.k.rf.4": {
+      "label": "Lire un premier livre avec un objectif",
+      "summary": "Je peux lire un livre pour débutant afin d'apprendre quelque chose ou d'apprécier l'histoire, et montrer ce qu'il raconte."
+    },
+    "ccss.ela.3.rf.4a": {
+      "label": "Lire des textes de 3e année avec un objectif précis",
+      "summary": "Je peux fixer mon intention de lecture, lire un texte de 3e année et en retenir ce que je cherchais."
+    },
+    "aivo.reading.prek.answer-by-pointing": {
+      "label": "Montrer la réponse du doigt",
+      "summary": "Je peux montrer du doigt l'image qui répond à une question sur un livre documentaire."
+    },
+    "ccss.ela.k.ri.1": {
+      "label": "Poser des questions sur un livre documentaire",
+      "summary": "Je peux poser des questions et y répondre à propos des faits importants d'un livre vrai, avec de l'aide."
+    },
+    "ccss.ela.3.ri.1": {
+      "label": "Montrer la preuve dans un texte documentaire",
+      "summary": "Je peux répondre à des questions sur un texte informatif et montrer exactement où le texte l'indique."
+    },
+    "ccss.ela.6.ri.1": {
+      "label": "Appuyer l'analyse des faits sur des preuves",
+      "summary": "Je peux citer les indices d'un texte informatif qui soutiennent mon analyse, qu'ils soient explicites ou implicites."
+    },
+    "ccss.ela.ri.9-10.1": {
+      "label": "Justifier sa lecture d'un texte documentaire",
+      "summary": "Je peux appuyer aussi bien une information explicite qu'une conclusion raisonnable sur les passages qui la justifient."
+    },
+    "ccss.ela.w.9-10.2": {
+      "label": "Rédiger un texte informatif ou explicatif",
+      "summary": "Je peux rédiger un texte informatif organisé qui développe un sujet à l'aide de faits et d'exemples pertinents."
+    },
+    "aivo.reading.prek.find-the-character": {
+      "label": "Trouver le personnage",
+      "summary": "Je peux montrer du doigt le personnage que quelqu'un nomme pendant que nous lisons une histoire que je connais."
+    },
+    "ccss.ela.k.rl.10": {
+      "label": "Participer au temps de lecture",
+      "summary": "Je peux participer à la lecture d'histoires et de poèmes avec mon groupe et montrer que je suis l'histoire."
+    },
+    "ccss.ela.3.rl.1": {
+      "label": "Montrer la preuve dans l'histoire",
+      "summary": "Je peux répondre à des questions sur une histoire et montrer les mots exacts du texte qui confirment ma réponse."
+    },
+    "ccss.ela.6.rl.1": {
+      "label": "Appuyer son analyse littéraire sur des preuves",
+      "summary": "Je peux citer des preuves tirées du texte pour soutenir mon analyse d'une histoire, et pas seulement mes réponses."
+    },
+    "ccss.ela.rl.9-10.1": {
+      "label": "Citer des preuves textuelles solides pour étayer une analyse",
+      "summary": "Je peux citer des passages précis et convaincants d'un texte pour justifier mon interprétation."
+    },
+    "ccss.ela.w.9-10.3a": {
+      "label": "Ouvrir un récit autour d'une situation claire",
+      "summary": "Je peux faire entrer le lecteur dans une histoire avec assez d'indices pour qu'il comprenne l'expérience de qui se déroule."
+    },
+    "ccss.ela.k.w.1": {
+      "label": "Partager son avis par écrit",
+      "summary": "Je peux dessiner, dicter ou écrire pour donner mon avis sur un sujet ou un livre."
+    },
+    "ccss.ela.w.9-10.1a": {
+      "label": "Présenter clairement les termes d'un désaccord",
+      "summary": "Je peux exposer clairement ma position et la position opposée avant de guider le lecteur à travers mes arguments."
+    },
+    "ccss.ela.1.rf.3": {
+      "label": "Décoder des mots avec les correspondances grapho-phonétiques de 1re année",
+      "summary": "Je peux lire des mots en utilisant ma connaissance des sons des lettres et des parties de mots."
+    },
+    "ccss.ela.3.rf.3": {
+      "label": "Analyser des mots de 3e année de bout en bout",
+      "summary": "Je peux déchiffrer un mot nouveau de 3e année en combinant le découpage en syllabes, le sens des affixes et les régularités que je connais."
+    },
+    "aivo.reading.prek.clap-word-beats": {
+      "label": "Frapper les syllabes des mots",
+      "summary": "Je peux frapper dans mes mains, taper ou appuyer en rythme sur les parties de mon prénom et d'autres mots."
+    },
+    "ccss.ela.k.rf.2": {
+      "label": "Conscience phonologique",
+      "summary": "Je peux entendre et manipuler les sons et les syllabes dans les mots parlés."
+    },
+    "aivo.reading.prek.find-front-cover": {
+      "label": "Trouver le devant du livre",
+      "summary": "Je peux montrer la couverture d'un livre et l'ouvrir pour commencer."
+    },
+    "ccss.ela.k.rf.1": {
+      "label": "Notions liées à l'écrit",
+      "summary": "Je peux montrer comment fonctionnent les livres et l'écriture : de gauche à droite, de haut en bas, page après page."
+    },
+    "ccss.ela.sl.11-12.3": {
+      "label": "Évaluer le raisonnement et la rhétorique d'un orateur",
+      "summary": "Je peux évaluer le point de vue d'un orateur, ses prémisses ainsi que son usage des preuves et de la rhétorique."
+    },
+    "ccss.ela.w.9-10.8": {
+      "label": "Trouver et citer des informations utiles",
+      "summary": "Je peux repérer des documents fiables pour répondre à ma question et rendre identifiable l'apport de chaque source."
+    },
+    "ccss.ela.w.9-10.4": {
+      "label": "Vérifier un brouillon par rapport à son objectif",
+      "summary": "Je peux évaluer si un texte apporte au lecteur visé ce qu'exige la tâche."
+    },
+    "ccss.ela.1.l.1": {
+      "label": "Utiliser des phrases complètes",
+      "summary": "Je peux écrire ou parler en phrases complètes lorsque je partage une idée."
+    },
+    "ccss.ela.l.9-10.1": {
+      "label": "Maîtriser la grammaire anglaise standard",
+      "summary": "Je peux utiliser le parallélisme et divers types de syntagmes et de propositions pour exprimer mes idées avec clarté."
+    },
+    "aivo.reading.prek.find-named-pictures": {
+      "label": "Trouver l'image que j'entends",
+      "summary": "Je peux montrer du doigt le chien, la balle ou l'enfant qui saute dans un livre quand quelqu'un dit le mot."
+    },
+    "ccss.ela.k.l.4a": {
+      "label": "Des mots connus avec un nouveau sens",
+      "summary": "Je peux remarquer quand un mot que je connais est utilisé d'une nouvelle manière et réutiliser moi-même ce nouveau sens."
+    },
+    "ccss.ela.3.l.4": {
+      "label": "Mobiliser toutes les stratégies pour comprendre un mot",
+      "summary": "Je peux passer du contexte aux affixes, aux racines et aux ouvrages de référence jusqu'à comprendre le sens d'un mot de 3e année."
+    },
+    "ccss.ela.6.l.4": {
+      "label": "Utiliser et vérifier des stratégies lexicales de 6e année",
+      "summary": "Je peux choisir entre le contexte, les racines et les références pour comprendre un mot de 6e année, puis vérifier ma conclusion."
+    },
+    "ccss.ela.l.9-10.4a": {
+      "label": "Vérifier le sens d'un mot dans sa phrase",
+      "summary": "Je peux tester une hypothèse de sens grâce aux indices voisins et au rôle grammatical du mot dans la phrase."
+    },
+    "ngss.hs-ls1-1": {
+      "label": "Expliquer comment l'ADN code les protéines",
+      "summary": "Je peux expliquer comment la structure de l'ADN détermine les protéines qui assurent les fonctions vitales."
+    },
+    "ngss.hs-ps1-1": {
+      "label": "Utiliser le tableau périodique pour prévoir des propriétés",
+      "summary": "Je peux m'appuyer sur les régularités du tableau périodique pour prévoir les propriétés relatives des éléments."
+    },
+    "ngss.hs-ess1-1": {
+      "label": "Modéliser l'énergie du Soleil issue de la fusion",
+      "summary": "Je peux élaborer un modèle montrant comment le Soleil libère de l'énergie par fusion nucléaire."
+    },
+    "aivo.science.prek.match-weather-card": {
+      "label": "Associer la météo du jour",
+      "summary": "Je peux regarder par la fenêtre et choisir l'image qui correspond au temps qu'il fait aujourd'hui."
+    },
+    "ngss.k-ess2-1": {
+      "label": "Observer et noter la météo",
+      "summary": "Je peux participer à un tableau météo et montrer les types de temps qui reviennent souvent."
+    },
+    "ngss.4-ess2-1": {
+      "label": "Altération et érosion",
+      "summary": "Je peux faire des observations et des mesures pour montrer comment les roches se transforment au fil du temps sous l'effet de l'altération."
+    },
+    "ngss.ms-ess1-2.g6": {
+      "label": "La gravité trace les trajectoires du système solaire",
+      "summary": "Je peux modéliser la façon dont la gravité façonne le mouvement des planètes, des lunes et des galaxies."
+    },
+    "ngss.k-2-ets1-1": {
+      "label": "Trouver un problème à résoudre",
+      "summary": "Je peux repérer un problème et dire ou montrer ce qu'un nouvel outil pourrait réparer."
+    },
+    "ngss.3-5-ets1-1": {
+      "label": "Définir un problème avec ses critères et ses limites",
+      "summary": "Je peux décrire un problème de conception et lister ce qui définit la réussite ainsi que les limites à respecter."
+    },
+    "ngss.ms-ets1-1.g6": {
+      "label": "Définir un problème d'ingénierie pertinent",
+      "summary": "Je peux définir avec précision un problème de conception, en incluant les limites scientifiques et les effets sur les personnes et la nature."
+    },
+    "ngss.hs-ets1-2": {
+      "label": "Découper un problème complexe en sous-problèmes résolubles",
+      "summary": "Je peux décomposer un grand défi mondial en problèmes d'ingénierie plus petits que je peux résoudre."
+    },
+    "ngss.hs-ess3-1": {
+      "label": "Expliquer pourquoi une communauté a changé ses plans",
+      "summary": "Je peux utiliser des données environnementales pour expliquer où les populations se sont installées, déplacées ou ont construit des infrastructures."
+    },
+    "aivo.science.prek.match-animal-families": {
+      "label": "Associer les animaux parents et leurs petits",
+      "summary": "Je peux associer le chien au chiot et le chat au chaton."
+    },
+    "ngss.k-ls1-1": {
+      "label": "Ce dont les êtres vivants ont besoin",
+      "summary": "Je peux dire ou montrer ce dont les plantes et les animaux, y compris les humains, ont besoin pour vivre et grandir."
+    },
+    "ngss.3-ls1-1": {
+      "label": "Cycles de vie des organismes",
+      "summary": "Je peux expliquer que les êtres vivants ont des cycles de vie uniques, mais passent par la naissance, la croissance, la reproduction et la mort."
+    },
+    "ngss.ms-ls2-4.g7": {
+      "label": "Perturbation d'un écosystème",
+      "summary": "Je peux argumenter à partir de preuves que des changements dans les éléments physiques ou biologiques d'un écosystème influencent ses populations."
+    },
+    "aivo.science.prek.push-pull-and-watch": {
+      "label": "Pousser, tirer et observer",
+      "summary": "Je peux pousser, tirer, faire rouler et lâcher des objets sûrs, puis montrer ce qu'ils ont fait."
+    },
+    "ngss.k-ps2-1": {
+      "label": "Planifier des expériences sur les poussées et les tractions",
+      "summary": "Je peux imaginer un essai pour tester comment une poussée ou une traction forte ou douce change le mouvement d'un objet."
+    },
+    "ngss.3-ps2-1": {
+      "label": "Forces équilibrées et déséquilibrées sur le mouvement",
+      "summary": "Je peux étudier comment des forces équilibrées ou déséquilibrées modifient le mouvement d'un objet."
+    },
+    "ngss.ms-ps1-1.g6": {
+      "label": "Modèles moléculaires de substances",
+      "summary": "Je peux construire un modèle montrant comment les atomes s'assemblent pour former les molécules d'une substance."
+    },
+    "ngss.hs-ps2-1": {
+      "label": "Analyser un mouvement grâce à la deuxième loi de Newton",
+      "summary": "Je peux utiliser F = ma pour analyser le mouvement d'un objet soumis à différentes forces."
+    },
+    "aivo.science.prek.explore-with-senses": {
+      "label": "Explorer avec mes sens",
+      "summary": "Je peux regarder, toucher et écouter un matériau sûr, puis le placer dans le bac rugueux ou le bac lisse."
+    },
+    "aivo.science.k.ask-with-question-card": {
+      "label": "Poser une question sur ce que j'observe",
+      "summary": "Je peux utiliser une carte question, un signe ou mes mots pour poser une question sur quelque chose d'intéressant que je vois."
+    },
+    "aivo.science.3.claim-because-evidence": {
+      "label": "Argumenter avec « parce que »",
+      "summary": "Je peux formuler une affirmation sur une expérience et ajouter « parce que » avec les données qui la confirment."
+    },
+    "aivo.science.6.compute-from-data": {
+      "label": "Faire parler les données",
+      "summary": "Je peux organiser un ensemble de mesures en lignes et colonnes étiquetées, puis calculer la valeur précise — un total, un écart ou un taux — que mon enquête cherche réellement."
+    },
+    "aivo.social-studies.prek.follow-picture-rules": {
+      "label": "Suivre les règles illustrées",
+      "summary": "Je peux suivre deux règles de la classe quand un adulte montre les images."
+    },
+    "aivo.social-studies.k.match-school-helpers": {
+      "label": "Associer les adultes de l'école à leur rôle",
+      "summary": "Je peux montrer quel travail fait chaque personne qui aide à l'école."
+    },
+    "c3.3.d2.civ.6": {
+      "label": "Expliquer le rôle des travailleurs et des responsables locaux",
+      "summary": "Je peux nommer des métiers dans ma communauté et expliquer comment les responsables sont choisis."
+    },
+    "aivo.social-studies.6.ancient-citizenship-today": {
+      "label": "La citoyenneté à Athènes et aujourd'hui",
+      "summary": "Je peux expliquer qui l'Athènes antique considérait comme citoyen, qui en était exclu et comment les règles de la citoyenneté diffèrent aujourd'hui."
+    },
+    "aivo.social-studies.9.election-influencers": {
+      "label": "Suivre comment un enjeu électoral gagne en visibilité",
+      "summary": "Je peux suivre un enjeu électoral à travers les campagnes, les groupes d'intérêt et les médias pour voir comment chacun cherche à influencer les électeurs."
+    },
+    "aivo.social-studies.prek.choose-and-give-up": {
+      "label": "Choisir l'un et renoncer à l'autre",
+      "summary": "Je peux choisir un objet entre deux et comprendre que je n'aurai pas l'autre."
+    },
+    "aivo.social-studies.k.count-tokens-to-buy": {
+      "label": "Payer le prix affiché",
+      "summary": "Je peux compter le bon nombre de jetons pour acheter un article dans la boutique de la classe."
+    },
+    "c3.4.d2.eco.1": {
+      "label": "Décrire la rareté et les choix",
+      "summary": "Je peux expliquer pourquoi on ne peut pas avoir tout ce qu'on veut et comment les gens choisissent."
+    },
+    "aivo.social-studies.6.economic-systems-sort": {
+      "label": "Économie traditionnelle, planifiée ou de marché",
+      "summary": "Je peux classer la façon dont une société décide quoi produire, comment le produire et pour qui."
+    },
+    "aivo.social-studies.9.cost-benefit-decision": {
+      "label": "Comparer les coûts et les bénéfices mesurables d'une décision",
+      "summary": "Je peux comparer deux options sur une même base en additionnant les coûts et les bénéfices mesurables et en indiquant ce que les chiffres ne prennent pas en compte."
+    },
+    "aivo.social-studies.prek.move-toy-directions": {
+      "label": "Déplacer le jouet là où on me le montre",
+      "summary": "Je peux mettre un jouet en haut, en bas, dedans ou dehors d'une boîte quand je vois l'image et le geste."
+    },
+    "aivo.social-studies.k.classroom-map-cards": {
+      "label": "Placer les coins de la classe sur un plan",
+      "summary": "Je peux placer les images des endroits de notre classe au bon endroit sur un plan simple."
+    },
+    "c3.3.d2.geo.2": {
+      "label": "Lire la carte d'une région",
+      "summary": "Je peux utiliser la légende, l'échelle et les directions d'une carte pour décrire un lieu proche de moi."
+    },
+    "aivo.social-studies.6.flood-farming-civilizations": {
+      "label": "Les crues qui ont nourri les civilisations",
+      "summary": "Je peux expliquer comment les crues des fleuves ont rendu l'agriculture possible dans deux civilisations antiques."
+    },
+    "aivo.social-studies.9.border-change-maps": {
+      "label": "Lire un changement de frontières après la Première Guerre mondiale",
+      "summary": "Je peux comparer deux cartes de l'Europe pour montrer quels territoires ont changé de souveraineté après la guerre et relier ce changement à une conséquence documentée."
+    },
+    "aivo.social-studies.prek.order-daily-photos": {
+      "label": "Mettre ma journée dans l'ordre",
+      "summary": "Je peux ranger arriver, jouer et rentrer à la maison dans l'ordre : d'abord, ensuite, enfin."
+    },
+    "aivo.social-studies.k.celebration-match": {
+      "label": "Associer les fêtes à ce que font les gens",
+      "summary": "Je peux associer des jours de fête à une tradition que les gens font ce jour-là."
+    },
+    "c3.3.d2.his.1": {
+      "label": "Repérer les changements et les continuités dans le temps",
+      "summary": "Je peux décrire comment ma communauté a changé et ce qui est resté pareil."
+    },
+    "aivo.social-studies.6.law-codes-fairness": {
+      "label": "Deux codes antiques face à l'équité",
+      "summary": "Je peux comparer comment deux codes de lois ou systèmes de croyances antiques définissaient le fait de traiter les gens équitablement."
+    },
+    "aivo.social-studies.9.imperialism-two-views": {
+      "label": "Comparer des récits d'un changement impérial",
+      "summary": "Je peux relier une politique impériale documentée à une transformation locale et montrer comment des personnes dans des situations différentes l'ont perçue."
+    },
+    "aivo.social-studies.prek.object-box-explore": {
+      "label": "Trouver l'objet qui répond",
+      "summary": "Je peux chercher dans une boîte de vrais objets et lever celui qui répond à une question."
+    },
+    "aivo.social-studies.k.look-and-tally": {
+      "label": "Observer et compter",
+      "summary": "Je peux répondre à une question de la classe en observant et en traçant un trait de comptage pour chaque élément trouvé."
+    },
+    "c3.3.d1.q1": {
+      "label": "Poser des questions ciblées sur une communauté",
+      "summary": "Je peux poser une question précise sur la façon dont les gens vivent et travaillent dans ma communauté."
+    },
+    "c3.6.d1.q1": {
+      "label": "Une question qui ouvre toute une discipline",
+      "summary": "Je peux expliquer comment une grande question mobilisatrice touche aux idées centrales de la discipline, et pas seulement à un fait isolé."
+    },
+    "c3.9-12.d1.q1.enduring-issue": {
+      "label": "Relier une question d'enquête à un enjeu durable",
+      "summary": "Je peux montrer comment une question portant sur un cas précis renvoie à un problème durable que la discipline continue d'explorer."
+    },
+    "aivo.social-studies.k.where-money-comes-from": {
+      "label": "D'où vient l'argent",
+      "summary": "Je peux montrer comment les enfants peuvent recevoir de l'argent, par exemple en cadeau, grâce à des tâches ou de l'argent de poche."
+    },
+    "aivo.social-studies.3.bank-savings-grow": {
+      "label": "Voir son épargne grandir à la banque",
+      "summary": "Je peux expliquer pourquoi l'argent placé sur un compte d'épargne augmente avec le temps."
+    },
+    "aivo.social-studies.6.checking-vs-savings": {
+      "label": "Compte courant ou compte d'épargne : lequel choisir",
+      "summary": "Je peux comparer un compte courant et un compte d'épargne tout en faisant attention aux frais ou aux limites de chacun."
+    },
+    "aivo.social-studies.9.car-vs-transit": {
+      "label": "Comparer le coût complet de deux modes de déplacement",
+      "summary": "Je peux additionner tous les frais liés à la voiture et les comparer au coût des transports en commun pour les mêmes trajets."
+    },
+    "aivo.social.prek.respond-to-greeting": {
+      "label": "Répondre à un bonjour",
+      "summary": "Je peux faire signe de la main, hocher la tête, signer ou appuyer sur un bouton quand quelqu'un me dit bonjour."
+    },
+    "aivo.sel.k.ask-to-join-play": {
+      "label": "Demander à rejoindre un jeu",
+      "summary": "Je peux montrer à un groupe que j'ai envie de jouer avec mes mots, un signe, ma carte ou un jouet que j'apporte."
+    },
+    "aivo.sel.3.agreed-listening-signal": {
+      "label": "Montrer que j'écoute",
+      "summary": "Je peux utiliser notre signe convenu pendant qu'un camarade parle et reformuler une chose qu'il a dite."
+    },
+    "aivo.sel.6.cool-down-group-chat": {
+      "label": "Apaiser une discussion de groupe",
+      "summary": "Je peux calmer une conversation de groupe qui s'échauffe en faisant une pause, en vérifiant ce que quelqu'un voulait dire ou en poursuivant l'échange hors messagerie."
+    },
+    "aivo.social.9.prepared-introduction": {
+      "label": "Préparer une entrée en matière dans un nouveau contexte",
+      "summary": "Je peux engager un bref premier contact qui donne à mon interlocuteur une façon simple de me répondre."
+    },
+    "aivo.social.prek.choose-between-two": {
+      "label": "Choisir entre deux",
+      "summary": "Je peux choisir l'une de deux choses en montrant du doigt, en tendant la main ou en posant une carte."
+    },
+    "aivo.sel.k.pick-a-pictured-fix": {
+      "label": "Choisir une solution pour un petit problème",
+      "summary": "Je peux regarder deux solutions en images et montrer celle que je vais essayer."
+    },
+    "aivo.sel.3.own-up-and-repair": {
+      "label": "Assumer mon erreur",
+      "summary": "Je peux reconnaître qu'une erreur vient de moi et choisir ma propre façon de la réparer."
+    },
+    "aivo.sel.6.check-before-sharing": {
+      "label": "Vérifier avant de partager",
+      "summary": "Je peux faire une vérification rapide de la source d'une affirmation avant de la transmettre ou d'agir en conséquence."
+    },
+    "aivo.social.9.decision-autopsy": {
+      "label": "Repérer l'étape fragile d'un choix passé",
+      "summary": "Je peux identifier à quel moment mon processus de décision a cessé de m'aider et définir une meilleure approche pour la prochaine fois."
+    },
+    "aivo.social.prek.favorite-activity-photo": {
+      "label": "Montrer ce que j'aime",
+      "summary": "Je peux choisir la photo de mon activité préférée pour montrer ce que j'aime."
+    },
+    "aivo.sel.k.show-likes-dislikes": {
+      "label": "Montrer ce que j'aime et ce que je n'aime pas",
+      "summary": "Je peux utiliser les repères pouce en l'air et pouce en bas pour montrer ce que j'aime et ce que je n'aime pas."
+    },
+    "aivo.sel.3.early-warning-signals": {
+      "label": "Repérer une émotion quand elle est encore petite",
+      "summary": "Je peux reconnaître les signes que mon corps m'envoie pendant qu'une émotion est encore petite."
+    },
+    "aivo.sel.6.choose-personal-values": {
+      "label": "Choisir mes valeurs",
+      "summary": "Je peux tirer d'un jeu de cartes les trois valeurs qui comptent le plus pour moi et en relier une à un choix que j'ai fait."
+    },
+    "aivo.social.9.analyze-own-conflict-role": {
+      "label": "Repérer ma part dans un désaccord",
+      "summary": "Je peux distinguer ce que j'ai remarqué, ce que j'ai fait et ce que j'ai négligé dans un désaccord."
+    },
+    "aivo.social.prek.copy-slow-breathing": {
+      "label": "Imiter une respiration lente",
+      "summary": "Je peux imiter une respiration lente, comme sentir une fleur puis souffler sur un moulin à vent."
+    },
+    "aivo.sel.k.ask-break-with-card": {
+      "label": "Demander une pause avec ma carte",
+      "summary": "Je peux donner ma carte pause ou appuyer sur mon bouton pause quand j'ai besoin de m'arrêter un moment."
+    },
+    "aivo.sel.3.focus-tool-fifteen": {
+      "label": "Choisir un outil de concentration et l'utiliser",
+      "summary": "Je peux choisir un outil qui limite les distractions et terminer ma période de travail avec lui."
+    },
+    "aivo.sel.6.plan-week-downtime": {
+      "label": "Planifier sa semaine et protéger son temps de repos",
+      "summary": "Je peux répartir mes devoirs de la semaine sur un calendrier et préserver chaque jour un moment de récupération."
+    },
+    "aivo.social.9.exam-period-plan": {
+      "label": "Préserver des moments de récupération en période d'examens",
+      "summary": "Je peux organiser mes révisions sans sacrifier les routines qui m'aident à bien fonctionner."
+    },
+    "aivo.social.prek.caring-pretend-play": {
+      "label": "Montrer de la bienveillance dans les jeux d'imitation",
+      "summary": "Je peux imiter des gestes doux, comme donner à manger à une poupée ou caresser une peluche."
+    },
+    "aivo.sel.k.choose-helping-action": {
+      "label": "Choisir une façon d'aider",
+      "summary": "Je peux choisir la carte d'entraide qui correspond à ce dont un enfant a besoin sur une image."
+    },
+    "aivo.sel.3.compare-setting-rules": {
+      "label": "À chaque lieu ses règles",
+      "summary": "Je peux expliquer comment ce qui est permis dans un endroit de l'école change dans un autre."
+    },
+    "aivo.sel.6.list-group-norms": {
+      "label": "Repérer les règles implicites d'un groupe",
+      "summary": "Je peux observer un nouveau groupe une fois et noter, par écrit ou avec ma CAA, les règles que personne n'a énoncées."
+    },
+    "aivo.social.9.behavior-across-settings": {
+      "label": "Tenir compte du contexte avant d'interpréter un comportement",
+      "summary": "Je peux réfléchir aux raisons pour lesquelles une même action peut être perçue différemment selon la situation."
+    },
+    "aivo.speech.prek.switch-makes-it-go": {
+      "label": "Appuyer pour déclencher",
+      "summary": "Je peux appuyer sur un contacteur ou un gros bouton pour lancer un jouet, une chanson ou un jeu."
+    },
+    "aivo.speech.k.use-core-words": {
+      "label": "Trouver un mot sur la page d'accueil",
+      "summary": "Je peux choisir un mot sur ma page d'accueil pour dire à mon partenaire ce que je veux qu'il se passe."
+    },
+    "aivo.speech.3.add-word-endings": {
+      "label": "Changer le temps ou le nombre grâce à la terminaison d'un mot",
+      "summary": "Je peux utiliser les outils grammaticaux de ma CAA pour montrer qu'une action est en cours ou qu'il y a plusieurs objets."
+    },
+    "aivo.speech.6.join-group-discussion": {
+      "label": "Utiliser sa CAA à deux reprises pour faire avancer un échange",
+      "summary": "Je peux utiliser mon appareil pour apporter une idée, puis réagir à l'idée d'une autre personne en petit groupe."
+    },
+    "aivo.speech.9.explain-own-system": {
+      "label": "Donner un guide de communication à un nouvel interlocuteur",
+      "summary": "Je peux montrer à une nouvelle personne comment je transmets mes messages et lui indiquer un moyen de faciliter notre conversation."
+    },
+    "aivo.speech.prek.imitate-early-sounds": {
+      "label": "Jouer avec les premiers sons",
+      "summary": "Je peux imiter des sons comme « ba-ba » et « ma-ma » en jouant avec ma voix."
+    },
+    "aivo.speech.k.sort-beginning-sounds": {
+      "label": "Associer des images qui commencent par le même son",
+      "summary": "Je peux montrer les images dont les noms commencent de la même façon."
+    },
+    "aivo.speech.3.multisyllable-words": {
+      "label": "Garder toutes les parties d'un mot long dans l'ordre",
+      "summary": "Je peux utiliser des repères pour suivre les syllabes d'un mot long sans en oublier aucune."
+    },
+    "aivo.speech.6.clear-group-presenting": {
+      "label": "Clarifier les mots difficiles devant un groupe",
+      "summary": "Je peux repérer un mot que mon public risque de mal comprendre et utiliser une pause, les parties du mot ou un support visuel pour le rendre clair."
+    },
+    "aivo.speech.9.intelligible-presentation": {
+      "label": "Vérifier qu'un nouveau public a bien compris le message",
+      "summary": "Je peux faire une présentation selon mon mode de communication préféré et vérifier ce qu'un auditeur qui ne me connaît pas encore a compris."
+    },
+    "aivo.speech.prek.label-people-things": {
+      "label": "Nommer des personnes et des objets",
+      "summary": "Je peux dire ou choisir le nom des personnes, des objets et des actions dans les livres et les jeux."
+    },
+    "ccss.ela.k.sl.4": {
+      "label": "Ajouter un détail à quelque chose de familier",
+      "summary": "Je peux utiliser une image ou des mots pour montrer quelque chose que je connais et ajouter un élément de plus quand on me le demande."
+    },
+    "asha.school.narr.story": {
+      "label": "Raconter un récit personnel cohérent",
+      "summary": "Je peux raconter une histoire qui m'est arrivée avec un début, un milieu et une fin."
+    },
+    "asha.school.syn.cohesion": {
+      "label": "Utiliser des outils de cohésion dans un discours suivi",
+      "summary": "Je peux relier mes idées d'une phrase à l'autre à l'aide de pronoms, de conjonctions et de mots de liaison."
+    },
+    "ccss.ela.sl.9-10.4.adaptation": {
+      "label": "Choisir les résultats dont un public a besoin",
+      "summary": "Je peux adapter les mêmes résultats pour deux publics différents en décidant quoi conserver, dans quel ordre les placer et comment les expliquer."
+    },
+    "aivo.speech.prek.hear-smooth-bumpy": {
+      "label": "Entendre une parole fluide ou saccadée",
+      "summary": "Je peux montrer la route lisse ou la route bosselée pour indiquer comment une phrase a sonné."
+    },
+    "aivo.speech.k.spot-own-bumps": {
+      "label": "Choisir une carte pour dire comment j'ai ressenti ma parole",
+      "summary": "Je peux choisir une carte qui montre comment un mot m'a semblé sortir, ou indiquer que je ne suis pas sûr."
+    },
+    "aivo.speech.3.name-disfluency-types": {
+      "label": "Associer différents types de disfluences à des exemples",
+      "summary": "Je peux écouter ou lire des exemples de sons répétés, allongés ou bloqués et choisir le terme qui correspond."
+    },
+    "aivo.speech.6.resist-time-pressure": {
+      "label": "Demander l'espace nécessaire pour finir mon tour de parole",
+      "summary": "Je peux prendre le temps dont j'ai besoin pour mon message en faisant une pause ou en demandant à mon partenaire d'attendre."
+    },
+    "aivo.speech.9.speak-in-debate": {
+      "label": "Prendre position avec un plan d'accessibilité",
+      "summary": "Je peux défendre une position lors d'un débat d'entraînement en utilisant le soutien de mon choix et le temps dont j'ai besoin."
+    },
+    "aivo.speech.prek.get-attention-first": {
+      "label": "Attirer l'attention d'abord",
+      "summary": "Je peux tapoter, faire un son ou appuyer sur un bouton pour attirer l'attention de quelqu'un avant de lui dire quelque chose."
+    },
+    "ccss.ela.k.sl.1": {
+      "label": "Participer à une discussion sur une image ou une histoire",
+      "summary": "Je peux partager une idée sur notre histoire avec un camarade et avec notre groupe."
+    },
+    "asha.school.prag.repair": {
+      "label": "Réparer une incompréhension dans la communication",
+      "summary": "Je peux remarquer quand quelqu'un ne me comprend pas et essayer une autre façon d'expliquer."
+    },
+    "asha.school.prag.persp": {
+      "label": "Prendre en compte le point de vue de l'auditeur",
+      "summary": "Je peux adapter ce que je dis et ma façon de le dire en fonction de qui m'écoute et de ce que cette personne sait déjà."
+    },
+    "ccss.ela.sl.9-10.1": {
+      "label": "Avancer un argument et prolonger l'idée d'un partenaire",
+      "summary": "Je peux entrer dans une discussion, justifier ma position et rebondir sur une idée exprimée par quelqu'un d'autre."
+    },
+    "aivo.speech.prek.find-named-things": {
+      "label": "Trouver ce que j'entends",
+      "summary": "Je peux regarder ou montrer du doigt les objets, les personnes et les images quand quelqu'un les nomme."
+    },
+    "ccss.ela.k.sl.2": {
+      "label": "Poser une question sur un élément manquant d'une histoire",
+      "summary": "Je peux montrer ce que j'ai compris d'une histoire et utiliser une carte ou une question quand j'ai besoin d'aide."
+    },
+    "ccss.ela.3.sl.2": {
+      "label": "Trouver l'idée principale qu'un détail aide à expliquer",
+      "summary": "Je peux utiliser les détails d'un texte, d'une image ou de données partagées pour trouver le sujet principal de l'ensemble du message."
+    },
+    "ccss.ela.6.sl.2": {
+      "label": "Expliquer ce que différents médias apportent à un sujet",
+      "summary": "Je peux m'appuyer sur un graphique, une image ou un récit oral pour montrer ce qu'il m'aide à comprendre sur un sujet."
+    },
+    "ccss.ela.sl.9-10.2": {
+      "label": "Vérifier une affirmation à travers deux médias",
+      "summary": "Je peux combiner les informations d'un exposé oral et d'une source visuelle après avoir vérifié ce que chaque source peut réellement confirmer."
+    },
+    "aivo.speech.prek.imitate-high-low": {
+      "label": "Faire une voix aiguë et une voix grave",
+      "summary": "Je peux faire une voix d'oiseau aiguë et une voix d'ours grave dans les jeux d'imitation."
+    },
+    "aivo.speech.k.sort-voice-habits": {
+      "label": "Choisir une façon confortable d'utiliser ma voix",
+      "summary": "Je peux associer des images aux habitudes qui rendent la parole plus facile et plus agréable."
+    },
+    "aivo.speech.3.breath-groups-reading": {
+      "label": "Découper des phrases en groupes de souffle pour lire confortablement",
+      "summary": "Je peux placer des pauses aux endroits où le texte a du sens pour le lire ou le partager à l'aise."
+    },
+    "aivo.speech.6.track-voice-habits": {
+      "label": "Comparer une semaine d'habitudes vocales",
+      "summary": "Je peux utiliser un carnet personnel ou d'entraînement pour voir quelles habitudes vocales et quelles sensations apparaissent ensemble."
+    },
+    "aivo.speech.9.sustain-projection": {
+      "label": "Rendre une présentation facile à entendre",
+      "summary": "Je peux préparer et installer ma présentation pour que le public m'entende sans que j'aie besoin de forcer ma voix."
+    },
+    "aivo.world-languages.prek.notice-two-ways-to-say": {
+      "label": "Remarquer deux mots pour une même chose",
+      "summary": "Je peux regarder ou montrer du doigt quand j'entends nommer un objet familier dans deux langues."
+    },
+    "aivo.world-languages.k.count-colors-crossover": {
+      "label": "Trouver la couleur ou le groupe nommé dans un jeu",
+      "summary": "Je peux montrer la couleur de peinture ou le groupe de blocs qui correspond à un mot entendu dans ma nouvelle langue."
+    },
+    "aivo.world-languages.3.compare-plural-politeness": {
+      "label": "Remarquer ce qui change entre deux exemples",
+      "summary": "Je peux utiliser deux paires de mots ou d'expressions pour montrer comment mes langues expriment le pluriel ou la politesse."
+    },
+    "actfl.nl.compare.languages": {
+      "label": "Comparer un trait linguistique avec ma langue maternelle",
+      "summary": "Je peux montrer un point commun ou une différence entre la nouvelle langue et ma langue parlée à la maison."
+    },
+    "aivo.world-languages.9.cite-crosscurricular-sources": {
+      "label": "Relier une information de recherche à sa source",
+      "summary": "Je peux réutiliser une information pertinente issue d'une source en langue cible dans un autre cours et indiquer où je l'ai trouvée."
+    },
+    "aivo.world-languages.prek.explore-culture-objects": {
+      "label": "Découvrir des objets d'une autre culture",
+      "summary": "Je peux explorer des objets, de la musique ou des albums illustrés d'une autre communauté et en choisir un à regarder plus longtemps."
+    },
+    "aivo.world-languages.k.join-song-dance": {
+      "label": "Participer à une chanson ou à un jeu",
+      "summary": "Je peux participer à une chanson ou à un jeu d'une autre communauté en imitant un geste ou en choisissant l'image de ce geste."
+    },
+    "aivo.world-languages.3.describe-celebration-sentences": {
+      "label": "Créer un guide illustré d'une fête",
+      "summary": "Je peux assembler de courts messages sur ce que je pourrais voir, entendre et faire lors d'une fête présentée dans nos documents."
+    },
+    "actfl.nl.cultures.product": {
+      "label": "Identifier un produit ou une pratique culturelle",
+      "summary": "Je peux nommer un plat, une chanson ou une fête d'une culture où l'on parle la langue cible."
+    },
+    "aivo.world-languages.9.correct-stereotypes-evidence": {
+      "label": "Mettre à l'épreuve une généralisation sur une communauté",
+      "summary": "Je peux vérifier une affirmation généralisante sur une communauté linguistique en la confrontant aux témoignages de personnes aux parcours variés."
+    },
+    "aivo.world-languages.prek.respond-target-greeting": {
+      "label": "Répondre à un bonjour dans une autre langue",
+      "summary": "Je peux faire signe de la main, regarder, signer ou appuyer sur mon bouton quand quelqu'un me salue dans une autre langue."
+    },
+    "aivo.world-languages.k.answer-by-showing": {
+      "label": "Donner l'objet demandé par un camarade",
+      "summary": "Je peux montrer à mon camarade quel objet correspond à sa question dans ma nouvelle langue."
+    },
+    "actfl.world-languages.3.communication": {
+      "label": "Poser une question simple",
+      "summary": "Je peux poser une question simple déjà travaillée et y répondre."
+    },
+    "actfl.nl.com.ask": {
+      "label": "Poser des questions simples et y répondre",
+      "summary": "Je peux poser des questions sur le prénom, l'âge et le lieu d'habitation, et y répondre."
+    },
+    "aivo.world-languages.9.past-events-conversation": {
+      "label": "Construire une chronologie avec un partenaire",
+      "summary": "Je peux poser une question sur un événement passé et rebondir sur un détail appris dans la réponse de mon partenaire."
+    },
+    "aivo.world-languages.prek.orient-to-target-song": {
+      "label": "Repérer la chanson dans une autre langue",
+      "summary": "Je peux me tourner vers la musique ou bouger au rythme quand une chanson dans une autre langue commence."
+    },
+    "aivo.world-languages.k.follow-one-step-commands": {
+      "label": "Bouger au signal d'une consigne de classe",
+      "summary": "Je peux montrer une carte d'action ou faire le geste qui correspond à un mot de classe que j'entends."
+    },
+    "aivo.world-languages.3.sort-words-categories": {
+      "label": "Écouter une phrase et classer l'élément nommé",
+      "summary": "Je peux repérer un mot familier dans une phrase et placer son image avec les objets de la même catégorie."
+    },
+    "aivo.world-languages.6.audio-main-details": {
+      "label": "Résumer l'essentiel d'un message audio",
+      "summary": "Je peux expliquer à quelqu'un pourquoi un message a été laissé et relever deux détails nécessaires pour y donner suite."
+    },
+    "aivo.world-languages.9.film-scene-storyline": {
+      "label": "Suivre ce qui change dans une scène de film",
+      "summary": "Je peux comprendre pourquoi un personnage modifie son plan en m'appuyant sur les dialogues et ce qui se passe autour."
+    },
+    "aivo.world-languages.1.match-written-words": {
+      "label": "Trouver l'image correspondant à un mot écrit",
+      "summary": "Je peux placer un mot écrit dans ma nouvelle langue à côté de l'image qu'il désigne."
+    },
+    "aivo.world-languages.3.cognates-text-gist": {
+      "label": "S'appuyer sur des mots transparents pour trouver le sujet d'un texte",
+      "summary": "Je peux utiliser des mots qui ressemblent à ceux que je connais pour deviner de quoi parle principalement une page illustrée."
+    },
+    "actfl.nl.interp.menu": {
+      "label": "Reconnaître des mots familiers sur un menu ou un panneau",
+      "summary": "Je peux repérer des mots connus sur un menu, un panneau ou un horaire."
+    },
+    "aivo.world-languages.9.interpret-infographics": {
+      "label": "Lire une comparaison dans un graphique",
+      "summary": "Je peux utiliser les légendes en langue cible et les chiffres d'un graphique pour déterminer quel groupe a la valeur la plus élevée et de combien."
+    },
+    "aivo.world-languages.prek.join-target-song-gesture": {
+      "label": "Participer à la chanson à gestes",
+      "summary": "Je peux imiter un geste ou faire un son au passage répété d'une chanson dans une autre langue."
+    },
+    "aivo.world-languages.k.perform-song-gestures": {
+      "label": "Jouer sa part dans une comptine de la classe",
+      "summary": "Je peux utiliser un geste, un signe, ma voix ou un bouton parlant pour faire ma part quand la classe récite une comptine."
+    },
+    "aivo.world-languages.3.describe-picture-aloud": {
+      "label": "Rendre une image reconnaissable par des mots",
+      "summary": "Je peux décrire une image pour qu'un camarade la retrouve parmi d'autres images aux tailles, couleurs ou quantités différentes."
+    },
+    "aivo.world-languages.6.daily-life-comparison-talk": {
+      "label": "Présenter deux routines quotidiennes côte à côte",
+      "summary": "Je peux montrer un point commun et une différence entre ma routine et celle d'un camarade en citant un exemple tiré de son récit."
+    },
+    "aivo.world-languages.9.narrate-plans-paragraphs": {
+      "label": "Relier une expérience passée et un projet futur",
+      "summary": "Je peux raconter un souvenir dans une partie de mon exposé et montrer comment il mène à un projet que je prévois de réaliser."
+    },
+    "aivo.world-languages.1.greeting-card-name": {
+      "label": "Fabriquer une courte carte de vœux",
+      "summary": "Je peux inscrire mon prénom et un mot de ma nouvelle langue sur une carte en écrivant, en tapant au clavier ou en choisissant des étiquettes-mots."
+    },
+    "aivo.world-languages.3.labeled-poster-menu": {
+      "label": "Créer une affiche pour aider quelqu'un à choisir",
+      "summary": "Je peux inscrire des noms, des nombres ou des couleurs sur une affiche afin qu'un lecteur distingue facilement les options."
+    },
+    "aivo.world-languages.6.blog-post-comparison": {
+      "label": "Écrire un billet comparant deux routines",
+      "summary": "Je peux décrire par écrit ce que ma journée a en commun avec celle de quelqu'un d'autre et utiliser un détail de son récit pour montrer où elles diffèrent."
+    },
+    "aivo.world-languages.9.formal-email-register": {
+      "label": "Rédiger une demande dans un registre formel",
+      "summary": "Je peux envoyer un message à une personne que je connais peu avec une demande claire ainsi qu'une formule d'appel et de politesse adaptées."
+    },
+    "aivo.world-languages.1.trace-letters-strokes": {
+      "label": "Suivre les étapes de tracé d'un caractère",
+      "summary": "Je peux tracer ou construire un caractère en plaçant ses traits dans l'ordre montré sur mon modèle."
+    },
+    "aivo.world-languages.3.decode-sound-symbol": {
+      "label": "Déduire un mot nouveau à partir d'indices écrits",
+      "summary": "Je peux m'appuyer sur le fonctionnement des symboles écrits pour déterminer comment se prononce un mot inconnu."
+    },
+    "aivo.world-languages.6.sustain-writing-direction": {
+      "label": "Maintenir la mise en page d'une écriture sur tout un passage",
+      "summary": "Je peux écrire un passage plus long de façon que le lecteur suive toujours le même sens de lecture et voie clairement où chaque partie commence et finit."
+    },
+    "aivo.world-languages.9.loanword-conventions": {
+      "label": "Transcrire un nom étranger selon les conventions de l'écriture",
+      "summary": "Je peux observer comment un nom emprunté s'écrit habituellement et appliquer les mêmes conventions à un autre nom aux sons proches."
+    },
+    "aivo.writing.prek.make-purposeful-marks": {
+      "label": "Faire des traces intentionnelles",
+      "summary": "Je peux faire des points et des traits sur du papier avec un gros crayon de cire ou un feutre."
+    },
+    "aivo.writing.k.three-finger-grip": {
+      "label": "Tenir un outil d'écriture avec une prise stable",
+      "summary": "Je peux tenir mon crayon avec trois doigts tout en maintenant ma feuille avec mon autre main."
+    },
+    "aivo.writing.3.home-row-typing": {
+      "label": "Taper à partir de la rangée de base du clavier",
+      "summary": "Je peux poser mes doigts sur la rangée de base et taper ces lettres sans regarder le clavier."
+    },
+    "ccss.writing.k.w.2": {
+      "label": "Expliquer un sujet avec des images et des mots",
+      "summary": "Je peux choisir un sujet que je connais et utiliser le dessin, la parole ou l'écriture pour partager des informations dessus."
+    },
+    "ccss.writing.3.w.2": {
+      "label": "Explorer un sujet et l'expliquer clairement",
+      "summary": "Je peux transformer ce que j'ai appris sur un sujet en un texte complet qui l'explique à quelqu'un d'autre."
+    },
+    "ccss.writing.6.w.2": {
+      "label": "Écriture informative appuyée sur des preuves pertinentes",
+      "summary": "Je peux rédiger un texte clair et structuré qui utilise des faits, des définitions et des citations tirés de sources."
+    },
+    "ccss.writing.10.w.2": {
+      "label": "Expliquer des idées complexes",
+      "summary": "Je peux structurer et expliquer clairement un sujet complexe."
+    },
+    "ccss.writing.k.w.3": {
+      "label": "Écriture narrative : raconter un événement",
+      "summary": "Je peux dessiner ou écrire quelque chose qui m'est arrivé, dans l'ordre où cela s'est passé."
+    },
+    "ccss.writing.3.w.3": {
+      "label": "Construire une histoire complète, réelle ou imaginée",
+      "summary": "Je peux écrire une histoire complète avec une situation de départ, des événements vivants, des repères de temps et une fin."
+    },
+    "ccss.writing.6.w.3": {
+      "label": "Structurer un récit comme un conteur",
+      "summary": "Je peux écrire une histoire dont l'accroche, les personnages développés, les transitions et la chute forment un ensemble cohérent."
+    },
+    "ccss.writing.k.w.1": {
+      "label": "Écriture d'opinion : présenter un sujet et son avis",
+      "summary": "Je peux dessiner, dicter ou écrire quel livre j'aime et pourquoi."
+    },
+    "ccss.writing.3.w.1": {
+      "label": "Défendre son point de vue dans un texte complet",
+      "summary": "Je peux réunir une introduction, des raisons, des mots de liaison et une conclusion dans un texte d'opinion."
+    },
+    "ccss.writing.6.w.1": {
+      "label": "Argumenter avec des thèses, des preuves et de la rigueur",
+      "summary": "Je peux rédiger une argumentation complète où les thèses, les preuves fiables, les transitions, le style et la conclusion forment un ensemble solide."
+    },
+    "ccss.writing.9.w.1": {
+      "label": "Rédiger des textes argumentatifs fondés sur des preuves",
+      "summary": "Je peux soutenir une thèse claire par des preuves et un raisonnement pertinents."
+    },
+    "ccss.writing.k.w.7": {
+      "label": "Explorer un sujet ensemble et écrire dessus",
+      "summary": "Je peux travailler avec ma classe pour découvrir un sujet et apporter ma contribution à notre texte."
+    },
+    "ccss.writing.3.w.7": {
+      "label": "Mener un court projet de recherche",
+      "summary": "Je peux enquêter sur un sujet grâce à un petit projet qui enrichit mes connaissances."
+    },
+    "ccss.writing.6.w.9": {
+      "label": "Tirer des preuves de textes pour soutenir une analyse",
+      "summary": "Je peux extraire des preuves de mes lectures pour appuyer mes propres idées par écrit."
+    },
+    "ccss.writing.12.w.8": {
+      "label": "Synthétiser des sources fiables",
+      "summary": "Je peux évaluer et synthétiser des sources fiables sans plagiat."
+    },
+    "ccss.writing.k.w.5": {
+      "label": "Améliorer son écrit avec de l'aide",
+      "summary": "Je peux écouter les questions sur mon écrit et ajouter un détail qui le rend meilleur."
+    },
+    "ccss.writing.3.w.10": {
+      "label": "Écrire souvent, pour des projets longs et des écrits courts",
+      "summary": "Je peux écrire aussi bien sur de longs projets avec du temps pour réviser qu'en une seule séance, pour différents buts et lecteurs."
+    },
+    "ccss.writing.6.w.10": {
+      "label": "Gérer un rythme soutenu d'écriture",
+      "summary": "Je peux faire avancer de longs travaux de recherche et de révision tout en produisant des textes courts dans les délais."
+    },
+    "ccss.writing.11.w.5": {
+      "label": "Renforcer un texte par la révision",
+      "summary": "Je peux réviser la structure, les preuves et le style d'un texte pour un public précis."
+    },
+    "aivo.writing.prek.combine-two-symbols": {
+      "label": "Mettre deux mots ensemble",
+      "summary": "Je peux associer une action et un objet, comme « manger pomme », pour envoyer un seul message."
+    },
+    "ccss.writing.k.l.1b": {
+      "label": "Utiliser des noms et des verbes du quotidien",
+      "summary": "Je peux utiliser des noms et des verbes d'action quand je parle d'images et d'objets."
+    },
+    "ccss.writing.3.l.1": {
+      "label": "Appliquer sa grammaire à tous les types de phrases",
+      "summary": "Je peux maintenir des accords, des temps et des formes de mots corrects dans des phrases simples, coordonnées et complexes."
+    },
+    "ccss.writing.6.l.1": {
+      "label": "Employer chaque pronom avec justesse",
+      "summary": "Je peux rédiger des passages où chaque pronom a la bonne forme, un référent clair et une personne cohérente."
+    }
+  }
+}

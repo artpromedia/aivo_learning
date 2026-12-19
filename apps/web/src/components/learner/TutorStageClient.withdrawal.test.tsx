@@ -25,7 +25,7 @@ const harness = vi.hoisted(() => ({
     retryCompletion: vi.fn(),
   },
 }));
-vi.mock("next-intl", () => ({ useTranslations: (ns = "") => {
+vi.mock("next-intl", () => ({ useFormatter: () => ({ dateTime: (d: Date) => d.toISOString() }), useTranslations: (ns = "") => {
   const messages: Record<string, string> = {
     "learner.stage.withdrawal.title": "This lesson is getting a refresh",
     "learner.stage.withdrawal.body": "This lesson is being updated. You can come back to it later.",
@@ -34,7 +34,7 @@ vi.mock("next-intl", () => ({ useTranslations: (ns = "") => {
     "learner.stage.withdrawal.tryUpdated": "Your work is saved. You can try the updated lesson.",
     "learner.stage.withdrawal.teacherReview": "Your work is saved. A teacher will take a look.",
     "learner.stage.withdrawal.tryLesson": "Try the updated lesson",
-    "learner.stage.withdrawal.back": "Back to stages",
+    "learner.stage.withdrawal.back": "Back to my subjects",
     "learner.stage.back": "Back",
   };
   const t = (key: string) => messages[`${ns}.${key}`] ?? `${ns}.${key}`;
@@ -87,7 +87,7 @@ describe("TutorStageClient withdrawn notice", () => {
     expect(host.textContent).toContain("This lesson is getting a refresh");
     expect(host.textContent).toContain("This lesson is being updated. You can come back to it later.");
     expect(host.textContent).not.toContain("Your work is saved.");
-    expect(host.textContent).toContain("Back to stages");
+    expect(host.textContent).toContain("Back to my subjects");
     expect(host.textContent).not.toContain("do-not-show-this");
     expect(host.textContent?.toLowerCase()).not.toContain("error");
     expect(host.querySelector("button")).toBeNull();

@@ -21,7 +21,7 @@ import type {
 import type { ExpandedExplainerDescriptor } from "@aivo/lesson-media";
 import type { Result } from "@/lib/contracts/types";
 import { apiUrl } from "./wire/base";
-import { jsonCall } from "./lesson-shell";
+import { capabilitiesWithoutRejected, jsonCall } from "./lesson-shell";
 
 const BFF = "/api/bff/learning";
 
@@ -43,21 +43,32 @@ export function reportSupportDelivery(
 }
 
 /** POST …/reconcile — safe-boundary profile reconciliation; work is preserved server-side. */
-export function reconcileLessonSupports(
+export async function reconcileLessonSupports(
   sessionId: string,
-  body: { clientCapabilities?: Record<string, boolean> } = {},
+  body: { clientCapabilities?: Record<string, unknown> } = {},
 ): Promise<Result<SupportReconcileResponse>> {
   // The renderer flag selects lesson content at prepare. Reconciliation only
   // reads support capabilities, and older servers reject renderer keys here.
   const clientCapabilities = { ...body.clientCapabilities };
   delete clientCapabilities.evidence_form;
-  return jsonCall<SupportReconcileResponse>(
-    `${BFF}/api/learning/lesson-shell/${enc(sessionId)}/reconcile`,
-    body.clientCapabilities ? { ...body, clientCapabilities } : body,
-    "POST",
-    "SUPPORT",
-  );
+  const path = `${BFF}/api/learning/lesson-shell/${enc(sessionId)}/reconcile`;
+  const first = await jsonCall<SupportReconcileResponse>(path, body.clientCapabilities ? { ...body, clientCapabilities } : body, "POST", "SUPPORT");
+  // B6.7: a service built before the regulation-support widgets rejects their
+  // keys by name. It has no such supports, so drop only those, once.
+  const older = first.status === "error" && body.clientCapabilities
+    ? capabilitiesWithoutRejected(first.error, clientCapabilities, RECONCILE_DROPPABLE_CAPABILITIES)
+    : null;
+  if (!older) return first;
+  return jsonCall<SupportReconcileResponse>(path, { ...body, clientCapabilities: older }, "POST", "SUPPORT");
 }
+
+const RECONCILE_DROPPABLE_CAPABILITIES: ReadonlySet<string> = new Set([
+  "first_then",
+  "visual_timer",
+  // D7-B2: dropped together with their partner key by capabilitiesWithoutRejected.
+  "learner_experience_v2",
+  "supported_activity_contract",
+]);
 
 type ExpandedExplanationWire =
   | ExpandedExplainerDescriptor

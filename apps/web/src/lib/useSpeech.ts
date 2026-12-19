@@ -212,6 +212,8 @@ export function useSpeechRecognition(
   const [error, setError] = React.useState<SpeechRecognitionErrorKind | null>(null);
   const activeRef = React.useRef<ActiveRecognition | null>(null);
   const generationRef = React.useRef(0);
+  /** Generation of a start() still waiting for the server's policy re-check. */
+  const pendingStartRef = React.useRef<number | null>(null);
   const mountedRef = React.useRef(true);
   const cbRef = React.useRef(onTranscript);
   cbRef.current = onTranscript;
@@ -240,6 +242,12 @@ export function useSpeechRecognition(
   const contextKeyRef = React.useRef(contextKey);
   contextKeyRef.current = contextKey;
   React.useEffect(() => {
+    if (pendingStartRef.current !== null) {
+      // A start still waiting on its policy re-check belongs to the old context.
+      pendingStartRef.current = null;
+      generationRef.current += 1;
+      setCaptureState("cancelled");
+    }
     const active = activeRef.current;
     if (active && active.contextKey !== contextKey) {
       activeRef.current = null;
@@ -266,6 +274,11 @@ export function useSpeechRecognition(
   });
 
   const cancel = React.useCallback((showCancelled = true) => {
+    const hadPendingStart = pendingStartRef.current !== null;
+    if (hadPendingStart) {
+      pendingStartRef.current = null;
+      generationRef.current += 1;
+    }
     const active = activeRef.current;
     if (active) {
       activeRef.current = null;
@@ -281,6 +294,7 @@ export function useSpeechRecognition(
     if (mountedRef.current) {
       setListening(false);
       if (showCancelled) setCaptureState("cancelled");
+      else if (hadPendingStart) setCaptureState("idle");
     }
   }, []);
 
@@ -298,10 +312,17 @@ export function useSpeechRecognition(
     return true;
   }, [cancel, contextKey]);
 
-  const start = React.useCallback(() => {
+  /**
+   * Starting capture re-asks the server for the policy immediately before
+   * `rec.start()`. The cached policy only decides whether the mic is offered;
+   * it is never trusted as consent, because a guardian can withdraw consent
+   * mid-lesson and the cached value would otherwise keep authorising capture.
+   */
+  const start = React.useCallback(async (): Promise<boolean> => {
     if (
       !Ctor ||
       activeRef.current ||
+      pendingStartRef.current !== null ||
       !effectiveContext ||
       !policy?.allowed ||
       !policy.responseLanguage ||
@@ -310,20 +331,46 @@ export function useSpeechRecognition(
       return false;
     }
     const generation = ++generationRef.current;
+    pendingStartRef.current = generation;
+    setError(null);
+    setCaptureState("requesting_permission");
+    const fresh = await getSpeechCapturePolicyForContext(effectiveContext);
+    const stillCurrent =
+      pendingStartRef.current === generation &&
+      generationRef.current === generation &&
+      mountedRef.current &&
+      contextKeyRef.current === contextKey;
+    if (pendingStartRef.current === generation) pendingStartRef.current = null;
+    if (!stillCurrent) return false;
+    if (!fresh) {
+      // The current policy could not be confirmed: fail closed, keep the cached
+      // policy so the learner can retry once the server is reachable again.
+      setError("other");
+      setListening(false);
+      setCaptureState("failed");
+      return false;
+    }
+    if (!fresh.allowed || !fresh.responseLanguage || fresh.responseLanguage !== policy.responseLanguage) {
+      // Consent was withdrawn (or the capture language moved): adopt the
+      // server's answer so the mic stops being offered, and never start.
+      setPolicyState({ key: policyRequestKey, policy: fresh });
+      setListening(false);
+      setCaptureState("idle");
+      return false;
+    }
     const rec = new Ctor();
-    rec.lang = policy.responseLanguage;
+    rec.lang = fresh.responseLanguage;
     rec.interimResults = false;
     rec.continuous = false;
     const active: ActiveRecognition = {
       id: generation,
-      responseLanguage: policy.responseLanguage,
+      responseLanguage: fresh.responseLanguage,
       contextKey,
       recognition: rec,
       transcript: "",
       finishing: false,
     };
     activeRef.current = active;
-    setError(null);
     setCaptureState(permission === "unknown" ? "requesting_permission" : "listening");
     rec.onstart = () => {
       if (activeRef.current?.id !== generation || active.contextKey !== contextKeyRef.current) return;
@@ -382,12 +429,14 @@ export function useSpeechRecognition(
       return false;
     }
     return true;
-  }, [Ctor, contextKey, effectiveContext, eligibility.mayRequestPermission, eligibility.mayStart, permission, policy]);
+  }, [Ctor, contextKey, effectiveContext, eligibility.mayRequestPermission, eligibility.mayStart, permission, policy, policyRequestKey]);
 
   React.useEffect(() => {
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
+      pendingStartRef.current = null;
+      generationRef.current += 1;
       const active = activeRef.current;
       if (!active) return;
       activeRef.current = null;

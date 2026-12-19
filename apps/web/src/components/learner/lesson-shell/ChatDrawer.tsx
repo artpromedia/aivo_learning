@@ -3,7 +3,6 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Send, X } from "lucide-react";
-import { TutorAvatar } from "@/components/brand/TutorAvatar";
 import type { TutorShellIdentity } from "@aivo/lesson-shell/client";
 import * as api from "@/lib/api";
 import { cn } from "@/lib/cn";
@@ -168,7 +167,7 @@ export function ChatDrawer({ tutor, learnerId, tutorSlug, mode, sessionId, stepI
           ...prev,
           {
             role: "tutor",
-            text: "Your learning plan was just updated, so live chat paused for this step. Your lesson work is safe.",
+            text: t("chatPlanUpdated"),
             refusalReason: "plan_updated",
           },
         ]);
@@ -177,7 +176,7 @@ export function ChatDrawer({ tutor, learnerId, tutorSlug, mode, sessionId, stepI
           ...prev,
           {
             role: "tutor",
-            text: "Live AI replies are off right now — using guided lesson tips instead. Your lesson work is safe.",
+            text: t("chatCuratedMode"),
             refusalReason: "curated_mode",
           },
         ]);
@@ -186,7 +185,7 @@ export function ChatDrawer({ tutor, learnerId, tutorSlug, mode, sessionId, stepI
           ...prev,
           {
             role: "tutor",
-            text: `${t("chatError")} Your lesson work is safe — you can keep going or try asking again.`,
+            text: `${t("chatError")} ${t("chatErrorSafe")}`,
             refusalReason: "temporary_outage",
             retryPrompt: text,
           },
@@ -206,16 +205,16 @@ export function ChatDrawer({ tutor, learnerId, tutorSlug, mode, sessionId, stepI
         ref={drawerRef}
         role="dialog"
         aria-modal="true"
-        aria-label={t("chatTitle", { tutor: tutor.name })}
+        aria-label={t("chatTitle")}
         tabIndex={-1}
         className="absolute inset-y-0 right-0 flex w-full flex-col bg-white shadow-modal outline-none motion-safe:animate-slide-in-up sm:w-[340px]"
       >
         <header className="flex items-center gap-2.5 border-b px-4 py-3" style={{ background: tutor.tint, borderColor: tutor.border }}>
           <span className="grid size-9 place-items-center rounded-full bg-white/80 text-lg" aria-hidden>
-            <TutorAvatar slug={tutor.slug} size={32} />
+            <img src="/assets/cloud-coach.png" alt="" aria-hidden className="size-7 object-contain" />
           </span>
           <div className="min-w-0 truncate font-heading text-base font-bold" style={{ color: tutorInk(tutor) }}>
-            {t("chatTitle", { tutor: tutor.name })}
+            {t("chatTitle")}
           </div>
           <button
             type="button"
@@ -247,7 +246,7 @@ export function ChatDrawer({ tutor, learnerId, tutorSlug, mode, sessionId, stepI
             >
               {message.refusalReason === "curated_mode" && (
                 <span className="mb-1 inline-block rounded bg-slate-200 px-2 py-0.5 text-xs font-bold text-slate-800">
-                  Guided mode
+                  {t("chatGuidedMode")}
                 </span>
               )}
               <p>{message.text}</p>
@@ -259,7 +258,7 @@ export function ChatDrawer({ tutor, learnerId, tutorSlug, mode, sessionId, stepI
                   onClick={() => void send(message.retryPrompt!, true)}
                   className={cn("mt-2 inline-flex min-h-[36px] items-center rounded-pill bg-white px-3 text-xs font-bold text-primary underline", FOCUS_RING)}
                 >
-                  Try asking again
+                  {t("chatRetryTurn")}
                 </button>
               )}
             </div>

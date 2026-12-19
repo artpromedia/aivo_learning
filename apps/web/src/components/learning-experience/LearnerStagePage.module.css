@@ -1,0 +1,301 @@
+/*
+ * The learner design system for /learner/projects, the project workspace and
+ * /learner/voice (design sweep P7; the owner kept projects and voice on, 17 Dec).
+ * Every value comes from the Stage tokens that [data-learner-stage] defines
+ * (packages/design-tokens, learner-stage tokens): no palette class, no hex.
+ * Every control is at least --stage-geometry-target (64 px, D11/D13).
+ */
+.root {
+  --lx-target: max(var(--stage-geometry-target), var(--stage-access-target, 0px));
+  box-sizing: border-box;
+  max-width: var(--stage-geometry-wide);
+  margin-inline: auto;
+  padding: var(--stage-geometry-inset);
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--stage-geometry-gap) * 2);
+  color: var(--stage-color-ink);
+  background: var(--stage-color-background);
+  font-size: var(--stage-type-body);
+  line-height: var(--stage-type-bodyLine);
+  overflow-wrap: anywhere;
+}
+
+.root :is(button, a, select, textarea, input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"])) {
+  min-height: var(--lx-target);
+  min-width: var(--lx-target);
+  font-size: max(1rem, var(--stage-type-control));
+  line-height: var(--stage-type-controlLine);
+}
+
+.root label:has(> input[type="checkbox"]),
+.root label:has(> input[type="radio"]) {
+  min-height: var(--lx-target);
+}
+
+.root :is(button, a, input, textarea, select):focus-visible {
+  outline: var(--stage-geometry-focusWidth) solid var(--stage-color-border);
+  outline-offset: var(--stage-geometry-focusOffset);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stage-geometry-gap);
+}
+
+.header h1 {
+  margin: 0;
+  font-size: var(--stage-type-todayTitle);
+  line-height: var(--stage-type-todayTitleLine);
+  font-weight: 700;
+}
+
+.lead,
+.muted {
+  margin: 0;
+  color: var(--stage-color-muted);
+}
+
+.columns {
+  display: grid;
+  gap: calc(var(--stage-geometry-gap) * 2);
+  align-items: start;
+}
+
+@media (min-width: 1024px) {
+  .columns {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  }
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--stage-geometry-gap) * 2);
+  min-width: 0;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stage-geometry-gap);
+  min-width: 0;
+  padding: var(--stage-geometry-inset);
+  background: var(--stage-color-card);
+  border: 1px solid var(--stage-color-line);
+  border-radius: var(--radius-xl);
+}
+
+.card h2 {
+  margin: 0;
+  font-size: var(--stage-type-prompt);
+  line-height: var(--stage-type-promptLine);
+  font-weight: 700;
+}
+
+.card h3 {
+  margin: 0;
+  font-size: var(--stage-type-control);
+  line-height: var(--stage-type-controlLine);
+  font-weight: 700;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stage-geometry-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--stage-geometry-gap);
+  padding: var(--stage-geometry-compactInset);
+  border: 1px solid var(--stage-color-line);
+  border-radius: var(--radius-lg);
+  background: var(--stage-color-card);
+}
+
+.itemRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--stage-geometry-gap);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--stage-geometry-gap);
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--stage-geometry-gap);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choices legend {
+  margin-bottom: var(--stage-geometry-gap);
+  font-weight: 700;
+}
+
+/* A link that does what a button does: the same shape as StageAction. */
+.link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--stage-geometry-gap);
+  align-self: flex-start;
+  padding: 10px 22px;
+  border: 1.5px solid var(--stage-color-line);
+  border-radius: 9999px;
+  background: var(--stage-color-card);
+  color: var(--stage-color-ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.link:hover {
+  border-color: var(--stage-color-border);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--stage-geometry-gap) / 2);
+  font-weight: 700;
+}
+
+.field :is(input, textarea, select) {
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--stage-geometry-gap);
+  border: 1.5px solid var(--stage-color-line);
+  border-radius: var(--radius-lg);
+  background: var(--stage-color-card);
+  color: var(--stage-color-ink);
+  font-weight: 400;
+}
+
+.field textarea {
+  min-height: calc(var(--lx-target) * 2);
+}
+
+.field .tall {
+  min-height: calc(var(--lx-target) * 3);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--stage-geometry-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--stage-geometry-gap);
+  min-height: var(--lx-target);
+  padding-inline: var(--stage-geometry-gap);
+  border: 1px solid var(--stage-color-line);
+  border-radius: 9999px;
+  background: var(--stage-color-coach);
+  font-weight: 700;
+}
+
+.chipIcon {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.tag {
+  font-weight: 400;
+  color: var(--stage-color-muted);
+}
+
+.chipRemove {
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--stage-color-ink);
+  cursor: pointer;
+}
+
+.notice {
+  margin: 0;
+  padding: var(--stage-geometry-compactInset);
+  border: 1px solid var(--stage-color-coachBorder);
+  border-radius: var(--radius-lg);
+  background: var(--stage-color-coach);
+  font-weight: 700;
+}
+
+.notice:empty {
+  display: none;
+}
+
+.split {
+  display: grid;
+  gap: var(--stage-geometry-gap);
+}
+
+@media (min-width: 768px) {
+  .split {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.pane {
+  padding: var(--stage-geometry-compactInset);
+  border: 1px solid var(--stage-color-line);
+  border-radius: var(--radius-lg);
+  background: var(--stage-color-card);
+  white-space: pre-wrap;
+}
+
+.done {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--stage-geometry-gap) / 2);
+  font-weight: 700;
+}
+
+.small {
+  font-size: var(--stage-type-control);
+  color: var(--stage-color-muted);
+}
+
+@media (max-width: 767px) {
+  .root,
+  .card {
+    padding: var(--stage-geometry-compactInset);
+  }
+
+  .header h1 {
+    font-size: var(--stage-type-prompt);
+    line-height: var(--stage-type-promptLine);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root * {
+    animation: none;
+    transition: none;
+  }
+}

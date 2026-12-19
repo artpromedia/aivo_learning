@@ -1156,6 +1156,12 @@ jobs:
           RUN_FAMILY: ${{ needs.plan.outputs.android_family }}
         run: |
           set -euo pipefail
+          # Stop what a cancelled step left running BEFORE releasing (see the
+          # android-e2e release step): a waiting gate or controller would take
+          # a lease after this step.
+          if [ -f scripts/ci/stop-lease-processes.mjs ]; then
+            node scripts/ci/stop-lease-processes.mjs || true
+          fi
           if [ -z "${FIXTURE_AUTH_TOKEN:-}" ]; then
             echo "::notice title=Preflight lease release best-effort::FIXTURE_AUTH_TOKEN is unavailable; cleanup was skipped."
             exit 0
@@ -1417,7 +1423,14 @@ jobs:
           MAESTRO_ANDROID_TEACHER_EMAIL: ${{ secrets.MAESTRO_ANDROID_TEACHER_EMAIL }}
           MAESTRO_ANDROID_THERAPIST_EMAIL: ${{ secrets.MAESTRO_ANDROID_THERAPIST_EMAIL }}
           MAESTRO_ANDROID_COLLAB_EMAIL: ${{ secrets.MAESTRO_ANDROID_COLLAB_EMAIL }}
-        run: node scripts/ci/seed-fixture-families.mjs cleanup
+        run: |
+          # Stop what a cancelled step left running BEFORE releasing (see the
+          # android-e2e release step): a waiting gate or controller would take
+          # a lease after this step.
+          if [ -f scripts/ci/stop-lease-processes.mjs ]; then
+            node scripts/ci/stop-lease-processes.mjs || true
+          fi
+          node scripts/ci/seed-fixture-families.mjs cleanup
 
       # Each family's manifest and audit log sit alone in one directory, so
       # the artifact holds them at its root under the SAME file names as the
@@ -2476,6 +2489,16 @@ jobs:
           LEASE_GATE: ${{ matrix.shard.exclusiveResources }}
         run: |
           set -euo pipefail
+          # A cancelled step can leave its flow runner, its gate or a controller
+          # running: GitHub signals the step's shell only, and the shell dies
+          # without stopping its children. Stop them BEFORE releasing, or one
+          # that is still waiting takes a lease after this step and nothing is
+          # left to release it (Deploy — Staging run 1300 lost 135 minutes to
+          # one). The script comes from the checked-out release; a release
+          # that predates it releases as before.
+          if [ -f scripts/ci/stop-lease-processes.mjs ]; then
+            node scripts/ci/stop-lease-processes.mjs || true
+          fi
           EXCL=$(printf '%s\n' "$LEASE_EXCLUSIVE" "$LEASE_GATE" | tr ',' '\n' | sed '/^$/d' | sort -u | paste -sd, -)
           [ -n "$EXCL" ] || [ -n "$LEASE_SHARED" ] || exit 0
           [ -n "${FIXTURE_AUTH_TOKEN:-}" ] || exit 0
@@ -3238,6 +3261,12 @@ jobs:
           GATED: ${{ matrix.device.exclusiveResources }}
         run: |
           set -euo pipefail
+          # Stop what a cancelled step left running BEFORE releasing (see the
+          # android-e2e release step): a waiting gate or controller would take
+          # a lease after this step.
+          if [ -f scripts/ci/stop-lease-processes.mjs ]; then
+            node scripts/ci/stop-lease-processes.mjs || true
+          fi
           [ -n "$SHARED" ] || [ -n "$GATED" ] || exit 0
           [ -n "${FIXTURE_AUTH_TOKEN:-}" ] || exit 0
           SCOPE=()
@@ -4381,6 +4410,12 @@ jobs:
           E2E_STAGING_PARENT_PASSWORD: ${{ env.FAMILY_PARENT_PASSWORD || secrets.MAESTRO_IOS_PARENT_PASSWORD || secrets.MAESTRO_PARENT_PASSWORD || secrets.E2E_STAGING_PARENT_PASSWORD }}
           SHARD_ID: ${{ matrix.shard.id }}
         run: |
+          # Stop what a cancelled step left running BEFORE releasing (see the
+          # android-e2e release step): a waiting gate or controller would take
+          # a lease after this step.
+          if [ -f scripts/ci/stop-lease-processes.mjs ]; then
+            node scripts/ci/stop-lease-processes.mjs || true
+          fi
           [ -n "${FIXTURE_AUTH_TOKEN:-}" ] || exit 0
           node --experimental-strip-types scripts/ops/staging-fixture-controller.mts cleanup \
             --base "$FIXTURE_BASE" \
@@ -4432,6 +4467,12 @@ jobs:
           LEASE_GATE: ${{ matrix.shard.exclusiveResources }}
         run: |
           set -euo pipefail
+          # Stop what a cancelled step left running BEFORE releasing (see the
+          # android-e2e release step): a waiting gate or controller would take
+          # a lease after this step.
+          if [ -f scripts/ci/stop-lease-processes.mjs ]; then
+            node scripts/ci/stop-lease-processes.mjs || true
+          fi
           EXCL=$(printf '%s\n' "$LEASE_EXCLUSIVE" "$LEASE_GATE" | tr ',' '\n' | sed '/^$/d' | sort -u | paste -sd, -)
           [ -n "$EXCL" ] || [ -n "$LEASE_SHARED" ] || exit 0
           [ -n "${FIXTURE_AUTH_TOKEN:-}" ] || exit 0
@@ -5246,6 +5287,12 @@ jobs:
           GATED: ${{ matrix.device.exclusiveResources }}
         run: |
           set -euo pipefail
+          # Stop what a cancelled step left running BEFORE releasing (see the
+          # android-e2e release step): a waiting gate or controller would take
+          # a lease after this step.
+          if [ -f scripts/ci/stop-lease-processes.mjs ]; then
+            node scripts/ci/stop-lease-processes.mjs || true
+          fi
           [ -n "$SHARED" ] || [ -n "$GATED" ] || exit 0
           [ -n "${FIXTURE_AUTH_TOKEN:-}" ] || exit 0
           SCOPE=()

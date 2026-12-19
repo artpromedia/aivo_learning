@@ -1,9 +1,15 @@
 import * as React from "react";
-import { renderToStaticMarkup } from "react-dom/server";
+import { renderToStaticMarkup as renderMarkup } from "react-dom/server";
+import { NextIntlClientProvider } from "next-intl";
+import en from "../../../../../../messages/en.json";
 import { describe, expect, it } from "vitest";
 import { MATH_TOPIC_MAP, NOVA_PROPOSED_TOPICS, proposedTopicTeachingSpec, topicTeachingSpec } from "@aivo/lesson-shell";
 import { generateTeachingSegment, sceneGeometryForState } from "@aivo/lesson-shell/client";
 import { BATCH_TWO_SCENES } from "./index";
+
+/** Scenes label their SVG through the catalog; render them as the app does, under the en catalog. */
+const renderToStaticMarkup = (ui: React.ReactElement) =>
+  renderMarkup(<NextIntlClientProvider locale="en" timeZone="UTC" messages={en as never}>{ui}</NextIntlClientProvider>);
 
 const KINDS = [
   "ratio_table", "expression", "function_family", "probability", "transformation",

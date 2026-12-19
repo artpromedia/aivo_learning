@@ -1,34 +1,111 @@
-import { killSwitchEnvVar, readBooleanFromSource, resolveEnterpriseFlags } from "@aivo/feature-flags";
+import { killSwitchEnvVar, readBooleanFromSource } from "@aivo/feature-flags";
 import { HOMEWORK_CAPTURE_CLIENT_BUILD } from "@aivo/stage-runtime";
+import { isImpersonationSessionData } from "@/lib/auth/impersonation-policy";
+import type { SessionData } from "@/lib/auth/session";
 import { serviceBaseUrl, buildUpstreamUrl } from "@/lib/services/registry";
+import { logEvent } from "@/server/core/observability";
 import { getDb } from "@/server/db/client";
 import { hasSpeechCaptureConsent } from "@/server/services/compliance/consent";
 import { isApprovedWebCaptureBuild } from "@/server/services/stage-speech";
-import { resolveWebTenantFlags } from "@/server/services/tenant-flags";
+import { fetchIdentityTenantFlags, resolveWebTenantFlags } from "@/server/services/tenant-flags";
 
-export async function learnerStageEnabled(
-  actor: { role: string; tenantId?: string | null; accessToken?: string } | null,
-): Promise<boolean> {
-  if (!actor || actor.role !== "learner" || !actor.tenantId || !actor.accessToken) return false;
-  const token = actor.accessToken;
+type LearnerIdentityFlags = { learnerStageV1?: boolean; learnerExperienceV2?: boolean };
+
+/**
+ * Reads identity's effective flags for the learner's own tenant, or null. Every null logs which
+ * branch produced it, with no user data, so the lead can see why a production learner was given
+ * the legacy home (design sweep P4).
+ */
+async function fetchLearnerIdentityFlags(session: SessionData | null): Promise<LearnerIdentityFlags | null> {
+  if (!session?.userId || session.role !== "learner" || !session.tenantId) {
+    logEvent({ level: "info", msg: "learner_stage_disabled", branch: "session" });
+    return null;
+  }
   const base = serviceBaseUrl("identity");
-  if (!base) return false;
+  if (!base) {
+    logEvent({ level: "warn", msg: "learner_stage_disabled", branch: "unconfigured" });
+    return null;
+  }
   try {
+    // PIN sign-in creates a verified web session, not an identity bearer.
+    // Read identity's effective decision, never the web default or a client-supplied tenant.
+    if (!session.accessToken) {
+      if (session.provider === "clerk") {
+        logEvent({ level: "info", msg: "learner_stage_disabled", branch: "provider" });
+        return null;
+      }
+      if (session.lti) {
+        logEvent({ level: "info", msg: "learner_stage_disabled", branch: "lti" });
+        return null;
+      }
+      if (isImpersonationSessionData(session)) {
+        logEvent({ level: "info", msg: "learner_stage_disabled", branch: "impersonation" });
+        return null;
+      }
+      const body = await fetchIdentityTenantFlags(session.tenantId);
+      if (!body || body.tenantId !== session.tenantId) {
+        logEvent({ level: "warn", msg: "learner_stage_disabled", branch: "tenant_mismatch" });
+        return null;
+      }
+      return (body.flags ?? {}) as LearnerIdentityFlags;
+    }
     const response = await fetch(buildUpstreamUrl(base, ["api", "users", "me", "flags"], ""), {
-      headers: { Authorization: `Bearer ${token}` },
+      headers: { Authorization: `Bearer ${session.accessToken}` },
       cache: "no-store",
       signal: AbortSignal.timeout(5000),
     });
-    if (!response.ok) return false;
-    const body = (await response.json()) as { flags?: { learnerStageV1?: boolean } };
-    const flags = resolveEnterpriseFlags({
-      ...process.env,
-      AIVO_FEATURE_LEARNER_STAGE_V1: body.flags?.learnerStageV1 === true ? "true" : "false",
-    });
-    return flags.learnerStageV1;
-  } catch {
+    if (!response.ok) {
+      logEvent({ level: "warn", msg: "learner_stage_flags_unavailable", branch: "status", status: response.status });
+      return null;
+    }
+    const body = (await response.json()) as { flags?: LearnerIdentityFlags };
+    return body.flags ?? {};
+  } catch (error) {
+    const reason = error instanceof Error ? error.name : "unknown";
+    const branch = reason === "TimeoutError" || reason === "AbortError" ? "timeout" : "error";
+    logEvent({ level: "warn", msg: "learner_stage_flags_unavailable", branch, reason });
+    return null;
+  }
+}
+
+export async function resolveLearnerStageConfig(
+  session: SessionData | null,
+): Promise<{ learnerStageV1: boolean; learnerExperienceV2: boolean }> {
+  const stageKilled = readBooleanFromSource(process.env, killSwitchEnvVar("learnerStageV1"), false);
+  const v2Killed = readBooleanFromSource(process.env, killSwitchEnvVar("learnerExperienceV2"), false);
+  if (stageKilled && v2Killed) {
+    logEvent({ level: "info", msg: "learner_stage_disabled", branch: "kill_switch" });
+    return { learnerStageV1: false, learnerExperienceV2: false };
+  }
+  const flags = await fetchLearnerIdentityFlags(session);
+  if (!flags) {
+    return { learnerStageV1: false, learnerExperienceV2: false };
+  }
+  if (flags.learnerStageV1 !== true) logEvent({ level: "info", msg: "learner_stage_disabled", branch: "flag_off" });
+  return {
+    learnerStageV1: !stageKilled && flags.learnerStageV1 === true,
+    learnerExperienceV2: !v2Killed && flags.learnerExperienceV2 === true,
+  };
+}
+
+export async function learnerStageEnabled(session: SessionData | null): Promise<boolean> {
+  if (readBooleanFromSource(process.env, killSwitchEnvVar("learnerStageV1"), false)) {
+    logEvent({ level: "info", msg: "learner_stage_disabled", branch: "kill_switch" });
     return false;
   }
+  const flags = await fetchLearnerIdentityFlags(session);
+  if (!flags) return false;
+  if (flags.learnerStageV1 !== true) {
+    logEvent({ level: "info", msg: "learner_stage_disabled", branch: "flag_off" });
+    return false;
+  }
+  return true;
+}
+
+export async function learnerExperienceV2Enabled(session: SessionData | null): Promise<boolean> {
+  if (readBooleanFromSource(process.env, killSwitchEnvVar("learnerExperienceV2"), false)) return false;
+  const flags = await fetchLearnerIdentityFlags(session);
+  return flags?.learnerExperienceV2 === true;
 }
 
 export interface LearnerSpeechCaptureEligibility {

@@ -35,11 +35,15 @@ type Database = ReturnType<typeof createDb>;
 /** The transaction handle `withTenantContext` hands to its callback. */
 export type TenantTransaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
 
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+// Any canonical 8-4-4-4-12 hex id, the same shape Postgres `uuid` stores.
+// Version/variant bits are not enforced: legacy rows (e.g. tenant
+// 00000000-0000-0000-0000-000000000001) are valid uuids that must still
+// reach RLS. Hex-and-dash only keeps the SET LOCAL interpolation safe.
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
  * Whether `value` is an id `withTenantContext` accepts as `tenantId` /
- * `opts.userId` (an RFC 4122 v1–v8, variant-1 UUID). Callers that thread a
+ * `opts.userId` (a canonical hex UUID). Callers that thread a
  * caller-supplied id (a JWT `sub`, say) into a tenant context check it with
  * THIS predicate first, so a well-formed-but-foreign id is refused with a
  * typed decision instead of the throw below surfacing as a 500.

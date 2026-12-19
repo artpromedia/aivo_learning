@@ -12,6 +12,14 @@ envFrom:
   - configMapRef:
       name: aivo-enterprise-flags
       optional: false
+env:
+  # Every switch on, owner 17 Dec 2026: "Turn all switches on". Each has a kill
+  # switch, AIVO_KILL_<name without AIVO_FEATURE_>.
+  AIVO_FEATURE_STAGE_REAL_SPEECH_CAPTURE: "true"
+  AIVO_FEATURE_TEACHER_WILL_TEACH_PREVIEW: "true"
+  AIVO_FEATURE_CURRICULUM_PARENT_HOMESCHOOL: "true"
+  # Learner goals and support requests, not microphone capture.
+  AIVO_FEATURE_LEARNER_VOICE: "true"
 externalSecrets:
   extraData:
     - secretKey: CLAMAV_HOST

@@ -675,6 +675,13 @@ export const JOB_REGISTRY: JobRegistryEntry[] = [
     staleAfterMs: 10 * 60_000,
   },
   {
+    jobName: "integration.disconnect-purge",
+    service: "integration-svc",
+    description:
+      "Purge a disconnected district's imported roster data, guardian contacts and family notices once its window ends (only with INTEGRATION_DISCONNECT_PURGE_ENABLED=true).",
+    periodMs: 60 * 60_000,
+  },
+  {
     jobName: "integration.sis-import-recovery",
     service: "integration-svc",
     description: "Re-claim and re-run SIS import jobs whose runner died mid-flight.",

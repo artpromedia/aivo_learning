@@ -281,9 +281,11 @@ describe("AG5 (AT3) — Eye-gaze dwell, head-pointer, and 1-/2-switch scanning a
       vi.advanceTimersByTime(2000);
     });
     const firstHighlighted = container.querySelector('[data-aac-highlighted="true"]');
-    expect(firstHighlighted?.textContent).toContain("Why this?");
+    // P4: the learner card has no "Why this?" disclosure, so Start is the
+    // first (and only) scan target.
+    expect(firstHighlighted?.textContent).toContain("Start");
 
-    // ArrowRight advances to Start CTA, Space activates it.
+    // ArrowRight steps the scan; with one target it stays on Start, and Space activates it.
     act(() => {
       window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
     });

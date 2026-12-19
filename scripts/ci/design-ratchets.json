@@ -7,8 +7,12 @@
     "rawColours": 4471
   },
   "strict": {
-    "focus": [],
-    "rawColours": []
+    "focus": [
+      "apps/web/src/components/public-site"
+    ],
+    "rawColours": [
+      "apps/web/src/components/public-site"
+    ]
   },
   "focus": {
     "apps/platform-admin/src/app": 2,
@@ -52,8 +56,8 @@
     "apps/web/src/components/iep-canonical": 60,
     "apps/web/src/components/invite": 1,
     "apps/web/src/components/journey": 13,
-    "apps/web/src/components/learner": 100,
-    "apps/web/src/components/learning-experience": 6,
+    "apps/web/src/components/learner": 98,
+    "apps/web/src/components/learning-experience": 4,
     "apps/web/src/components/marketing": 16,
     "apps/web/src/components/measurement": 10,
     "apps/web/src/components/onboarding": 9,
@@ -109,10 +113,10 @@
     "apps/web/src/components/facilitator": 70,
     "apps/web/src/components/family-iep": 46,
     "apps/web/src/components/gate3": 150,
-    "apps/web/src/components/i18n": 2,
+    "apps/web/src/components/i18n": 1,
     "apps/web/src/components/iep": 234,
     "apps/web/src/components/iep-canonical": 312,
-    "apps/web/src/components/learner": 651,
+    "apps/web/src/components/learner": 637,
     "apps/web/src/components/marketing": 500,
     "apps/web/src/components/onboarding": 4,
     "apps/web/src/components/parent": 57,

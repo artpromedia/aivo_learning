@@ -344,6 +344,9 @@ describe("the committed work order", () => {
   });
 
   test("labels the studio practice wrappers and the scored lessons accurately", () => {
+    const policy = readJson("docs/release/adaptive-runtime-policy.json");
+    const scoredFlag = policy.flags.find((f) => f.flag === "AIVO_FEATURE_SCORED_LESSONS");
+    const scoredGateOn = String(scoredFlag?.production?.value ?? "").toLowerCase().startsWith("true");
     assert.equal(index.delivery.studioPracticeWrappers.ownerAttested, 126);
     assert.equal(index.delivery.studioPracticeWrappers.pendingReview, 2);
     assert.match(index.delivery.studioPracticeWrappers.attestation, /^owner-attested:/);
@@ -367,10 +370,21 @@ describe("the committed work order", () => {
         const hasOtherEligiblePath = r.delivery.paths.some((p) => p !== scoredPath && p.eligibleToServe);
         if (hasOtherEligiblePath) {
           assert.equal(r.status, "scored_teaching_unqualified", r.id);
+          // The rollout gate follows the committed production switch (the
+          // owner turned AIVO_FEATURE_SCORED_LESSONS on, 17 Dec 2026). The gate
+          // never makes review evidence: an unreviewed lesson stays
+          // draft_pending_review and its path records practice only.
+          assert.equal(scoredItem.gateOpenInCommittedConfig, scoredGateOn, `${r.id}: the scored-lesson gate is the committed switch`);
+          assert.equal(scoredItem.review?.status, "draft_pending_review", `${r.id}: unreviewed scored lesson stays draft_pending_review`);
           if (hasPracticeFallbackOnPath) {
             assert.equal(scoredPath.evidenceUnderCommittedPolicy, "practice_only", `${r.id}: unreviewed scored lesson with studio practice fallback must stay practice_only`);
-            assert.equal(scoredItem.gateOpenInCommittedConfig, false, `${r.id}: unreviewed scored lesson gate stays closed`);
-            assert.equal(scoredItem.review?.status, "draft_pending_review", `${r.id}: unreviewed scored lesson stays draft_pending_review`);
+          } else if (scoredGateOn) {
+            const servesAuthoredGraph = scoredPath.inventory.some((i) => i.kind === "authored_lesson" && i.evidenceRole === "graph");
+            assert.equal(
+              scoredPath.evidenceUnderCommittedPolicy,
+              servesAuthoredGraph ? "scored_unqualified_practice" : "practice_only",
+              `${r.id}: an unreviewed scored lesson served behind the open gate records practice only`,
+            );
           } else {
             assert.equal(scoredPath.eligibleToServe, false, `${r.id}: unreviewed scored-lesson path must stay ineligible`);
             assert.match(scoredPath.heldBy ?? "", /no review of record/i, r.id);

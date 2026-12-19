@@ -69,6 +69,43 @@
 import { createHash, randomUUID } from "node:crypto";
 import { and, eq, sql } from "drizzle-orm";
 import {
+  GENERATED_ACTIVITY_CONTRACT_VERSION_V2,
+  selectionSlotCount,
+  validateV2SelectionCap,
+  type ExperienceVersion,
+  type LessonActivityPlan,
+} from "@aivo/lesson-shell/server";
+
+/**
+ * D7-B4: Whether a cached/reserve row's activity plan is valid for Learner
+ * Experience V2 (contractVersion === "generated-activity/v2" and <= 2 selection
+ * slots with no planner-disabled tags). Existing V1 rows are never mutated or
+ * trimmed in place.
+ */
+export function reserveRowEligibleForV2(row: {
+  activityPlan?: { contractVersion?: string; slots: LessonActivityPlan["slots"] } | null;
+} | null | undefined): boolean {
+  const plan = row?.activityPlan;
+  if (!plan || plan.contractVersion !== GENERATED_ACTIVITY_CONTRACT_VERSION_V2) {
+    return false;
+  }
+  return selectionSlotCount(plan) <= 2 && validateV2SelectionCap(plan).length === 0;
+}
+
+/**
+ * D7-B4: When a V2 learner falls back to an approved V1 reserve row (because
+ * fresh V2 generation is unavailable), pin the session to "v1" rather than
+ * trimming or mutating the reserve row.
+ */
+export function resolveReserveExperienceVersion(
+  requested: ExperienceVersion,
+  reserveRow: { activityPlan?: { contractVersion?: string; slots: LessonActivityPlan["slots"] } | null } | null | undefined,
+): ExperienceVersion {
+  if (requested !== "v2") return "v1";
+  if (!reserveRow) return "v2";
+  return reserveRowEligibleForV2(reserveRow) ? "v2" : "v1";
+}
+import {
   brainStates,
   breakCovering,
   isTenantContextId,
@@ -87,6 +124,7 @@ import {
 } from "@aivo/db";
 import { getTemplatesForTutor, lessonSchema, type LessonTemplate } from "@aivo/lesson-shell";
 import { generateLessonContent } from "./content-generator.js";
+import { activityPlanForCell } from "./generated-activity.js";
 import { selectCertifiedVariant } from "./content-variant-gate.js";
 import { GROUNDING_GATES_VERSION } from "./grounding-gates.js";
 import { classifyServedGateFailure } from "./lesson-gate-refusal.js";
@@ -102,7 +140,14 @@ import {
   type ResolveLeveledOutcome,
   type ScriptStore,
 } from "./lesson-script-generator.js";
-import { LESSON_PROMPT_VERSION, LESSON_SCHEMA_VERSION, MODEL_POLICY_VERSION } from "./lesson-script-versions.js";
+import {
+  LESSON_PROMPT_V2_SUFFIX,
+  LESSON_PROMPT_VERSION,
+  LESSON_PROMPT_VERSION_V2,
+  LESSON_SCHEMA_VERSION,
+  MODEL_POLICY_VERSION,
+  lessonPromptVersionFor,
+} from "./lesson-script-versions.js";
 import { lessonServingDecision, type LessonServingDecision } from "./lesson-script-mode.js";
 import { readDiscoveryRelease } from "./discovery-release.js";
 import { computeLessonDigest } from "./redteam-review-agent.js";
@@ -674,7 +719,7 @@ function objectiveMismatch(m: ReserveMatch): { digestWhen: ReturnType<typeof sql
       digestWhen: hasDigest
         ? sql`WHEN r.objective_id = ${m.objectiveId} ${bucket} AND r.learner_context_digest IS DISTINCT FROM ${m.learnerContextDigest} THEN 'learner_context_digest_changed'`
         : sql``,
-      where: sql`OR (r.objective_id = ${m.objectiveId} ${bucket} AND (r.grounding_key <> ${m.groundingKey}${
+      where: sql`OR (r.objective_id = ${m.objectiveId} ${bucket} AND ((${sameExperienceVersion(m)} AND r.grounding_key <> ${m.groundingKey})${
         hasDigest ? sql` OR r.learner_context_digest IS DISTINCT FROM ${m.learnerContextDigest}` : sql``
       }))`,
     };
@@ -689,6 +734,22 @@ function objectiveMismatch(m: ReserveMatch): { digestWhen: ReturnType<typeof sql
   };
 }
 
+/**
+ * True for a row in the match's own experience version (V1 or V2, read from
+ * the prompt version's suffix). A lesson-shell prompt version and grounding
+ * key differ between V1 and V2 by construction, so a V2 claim never
+ * withdraws approved V1 stock (its explicit V1 fallback claims it) and a V1
+ * claim never withdraws V2 stock. Profile, grade, rubric, learner-context,
+ * model-policy and safety changes still withdraw rows of both versions.
+ */
+function sameExperienceVersion(m: ReserveMatch) {
+  if (m.format !== "lesson_shell") return sql`true`;
+  const suffix = `%${LESSON_PROMPT_V2_SUFFIX}`;
+  return m.promptVersion.endsWith(LESSON_PROMPT_V2_SUFFIX)
+    ? sql`(r.prompt_version LIKE ${suffix})`
+    : sql`(r.prompt_version NOT LIKE ${suffix})`;
+}
+
 function mismatchReasonCase(m: ReserveMatch) {
   const { digestWhen } = objectiveMismatch(m);
   return sql`CASE
@@ -696,7 +757,7 @@ function mismatchReasonCase(m: ReserveMatch) {
     ${digestWhen}
     WHEN r.grade_target <> ${m.gradeTarget} THEN 'grade_target_changed'
     WHEN r.rubric_version <> ${m.rubricVersion} THEN 'rubric_changed'
-    WHEN r.prompt_version <> ${m.promptVersion} THEN 'prompt_version_changed'
+    WHEN ${sameExperienceVersion(m)} AND r.prompt_version <> ${m.promptVersion} THEN 'prompt_version_changed'
     WHEN r.model_policy_version <> ${m.modelPolicyVersion} THEN 'model_policy_changed'
     WHEN r.safety_policy_version <> ${m.safetyPolicyVersion} THEN 'safety_policy_changed'
     ELSE 'plan_changed' END`;
@@ -705,7 +766,7 @@ function mismatchReasonCase(m: ReserveMatch) {
 function mismatchCondition(m: ReserveMatch) {
   const { where: objectiveWhere } = objectiveMismatch(m);
   return sql`r.profile_revision <> ${m.profileRevision} OR r.grade_target <> ${m.gradeTarget}
-    OR r.rubric_version <> ${m.rubricVersion} OR r.prompt_version <> ${m.promptVersion}
+    OR r.rubric_version <> ${m.rubricVersion} OR (${sameExperienceVersion(m)} AND r.prompt_version <> ${m.promptVersion})
     OR r.model_policy_version <> ${m.modelPolicyVersion} OR r.safety_policy_version <> ${m.safetyPolicyVersion}
     ${objectiveWhere}`;
 }
@@ -960,7 +1021,7 @@ export function shellReserveMatch(ctx: ShellReserveContext): ReserveMatch {
     rubricVersion: SHELL_RESERVE_RUBRIC_VERSION,
     profileRevision: ctx.profileRevision,
     ...(digest !== null || ctx.learnerContextDigest !== undefined ? { learnerContextDigest: digest } : {}),
-    promptVersion: LESSON_PROMPT_VERSION,
+    promptVersion: lessonPromptVersionFor(ctx.cell.experienceVersion ?? "v1"),
     modelPolicyVersion: MODEL_POLICY_VERSION,
     safetyPolicyVersion: reserveSafetyPolicyVersion(),
     groundingKey: scriptGroundingKey(ctx.cell),
@@ -1024,6 +1085,14 @@ function validateAuthoredReserveTemplate(raw: unknown, cell: LeveledCell): Lesso
 }
 
 function validateShellReserveItem(item: ReserveItem, cell: LeveledCell): LessonTemplate | null {
+  if (cell.experienceVersion === "v2") {
+    // The row was matched on this cell's key, whose activity-plan digest is
+    // the plan the fill generated under, so the cell's own plan is the row's
+    // plan. The stored gate log and plan summary keep no slots to read.
+    if (!reserveRowEligibleForV2({ activityPlan: activityPlanForCell(cell) })) {
+      return null;
+    }
+  }
   const fromGenerated = validateGeneratedTemplate(item.script, cell);
   if (fromGenerated) return fromGenerated;
   const qg = item.qualityGateResult as { servingMode?: unknown; source?: unknown } | null;
@@ -2263,7 +2332,11 @@ export async function sweepReserveOnce(db: any, opts: SweepOptions = {}): Promis
         await invalidate("serving_mode_changed", sql`r.format = 'lesson_studio_v1'`);
       }
 
-      await invalidate("prompt_version_changed", sql`r.format = 'lesson_shell' AND r.prompt_version <> ${LESSON_PROMPT_VERSION}`);
+      // The current V1 and V2 prompt versions are both live (separate experience versions).
+      await invalidate(
+        "prompt_version_changed",
+        sql`r.format = 'lesson_shell' AND r.prompt_version NOT IN (${LESSON_PROMPT_VERSION}, ${LESSON_PROMPT_VERSION_V2})`,
+      );
       await invalidate("model_policy_changed", sql`r.format = 'lesson_shell' AND r.model_policy_version <> ${MODEL_POLICY_VERSION}`);
       await invalidate("rubric_changed", sql`r.format = 'lesson_shell' AND r.rubric_version <> ${SHELL_RESERVE_RUBRIC_VERSION}`);
       await invalidate("safety_policy_changed", sql`r.safety_policy_version <> ${reserveSafetyPolicyVersion()}`);

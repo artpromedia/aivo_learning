@@ -135,12 +135,13 @@ function SurfaceFrame({ beat, children }: { beat: RenderableStageBeat; children:
 }
 
 function ChoiceGrid({ beat, disabled, onCapture }: TutorSurfaceRendererProps) {
+  const tStage = useTranslations("learner.lesson.stage");
   const [picked, setPicked] = React.useState<string | null>(null);
   const choices = beat.surface.choices?.length
     ? beat.surface.choices
     : [
-        { id: "yes", label: "Yes" },
-        { id: "not_yet", label: "Not yet" },
+        { id: "yes", label: tStage("choiceYes") },
+        { id: "not_yet", label: tStage("choiceNotYet") },
       ];
   return (
     <SurfaceFrame beat={beat}>
@@ -262,6 +263,7 @@ function MathExpression({ beat, disabled, onCapture }: TutorSurfaceRendererProps
 }
 
 function VoiceResponse({ beat, disabled, onCapture }: TutorSurfaceRendererProps) {
+  const tStage = useTranslations("learner.lesson.stage");
   const [value, setValue] = React.useState("");
   return (
     <SurfaceFrame beat={beat}>
@@ -280,7 +282,7 @@ function VoiceResponse({ beat, disabled, onCapture }: TutorSurfaceRendererProps)
           onChange={(event) => setValue(event.target.value)}
           disabled={disabled}
           className="h-12 min-w-0 flex-1 rounded-pill border border-subtle bg-white px-4 font-rounded text-base text-ink outline-none placeholder:text-muted-faint focus-visible:ring-2 focus-visible:ring-primary"
-          placeholder="Say or type your answer"
+          placeholder={tStage("sayOrTypeAnswer")}
         />
         <SubmitButton disabled={disabled} />
       </form>
@@ -333,6 +335,7 @@ function NumberLine({ beat, disabled, onCapture }: TutorSurfaceRendererProps) {
 }
 
 function FreeText({ beat, disabled, onCapture }: TutorSurfaceRendererProps) {
+  const tStage = useTranslations("learner.lesson.stage");
   const [value, setValue] = React.useState("");
   return (
     <SurfaceFrame beat={beat}>
@@ -349,7 +352,7 @@ function FreeText({ beat, disabled, onCapture }: TutorSurfaceRendererProps) {
           disabled={disabled}
           rows={4}
           className="w-full resize-y rounded-lg border border-primary/20 bg-surface px-4 py-3 font-rounded text-base leading-relaxed text-ink outline-none placeholder:text-muted-faint focus-visible:ring-2 focus-visible:ring-primary"
-          placeholder="Type your answer"
+          placeholder={tStage("typeYourAnswer")}
         />
         <div className="flex justify-end">
           <SubmitButton disabled={disabled || !value.trim()} />
@@ -360,12 +363,13 @@ function FreeText({ beat, disabled, onCapture }: TutorSurfaceRendererProps) {
 }
 
 function SubmitButton({ disabled }: { disabled?: boolean }) {
+  const tStage = useTranslations("learner.lesson.stage");
   return (
     <button
       type="submit"
       disabled={disabled}
       className="grid size-11 shrink-0 place-items-center rounded-full bg-gradient-primary text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-      aria-label="Submit"
+      aria-label={tStage("submitAnswer")}
     >
       <Send className="size-[18px]" aria-hidden />
     </button>

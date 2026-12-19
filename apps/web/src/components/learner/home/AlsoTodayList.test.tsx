@@ -205,4 +205,13 @@ describe("AlsoTodayList rendering", () => {
     expect(el.textContent).toContain("Reading response");
     expect(el.textContent).not.toContain("%");
   });
+
+  it("names homework chips outside the tutor subjects by their display name, never a key path (design sweep A5)", () => {
+    const row = (id: string, title: string): AlsoTodayRow => ({ id, title, source: "homework", context: null, dueAt: null, href: `/learner/homework/${id}` });
+    const el = render([row("hw-1", "reading"), row("hw-2", "social_studies"), row("hw-3", "other")]);
+    expect(el.textContent).toContain("Homework: Reading");
+    expect(el.textContent).toContain("Homework: Social Studies");
+    expect(el.textContent).toContain("Homework: Other");
+    expect(el.textContent).not.toMatch(/tutors\.subjects|subjectNames\.|social_studies/);
+  });
 });

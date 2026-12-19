@@ -1,0 +1,61 @@
+.panel {
+  color: var(--access-ink);
+  background: var(--access-surface);
+  border: 1px solid var(--access-line);
+  border-radius: var(--access-card-radius);
+  padding: clamp(.75rem, 3vw, 1.5rem);
+  line-height: 1.6;
+}
+
+.passage,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .625rem;
+}
+
+.phrase,
+.undo {
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
+  padding: .5rem .75rem;
+  border-radius: var(--access-field-radius);
+  background: var(--access-surface);
+  border: 2px solid var(--access-control);
+}
+
+.phrase[aria-pressed="true"] {
+  border-color: var(--access-accent);
+  background: var(--access-tint);
+  text-decoration: underline;
+  text-underline-offset: .25em;
+  text-decoration-thickness: .14em;
+}
+
+.phrase[aria-current] {
+  border-color: currentColor;
+  border-style: dashed;
+  background: var(--access-soft);
+}
+
+.panel button:is(:focus-visible, [data-aac-highlighted]) {
+  outline: 3px solid var(--access-focus);
+  outline-offset: 2px;
+}
+
+.actions {
+  align-items: center;
+  justify-content: space-between;
+  margin-block-start: 1rem;
+  padding-block-start: .75rem;
+  border-block-start: 1px solid var(--access-line);
+}
+
+.undo {
+  font-weight: 600;
+  border-color: currentColor;
+}
+
+.undo:disabled { color: var(--access-muted); border-color: var(--access-line); }

@@ -1,3 +1,5 @@
+import { oneProductPublicSiteEnabled } from "@/lib/one-product/area-flags";
+import { FamilyEntry } from "@/components/public-site/FamilyEntry";
 import { MarketingSurface } from "@/components/marketing/inner-pages/MarketingSurface";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
@@ -20,6 +22,7 @@ const STATUS_PAGE_URL =
  * decisions belong to the app host, where eligibility is a backend fact.
  */
 export default async function RecoverPage() {
+  if (oneProductPublicSiteEnabled()) return <FamilyEntry page="recover" statusUrl={STATUS_PAGE_URL} />;
   const t = await getTranslations("marketing.gtm.recover");
   const steps = t.raw("steps") as { title: string; body: string }[];
 

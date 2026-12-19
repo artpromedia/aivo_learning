@@ -1,12 +1,9 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 
-const PHASES = [
-  { id: "learn", label: "Learn" },
-  { id: "practice", label: "Practice" },
-  { id: "check", label: "Check" },
-] as const;
+const PHASES = ["learn", "practice", "check"] as const;
 
 /**
  * Maps the server's authoritative 6-stage lesson roadmap index (0..5) into the
@@ -20,10 +17,11 @@ export function phaseGroupIndex(stageIndex: number): 0 | 1 | 2 {
 }
 
 export function StagePhaseTrack({ stageIndex }: { stageIndex: number }) {
+  const t = useTranslations("learner.lesson.phaseTrack");
   const active = phaseGroupIndex(stageIndex);
   return (
     <ol
-      aria-label="Lesson progress"
+      aria-label={t("label")}
       data-testid="stage-phase-track"
       className="m-0 flex list-none items-center gap-2 p-0 text-sm font-semibold"
     >
@@ -32,7 +30,7 @@ export function StagePhaseTrack({ stageIndex }: { stageIndex: number }) {
         const isPast = idx < active;
         return (
           <li
-            key={phase.id}
+            key={phase}
             aria-current={isCurrent ? "step" : undefined}
             className="flex items-center gap-1.5"
             style={{
@@ -63,7 +61,7 @@ export function StagePhaseTrack({ stageIndex }: { stageIndex: number }) {
                     : "transparent",
               }}
             />
-            <span>{phase.label}</span>
+            <span>{t(phase)}</span>
           </li>
         );
       })}

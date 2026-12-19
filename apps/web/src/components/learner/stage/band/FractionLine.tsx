@@ -26,7 +26,6 @@ import { useTranslations } from "next-intl";
 import type { ClientSceneSpec } from "@aivo/content-pack/client";
 import type { TutorShellIdentity } from "@aivo/lesson-shell/client";
 import { REGISTER_PROFILES, registerFallbackForContentBand, type AgeBand } from "@aivo/learner-ui/presentation";
-import { TutorAvatar } from "@/components/brand/TutorAvatar";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING, ringStyle } from "../../lesson-shell/identity";
 import type { SupportLadder } from "./useSupportLadder";
@@ -328,7 +327,14 @@ export function FractionLine({ scene, register, tutor, awaitingNext, sound, ladd
 
           {/* coach — the one aria-live status line; scene copy verbatim */}
           <div className="mx-auto flex max-w-[560px] items-start gap-2">
-            <TutorAvatar slug={tutor.slug} size={quiet ? 24 : 28} />
+            <img
+              src="/assets/cloud-coach.png"
+              alt=""
+              aria-hidden
+              width={quiet ? 24 : 28}
+              height={quiet ? 24 : 28}
+              className="shrink-0 rounded-full object-contain"
+            />
             <div
               aria-live="polite"
               className={cn("rounded-[18px_18px_18px_4px] px-3.5 py-2.5 font-bold leading-relaxed text-slate-800", quiet ? "text-sm" : "text-base")}

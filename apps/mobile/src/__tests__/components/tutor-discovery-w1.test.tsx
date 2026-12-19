@@ -112,7 +112,7 @@ test("Continue with… renders the real in-progress run and deep-links its tutor
   mockRuns = [run("r-now", "nova", "in_progress", "Comparing fractions", { startedAt: "2026-08-24T10:00:00Z" })];
   render(<Tutors />);
   await waitFor(() => expect(screen.getByTestId("tutors-continue")).toBeTruthy(), WAIT);
-  expect(screen.getByText(/Nova · Comparing fractions/)).toBeTruthy();
+  expect(screen.getByText(/Math · Comparing fractions/)).toBeTruthy();
   fireEvent.press(screen.getByTestId("tutors-continue"));
   expect(mockNavigate).toHaveBeenCalledWith(
     "stage",
@@ -222,4 +222,22 @@ test("a failed roster read renders the truthful recovery card and Try again re-i
   fireEvent.press(screen.getByTestId("tutors-retry"));
   await waitFor(() => expect(screen.getByTestId("tutors-card-nova")).toBeTruthy(), WAIT);
   expect(calls).toBe(2);
+});
+
+test("recCount 0 (Non-Verbal) shows no Made-for-you card even when runs are ready", async () => {
+  mockRuns = [run("r-a", "nova", "ready", "Equal shares"), run("r-b", "sage", "ready", "Story time")];
+  mockLearner = learnerAt(1);
+  const shown = render(<Tutors />);
+  // Control: the Standard profile does surface a ready run here.
+  await waitFor(() => expect(screen.getByTestId("tutors-made-nova")).toBeTruthy(), WAIT);
+  shown.unmount();
+
+  mockLearner = learnerAt(4);
+  render(<Tutors />);
+  await waitFor(
+    () => expect(screen.queryByTestId("tutors-show-all") ?? screen.queryByTestId("tutors-card-nova")).toBeTruthy(),
+    WAIT,
+  );
+  expect(screen.queryByTestId("tutors-made-nova")).toBeNull();
+  expect(screen.queryByTestId("tutors-made-sage")).toBeNull();
 });

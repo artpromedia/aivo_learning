@@ -37,6 +37,7 @@ import {
   MOBILE_STAGE_ACCEPTS_STATUSES,
   MOBILE_STAGE_CLIENT_CAPABILITIES,
   NOT_GENERATED_CODE,
+  PREPARE_DROPPABLE_CAPABILITIES,
   REQUIRED_CONTENT_SOURCE,
   STOCK_POLL_MS,
   STOCK_WAIT_MS,
@@ -141,7 +142,10 @@ test("the probe's request is the mobile stage's fresh prepare (drift guard again
     learnerId: LEARNER,
     tutorSlug: "nova",
     mode: "lesson",
-    clientCapabilities: { tts: true, audio_output: true, captions: true, keyboard: true, evidence_form: true },
+    clientCapabilities: {
+      tts: true, audio_output: true, captions: true, keyboard: true, evidence_form: true, first_then: true, visual_timer: true,
+      learner_experience_v2: true, supported_activity_contract: "v2",
+    },
     acceptsStatuses: ["placement_deferred", "resume_unavailable", "preparing"],
     startFresh: true,
   });
@@ -168,6 +172,64 @@ test("a pass: learner bearer + native header + idempotency key, then the probe s
   assert.equal(abandon.url, `${BASE}/api/bff/learning/api/learning/lesson-shell/sess-1/abandon`);
   assert.equal(abandon.method, "POST");
   assert.equal(abandon.headers.authorization, `Bearer ${TOKEN}`);
+});
+
+test("the probe drops exactly the keys the app drops (drift guard against prepareLessonShell)", () => {
+  const api = readFileSync(path.join(ROOT, "apps/web/src/lib/api/lesson-shell.ts"), "utf8");
+  const list = /const PREPARE_DROPPABLE_CAPABILITIES: ReadonlySet<string> = new Set\(\[([\s\S]*?)\]\);/.exec(api);
+  assert.ok(list, "lesson-shell.ts still declares PREPARE_DROPPABLE_CAPABILITIES as a literal");
+  const appKeys = [...list[1].matchAll(/"([a-z0-9_]+)"/g)].map((m) => m[1]);
+  assert.deepEqual([...PREPARE_DROPPABLE_CAPABILITIES], appKeys);
+  assert.match(api, /const V2_EXPERIENCE_KEYS = \["learner_experience_v2", "supported_activity_contract"\] as const;/);
+});
+
+const unknownKeys = (keys) => json(400, {
+  error: "invalid_client_capabilities",
+  code: "invalid_client_capabilities",
+  issues: [{ code: "unrecognized_keys", keys, path: [], message: "Unrecognized key(s) in object" }],
+});
+
+test("an older service that rejects new capability keys: the probe drops them once under the SAME key, as the app does", async () => {
+  const { impl, calls } = scriptedFetch([
+    unknownKeys(["first_then", "visual_timer", "learner_experience_v2"]),
+    json(200, { sessionId: "sess-legacy", contentSource: "generated" }),
+    json(200, { accepted: true }),
+  ]);
+  const { deps } = fixedDeps(impl);
+  const t = await probeLessonServability(deps);
+  assert.equal(t.outcome, "passed");
+  assert.deepEqual(t.droppedCapabilities, ["first_then", "visual_timer", "learner_experience_v2", "supported_activity_contract"]);
+  assert.equal(calls.length, 3);
+  const [first, second] = calls;
+  assert.equal(second.headers["idempotency-key"], first.headers["idempotency-key"]);
+  assert.deepEqual(first.body.clientCapabilities, { ...MOBILE_STAGE_CLIENT_CAPABILITIES });
+  assert.deepEqual(second.body.clientCapabilities, { tts: true, audio_output: true, captions: true, keyboard: true, evidence_form: true });
+});
+
+test("a capability refusal the app would not downgrade is reported as is, with no second post", async () => {
+  for (const refusal of [
+    unknownKeys(["tts"]),
+    unknownKeys(["first_then", "first_then"]),
+    json(400, { code: "invalid_client_capabilities", issues: [{ code: "invalid_type", path: ["tts"] }] }),
+    json(400, { code: "invalid_client_capabilities" }),
+  ]) {
+    const { impl, calls } = scriptedFetch([refusal]);
+    const { deps } = fixedDeps(impl);
+    const t = await probeLessonServability(deps);
+    assert.equal(t.outcome, "error");
+    assert.equal(t.code, "invalid_client_capabilities");
+    assert.equal(calls.length, 1);
+  }
+});
+
+test("a second capability refusal after the downgrade is reported, not retried again", async () => {
+  const { impl, calls } = scriptedFetch([unknownKeys(["first_then"]), unknownKeys(["visual_timer"])]);
+  const { deps } = fixedDeps(impl);
+  const t = await probeLessonServability(deps);
+  assert.equal(t.outcome, "error");
+  assert.equal(t.code, "invalid_client_capabilities");
+  assert.deepEqual(t.droppedCapabilities, ["first_then"]);
+  assert.equal(calls.length, 2);
 });
 
 test("a gate-approved AUTHORED lesson is not servable: content_source_not_generated, one attempt, session still abandoned", async () => {

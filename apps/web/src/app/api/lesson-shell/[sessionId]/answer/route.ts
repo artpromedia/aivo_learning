@@ -23,6 +23,7 @@ import {
   ATTEMPT_EVENT_SUFFIXES,
   answerRequestSchema,
   applyAnswer,
+  isSessionExperienceV2,
   classifyPracticeEvidence,
   getTutorShell,
   isItemExposed,
@@ -379,7 +380,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ session
             // The only way a renderer learns the right answer: a solve-together
             // verdict the server reached from the stored (keyed) step.
             reveal: outcome.result === "support" ? revealFor(step) : null,
-            replacementSteps: replacementSteps ? projectAnswerReplacements(replacementSteps, current.renderProfile) : null,
+            replacementSteps: replacementSteps
+              ? projectAnswerReplacements(replacementSteps, current.renderProfile, isSessionExperienceV2(current))
+              : null,
             usage: null,
             receipt: answerReceiptFor(sessionId, step.id, attemptKey, verdictRow),
             replayed: false,

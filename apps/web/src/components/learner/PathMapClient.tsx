@@ -16,9 +16,13 @@ import type { Result } from "@/lib/contracts/types";
 import type { LearnerSkillProgress as Skill } from "@/lib/lesson-shell/skill-progress";
 import { LearnerSkillProgress } from "./LearnerSkillProgress";
 import { buildPathTrail, type PathNode } from "@/lib/levels/pathTrail";
+import { SubjectIcon } from "@/components/learner/stage/SubjectIcon";
+import { subjectKeyForTutor } from "@/components/learner/stage/subject-identity";
+import { subjectDisplayName } from "@/lib/subjects/canonical";
 import { cn } from "@/lib/cn";
 
 export function PathMapView({
+  subjectName,
   tutorName,
   nodes,
   caughtUp,
@@ -26,7 +30,8 @@ export function PathMapView({
   status,
   progress,
 }: {
-  tutorName: string;
+  subjectName?: string;
+  tutorName?: string;
   nodes: PathNode[];
   caughtUp: boolean;
   themeKey?: string;
@@ -35,11 +40,12 @@ export function PathMapView({
 }) {
   const t = useTranslations("learner.progress");
   const pack = getThemePack(themeKey);
+  const label = subjectName ?? tutorName ?? "";
   return (
     <section aria-labelledby="path-title" data-testid="path-map" className="mx-auto max-w-3xl px-4 py-6 sm:px-6">
       <header className="mb-6 border-b border-subtle pb-6">
       <h1 id="path-title" className="font-heading text-xl font-bold text-ink">
-        {t("pathTitle", { tutor: tutorName })}
+        {t("pathTitle", { subject: label })}
       </h1>
       <p className="mt-2 max-w-prose text-sm text-muted">{t("purpose")}</p>
       </header>
@@ -49,9 +55,9 @@ export function PathMapView({
       ) : status === "loading" ? (
         <p role="status" className="mt-4 text-sm font-semibold text-muted">…</p>
       ) : nodes.length === 0 ? (
-        <p data-testid="path-empty" className="mt-4 text-sm font-semibold text-muted">{t("pathEmpty", { tutor: tutorName })}</p>
+        <p data-testid="path-empty" className="mt-4 text-sm font-semibold text-muted">{t("pathEmpty", { subject: label })}</p>
       ) : (
-        <ol className="mt-5 flex flex-col gap-3 rounded-panel border border-subtle bg-card p-4 sm:p-6" aria-label={t("pathTitle", { tutor: tutorName })}>
+        <ol className="mt-5 flex flex-col gap-3 rounded-panel border border-subtle bg-card p-4 sm:p-6" aria-label={t("pathTitle", { subject: label })}>
           {nodes.map((n) => (
             <li
               key={n.band}
@@ -88,7 +94,10 @@ export function PathMapClient({ learnerId, tutorId }: { learnerId: string; tutor
 }
 
 function ScopedPathMap({ learnerId, tutorId }: { learnerId: string; tutorId: string }) {
+  const tSubject = useTranslations("subjectNames");
   const shell = getTutorShell(tutorId);
+  const rawSubject = subjectKeyForTutor(tutorId) ?? shell?.subject ?? tutorId;
+  const subjectName = subjectDisplayName(rawSubject, tSubject);
   const [levels, setLevels] = React.useState<Result<api.TutorLevel[]> | null>(null);
   const [progress, setProgress] = React.useState<{ skills: Skill[]; partial: boolean }>();
   React.useEffect(() => {
@@ -107,7 +116,7 @@ function ScopedPathMap({ learnerId, tutorId }: { learnerId: string; tutorId: str
   const status = levels === null ? "loading" : levels.status === "success" ? "ready" : "unavailable";
   return (
     <PathMapView
-      tutorName={shell?.name ?? tutorId}
+      subjectName={subjectName}
       nodes={level ? buildPathTrail(level.deliveryBand, level.gradeBand) : []}
       caughtUp={Boolean(level?.caughtUp)}
       status={status}

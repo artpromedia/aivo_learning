@@ -71,7 +71,11 @@ from ..services.instructional_context import (
     resolve_for_gate,
     strict_mode,
 )
-from ..services.lesson_shell_activities import validate_activity_plan, validate_learner_context
+from ..services.lesson_shell_activities import (
+    GENERATED_ACTIVITY_CONTRACT_VERSION_V2,
+    validate_activity_plan,
+    validate_learner_context,
+)
 from ..services.lesson_target import (
     MAX_BRIDGE_SKILLS,
     BridgeSkill,
@@ -560,6 +564,13 @@ async def generate_content(req: ContentRequest):
     )
     if (req.traffic_data_class or "").strip().lower() == "synthetic":
         routing_ctx = dataclasses.replace(routing_ctx, is_synthetic=True)
+    _content_prompt_key = (
+        "lesson_shell_v2"
+        if req.content_type == "LESSON_SHELL"
+        and isinstance(req.activity_plan, dict)
+        and req.activity_plan.get("contractVersion") == GENERATED_ACTIVITY_CONTRACT_VERSION_V2
+        else "content_generation"
+    )
     for attempt in range(2):
         try:
             # Owned first; temporary Anthropic fallback follows operator policy.
@@ -568,7 +579,7 @@ async def generate_content(req: ContentRequest):
                 user_prompt=user_prompt,
                 max_tokens=_content_max_tokens(req),
                 tenant_id=req.brain_context.get("tenant_id"),
-                prompt_version=prompt_version("content_generation"),
+                prompt_version=prompt_version(_content_prompt_key),
                 routing=routing_ctx,
             )
         except BudgetExceeded as e:
@@ -690,7 +701,7 @@ async def generate_content(req: ContentRequest):
         and bool(result.get("artifact_digest"))
         and not cache_hit,
         "receipt_id": result.get("receipt_id"),
-        "prompt_version": prompt_version("content_generation"),
+        "prompt_version": prompt_version(_content_prompt_key),
         "rejected_attempts": rejected_attempts,
         "governance": governance,
         "teaching": teaching,
@@ -742,7 +753,7 @@ async def generate_content(req: ContentRequest):
         learner_id=req.brain_context.get("learner_id"),
         details={
             "model": result.get("model"),
-            "promptVersion": prompt_version("content_generation"),
+            "promptVersion": prompt_version(_content_prompt_key),
             "subject": req.subject,
             "topic": req.topic,
             "promptTokens": result.get("prompt_tokens"),

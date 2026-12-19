@@ -34,23 +34,23 @@ for (const kind of KINDS) {
   });
 }
 
-test("real authored title renders verbatim; tutor identity renders the server-resolved emoji", () => {
+test("real authored title renders verbatim with translated subject and no tutor name or emoji", () => {
   render(<TodayPlanCard item={item({ title: "Fractions: the next small step" })} onStart={jest.fn()} onWhyThis={jest.fn()} />);
   expect(screen.getByText("Fractions: the next small step")).toBeTruthy();
-  // The tutor badge glyph is accessibility-hidden (decorative) — same
-  // includeHiddenElements pattern as the loading-skeleton assertion.
-  expect(screen.getByText("🦉", { includeHiddenElements: true })).toBeTruthy();
+  expect(screen.getByText("Reading & Writing · about 8 min")).toBeTruthy();
+  expect(screen.queryByText(/Sage/)).toBeNull();
+  expect(screen.queryByText("🦉", { includeHiddenElements: true })).toBeNull();
 });
 
-test("a titleKey item resolves through the catalog with its params (no title => chrome key)", () => {
+test("a titleKey item resolves through the catalog without tutor names (no title => chrome key)", () => {
   render(
     <TodayPlanCard
-      item={item({ title: undefined, titleKey: "buildNext", titleParams: { tutor: "Sage" } })}
+      item={item({ title: undefined, titleKey: "buildNext" })}
       onStart={jest.fn()}
       onWhyThis={jest.fn()}
     />,
   );
-  expect(screen.getByText("Next step with Sage")).toBeTruthy();
+  expect(screen.getByText("Next step")).toBeTruthy();
 });
 
 test("completed item shows the 'done' chip and a Revisit CTA, never a required/danger chip", () => {
@@ -71,14 +71,13 @@ test("required, not-yet-done work renders the 'Required' chip — reserved for r
   expect(screen.getByText("Required")).toBeTruthy();
 });
 
-test("a choice card opens why-this instead of carrying a primary CTA label 'Choose'", () => {
+test("a choice card carries a single Choose CTA without a redundant status pill", () => {
   render(<TodayPlanCard item={item({ kind: "choice" })} onStart={jest.fn()} onWhyThis={jest.fn()} />);
-  expect(screen.getByText("Choose")).toBeTruthy();
-  expect(screen.getByText("Flexible")).toBeTruthy();
+  expect(screen.getAllByText("Choose")).toHaveLength(1);
+  expect(screen.queryByText("Flexible")).toBeNull();
 });
 
-test("why-this affordance renders only when the item carries a whyThis VM, and is a real tap target", () => {
-  const onWhyThis = jest.fn();
+test("why-this button is omitted from the learner card (P4)", () => {
   const withWhy = item({
     whyThis: {
       sections: [{ headingKey: "whyNow", bodyKey: "buildWhyNow" }],
@@ -88,10 +87,6 @@ test("why-this affordance renders only when the item carries a whyThis VM, and i
       ctaLabelKey: "startNow",
     },
   });
-  const { rerender } = render(<TodayPlanCard item={withWhy} onStart={jest.fn()} onWhyThis={onWhyThis} />);
-  const whyBtn = screen.getByLabelText("Why this next?");
-  expect(whyBtn).toBeTruthy();
-
-  rerender(<TodayPlanCard item={item({ whyThis: null })} onStart={jest.fn()} onWhyThis={onWhyThis} />);
+  render(<TodayPlanCard item={withWhy} onStart={jest.fn()} onWhyThis={jest.fn()} />);
   expect(screen.queryByLabelText("Why this next?")).toBeNull();
 });

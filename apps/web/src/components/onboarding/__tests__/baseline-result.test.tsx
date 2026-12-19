@@ -142,7 +142,7 @@ describe("GoalCard — BX02 placement probe", () => {
     const tutor = { slug: "nova", name: "Nova", emoji: "", subject: "Math", color: "#7C3AED", tint: "#F5F3FF", border: "#DDD6FE", promise: "", shell: "" } as unknown as TutorShellIdentity;
     const goal = { goal: "Fractions", kind: "probe", warmUp: null, bridgeKind: null, plannedSessions: null, supports: [] } as unknown as Parameters<typeof GoalCard>[0]["goal"];
     render(<GoalCard goal={goal} tutor={tutor} />);
-    expect(text("lesson-goal-probe")).toBe("Let's find your level in Nova");
+    expect(text("lesson-goal-probe")).toBe("Let’s find your level");
     expect(document.body.textContent).not.toContain("Fractions");
   });
 });

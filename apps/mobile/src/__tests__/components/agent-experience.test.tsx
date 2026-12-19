@@ -137,7 +137,7 @@ test("AgentSayBubble renders tutor emoji + prefix + the COMPLETE utterance; acti
   const onSpeak = jest.fn();
   const line = "Try counting the blue blocks first, then the red ones.";
   render(<AgentSayBubble text={line} tutor={tutor} onSpeak={onSpeak} />);
-  expect(screen.getByText("🔢 Nova says:")).toBeTruthy();
+  expect(screen.getByText("🔢 Coach says:")).toBeTruthy();
   expect(screen.getByText(line)).toBeTruthy();
   fireEvent.press(screen.getByText(line));
   expect(onSpeak).toHaveBeenCalledWith(line);

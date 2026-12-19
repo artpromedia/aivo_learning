@@ -63,8 +63,31 @@ const ASSESSOR_ROLES = new Set(["parent", "caregiver", "teacher", "therapist"]);
  * Fails closed when no relationship row exists.
  */
 export async function canAssess(db: Db, actor: Actor, learnerId: string): Promise<boolean> {
-  if (!ASSESSOR_ROLES.has(actor.role) && !isAdmin(actor.role)) return false;
-  return assertCanReadLearner(db, actor, learnerId);
+  return (await assessmentAccess(db, actor, learnerId)) !== null;
+}
+
+/**
+ * How this actor may provide an assessment for this learner, or null.
+ *
+ * `co_parent`: a parent holding a live co-parent seat on the learner (D10).
+ * Web never treats that seat as guardianship, but the canonical service
+ * accepts a parent assessment from any accepted co-parent seat
+ * (assessment-svc resolveParentAssessmentSubmitter), and a contributor
+ * invitation binds a required parent_assessment to exactly that seat. The
+ * seat is the one family-svc reported on this parent's last answered roster
+ * read, which assertCanReadLearner refreshes on a guardian miss. This grants
+ * the caller's OWN assessment only; every other learner surface stays closed.
+ */
+export async function assessmentAccess(
+  db: Db,
+  actor: Actor,
+  learnerId: string,
+): Promise<"relationship" | "co_parent" | null> {
+  if (!ASSESSOR_ROLES.has(actor.role) && !isAdmin(actor.role)) return null;
+  if (await assertCanReadLearner(db, actor, learnerId)) return "relationship";
+  if (actor.role !== "parent") return null;
+  const { mirroredCoParentPermissions } = await import("@/server/services/family/guardian-scope-sync");
+  return mirroredCoParentPermissions(actor.id, learnerId) !== null ? "co_parent" : null;
 }
 
 function toDto(row: typeof learnerAssessments.$inferSelect): AssessmentDto {

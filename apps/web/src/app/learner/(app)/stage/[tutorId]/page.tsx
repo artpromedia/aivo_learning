@@ -11,6 +11,7 @@ import { LearnerStageHost } from "@/components/learner/stage/LearnerStageHost";
 import { KStageClient } from "@/components/learner/kindergarten/KStageClient";
 import { KStageSwitch } from "@/components/learner/kindergarten/KStageSwitch";
 import { isPlainLessonEntry } from "@/components/learner/kindergarten/stageRouting";
+import { resolveSubjectSkillId } from "@/components/learner/subjects/skill-id-resolver";
 
 /**
  * The learner tutor stage — the Adaptive Lesson Shell (design handoff
@@ -32,13 +33,13 @@ export default async function TutorStagePage({
   searchParams,
 }: {
   params: Promise<{ tutorId: string }>;
-  searchParams: Promise<{ mode?: string; holidayItem?: string; intakeId?: string; assignmentId?: string; assignmentVersion?: string; topic?: string; graphSkillId?: string; resume?: string; lessonId?: string; objectiveId?: string; taskOccurrenceId?: string; commandId?: string }>;
+  searchParams: Promise<{ mode?: string; holidayItem?: string; intakeId?: string; assignmentId?: string; assignmentVersion?: string; topic?: string; graphSkillId?: string; skillId?: string; resume?: string; lessonId?: string; objectiveId?: string; taskOccurrenceId?: string; commandId?: string }>;
 }) {
   const user = await getCurrentUser();
   if (!user) redirect("/signin");
   const { tutorId } = await params;
   const query = await searchParams;
-  const { mode, holidayItem, intakeId, assignmentId, assignmentVersion, topic, graphSkillId, resume } = query;
+  const { mode, holidayItem, intakeId, assignmentId, assignmentVersion, topic, graphSkillId, skillId, resume } = query;
   const todayTarget = readTodayStageTarget(query, { learnerId: user.id, tenantId: user.tenantId });
   // ADR-003 §1 / AIVO-P1-14: real microphone capture on speak steps requires
   // BOTH the org flag AND a recorded per-learner speech-capture consent — the
@@ -65,7 +66,10 @@ export default async function TutorStagePage({
   });
   const resumeSessionId = todayTarget && !todayTarget.invalid ? resume : typeof resume === "string" && RESUME_ID.test(resume) ? resume : undefined;
   const openTopic = typeof topic === "string" && topic.trim() ? topic.trim().slice(0, 200) : undefined;
-  const targetGraphSkillId = typeof graphSkillId === "string" && graphSkillId.trim() ? graphSkillId.trim().slice(0, 200) : undefined;
+  const explicitGraphSkillId = typeof graphSkillId === "string" && graphSkillId.trim() ? graphSkillId.trim().slice(0, 200) : undefined;
+  const targetGraphSkillId = explicitGraphSkillId
+    ? (resolveSubjectSkillId(tutorId, explicitGraphSkillId) ?? explicitGraphSkillId)
+    : resolveSubjectSkillId(tutorId, skillId);
   const lessonShell = (
     <LearnerStageHost
       learnerStageV1={await learnerStageEnabled(session)}

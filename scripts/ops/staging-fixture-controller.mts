@@ -111,6 +111,7 @@ import {
   type RetryPolicy,
 } from "./http-retry-policy.mts";
 import { AsyncLocalStorage } from "node:async_hooks";
+import { registerLeaseProcess } from "../ci/lease-process-registry.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REQUIRED_STATE_PATH = path.resolve(HERE, "../../e2e/fixtures/required-state.yaml");
@@ -3193,6 +3194,11 @@ const runDirectly = (() => {
   }
 })();
 if (runDirectly) {
+  // A controller that outlives its cancelled step keeps waiting for a held
+  // lease and takes it after the job's release step. In CI it writes its pid
+  // where that step finds it and stops it first
+  // (scripts/ci/stop-lease-processes.mjs); outside CI this writes nothing.
+  registerLeaseProcess("fixture-controller");
   main().catch((err: unknown) => {
     if (err instanceof ProductionRejectionError) {
       console.error(err.message);

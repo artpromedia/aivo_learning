@@ -114,7 +114,7 @@ function runningTestTimeout(): number | undefined {
  * Opens `/learner/stage/<tutor>` and returns only once the lesson is READY:
  * `lesson-shell-root[data-state]` is one of LESSON_READY_STATES and the
  * resume offer is not on screen. The root mounts while the lesson is still
- * `preparing` ("Nova is getting your lesson ready…", no Support control),
+ * `preparing` ("Getting your lesson ready…", no Support control),
  * so waiting for the root alone lets a spec act on the preparing screen
  * (E2E run 43692037348: the keyboard walk tabbed 60 times past a shell that
  * had no Support control yet). The resume offer is taken by id whenever it

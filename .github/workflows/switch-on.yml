@@ -116,6 +116,8 @@ jobs:
             specs: >-
               tests/ui/admin-input-shells.ui.spec.ts
               tests/ui/admin-input-charts-and-boards.ui.spec.ts
+          - id: public-brand
+            specs: tests/ui/public-brand.ui.spec.ts
     env:
       # Local server under test only, as in e2e.yml (fixture-gate triple gate).
       WEB_TEST_MODE: "1"

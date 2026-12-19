@@ -28,11 +28,29 @@ tags:
 # offer (web parity: EntryCheckOffer inside TutorPreviewClient).
 - tapOn:
     id: "nav-tab-tutors"
-- scrollUntilVisible:
-    element:
-      text: "All tutors"
-    direction: DOWN
+- extendedWaitUntil:
+    visible:
+      id: "tutors-root"
     timeout: 20000
+# tutors-root mounts while the catalogue is still loading (Tutors.tsx renders
+# tutors-loading inside it until the tutor list settles), and neither
+# subjects-browser-native nor the legacy catalog exists yet. Wait for the
+# loaded discovery surface before choosing the branch below, or a slow load
+# reads as "subjects browser off" (works with the subjects switch ON and OFF).
+- extendedWaitUntil:
+    notVisible:
+      id: "tutors-loading"
+    timeout: 20000
+- runFlow:
+    when:
+      notVisible:
+        id: "subjects-browser-native"
+    commands:
+      - scrollUntilVisible:
+          element:
+            text: "All subjects"
+          direction: DOWN
+          timeout: 20000
 - runFlow:
     when:
       visible:
@@ -48,6 +66,13 @@ tags:
     centerElement: true
 - tapOn:
     id: "tutors-card-cadence"
+- runFlow:
+    when:
+      visible:
+        id: "subjects-topic-grid"
+    commands:
+      - tapOn:
+          id: "subject-overview-cadence"
 - extendedWaitUntil:
     visible:
       id: "tutor-preview-root"

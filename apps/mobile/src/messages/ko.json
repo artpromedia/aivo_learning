@@ -4197,7 +4197,19 @@
       "ink": "잉크"
     },
     "getHint": "힌트 받기",
-    "noScore": "이 단계는 점수에 영향을 주지 않아요"
+    "noScore": "이 단계는 점수에 영향을 주지 않아요",
+    "v2Controls": {
+      "undo": "실행 취소",
+      "undoBeat": "마지막 박자 취소",
+      "replay": "다시 재생",
+      "replayRhythm": "리듬 다시 재생",
+      "run": "실행",
+      "runSteps": "단계 실행",
+      "programSteps": "프로그램 단계",
+      "replacementBlocks": "교체 블록",
+      "test": "테스트",
+      "testBuild": "만든 것 테스트"
+    }
   },
   "homeworkHelperAvailability": {
     "intake": {
@@ -4222,5 +4234,33 @@
       "loadFailed": "지금은 {name}의 숙제 도움을 확인할 수 없어요.",
       "retry": "다시 시도"
     }
+  },
+  "evidenceForm": {
+    "title": "풀이 과정을 보여 주세요",
+    "optional": "선택 사항",
+    "unitHint": "단위: {unit}",
+    "lower": "{field} 하한",
+    "upper": "{field} 상한",
+    "row": "{number}행",
+    "column": "{number}열",
+    "cell": "{row}, {column}",
+    "moveUp": "{label} 위로 이동",
+    "moveDown": "{label} 아래로 이동",
+    "moveUpShort": "위로 이동",
+    "moveDownShort": "아래로 이동",
+    "saving": "작업을 저장하는 중…",
+    "submitting": "작업을 제출하는 중…",
+    "savedKeepGoing": "저장했어요. 계속해 봐요.",
+    "addMore": "{field}에 조금 더 추가해 주세요",
+    "nothingScored": "채점된 항목이 없어요.",
+    "savedComeBack": "저장했어요. 나중에 다시 살펴볼게요.",
+    "formRequired": "양식을 사용해 풀이 과정을 보여 주세요.",
+    "workSavedUnmarked": "작업이 저장되었어요. 틀렸다고 표시되지 않아요.",
+    "independentRecorded": "혼자 한 작업이 기록되었어요.",
+    "workRecorded": "작업이 기록되었어요.",
+    "yourWork": "작업",
+    "revise": "수정",
+    "submit": "작업 제출",
+    "next": "다음"
   }
 }

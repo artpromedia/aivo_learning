@@ -14,7 +14,15 @@
  *     key so a lesson written under one plan is never read under another.
  *   - `lessonServeState`: fresh, cached, authored or withheld.
  */
-import { planLessonActivities, type ActivityAccessClass, type LessonActivityPlan } from "@aivo/lesson-shell";
+import {
+  GENERATED_ACTIVITY_CONTRACT_VERSION_V2,
+  planLessonActivities,
+  planLessonActivitiesV2,
+  validateV2ActivityPlan,
+  type ActivityAccessClass,
+  type ExperienceVersion,
+  type LessonActivityPlan,
+} from "@aivo/lesson-shell";
 import { sha256Hex, stableStringify } from "@aivo/aivo-intelligence-contracts";
 import type { LessonInstructionContract } from "@aivo/pedagogy";
 import { activityProfileFor, type GenerationLearnerContext } from "./generation-learner-context.js";
@@ -32,6 +40,8 @@ export interface ActivityPlanCell {
   instructionContract?: LessonInstructionContract | null;
   /** The de-identified learner context the lesson is generated for, when one was built. */
   learnerContext?: GenerationLearnerContext | null;
+  /** D7-B3/B4/B7: Resolved experience version for this prepare cell ("v1" default). */
+  experienceVersion?: ExperienceVersion;
 }
 
 /** FNV-1a over the cell's public coordinates. Stable across processes. */
@@ -75,7 +85,7 @@ function objectiveTextsFor(cell: ActivityPlanCell): Array<string | null> {
  * target and the objective.
  */
 export function activityPlanForCell(cell: ActivityPlanCell, opts: { seed?: number } = {}): LessonActivityPlan {
-  return planLessonActivities({
+  const input = {
     accessibleActions: cell.accessibleActions === true,
     tutorSlug: cell.tutorSlug,
     gradeTarget: cell.gradeTarget,
@@ -95,7 +105,52 @@ export function activityPlanForCell(cell: ActivityPlanCell, opts: { seed?: numbe
       context: cell.learnerContext ?? null,
       gradeTarget: cell.gradeTarget,
     }),
-  });
+  };
+  if (cell.experienceVersion === "v2") {
+    const v2 = planLessonActivitiesV2(input);
+    if (v2.eligibleForV2) {
+      const problems = validateV2ActivityPlan(v2.plan, cell.tutorSlug);
+      if (problems.length === 0) {
+        return v2.plan as unknown as LessonActivityPlan;
+      }
+    }
+  }
+  return planLessonActivities(input);
+}
+
+/**
+ * The experience version a cell's plan is actually realized under. A V2 cell
+ * whose V2 plan is ineligible or invalid is planned as V1 (above), so its
+ * reserve fill, refill and claim must key on V1 too: V1 content stored under
+ * V2 keys is refused by the V2 claim and never found by the V1 fallback.
+ */
+export function effectiveExperienceVersionForCell(cell: ActivityPlanCell): ExperienceVersion {
+  if (cell.experienceVersion !== "v2") return "v1";
+  // A V2 plan is returned cast to the V1 plan type, so compare the wire value.
+  return String(activityPlanForCell(cell).contractVersion) === GENERATED_ACTIVITY_CONTRACT_VERSION_V2 ? "v2" : "v1";
+}
+
+/**
+ * The cell a reserve fill, refill, claim and fresh generation key on. A V2
+ * request carries the client's generated-actions capability before its
+ * version is resolved, so an AAC-first client that declares it keeps V2, and
+ * one that does not is planned, and keyed, as V1. A V1 cell keeps the keys it
+ * had: no capability (generation adds it for a capable renderer).
+ */
+export function reserveCellForRequest<C extends ActivityPlanCell>(
+  cell: C,
+  requested: ExperienceVersion,
+  declaresGeneratedActions: boolean,
+): C & { experienceVersion: ExperienceVersion } {
+  const { accessibleActions: _declared, ...base } = cell;
+  const v1Cell = { ...base, experienceVersion: "v1" } as C & { experienceVersion: ExperienceVersion };
+  if (requested !== "v2") return v1Cell;
+  const v2Cell = {
+    ...base,
+    ...(declaresGeneratedActions ? { accessibleActions: true as const } : {}),
+    experienceVersion: "v2",
+  } as C & { experienceVersion: ExperienceVersion };
+  return effectiveExperienceVersionForCell(v2Cell) === "v2" ? v2Cell : v1Cell;
 }
 
 /** sha256:<hex> over the whole plan. */

@@ -58,7 +58,7 @@ async function axe(page: Page) {
     .map(v => ({ rule: v.id, targets: v.nodes.map(n => n.target) })), "serious accessibility violations").toEqual([]);
 }
 
-export async function openFromToday(page: Page, fixture: Assignment) {
+export async function openFromToday(page: Page, fixture: Assignment, requireStage = false) {
   await page.goto("/signin/learner");
   await page.getByTestId("existing-learner-pin-toggle").click();
   const id = page.locator("#existing-learner-id");
@@ -71,7 +71,7 @@ export async function openFromToday(page: Page, fixture: Assignment) {
   const cardLink = page.getByTestId(/^plan-card-/).filter({
     has: page.getByText(fixture.taskTitle, { exact: true }),
   }).getByRole("link");
-  const entry = stageAction.or(cardLink);
+  const entry = requireStage ? stageAction : stageAction.or(cardLink);
   await expect(entry).toHaveCount(1);
   await expect(entry).toBeVisible();
   const [prepared] = await Promise.all([

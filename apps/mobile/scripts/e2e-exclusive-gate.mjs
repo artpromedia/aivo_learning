@@ -44,6 +44,7 @@ import { readFileSync, rmSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join, resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
+import { registerLeaseProcess } from "../../../scripts/ci/lease-process-registry.mjs";
 
 const REPO_ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 export const CONTROLLER = join(REPO_ROOT, "scripts", "ops", "staging-fixture-controller.mts");
@@ -226,6 +227,10 @@ async function acquireBefore(steps, env, deadline) {
 
 const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
+  // A gate that outlives its cancelled step is still waiting for the lease:
+  // the job's release step stops it before it releases
+  // (scripts/ci/stop-lease-processes.mjs).
+  registerLeaseProcess("exclusive-gate");
   const phase = process.argv[2] ?? process.env.GATE_PHASE ?? "";
   let steps;
   try {

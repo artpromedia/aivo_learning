@@ -13,13 +13,15 @@ import {
   externalLearnerAssignments,
   externalSubmissions,
   familySettings,
+  integrationFamilyNotices,
   integrationOauthTransactions,
   learnerInstructionalQueue,
   lmsPassbackAttempts,
   lmsUserLinks,
   rosterEntityLinks,
+  rosterGuardianContacts,
 } from "@aivo/db";
-import { eq, or } from "drizzle-orm";
+import { and, eq, isNull, or } from "drizzle-orm";
 import type { Database } from "@aivo/db";
 
 /**
@@ -189,7 +191,92 @@ const EXPORT_FIELDS = {
     "createdAt",
     "updatedAt",
   ],
+  // D20 (0518). The guardian contact a district roster provider sent for this
+  // learner, and the family notice that told the guardian about the provider.
+  rosterGuardianContacts: [
+    "id",
+    "tenantId",
+    "provider",
+    "externalContactId",
+    "externalStudentId",
+    "learnerId",
+    "fullName",
+    "email",
+    "phone",
+    "relationship",
+    "status",
+    "lastSyncedAt",
+    "createdAt",
+    "updatedAt",
+  ],
+  integrationFamilyNotices: [
+    "id",
+    "tenantId",
+    "connectionId",
+    "learnerId",
+    "guardianContactId",
+    "recipientEmail",
+    "providerDisplayName",
+    "noticeKind",
+    "deliveryStatus",
+    "sentAt",
+    "createdAt",
+  ],
 } as const;
+
+/**
+ * D20, counsel 2026-12-15: when a learner is erased, the provider's student id
+ * and the guardian contact go at once; no row may keep the student id without
+ * the learner. A contact row is one (guardian, student) pair, so a guardian
+ * linked to another learner keeps that learner's row. The notices go first so
+ * the contact delete has no notice to update (the erasure fence checks updates).
+ * Rows of the same provider student whose learner link was already cleared
+ * (`learner_id` is set null when a learner row is deleted) go too.
+ */
+export async function eraseGuardianRecords(db: Database, uid: string) {
+  // One transaction: the unlinked rows are found by the provider student ids
+  // on the linked rows, so if the unlinked delete fails the linked delete
+  // rolls back with it and a retry still finds the ids.
+  return db.transaction(async (tx) => eraseGuardianRecordsIn(tx, uid));
+}
+
+async function eraseGuardianRecordsIn(
+  db: Pick<Database, "delete">,
+  uid: string,
+): Promise<{ notices: number; contacts: number }> {
+  const notices = await db
+    .delete(integrationFamilyNotices)
+    .where(eq(integrationFamilyNotices.learnerId, uid))
+    .returning({ id: integrationFamilyNotices.id });
+  const contacts = await db
+    .delete(rosterGuardianContacts)
+    .where(eq(rosterGuardianContacts.learnerId, uid))
+    .returning({
+      id: rosterGuardianContacts.id,
+      tenantId: rosterGuardianContacts.tenantId,
+      provider: rosterGuardianContacts.provider,
+      externalStudentId: rosterGuardianContacts.externalStudentId,
+    });
+  let unlinked = 0;
+  const students = new Map(
+    contacts.map((c) => [`${c.tenantId}\u0000${c.provider}\u0000${c.externalStudentId}`, c]),
+  );
+  for (const c of students.values()) {
+    const removed = await db
+      .delete(rosterGuardianContacts)
+      .where(
+        and(
+          eq(rosterGuardianContacts.tenantId, c.tenantId),
+          eq(rosterGuardianContacts.provider, c.provider),
+          eq(rosterGuardianContacts.externalStudentId, c.externalStudentId),
+          isNull(rosterGuardianContacts.learnerId),
+        ),
+      )
+      .returning({ id: rosterGuardianContacts.id });
+    unlinked += removed.length;
+  }
+  return { notices: notices.length, contacts: contacts.length + unlinked };
+}
 
 export function registerGovernanceRoutes(app: FastifyInstance, db: Database | undefined): void {
   registerGovernanceSubscriber(app, {
@@ -260,6 +347,7 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: Database | un
           .where(eq(aacVocabularyLocaleRepairs.learnerId, uid))
           .returning({ id: aacVocabularyLocaleRepairs.id }),
       ]);
+      const guardian = await eraseGuardianRecords(db, uid);
 
       return {
         counts: {
@@ -274,6 +362,8 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: Database | un
           lms_passback_attempts: passbackAttempts.length,
           roster_entity_links: rosterLinks.length,
           aac_vocabulary_locale_repairs: aacRepairs.length,
+          roster_guardian_contacts: guardian.contacts,
+          integration_family_notices: guardian.notices,
         },
       };
     },
@@ -294,6 +384,8 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: Database | un
         passbackAttempts,
         rosterLinks,
         aacRepairs,
+        guardianContacts,
+        familyNotices,
       ] = await Promise.all([
         db
           .select(exportProjection(familySettings, EXPORT_FIELDS.familySettings))
@@ -348,6 +440,14 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: Database | un
           .select(exportProjection(aacVocabularyLocaleRepairs, EXPORT_FIELDS.aacVocabularyLocaleRepairs))
           .from(aacVocabularyLocaleRepairs)
           .where(eq(aacVocabularyLocaleRepairs.learnerId, uid)),
+        db
+          .select(exportProjection(rosterGuardianContacts, EXPORT_FIELDS.rosterGuardianContacts))
+          .from(rosterGuardianContacts)
+          .where(eq(rosterGuardianContacts.learnerId, uid)),
+        db
+          .select(exportProjection(integrationFamilyNotices, EXPORT_FIELDS.integrationFamilyNotices))
+          .from(integrationFamilyNotices)
+          .where(eq(integrationFamilyNotices.learnerId, uid)),
       ]);
 
       return {
@@ -363,6 +463,8 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: Database | un
           lms_passback_attempts: passbackAttempts.length,
           roster_entity_links: rosterLinks.length,
           aac_vocabulary_locale_repairs: aacRepairs.length,
+          roster_guardian_contacts: guardianContacts.length,
+          integration_family_notices: familyNotices.length,
         },
         bundle: {
           family_settings: famSettings,
@@ -376,6 +478,8 @@ export function registerGovernanceRoutes(app: FastifyInstance, db: Database | un
           lms_passback_attempts: passbackAttempts,
           roster_entity_links: rosterLinks,
           aac_vocabulary_locale_repairs: aacRepairs,
+          roster_guardian_contacts: guardianContacts,
+          integration_family_notices: familyNotices,
         },
       };
     },

@@ -1,4 +1,4 @@
-import { enterpriseFeatureFlags } from "@aivo/feature-flags";
+import { enterpriseFeatureFlags, killSwitchEnvVar, readBooleanFromSource } from "@aivo/feature-flags";
 /**
  * Adaptive Lesson Shell runtime — the structured-lesson replacement for the
  * chat-only tutor stage (design handoff specs/01–05).
@@ -186,6 +186,9 @@ import {
   HOMEWORK_SHELL,
   clientCapabilitiesSchema,
   clientRendersEvidenceForm,
+  isSessionExperienceV2,
+  resolveExperienceVersion,
+  type ExperienceVersion,
   type LearnerWorkReceipt,
   type Lesson,
   type LessonShellState,
@@ -420,7 +423,7 @@ import {
 import { lookupGoverningProfile } from "../services/governing-profile-lookup.js";
 import { governedPlanningInputs, readLearnerAccessibilityPrefs, readLearnerSensoryProfile } from "../services/governed-planning-inputs.js";
 import { createLearnerContextResolver } from "../services/generation-learner-context.js";
-import { lessonServeState, type LessonServeState } from "../services/generated-activity.js";
+import { lessonServeState, reserveCellForRequest, type LessonServeState } from "../services/generated-activity.js";
 import {
   RESERVE_CURRENT_OBJECTIVE_LESSONS,
   RESERVE_FILL_SERVICE_NAME,
@@ -451,7 +454,7 @@ import {
   type ShellReserveReviewCandidate,
 } from "../services/lesson-reserve.js";
 import { recordPrepareGateAttempt, recordReserveClaimed, recordReserveEmpty } from "../lib/metrics.js";
-import { backgroundRefillEnabled } from "../services/lesson-reserve.js";
+import { backgroundRefillEnabled, resolveReserveExperienceVersion } from "../services/lesson-reserve.js";
 import { requestReserveFill } from "../services/lesson-reserve-runner.js";
 import type { GoverningProfileLookup } from "@aivo/db";
 import type { SupportUnavailableCause as SupportDeliveryCause } from "@aivo/pedagogy";
@@ -688,6 +691,9 @@ export interface ShellSessionData {
     renderProfile: RenderProfile;
     adaptation: TutorAdaptationProfile;
     tutorSlug: TutorKey;
+    /** D7-B2: Pinned at prepare so mid-lesson flag flips never change an active session. */
+    experienceVersion?: ExperienceVersion;
+    activityContractVersion?: "generated-activity/v1" | "generated-activity/v2";
     mode: "lesson" | "homework";
     templateId: string;
     lessonVersion: number;
@@ -2466,7 +2472,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         return {
           status: "ready" as const,
           sessionId: replaySession.id,
-          lesson: learnerProjectors(enterpriseFeatureFlags.learnerExperienceV2).lesson(
+          lesson: learnerProjectors(isSessionExperienceV2(replaySession.shell)).lesson(
             await withholdWholeLearnerStepsResolved(
               db,
               await hydrate(storedLessonFor(replaySession.shell, learningRouteLog.logger, "replay")),
@@ -2688,7 +2694,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           : "ready";
       return state(targetStatus, {
         sessionId: existing.id,
-        lesson: learnerProjectors(enterpriseFeatureFlags.learnerExperienceV2).lesson(
+        lesson: learnerProjectors(isSessionExperienceV2(existingShell)).lesson(
           await withholdWholeLearnerStepsResolved(
             db,
             await hydrate(storedLessonFor(existingShell, learningRouteLog.logger, "reuse")),
@@ -3048,6 +3054,24 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       return reply.code(400).send({ error: "invalid_client_capabilities", code: "invalid_client_capabilities", issues: capabilityParse.error.issues });
     }
     const clientCapabilities = capabilityParse?.success ? capabilitiesOrNull(capabilityParse.data) : null;
+    // D7-B2: Server-resolved per-learner/client eligibility for Learner Experience V2.
+    // Computed once before planning/reserve/generation so every candidate uses the
+    // matching contract and prompt version, and pinned into session_data at persist.
+    const experienceResolution = resolveExperienceVersion({
+      tenantEnabled: await isTenantFlagEnabled(db, tenantId, "learnerExperienceV2"),
+      killSwitchActive: readBooleanFromSource(process.env, killSwitchEnvVar("learnerExperienceV2"), false),
+      clientCapabilities: capabilityParse?.success ? capabilityParse.data : null,
+      isHomework: mode === "homework",
+    });
+    let servedExperienceVersion: ExperienceVersion = experienceResolution.experienceVersion;
+    // The reserve cell carries the experience version its plan is realized
+    // under (reserveCellForRequest), so the fill, the background refill, the
+    // primary claim and fresh generation all key on the same version
+    // (shellReserveMatch reads an unversioned cell as V1). The explicit V1
+    // fallback claim (resolveShellCandidate) asks for V1 otherwise.
+    const declaresGeneratedActions = capabilityParse?.success === true && capabilityParse.data.generated_actions === true;
+    const reserveCellFor = <C extends LeveledCell>(cell: C): C & { experienceVersion: ExperienceVersion } =>
+      reserveCellForRequest(cell, experienceResolution.experienceVersion, declaresGeneratedActions);
     const adultAttestations = attestationsFor(body.supportAttestations, (request as any).auth?.role);
     // The learner's own stored accessibility preferences (learner-selected
     // supports + the described-narration variant; best-effort).
@@ -3111,8 +3135,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       if (gateRecovery?.forceFresh) store.loadActive = async () => null;
       // Renderer declarations select a newly generated plan. They never
       // change support authority or rewrite an in-progress / reserve lesson.
+      const baseCell: LeveledCell = {
+        ...cell,
+        experienceVersion: cell.experienceVersion ?? experienceResolution.experienceVersion,
+      };
       const requestedCell = capabilityParse?.success && capabilityParse.data.generated_actions === true
-        ? { ...cell, accessibleActions: true as const } : cell;
+        ? { ...baseCell, accessibleActions: true as const } : baseCell;
       const generated = await resolveLeveledTemplate(store, requestedCell, learningRouteLog.logger, (params) =>
         generateLessonContent({ ...params, signal: prepareDeadlineCtrl.signal }),
       );
@@ -3122,7 +3150,27 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       return generated;
     };
 
-    const resolveShellCandidate = async (ctx: ShellReserveContext, useReserve: boolean) => {
+    const resolveShellCandidate = async (rawCtx: ShellReserveContext, useReserve: boolean) => {
+      const ctx: ShellReserveContext = {
+        ...rawCtx,
+        cell: reserveCellFor(rawCtx.cell),
+      };
+      const fallbackToV1Reserve = async () => {
+        if (ctx.cell.experienceVersion !== "v2" || !useReserve || prepareDeadlineCtrl.signal.aborted) {
+          return null;
+        }
+        const { accessibleActions: _declared, ...v1Base } = rawCtx.cell;
+        const v1Ctx: ShellReserveContext = { ...rawCtx, cell: { ...v1Base, experienceVersion: "v1" } };
+        const v1Claim = await claimReserveLesson(v1Ctx);
+        if (v1Claim.claim) {
+          const qgPlan = (v1Claim.claim.item.qualityGateResult as { activityPlan?: { contractVersion?: string; slots?: any[] } } | null)?.activityPlan;
+          servedExperienceVersion = resolveReserveExperienceVersion("v2", {
+            activityPlan: qgPlan && Array.isArray(qgPlan.slots) ? (qgPlan as any) : null,
+          });
+          return v1Claim;
+        }
+        return null;
+      };
       if (gateRecovery) {
         if (prepareDeadlineCtrl.signal.aborted) return { generated: null, claim: null, replayed: null };
         const next = await claimReserveLesson(ctx);
@@ -3172,7 +3220,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         recordFreshOutcome(tutorSlug, generated?.outcome === "generated");
         if (generated?.outcome === "failed" && !prepareDeadlineCtrl.signal.aborted) {
           const after = await claimReserveLesson(ctx);
-          return { generated, claim: after.claim, replayed: after.replayed };
+          if (after.claim) return { generated, claim: after.claim, replayed: after.replayed };
+          const v1Fallback = await fallbackToV1Reserve();
+          if (v1Fallback) return { generated, claim: v1Fallback.claim, replayed: v1Fallback.replayed };
+          return { generated, claim: null, replayed: null };
         }
       }
       return { generated, claim: null, replayed: null };
@@ -3572,7 +3623,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         return state(servedStatus, {
           ...(placementDeferral ? { placementDeferral: placementDeferralWire(placementDeferral) } : {}),
           sessionId: row.id,
-          lesson: learnerProjectors(enterpriseFeatureFlags.learnerExperienceV2).lesson(
+          lesson: learnerProjectors(isSessionExperienceV2(resumed)).lesson(
             await withholdWholeLearnerStepsResolved(
               db,
               await hydrate(storedLessonFor(resumed, learningRouteLog.logger, "resume")),
@@ -5047,7 +5098,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             // reserve of generated lessons, including a subject with no
             // authored lesson at this learner's grade. The same fill, fresh
             // deadline and claim as the path with an authored selection below.
-            const emptyReserveCtx = { tenantId, learnerId, tutorSlug, subject: identity.subject, profileRevision: reserveProfileRev, cell: emptyCell, curriculumPin: reserveCurriculumPin };
+            const emptyReserveCtx = { tenantId, learnerId, tutorSlug, subject: identity.subject, profileRevision: reserveProfileRev, cell: reserveCellFor(emptyCell), curriculumPin: reserveCurriculumPin };
             const emptyUsesReserve = !overviewPrewarmRequest && (scriptMode === "llm_required" || scriptMode === "llm_test_bridge");
             if (reserveFillRequest && !reserveReview) {
               // The filler stops here, before any fresh generation: fill, answer, create nothing else.
@@ -5348,7 +5399,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           (scriptMode === "llm_preferred" && authoredBound) || gateFallback || reserveReview || gateRecovery
             ? null
             : await resolveCertifiedTemplate(db, generationCell, learningRouteLog.logger);
-        const reserveCtx = { tenantId, learnerId, tutorSlug, subject: identity.subject, profileRevision: reserveProfileRev, cell: generationCell, curriculumPin: reserveCurriculumPin };
+        const reserveCtx = { tenantId, learnerId, tutorSlug, subject: identity.subject, profileRevision: reserveProfileRev, cell: reserveCellFor(generationCell), curriculumPin: reserveCurriculumPin };
         if (reserveFillRequest && !reserveReview) {
           // The reserve filler stops here: fill, answer, create nothing else.
           return reply.send(await reserveFillAnswer(reserveCtx, { planned: Boolean(nextSkill), certified: Boolean(certified) }));
@@ -6634,6 +6685,17 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       ...(choiceShuffle ? { choiceShuffle: choiceShuffle.receipt } : {}),
     }) };
 
+    // D7-B2 / D7-B4: Pin the actual served experienceVersion into session_data.
+    // A V2 session must never be served a V1 plan while pinned "v2": if a V1
+    // activityPlan was served, downgrade the pin to "v1".
+    const servedPlanContract = (provenance.qualityGateResult as { activityPlan?: { contractVersion?: string } } | null)?.activityPlan?.contractVersion;
+    const pinnedExperience: ExperienceVersion =
+      servedExperienceVersion === "v2" && servedPlanContract !== "generated-activity/v1"
+        ? "v2"
+        : "v1";
+    const pinnedContractVersion: "generated-activity/v1" | "generated-activity/v2" =
+      pinnedExperience === "v2" ? "generated-activity/v2" : "generated-activity/v1";
+
     const sessionData: ShellSessionData = {
       lessonShell: {
         lesson: composed.lesson,
@@ -6641,6 +6703,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         renderProfile: servedRenderProfile,
         adaptation,
         tutorSlug,
+        experienceVersion: pinnedExperience,
+        activityContractVersion: pinnedContractVersion,
         mode,
         templateId: composed.templateId,
         lessonVersion: composed.lessonVersion,
@@ -7501,7 +7565,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // ever receives the projection (A06). Same rule on resume and GET.
       // The render profile decides per learner whether the reducedChoices
       // subsets travel (C03): they are an accommodation, not a hint.
-      lesson: learnerProjectors(enterpriseFeatureFlags.learnerExperienceV2).lesson(
+      lesson: learnerProjectors(isSessionExperienceV2(sessionData.lessonShell)).lesson(
         await withholdWholeLearnerStepsResolved(
           db,
           await hydrate(composed.lesson),
@@ -7886,7 +7950,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         meterLabel: identity.meterLabel, shellName: identity.shellName,
       },
       sessionId: existing.id,
-      lesson: learnerProjectors(enterpriseFeatureFlags.learnerExperienceV2).lesson(
+      lesson: learnerProjectors(isSessionExperienceV2(existingShell)).lesson(
         await withholdWholeLearnerStepsResolved(
           db,
           await hydrate(storedLessonFor(existingShell, learningRouteLog.logger, "reuse")),
@@ -9141,7 +9205,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             // verdict the server reached from the stored (keyed) step.
             reveal: outcome.result === "support" ? revealFor(step) : null,
             replacementSteps: replacementSteps
-              ? learnerProjectors(enterpriseFeatureFlags.learnerExperienceV2).steps(
+              ? learnerProjectors(isSessionExperienceV2(current)).steps(
                   await withholdWholeLearnerStepListResolved(tx, replacementSteps, servePolicy, {
                     locale: wholeLearnerSessionLocale(nextLesson, locked.qualityGateResult),
                   }),
@@ -9527,7 +9591,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               support: decision.supportText ? { kind: prior.action, text: decision.supportText } : null,
               replacementSteps:
                 prior.disposition === "inserted" && startIdx >= 0
-                  ? learnerProjectors(enterpriseFeatureFlags.learnerExperienceV2).steps(
+                  ? learnerProjectors(isSessionExperienceV2(shellData)).steps(
                       await withholdWholeLearnerStepListResolved(
                         tx,
                         shellData.lesson.steps.slice(startIdx),
@@ -9648,7 +9712,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           learnerStagePatch,
           support: supportText ? { kind: decision.action, text: supportText } : null,
           replacementSteps: remaining
-            ? learnerProjectors(enterpriseFeatureFlags.learnerExperienceV2).steps(
+            ? learnerProjectors(isSessionExperienceV2(shellData)).steps(
                 await withholdWholeLearnerStepListResolved(
                   tx,
                   remaining,
@@ -11544,7 +11608,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       status: row.status,
       tutorSlug: shellData.tutorSlug,
       mode: shellData.mode,
-      lesson: learnerProjectors(enterpriseFeatureFlags.learnerExperienceV2).lesson(
+      lesson: learnerProjectors(isSessionExperienceV2(shellData)).lesson(
         await withholdWholeLearnerStepsResolved(
           db,
           await hydrate(shellData.lesson),
@@ -12140,7 +12204,7 @@ async function replayCommittedAttempt(
   }
   const replacementSteps =
     adjustRow && stepIndex >= 0 && result !== "incorrect"
-      ? learnerProjectors(enterpriseFeatureFlags.learnerExperienceV2).steps(
+      ? learnerProjectors(isSessionExperienceV2(current)).steps(
           await withholdWholeLearnerStepListResolved(
             tx,
             lesson.steps.slice(stepIndex + 1),

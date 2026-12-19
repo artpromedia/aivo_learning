@@ -147,7 +147,7 @@ import type {
   MasteryEvidencePage, SkillListQuery,
 } from "./main-brain";
 import { skillListParams } from "./skill-list-params";
-import { apiUrl, authHeaders } from "./wire/base";
+import { apiUrl, authHeaders, currentUnauthorizedHandler } from "./wire/base";
 import { adaptPlans, adaptSubscription, type PlanCatalogWire, type SubscriptionWire, type FocusEntitlementWire } from "./wire/billing";
 import type {
   FocusDeviceWire,
@@ -339,10 +339,18 @@ async function call<T>(path: string, init?: RequestInit, opts?: { timeoutMs?: nu
       ? { method: "POST", ...init, headers: { "content-type": "application/json", ...auth, ...init?.headers } }
       : { ...init, headers: { ...auth, ...init?.headers } };
     const isRead = (request.method ?? "GET").toUpperCase() === "GET";
-    const outcome = await fetchWithDeadline(apiUrl(path), request, {
+    const deadline = {
       timeoutMs: opts?.timeoutMs ?? (isRead ? READ_TIMEOUT_MS : WRITE_TIMEOUT_MS),
       retry: isRead,
-    });
+    };
+    let outcome = await fetchWithDeadline(apiUrl(path), request, deadline);
+    const onUnauthorized = currentUnauthorizedHandler();
+    if (onUnauthorized && outcome.kind === "response" && outcome.res.status === 401) {
+      if (await onUnauthorized().catch(() => false)) {
+        request.headers = { ...(request.headers as Record<string, string>), ...authHeaders() };
+        outcome = await fetchWithDeadline(apiUrl(path), request, deadline);
+      }
+    }
     if (outcome.kind === "timeout") return { status: "error", error: timeoutError() };
     if (outcome.kind !== "response") {
       return { status: "error", error: { code: "NETWORK", message: "Network error", ref: "AIVO-NET", details: { retryable: true } } };

@@ -4197,7 +4197,19 @@
       "ink": "インク"
     },
     "getHint": "ヒントをもらう",
-    "noScore": "このステップは点数に関係ないよ"
+    "noScore": "このステップは点数に関係ないよ",
+    "v2Controls": {
+      "undo": "元に戻す",
+      "undoBeat": "最後の拍を元に戻す",
+      "replay": "もう一度再生",
+      "replayRhythm": "リズムをもう一度再生",
+      "run": "実行",
+      "runSteps": "手順を実行",
+      "programSteps": "プログラムの手順",
+      "replacementBlocks": "置き換えブロック",
+      "test": "テスト",
+      "testBuild": "作ったものをテスト"
+    }
   },
   "homeworkHelperAvailability": {
     "intake": {
@@ -4222,5 +4234,33 @@
       "loadFailed": "現在、{name}さんの宿題サポートを確認できませんでした。",
       "retry": "もう一度試す"
     }
+  },
+  "evidenceForm": {
+    "title": "考えた手順を見せてね",
+    "optional": "任意",
+    "unitHint": "単位: {unit}",
+    "lower": "{field}の下限",
+    "upper": "{field}の上限",
+    "row": "{number}行目",
+    "column": "{number}列目",
+    "cell": "{row}、{column}",
+    "moveUp": "{label}を上へ移動",
+    "moveDown": "{label}を下へ移動",
+    "moveUpShort": "上へ",
+    "moveDownShort": "下へ",
+    "saving": "作業を保存しています…",
+    "submitting": "作業を送信しています…",
+    "savedKeepGoing": "保存しました。続けましょう。",
+    "addMore": "{field}にもう少し追加してください",
+    "nothingScored": "採点されたものはありません。",
+    "savedComeBack": "保存しました。あとでまた確認します。",
+    "formRequired": "フォームを使って考えを見せてください。",
+    "workSavedUnmarked": "作業を保存しました。間違いとは判定されません。",
+    "independentRecorded": "自分で取り組んだ作業を記録しました。",
+    "workRecorded": "作業を記録しました。",
+    "yourWork": "あなたの作業",
+    "revise": "直す",
+    "submit": "作業を送信",
+    "next": "次へ"
   }
 }

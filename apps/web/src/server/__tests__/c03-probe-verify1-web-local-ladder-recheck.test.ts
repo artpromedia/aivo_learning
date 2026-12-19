@@ -359,7 +359,7 @@ describe("C03 probe (web-local): the ~recheck of a narrated CHECK is guided prac
     const steps = [...lesson.steps.slice(0, applied.state.stepIndex), ...plan!.steps];
     await saveShell(db, sessionId, { ...saved, lesson: { ...lesson, steps }, state: plan!.state });
     const { projectAnswerReplacements } = await import("../services/lesson-shell/answerPersistence");
-    const replacements = projectAnswerReplacements(plan!.steps, saved.renderProfile);
+    const replacements = projectAnswerReplacements(plan!.steps, saved.renderProfile, false);
     expect(replacements.some(s => s.id === recheckId)).toBe(true);
     for (const s of replacements) expect(copyLeaks(s), `replacement ${s.id}`).toEqual([]);
 

@@ -6,6 +6,7 @@ import { EffectiveLanguageResolver } from "@aivo/i18n-contract/resolver";
 import { normalizeToSupported, readinessByLocale } from "@aivo/i18n-contract";
 import { loadCatalog } from "./catalog";
 import { countFallbacks, recordCatalogFallback } from "./fallbackTelemetry";
+import { messageFallback, onIntlError } from "./missing-message";
 
 // Re-export the locale API that server code and tests import from this module.
 export { locales, defaultLocale, LOCALE_COOKIE } from "./config";
@@ -159,5 +160,11 @@ export async function loadMessages(locale: Locale): Promise<Messages> {
 
 export default getRequestConfig(async () => {
   const locale = await resolveLocale();
-  return { locale, messages: (await loadMessages(locale)) as AbstractIntlMessages };
+  return {
+    locale,
+    messages: (await loadMessages(locale)) as AbstractIntlMessages,
+    // Design sweep P1: production never renders a key path (./missing-message.ts).
+    getMessageFallback: (info) => messageFallback(info),
+    onError: (error) => onIntlError(error),
+  };
 });

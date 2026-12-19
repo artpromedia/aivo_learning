@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
+import { oneProductIepEnabled } from "@/lib/one-product/area-flags";
 import { PermissionDenied } from "@/components/states/PermissionDenied";
 import { FamilyIepWorkspace } from "@/components/iep-canonical/FamilyIepWorkspace";
 import { isIepCanonicalEnabledForTenant } from "@/server/services/iep/cutover";
@@ -21,5 +22,5 @@ export default async function FamilyIepPage({ params }: { params: Promise<{ lear
     );
   }
   if (!(await isIepCanonicalEnabledForTenant(user.tenantId))) redirect(`/parent/learners/${encodeURIComponent(learnerId)}/iep`);
-  return <FamilyIepWorkspace key={learnerId} learnerId={learnerId} />;
+  return <FamilyIepWorkspace key={learnerId} learnerId={learnerId} rebuilt={await oneProductIepEnabled()} />;
 }

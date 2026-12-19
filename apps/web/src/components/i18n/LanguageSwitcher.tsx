@@ -243,7 +243,13 @@ export function LanguageSwitcher({
       ? "border-white/20 bg-white/10 text-white backdrop-blur-sm hover:bg-white/20"
       : variant === "ghost"
         ? "border-transparent text-muted hover:text-primary"
-        : "border-[#ECE7F6] bg-white text-muted hover:border-slate-300";
+        : "border-[var(--access-line)] bg-white text-muted hover:border-slate-300";
+  // D1: the light trigger (public-site and app headers) keeps the global blue focus outline
+  // (--focus-ring-color), so it sets no focus utility of its own. The other variants are unchanged.
+  const focusClass =
+    variant === "light"
+      ? ""
+      : "focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/45 focus-visible:ring-offset-2";
 
   return (
     <>
@@ -259,7 +265,7 @@ export function LanguageSwitcher({
           aria-label={t("switcher.triggerLabel", { locale: currentName })}
           aria-busy={prefs.savingField === "uiLocale"}
           onClick={() => setOpen((o) => !o)}
-          className={`inline-flex min-h-11 items-center gap-2 rounded-pill border px-3.5 py-2 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/45 focus-visible:ring-offset-2 ${triggerClass}`}
+          className={`inline-flex min-h-11 items-center gap-2 rounded-pill border px-3.5 py-2 text-sm font-bold transition-colors ${focusClass} ${triggerClass}`}
         >
           <Globe className="size-[18px]" aria-hidden />
           {compact !== true && (

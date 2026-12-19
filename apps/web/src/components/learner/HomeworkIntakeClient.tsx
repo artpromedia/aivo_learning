@@ -985,7 +985,7 @@ function HomeworkCapture({ learnerId, speechCaptureEnabled, initialAssignmentId,
     // server/local intakeId — that silently dropped the learner's homework task.
     if (!detected.intakeId) {
       setInlineError(
-        msg("confirmError", "Couldn't save your homework task for the tutor. Please try again."),
+        msg("confirmSaveTaskError", "Couldn't save your homework task for the tutor. Please try again."),
       );
       return;
     }

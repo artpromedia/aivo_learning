@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { ClerkProvider } from "@clerk/nextjs";
-import { NextIntlClientProvider } from "next-intl";
-import { getLocale, getMessages, getTranslations } from "next-intl/server";
+import type { AbstractIntlMessages } from "next-intl";
+import { getLocale, getMessages, getNow, getTimeZone, getTranslations } from "next-intl/server";
+import { IntlClientProvider } from "@/i18n/IntlClientProvider";
 import { headers } from "next/headers";
 import { ToastProvider } from "@/components/primitives/Toast";
 import { LocaleLiveRegion } from "@/hooks/useLocalePreferences";
@@ -104,7 +105,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             __html: `(function(){try{var m=localStorage.getItem('aivo_sensory');if(m==='calm'||m==='standard'||m==='focus')document.documentElement.dataset.sensory=m;}catch(e){}})();`,
           }}
         />
-        <NextIntlClientProvider locale={locale} messages={clientMessages as typeof messages}>
+        <IntlClientProvider locale={locale} messages={clientMessages as AbstractIntlMessages} now={await getNow()} timeZone={await getTimeZone()}>
           {/* Mounted exactly ONCE, inside the locale provider: every language switcher on
               every surface announces through this pair of regions, so a change is spoken
               exactly once — never once per switcher, and never a toast plus a region. */}
@@ -113,7 +114,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
               <SurfaceMessagesGuard surface={shippedSurface}>{children}</SurfaceMessagesGuard>
             </ToastProvider>
           </LocaleLiveRegion>
-        </NextIntlClientProvider>
+        </IntlClientProvider>
       </body>
     </html>
   );

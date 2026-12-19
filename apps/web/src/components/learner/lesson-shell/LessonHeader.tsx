@@ -4,12 +4,15 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Shield, Volume2, VolumeX } from "lucide-react";
 import type { TutorShellIdentity } from "@aivo/lesson-shell/client";
-import { SessionChip, TutorAvatar, type SessionChipState } from "@aivo/learner-ui";
+import { SessionChip, type SessionChipState } from "@aivo/learner-ui";
 import { AivoLogo } from "@/components/brand/AivoLogo";
 import { cn } from "@/lib/cn";
 import type { WebFocusSessionSnapshot } from "@/lib/focus/guard";
 import { FocusStatusChip } from "@/components/learner/focus/FocusStatusChip";
 import { StagePhaseTrack } from "@/components/learner/stage/StagePhaseTrack";
+import { SubjectIcon } from "@/components/learner/stage/SubjectIcon";
+import { subjectKeyForTutor } from "@/components/learner/stage/subject-identity";
+import { subjectDisplayName } from "@/lib/subjects/canonical";
 import { FOCUS_RING, tutorInk } from "./identity";
 
 export interface LessonHeaderProps {
@@ -18,6 +21,7 @@ export interface LessonHeaderProps {
   lessonTitle: string | null;
   /** Roadmap stage index 0–5. */
   stageIndex: number;
+  phaseTrack?: React.ReactNode;
   /** Minutes left on the weekly pool, only when the caller wants the chip shown. */
   minutesLeft: number | null;
   hideCountdown?: boolean;
@@ -53,16 +57,15 @@ export interface LessonHeaderProps {
 }
 
 /**
- * W2 §4.1 shell header (Aivo redesign): tutor avatar tile · name + subject
- * pill · promise line (wide only) · session chip · Save & exit. The Focus
- * chip, weekly-minutes chip, sound toggle and Safe Space marker are
- * production invariants kept alongside the prototype's composition.
+ * W2 §4.1 shell header (D12): neutral subject icon + translated subject name
+ * (no tutor character name or art) · promise/lesson line · session chip · Save & exit.
  */
 export function LessonHeader({
   embedded,
   tutor,
   lessonTitle,
   stageIndex,
+  phaseTrack,
   minutesLeft,
   hideCountdown,
   sessionState,
@@ -77,7 +80,9 @@ export function LessonHeader({
   sessionId,
 }: LessonHeaderProps) {
   const t = useTranslations("learner.lesson");
-  const avatarSrc = `/images/tutors/${tutor.slug}.png`;
+  const tSubject = useTranslations("subjectNames");
+  const rawSubject = subjectKeyForTutor(tutor.slug) ?? tutor.subject ?? "";
+  const subjectLabel = rawSubject ? subjectDisplayName(rawSubject, tSubject) : (lessonTitle ?? "");
   return (
     <header
       className={cn(
@@ -90,32 +95,24 @@ export function LessonHeader({
       <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-3 px-4 py-3 lg:px-6">
         <div className="flex min-w-0 max-w-full items-center gap-2 sm:gap-3">
           <AivoLogo className="h-auto w-20 shrink-0 sm:w-24" />
-          <TutorAvatar name={tutor.name} src={avatarSrc} tintColor={tutor.tint} size={44} />
+          <span
+            aria-hidden
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-subtle bg-surface text-ink"
+          >
+            <SubjectIcon subjectKey={rawSubject} tutorId={tutor.slug} className="h-5 w-5" />
+          </span>
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              {/* The shell's one h1: the tutor owns this room, and the name is
-                  present in every step state (the prompt heading changes per
-                  step and is absent on welcome). */}
-              <h1 className="truncate font-heading text-lg font-bold text-ink">{tutor.name}</h1>
-              {tutor.subject && (
-                <span
-                  className="hidden whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-bold sm:inline-block"
-                  style={{ background: tutor.tint, color: tutorInk(tutor) }}
-                >
-                  {tutor.subject}
-                </span>
-              )}
+              <h1 className="truncate font-heading text-lg font-bold text-ink">{subjectLabel}</h1>
             </div>
-            {/* Promise line, hidden on phone (W2 §4.1); falls back to the
-                lesson title when the identity payload has no promise. */}
             <div className="hidden truncate text-xs font-semibold text-muted sm:block">
-              {tutor.promise ?? lessonTitle ?? ""}
+              {lessonTitle ?? tutor.promise ?? ""}
             </div>
           </div>
         </div>
         {!embedded && (
           <div className="order-3 flex w-full justify-center border-t border-default pt-2 md:order-2 md:w-auto md:border-t-0 md:pt-0">
-            <StagePhaseTrack stageIndex={stageIndex} />
+            {phaseTrack ?? <StagePhaseTrack stageIndex={stageIndex} />}
           </div>
         )}
         <div className="order-2 flex max-w-full flex-wrap items-center gap-2 md:order-3">

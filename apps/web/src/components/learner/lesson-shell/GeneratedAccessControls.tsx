@@ -28,6 +28,15 @@ export function generatedWorkspaceProps({ learnerAgeBand, minTargetPx }: Generat
   };
 }
 
+export function revealFocusedTarget(event: React.FocusEvent<HTMLDivElement>) {
+  // A partially visible target can receive Tab or switch focus without moving
+  // the scroller. Keep its whole 3px outline and 3px offset inside the scroller.
+  const axisBox = event.currentTarget.getBoundingClientRect();
+  const button = event.target.getBoundingClientRect();
+  if (button.left < axisBox.left + 6) event.currentTarget.scrollLeft -= axisBox.left + 6 - button.left;
+  else if (button.right > axisBox.right - 6) event.currentTarget.scrollLeft += button.right - axisBox.right + 6;
+}
+
 const Disabled = React.createContext(false);
 
 export function generatedMode(step: ClientStep, method?: ResponseMethod | null): AnswerRequest["inputMode"] {

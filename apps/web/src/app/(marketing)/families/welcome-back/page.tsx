@@ -1,3 +1,5 @@
+import { oneProductPublicSiteEnabled } from "@/lib/one-product/area-flags";
+import { FamilyEntry } from "@/components/public-site/FamilyEntry";
 import { MarketingSurface } from "@/components/marketing/inner-pages/MarketingSurface";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
@@ -19,6 +21,7 @@ export const generateMetadata = (): Promise<Metadata> =>
  * see one, and an unauthenticated page cannot tell them apart.
  */
 export default async function WelcomeBackPage() {
+  if (oneProductPublicSiteEnabled()) return <FamilyEntry page="welcomeBack" />;
   const t = await getTranslations("marketing.gtm.welcomeBack");
   const paths = t.raw("paths") as { title: string; body: string }[];
 

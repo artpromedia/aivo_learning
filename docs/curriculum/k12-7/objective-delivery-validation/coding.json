@@ -1705,25 +1705,33 @@
    "subject": "coding",
    "grade": "6",
    "tutor": "pixel",
-   "modelFreeRoutes": [],
+   "modelFreeRoutes": [
+    "lesson_shell_prepare"
+   ],
    "agentPlanEligible": true,
    "platforms": {
     "web": {
-     "staticStatus": "model_required",
+     "staticStatus": "gap",
      "route": null,
-     "gaps": [],
+     "gaps": [
+      "template_not_composable_statically:scored_lesson"
+     ],
      "witnessed": false
     },
     "ios": {
-     "staticStatus": "model_required",
+     "staticStatus": "gap",
      "route": null,
-     "gaps": [],
+     "gaps": [
+      "template_not_composable_statically:scored_lesson"
+     ],
      "witnessed": false
     },
     "android": {
-     "staticStatus": "model_required",
+     "staticStatus": "gap",
      "route": null,
-     "gaps": [],
+     "gaps": [
+      "template_not_composable_statically:scored_lesson"
+     ],
      "witnessed": false
     }
    }

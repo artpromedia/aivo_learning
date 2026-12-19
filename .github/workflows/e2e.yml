@@ -463,6 +463,10 @@ jobs:
           # reports and the Trust evidence pages. Read-only, no account.
           - id: marketing-gate3
             specs: tests/ui/gate3-marketing.ui.spec.ts
+          # Public prompt 9: with the public-site switch off only the locale
+          # redirect check runs here; switch-on.yml runs the brand checks.
+          - id: public-brand
+            specs: tests/ui/public-brand.ui.spec.ts
           # Pre-merge evidence for the browser Focus lock: nine journeys on the
           # authored lesson with no model call, so a lock regression is caught
           # before staging and a refused generated lesson cannot hide it. Alone

@@ -10,7 +10,7 @@ import { useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import type { TodayPlanItemVM } from "@aivo/adaptive-states";
 import { StateChip } from "@/components/adaptive/StateChip";
-import { TutorAvatar } from "@/components/brand/TutorAvatar";
+import { SubjectIcon } from "@/components/learner/stage/SubjectIcon";
 
 export interface WhyThisDrawerProps {
   item: TodayPlanItemVM | null;
@@ -59,9 +59,9 @@ export function WhyThisDrawer({ item, onClose, onStart, onChoose }: WhyThisDrawe
           <span
             aria-hidden
             className="flex h-10 w-10 items-center justify-center rounded-xl text-xl"
-            style={{ backgroundColor: item.tutor.tint }}
+            style={{ backgroundColor: "var(--stage-color-background, #f6f4fb)" }}
           >
-            <TutorAvatar slug={item.tutor.id} size={24} />
+            <SubjectIcon subjectKey={item.subjectKey ?? item.tutor?.subjectKey} tutorId={item.tutor?.id} kind={item.kind} className="h-5 w-5" />
           </span>
           <div className="min-w-0 flex-1">
             <p className="text-xs font-extrabold uppercase tracking-[0.12em] text-violet-600">

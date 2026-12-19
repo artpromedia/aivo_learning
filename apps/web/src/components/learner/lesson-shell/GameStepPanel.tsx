@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTranslations } from "next-intl";
 import type { AnswerRequest, ClientStep, TutorShellIdentity } from "@aivo/lesson-shell/client";
 import { StepVisualView } from "./StepVisualView";
 
@@ -30,6 +31,7 @@ export function GameStepPanel({
   pickMode,
   onAnswer,
 }: GameStepPanelProps) {
+  const t = useTranslations("learner.lesson.game");
   const [selectedIndex, setSelectedIndex] = React.useState<number | null>(null);
   const [movesAttempted, setMovesAttempted] = React.useState(0);
 
@@ -66,24 +68,24 @@ export function GameStepPanel({
   return (
     <section
       data-testid="lesson-game-panel"
-      aria-label={step.title ?? "Practice Game Round"}
+      aria-label={step.title ?? t("panelLabel")}
       className="space-y-4 rounded-2xl border border-default bg-card p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <span className="inline-block rounded-full bg-surface px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-muted">
-            {round ? `Round ${round.roundNumber} of ${round.totalRounds}` : "Game Round"}
+            {round ? t("roundOf", { current: round.roundNumber, total: round.totalRounds }) : t("round")}
           </span>
           <h3 className={`mt-1 font-heading font-bold text-ink ${largeText ? "text-xl" : "text-lg"}`}>
-            {round?.goalLabel ?? step.title ?? "Practice Challenge"}
+            {round?.goalLabel ?? step.title ?? t("challenge")}
           </h3>
         </div>
         <div
           data-testid="game-moves-counter"
           className="rounded-xl border border-default bg-surface px-3 py-1 text-xs font-bold text-ink"
         >
-          Moves tried: {movesAttempted}
-          {round?.scoreTarget ? ` · Target: ${round.scoreTarget}` : ""}
+          {t("movesTried", { count: movesAttempted })}
+          {round?.scoreTarget ? ` · ${t("target", { target: round.scoreTarget })}` : ""}
         </div>
       </div>
 
@@ -106,7 +108,7 @@ export function GameStepPanel({
 
       <div
         role="radiogroup"
-        aria-label="Game move tiles"
+        aria-label={t("tiles")}
         className="grid grid-cols-1 gap-2.5 sm:grid-cols-2"
       >
         {visibleIndices.map((choiceIdx) => {
@@ -138,7 +140,7 @@ export function GameStepPanel({
       </div>
 
       <div className="flex items-center justify-between pt-1">
-        <span className="text-xs text-muted">No timer — pick your best move, then check it.</span>
+        <span className="text-xs text-muted">{t("noTimer")}</span>
         <button
           type="button"
           data-testid="game-submit-move"
@@ -146,7 +148,7 @@ export function GameStepPanel({
           onClick={handleMoveSubmit}
           className="rounded-xl bg-action px-4 py-2 text-sm font-bold text-[var(--action-fg)] disabled:opacity-40"
         >
-          Play move
+          {t("playMove")}
         </button>
       </div>
     </section>

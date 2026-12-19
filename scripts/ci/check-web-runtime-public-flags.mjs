@@ -15,14 +15,14 @@
  * the staging value inert (built false) or ship it to production inside the
  * promoted digest (built true).
  *
- * The staging overlay therefore sets these flags in the aivo-web-flags
+ * The environment overlays set these flags in the aivo-web-flags
  * ConfigMap, and the pages read them server-side and pass them down. This
  * guard holds that:
  *   1. apps/web/Dockerfile declares no ARG or ENV for the flag;
  *   2. no workflow sets the flag (build-args, env) on a non-comment line;
  *   3. every apps/web reader is a server file, or a client file that only
  *      falls back to it after a server-passed override (allow-listed);
- *   4. staging sets the flag "true", base and production never do.
+ *   4. staging and production explicitly opt in; the shared base stays off.
  *
  * Usage: node scripts/ci/check-web-runtime-public-flags.mjs
  */
@@ -38,6 +38,7 @@ export const RUNTIME_PUBLIC_FLAGS = {
   NEXT_PUBLIC_AIVO_UNIFIED_LEARNING_STUDIO: {
     clientFallbackReaders: ["apps/web/src/components/learner/studio/LearningStudioHost.tsx"],
     staging: "true",
+    production: "true",
   },
 };
 
@@ -124,14 +125,14 @@ export function checkRepo(root = ROOT) {
     problems.push(...dockerfileProblems(read(root, DOCKERFILE), flag));
     problems.push(...workflowProblems(workflows, flag));
     problems.push(...readerProblems(sources, flag, spec.clientFallbackReaders));
-    const staging = overlayValue(read(root, OVERLAYS.staging), flag);
-    if (staging !== spec.staging) {
-      problems.push(`${OVERLAYS.staging} sets ${flag}=${staging ?? "<unset>"}, expected "${spec.staging}"`);
+    const base = overlayValue(read(root, OVERLAYS.base), flag);
+    if (base === "true" || base === "1") {
+      problems.push(`${OVERLAYS.base} turns ${flag} on; only environment overlays may opt in`);
     }
-    for (const env of ["base", "production"]) {
+    for (const env of ["staging", "production"]) {
       const value = overlayValue(read(root, OVERLAYS[env]), flag);
-      if (value === "true" || value === "1") {
-        problems.push(`${OVERLAYS[env]} turns ${flag} on; production values stay unchanged`);
+      if (value !== spec[env]) {
+        problems.push(`${OVERLAYS[env]} sets ${flag}=${value ?? "<unset>"}, expected "${spec[env]}"`);
       }
     }
   }
@@ -141,12 +142,12 @@ export function checkRepo(root = ROOT) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const problems = checkRepo();
   if (problems.length > 0) {
-    console.error("FAIL: a runtime NEXT_PUBLIC_* flag would be baked into the promoted web image\n");
+    console.error("FAIL: web runtime NEXT_PUBLIC_* flag configuration is inconsistent\n");
     for (const problem of problems) console.error(`  - ${problem}`);
     process.exit(1);
   }
   console.log(
     `OK: ${Object.keys(RUNTIME_PUBLIC_FLAGS).join(", ")} stay runtime values ` +
-      "(no build ARG, no workflow build-arg, server readers, staging on, production unchanged).",
+      "(no build ARG, no workflow build-arg, server readers, staging and production opt in).",
   );
 }

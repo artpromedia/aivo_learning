@@ -16,7 +16,7 @@
       "ios",
       "android"
     ],
-    "policyDigest": "823c5ed7762bb986",
+    "policyDigest": "2ddb95fc3a2981b6",
     "declaredRoutesCount": 4
   },
   "backlogReconciliation": {
@@ -74,7 +74,7 @@
       "subject": "coding",
       "file": "grade-learner-coverage-objectives/coding.json",
       "rows": 132,
-      "sha256": "b3b8a31a93cd77d83820d13033651a56812a3f44d5670b0b95735ef587a03a3c"
+      "sha256": "86ac2df076594d62f8f837e8f33563c3799cc05462ea5f95d260b03eee0bbcbe"
     },
     {
       "subject": "engineering",
@@ -86,7 +86,7 @@
       "subject": "executive-function",
       "file": "grade-learner-coverage-objectives/executive-function.json",
       "rows": 196,
-      "sha256": "8bb4182a95115c1f7e37791e5e041f22366178b7763131ace9181fc1c4e36b3c"
+      "sha256": "0b5084b8614a3ee0542e0c90ebd8abca0a978a545b3d537ece64319b4cd6aaa7"
     },
     {
       "subject": "geography",
@@ -104,7 +104,7 @@
       "subject": "math",
       "file": "grade-learner-coverage-objectives/math.json",
       "rows": 549,
-      "sha256": "e559888a146cd8e8bb1dde2b37e177f60d4769577d94fa8dff57573afe040c7c"
+      "sha256": "b17b8ef292e576905199a303c22c68b92378c7ff70ac96b3d904a4cca581687b"
     },
     {
       "subject": "music",

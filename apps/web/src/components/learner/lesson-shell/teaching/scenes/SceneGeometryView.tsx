@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { formatSceneCoordinate, sceneGeometryForState, type SceneShape } from "@aivo/lesson-shell/client";
 import type { BatchTwoSceneKind, BatchTwoSceneProps } from "./sceneTypes";
 
@@ -11,7 +12,8 @@ function points(shape: Extract<SceneShape, { type: "polygon" | "polyline" }>) {
 
 export function SceneGeometryView({ kind, state, mini = false }: Props) {
   const geometry = sceneGeometryForState(kind, state, { mini });
-  const ariaLabel = `${kind.replaceAll("_", " ")} workspace for ${geometry.focus}`;
+  const t = useTranslations("learner.lesson.teaching.mathScene");
+  const ariaLabel = t("models.workspaceFor", { kind: kind.replaceAll("_", " "), focus: geometry.focus });
   return (
     <svg viewBox="0 0 320 180" role="img" aria-label={ariaLabel} data-testid={`${kind.replaceAll("_", "-")}-scene`} className={`h-auto w-full ${mini ? "max-h-28" : ""}`}>
       {geometry.shapes.map((shape, index) => {

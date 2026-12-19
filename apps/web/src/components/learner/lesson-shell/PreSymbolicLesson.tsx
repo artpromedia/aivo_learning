@@ -22,28 +22,31 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import type { TutorShellIdentity } from "@aivo/lesson-shell/client";
-import { TutorAvatar } from "@aivo/learner-ui";
+import { SubjectIcon } from "@/components/learner/stage/SubjectIcon";
+import { subjectKeyForTutor } from "@/components/learner/stage/subject-identity";
+import { subjectDisplayName } from "@/lib/subjects/canonical";
 import { cn } from "@/lib/cn";
 import { openHelp } from "@/lib/help";
 import { FOCUS_RING } from "./identity";
 import { LearnerUiIcon } from "@/components/learner/LearnerUiIcon";
 
-/** Per-tutor cause-effect emoji + word (W2 §3 PRE map, approved copy). */
-export const PRESYM_TILES: Record<string, { emoji: string; word: string }> = {
-  nova: { emoji: "🔵", word: "More!" },
-  sage: { emoji: "📖", word: "Story" },
-  spark: { emoji: "💧", word: "Splash" },
-  chrono: { emoji: "🕰️", word: "Tick" },
-  pixel: { emoji: "🤖", word: "Beep" },
-  echo: { emoji: "🎵", word: "Sound" },
-  harmony: { emoji: "💜", word: "Warm" },
-  atlas: { emoji: "🌍", word: "World" },
-  cadence: { emoji: "🥁", word: "Boom" },
-  vigor: { emoji: "🏃", word: "Go" },
-  lingua: { emoji: "👋", word: "Hola" },
-  forge: { emoji: "⚙️", word: "Turn" },
-  compass: { emoji: "⭐", word: "Next" },
-  muse: { emoji: "🎨", word: "Color" },
+/** Per-tutor cause-effect emoji (W2 §3 PRE map, approved copy); the word is
+ *  the catalog's `learner.lesson.presym.tiles.<tutor>`. */
+export const PRESYM_TILES: Record<string, { emoji: string }> = {
+  nova: { emoji: "🔵" },
+  sage: { emoji: "📖" },
+  spark: { emoji: "💧" },
+  chrono: { emoji: "🕰️" },
+  pixel: { emoji: "🤖" },
+  echo: { emoji: "🎵" },
+  harmony: { emoji: "💜" },
+  atlas: { emoji: "🌍" },
+  cadence: { emoji: "🥁" },
+  vigor: { emoji: "🏃" },
+  lingua: { emoji: "👋" },
+  forge: { emoji: "⚙️" },
+  compass: { emoji: "⭐" },
+  muse: { emoji: "🎨" },
 };
 
 /** One floor cell: icon over word, 92px, identical at every width. */
@@ -74,7 +77,13 @@ export function PreSymbolicLesson({
   const t = useTranslations("learner.lesson.presym");
   const tSupport = useTranslations("learner.lesson.support");
   const tFocus = useTranslations("learner.focus");
-  const tile = PRESYM_TILES[tutor.slug] ?? { emoji: tutor.emoji, word: tutor.name };
+  const tSubject = useTranslations("subjectNames");
+  const rawSubject = subjectKeyForTutor(tutor.slug) ?? tutor.subject ?? "";
+  const subjectLabel = rawSubject ? subjectDisplayName(rawSubject, tSubject) : "";
+  const tile = PRESYM_TILES[tutor.slug]
+    ? // i18n-dynamic: every PRESYM_TILES id has a learner.lesson.presym.tiles.<id> entry.
+      { emoji: PRESYM_TILES[tutor.slug].emoji, word: t(`tiles.${tutor.slug}`) }
+    : { emoji: tutor.emoji, word: subjectLabel };
   const [taps, setTaps] = React.useState(0);
 
   const onTile = () => {
@@ -90,9 +99,14 @@ export function PreSymbolicLesson({
       style={{ background: "var(--learner-warm-page)" }}
     >
       <div className="flex items-center gap-4">
-        <TutorAvatar name={tutor.name} src={`/images/tutors/${tutor.slug}.png`} tintColor={tutor.tint} size={72} />
+        <span
+          aria-hidden
+          className="flex size-[72px] shrink-0 items-center justify-center rounded-2xl border border-subtle bg-surface text-ink"
+        >
+          <SubjectIcon subjectKey={rawSubject} tutorId={tutor.slug} className="size-9" />
+        </span>
         <h1 className="flex-1 font-heading text-2xl font-semibold" style={{ color: "var(--learner-warm-ink)" }}>
-          {tutor.name}
+          {subjectLabel}
         </h1>
       </div>
 

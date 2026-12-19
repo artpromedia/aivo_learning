@@ -31,7 +31,8 @@
         "EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY": "pk_test_cmFyZS1iZWFnbGUtODAyLmNsZXJrLmFjY291bnRzLmRldiQ",
         "EXPO_PUBLIC_FOCUS_ENABLED": "false",
         "EXPO_PUBLIC_ACTIVATION_V2": "false",
-        "EXPO_PUBLIC_AIVO_UNIFIED_LEARNING_STUDIO": "true"
+        "EXPO_PUBLIC_AIVO_UNIFIED_LEARNING_STUDIO": "true",
+        "EXPO_PUBLIC_AIVO_FEATURE_LEARNER_SUBJECTS_V1": "true"
       }
     },
     "production": {
@@ -48,7 +49,8 @@
         "EXPO_PUBLIC_FOCUS_ENABLED": "false",
         "EXPO_PUBLIC_ACTIVATION_V2": "true",
         "EXPO_PUBLIC_AIVO_AUTH_ENTRY_V2": "true",
-        "EXPO_PUBLIC_AIVO_UNIFIED_LEARNING_STUDIO": "false"
+        "EXPO_PUBLIC_AIVO_UNIFIED_LEARNING_STUDIO": "false",
+        "EXPO_PUBLIC_AIVO_FEATURE_LEARNER_SUBJECTS_V1": "true"
       }
     },
     "production-focus-future": {

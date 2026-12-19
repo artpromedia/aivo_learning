@@ -28,14 +28,14 @@ export function LearnerStageWorkspace({ authority, minimumTarget }: { authority:
   const inputKind = snapshot ? stageInputKind(snapshot.workspace) : null;
   const status = !authority.online ? t("offline") : state.recoveryAvailable ? t("recovery") : state.checkingVisible ? t("checking") : state.outcome ? authority.feedback ?? t(state.outcome.verdict) : "";
   return <div className={styles.workspace} data-testid="learner-stage-runtime" data-phase={state.phase} aria-busy={pending}>
-    {snapshot && extensions.workspaces?.[snapshot.workspace.kind]?.(context) || (snapshot && (snapshot.workspace.kind === "spatial" || snapshot.workspace.kind === "fraction-bar") && snapshot.workspace.scene ? <SpatialWorkspace key={`${snapshot.ref.sessionId}:${snapshot.ref.problemId}`} context={context} scene={snapshot.workspace.scene} /> : <div className={styles.options} role="group" aria-label={access.aac ? "Communication symbols" : t("workspace")} data-focus-anchor="workspace" tabIndex={-1}>
+    {snapshot && extensions.workspaces?.[snapshot.workspace.kind]?.(context) || (snapshot && (snapshot.workspace.kind === "spatial" || snapshot.workspace.kind === "fraction-bar") && snapshot.workspace.scene ? <SpatialWorkspace key={`${snapshot.ref.sessionId}:${snapshot.ref.problemId}`} context={context} scene={snapshot.workspace.scene} /> : <div className={styles.options} role="group" aria-label={access.aac ? t("communicationSymbols") : t("workspace")} data-focus-anchor="workspace" tabIndex={-1}>
       {snapshot?.workspace.kind === "choices" && snapshot.workspace.options.map((option) => <div key={option.id} data-selected={choice === option.id}>
         <StageAction aacSymbolId={access.aac ? board.get(option.label.toLowerCase())?.id ?? option.id : undefined} actionId={`stage-choice-${option.id}`} label={option.label} selected={choice === option.id} minimumTarget={minimumTarget} busy={pending || next || !authority.online} onPress={() => presentation.updateDraft({ kind: "selection", surfaceId: snapshot.workspace.surfaceId, ids: [option.id] })}>{access.aac && <StageChoiceSymbol symbol={board.get(option.label.toLowerCase())} />}{option.label}</StageAction>
       </div>)}
       {snapshot?.workspace.kind === "choices" && readAloudPermitted(authority.step) && authority.step?.readAloudScope !== "directions_only" &&
         <button type="button" onClick={() => {
           if (snapshot.workspace.kind === "choices") authority.readAloud(snapshot.workspace.options.map(option => option.label).join(". "), { scope: "choices" });
-        }}>Read choices aloud</button>}
+        }}>{t("readChoicesAloud")}</button>}
     </div>)}
     {inputKind && extensions.inputKinds?.[inputKind]?.(context)}
     {authority.learnerStageCapabilities?.responseModes.map((mode) => <React.Fragment key={mode}>{extensions.responseModes?.[mode]?.(context)}</React.Fragment>)}

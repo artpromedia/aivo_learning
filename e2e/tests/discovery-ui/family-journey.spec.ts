@@ -218,6 +218,7 @@ async function learnerPage(browser: Browser, family: LjFamily): Promise<{ page: 
 interface TodayPlanItem {
   id: string;
   title?: string;
+  titleKey?: string;
   itemState: string;
   href: string | null;
   target?: { kind?: string };
@@ -305,7 +306,7 @@ test.describe("family journey", () => {
       expect(plan.dayStatus).toBe("awaiting_discovery");
       expect(plan.discovery).toMatchObject({ status: "learner_ready", launchAllowed: true });
       const start = discoveryItem(plan);
-      expect(start, JSON.stringify(plan.items)).toMatchObject({ title: "Start Discovery", itemState: "ready" });
+      expect(start, JSON.stringify(plan.items)).toMatchObject({ titleKey: "discoveryStart", itemState: "ready" });
       expect(start!.href).toBe("/learner/baseline");
       // The missing /discovery address is never offered, on any item.
       expect(JSON.stringify(plan)).not.toContain('"/discovery"');
@@ -338,12 +339,13 @@ test.describe("family journey", () => {
     const learner = await learnerPage(browser, family);
     const { page } = learner;
     try {
-      // Finalized, waiting for the guardian: Today names the wait and offers no Start.
+      // Finalized, waiting for the guardian: Today names the wait (a learner key, no adult
+      // state on the learner home) and offers no Start.
       const waiting = await todayPlan(page);
       expect(waiting.discovery).toMatchObject({ status: "awaiting_adult", launchAllowed: false });
       const held = discoveryItem(waiting);
       expect(held, JSON.stringify(waiting.items)).toMatchObject({
-        title: "Your parent or teacher is reviewing your learning profile",
+        titleKey: "discoveryWaiting",
         itemState: "unavailable",
         href: null,
       });

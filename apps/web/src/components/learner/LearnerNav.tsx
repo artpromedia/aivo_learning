@@ -94,11 +94,13 @@ export function LearnerNav({
   placement,
   showMascot,
   hitTarget = 0,
+  learnerSubjectsV1 = false,
 }: {
   placement: "side" | "bottom";
   showMascot: boolean;
   /** Minimum interactive target from the resolved density. Raises, never lowers. */
   hitTarget?: number;
+  learnerSubjectsV1?: boolean;
 }) {
   const t = useTranslations();
   const pathname = usePathname();
@@ -111,6 +113,8 @@ export function LearnerNav({
   const activeId = destinationForPath("learner", pathname ?? "")?.id;
   const sideCell = Math.max(60, hitTarget);
   const bottomCell = Math.max(52, hitTarget);
+  const labelFor = (d: { id: string; labelKey: string }) =>
+    d.id === "tutors" && learnerSubjectsV1 ? t("learner.subjects.navLabel") : t(d.labelKey as never);
 
   if (placement === "side") {
     return (
@@ -125,7 +129,7 @@ export function LearnerNav({
         {tabs.map((d) => {
           const active = activeId === d.id;
           const Icon = ICON_BY_ID[d.id];
-          const label = t(d.labelKey as never);
+          const label = labelFor(d);
           return (
             <NavAccessLink
               key={d.id}
@@ -203,7 +207,7 @@ export function LearnerNav({
       {tabs.map((d) => {
         const active = activeId === d.id;
         const Icon = ICON_BY_ID[d.id];
-        const label = t(d.labelKey as never);
+        const label = labelFor(d);
         return (
           <NavAccessLink
             key={d.id}

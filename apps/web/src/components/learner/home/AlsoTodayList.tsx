@@ -21,6 +21,7 @@ import type { LearnerClassworkEntry } from "@/lib/api/classroom-sync";
 import type { HomeworkAssignment } from "@/lib/contracts/types";
 import { isOpenHomework, type LearnerHomePresentation } from "@/components/home/contract";
 import { dueCopyKey, dueDescriptor } from "./due";
+import { subjectDisplayName } from "@/lib/subjects/canonical";
 
 export interface AlsoTodayRow {
   id: string;
@@ -99,7 +100,9 @@ export interface AlsoTodayListProps {
 
 export function AlsoTodayList({ rows, presentation: p, hitTarget }: AlsoTodayListProps) {
   const t = useTranslations("learner.home");
-  const tt = useTranslations("tutors");
+  // Homework chips (reading, writing, art, social_studies, other…) are not tutor
+  // subjects: name them through the one subject vocabulary, never `tutors.subjects.*`.
+  const tsn = useTranslations("subjectNames");
   const format = useFormatter();
   const headingId = React.useId();
 
@@ -131,7 +134,7 @@ export function AlsoTodayList({ rows, presentation: p, hitTarget }: AlsoTodayLis
           // key, so the chrome names them without inventing a title.
           const label =
             row.source === "homework"
-              ? t("alsoToday.homeworkTitle", { subject: tt(`subjects.${row.title}` as never) })
+              ? t("alsoToday.homeworkTitle", { subject: subjectDisplayName(row.title, tsn) })
               : row.title;
           return (
             <li

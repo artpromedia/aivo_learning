@@ -214,7 +214,8 @@ export function CodonChain({
           )
           .map(([codon, name]) => (
             <p key={codon} dir="ltr">
-              {codon} — {name}
+              {/* i18n-dynamic: names are the closed AMINO_ACIDS set, as on the choice buttons */}
+              {codon} — {t(`aminoAcids.${name}`)}
             </p>
           ))}
       </div>

@@ -167,8 +167,8 @@ describe("useSpeechRecognition — return shape", () => {
     await mount();
     expect(hook.supported).toBe(false);
     let started: boolean | undefined;
-    act(() => {
-      started = hook.start();
+    await act(async () => {
+      started = await hook.start();
     });
     expect(started).toBe(false);
     expect(instances).toHaveLength(0);
@@ -178,8 +178,8 @@ describe("useSpeechRecognition — return shape", () => {
 describe("useSpeechRecognition — real permission denial", () => {
   it("surfaces 'not-allowed' as permissionDenied — a refusal is no longer a silent stop", async () => {
     await mount();
-    act(() => {
-      hook.start();
+    await act(async () => {
+      await hook.start();
     });
     expect(hook.listening).toBe(true);
     act(() => {
@@ -192,8 +192,8 @@ describe("useSpeechRecognition — real permission denial", () => {
 
   it("surfaces 'service-not-allowed' as permissionDenied too", async () => {
     await mount();
-    act(() => {
-      hook.start();
+    await act(async () => {
+      await hook.start();
     });
     act(() => {
       instances[0].onerror?.({ error: "service-not-allowed" });
@@ -203,8 +203,8 @@ describe("useSpeechRecognition — real permission denial", () => {
 
   it("onend after onerror does NOT erase the reason", async () => {
     await mount();
-    act(() => {
-      hook.start();
+    await act(async () => {
+      await hook.start();
     });
     act(() => {
       instances[0].onerror?.({ error: "not-allowed" });
@@ -216,8 +216,8 @@ describe("useSpeechRecognition — real permission denial", () => {
 
   it("a plain stop with no error leaves permissionDenied false — never a fabricated denial", async () => {
     await mount();
-    act(() => {
-      hook.start();
+    await act(async () => {
+      await hook.start();
     });
     act(() => {
       instances[0].onend?.();
@@ -230,8 +230,8 @@ describe("useSpeechRecognition — real permission denial", () => {
 describe("useSpeechRecognition — the other reasons stay distinct", () => {
   it("'no-speech' is its own state, never a denial", async () => {
     await mount();
-    act(() => {
-      hook.start();
+    await act(async () => {
+      await hook.start();
     });
     act(() => {
       instances[0].onerror?.({ error: "no-speech" });
@@ -243,8 +243,8 @@ describe("useSpeechRecognition — the other reasons stay distinct", () => {
 
   it("an unrecognised code collapses to 'other' — we never invent a cause", async () => {
     await mount();
-    act(() => {
-      hook.start();
+    await act(async () => {
+      await hook.start();
     });
     act(() => {
       instances[0].onerror?.({ error: "some-future-code" });
@@ -256,8 +256,8 @@ describe("useSpeechRecognition — the other reasons stay distinct", () => {
 
   it("a missing error code collapses to 'other' rather than throwing", async () => {
     await mount();
-    act(() => {
-      hook.start();
+    await act(async () => {
+      await hook.start();
     });
     act(() => {
       instances[0].onerror?.();
@@ -269,16 +269,16 @@ describe("useSpeechRecognition — the other reasons stay distinct", () => {
 describe("useSpeechRecognition — start()", () => {
   it("keeps a real permission denial fail-closed instead of restarting capture", async () => {
     await mount();
-    act(() => {
-      hook.start();
+    await act(async () => {
+      await hook.start();
     });
     act(() => {
       instances[0].onerror?.({ error: "not-allowed" });
     });
     expect(hook.permissionDenied).toBe(true);
     let restarted: boolean | undefined;
-    act(() => {
-      restarted = hook.start();
+    await act(async () => {
+      restarted = await hook.start();
     });
     expect(restarted).toBe(false);
     expect(hook.error).toBe("not-allowed");
@@ -290,8 +290,8 @@ describe("useSpeechRecognition — start()", () => {
     startThrows = true;
     await mount();
     let started: boolean | undefined;
-    act(() => {
-      started = hook.start();
+    await act(async () => {
+      started = await hook.start();
     });
     expect(started).toBe(false);
     expect(hook.listening).toBe(false);
@@ -301,8 +301,8 @@ describe("useSpeechRecognition — start()", () => {
 
   it("still delivers transcripts", async () => {
     await mount();
-    act(() => {
-      hook.start();
+    await act(async () => {
+      await hook.start();
     });
     act(() => {
       instances[0].onresult?.({ results: [[{ transcript: "sun" }]] });
@@ -318,8 +318,8 @@ describe("useSpeechRecognition — capture ownership", () => {
     policyAllowed = false;
     await mount("en-US", "turn-denied");
     let started: boolean | undefined;
-    act(() => {
-      started = hook.start();
+    await act(async () => {
+      started = await hook.start();
     });
     expect(started).toBe(false);
     expect(instances).toHaveLength(0);
@@ -328,8 +328,8 @@ describe("useSpeechRecognition — capture ownership", () => {
 
   it("ignores a prior turn's late events after a newer recording starts and finishes only its own transcript", async () => {
     await mount("fr-FR", "turn-A");
-    act(() => {
-      hook.start();
+    await act(async () => {
+      await hook.start();
     });
     const turnA = instances[0];
     const lateResult = turnA.onresult;
@@ -337,8 +337,8 @@ describe("useSpeechRecognition — capture ownership", () => {
     const lateEnd = turnA.onend;
 
     await renderProbe("fr-FR", "turn-B");
-    act(() => {
-      hook.start();
+    await act(async () => {
+      await hook.start();
       instances[1].onstart?.();
     });
     const turnB = instances[1];
@@ -362,8 +362,8 @@ describe("useSpeechRecognition — capture ownership", () => {
   it("uses the policy response language and discards a pending transcript after language changes", async () => {
     policyLanguage = "fr-CA";
     await mount("ja-JP", "turn-language");
-    act(() => {
-      hook.start();
+    await act(async () => {
+      await hook.start();
     });
     const firstRecording = instances[0];
     const lateResult = firstRecording.onresult;
@@ -377,10 +377,129 @@ describe("useSpeechRecognition — capture ownership", () => {
       lateEnd?.();
     });
     expect(transcripts).toEqual([]);
-    act(() => {
-      hook.start();
+    await act(async () => {
+      await hook.start();
     });
     expect(instances[1].lang).toBe("de-DE");
+  });
+});
+
+describe("useSpeechRecognition — consent re-checked at start", () => {
+  it("re-asks the server immediately before starting recognition", async () => {
+    await mount("en-US", "turn-recheck");
+    expect(fetch).toHaveBeenCalledTimes(1);
+    let started: boolean | undefined;
+    await act(async () => {
+      started = await hook.start();
+    });
+    expect(started).toBe(true);
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(String(vi.mocked(fetch).mock.calls[1]?.[0])).toContain("turnId=turn-recheck");
+    expect(instances).toHaveLength(1);
+  });
+
+  it("never starts recognition after consent is withdrawn mid-lesson, even with an allowed cached policy", async () => {
+    await mount("en-US", "turn-withdrawn");
+    expect(hook.policy?.allowed).toBe(true);
+    expect(hook.eligible).toBe(true);
+
+    // A guardian withdraws consent; the hook's cached policy still says allowed.
+    policyAllowed = false;
+    let started: boolean | undefined;
+    await act(async () => {
+      started = await hook.start();
+    });
+    expect(started).toBe(false);
+    expect(instances).toHaveLength(0);
+    expect(hook.listening).toBe(false);
+    expect(hook.captureState).toBe("idle");
+    expect(hook.policy?.allowed).toBe(false);
+    expect(hook.eligible).toBe(false);
+
+    // …and the mic stays closed on another tap.
+    await act(async () => {
+      started = await hook.start();
+    });
+    expect(started).toBe(false);
+    expect(instances).toHaveLength(0);
+  });
+
+  it("fails closed when the re-check cannot reach the server", async () => {
+    await mount("en-US", "turn-offline");
+    vi.mocked(fetch).mockImplementationOnce(async () => {
+      throw new Error("offline");
+    });
+    let started: boolean | undefined;
+    await act(async () => {
+      started = await hook.start();
+    });
+    expect(started).toBe(false);
+    expect(instances).toHaveLength(0);
+    expect(hook.captureState).toBe("failed");
+    expect(hook.listening).toBe(false);
+  });
+
+  it("a cancel while the re-check is in flight keeps recognition from starting", async () => {
+    await mount("en-US", "turn-cancel");
+    let release: (() => void) | undefined;
+    vi.mocked(fetch).mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          release = () =>
+            resolve({
+              ok: true,
+              json: async () => ({ allowed: true, responseLanguage: policyLanguage }),
+            } as Response);
+        }),
+    );
+    let pending: Promise<boolean> | undefined;
+    act(() => {
+      pending = hook.start();
+    });
+    expect(hook.captureState).toBe("requesting_permission");
+    act(() => {
+      hook.cancel();
+    });
+    let started: boolean | undefined;
+    await act(async () => {
+      release?.();
+      started = await pending;
+    });
+    expect(started).toBe(false);
+    expect(instances).toHaveLength(0);
+    expect(hook.captureState).toBe("cancelled");
+  });
+});
+
+describe("useSpeechRecognition — consent re-check and context changes", () => {
+  it("a context change while the re-check is in flight drops that start and leaves no stuck permission state", async () => {
+    await renderHomeworkProbe(0);
+    let release: (() => void) | undefined;
+    vi.mocked(fetch).mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          release = () =>
+            resolve({
+              ok: true,
+              json: async () => ({ allowed: true, responseLanguage: policyLanguage }),
+            } as Response);
+        }),
+    );
+    let pending: Promise<boolean> | undefined;
+    act(() => {
+      pending = hook.start();
+    });
+    expect(hook.captureState).toBe("requesting_permission");
+    await renderHomeworkProbe(1);
+    expect(hook.captureState).toBe("cancelled");
+    let started: boolean | undefined;
+    await act(async () => {
+      release?.();
+      started = await pending;
+    });
+    expect(started).toBe(false);
+    expect(instances).toHaveLength(0);
+    expect(hook.captureState).toBe("cancelled");
   });
 });
 
@@ -418,19 +537,23 @@ describe("useSpeechRecognition — homework contexts", () => {
 
   it("refetches on problem changes and cancels active recognition", async () => {
     await renderHomeworkProbe(0);
-    act(() => {
-      hook.start();
+    await act(async () => {
+      await hook.start();
     });
     expect(hook.listening).toBe(true);
     const activeRecognition = instances[0];
 
     await renderHomeworkProbe(1);
 
-    expect(fetch).toHaveBeenCalledTimes(2);
+    // initial policy, the re-check made by start(), then the new problem's policy
+    expect(fetch).toHaveBeenCalledTimes(3);
     expect(String(vi.mocked(fetch).mock.calls[0]?.[0])).toContain(
       "problemIndex=0",
     );
     expect(String(vi.mocked(fetch).mock.calls[1]?.[0])).toContain(
+      "problemIndex=0",
+    );
+    expect(String(vi.mocked(fetch).mock.calls[2]?.[0])).toContain(
       "problemIndex=1",
     );
     expect(abortedInstances).toContain(activeRecognition);

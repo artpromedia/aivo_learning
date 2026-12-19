@@ -52,7 +52,8 @@ import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { CONTRAST_AA_NORMAL, contrastRatio, TUTOR_THEMES } from "@aivo/brand";
 import { getTutorShell } from "@aivo/lesson-shell/client";
-import { AacQuickBar, StateBanner, TutorAvatar } from "@aivo/learner-ui";
+import { AacQuickBar, StateBanner } from "@aivo/learner-ui";
+import { SubjectIcon } from "@/components/learner/stage/SubjectIcon";
 import type { LessonRun } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { getLearnerMission, type MissionDTO } from "@/lib/api/learner-home";
@@ -89,9 +90,6 @@ import type { TodayScope } from "@aivo/stage-runtime/learner/today";
 import { useLearnerStageFlag } from "@/hooks/useLearnerStageFlag";
 import { TodayTasksEntry } from "./today/TodayTasksEntry";
 
-/** Canonical tutor display name from the registry (never a hand-written map). */
-const tutorName = (tutorId: string) => getTutorShell(tutorId)?.name ?? tutorId;
-const tutorAvatarSrc = (tutorId: string) => `/images/tutors/${tutorId}.png`;
 const tutorTint = (tutorId: string) => getTutorShell(tutorId)?.tint ?? "var(--brand-wash)";
 
 function missionFromLessonRun(run: LessonRun): MissionDTO {
@@ -466,12 +464,12 @@ function LegacyLearnerHomeV2({ userId, name, holidayPlans = false }: { userId: s
                           minHeight: density.hitTarget,
                         }}
                       >
-                        <TutorAvatar
-                          name={tutorName(run.tutorId)}
-                          src={tutorAvatarSrc(run.tutorId)}
-                          tintColor={tutorTint(run.tutorId)}
-                          size={52}
-                        />
+                        <span
+                          aria-hidden
+                          className="flex size-[52px] shrink-0 items-center justify-center rounded-xl border border-subtle bg-surface text-ink"
+                        >
+                          <SubjectIcon tutorId={run.tutorId} className="size-6" />
+                        </span>
                         <span className="min-w-0">
                           <span className="block text-sm font-extrabold" style={{ color: "var(--learner-warm-ink)" }}>
                             {run.title}
@@ -804,15 +802,15 @@ function PreSymbolicHome({
         }}
       >
         {missionTutorSlug && (
-          <TutorAvatar
-            name={tutorName(missionTutorSlug)}
-            src={tutorAvatarSrc(missionTutorSlug)}
-            tintColor="rgb(var(--access-surface-rgb) / 0.2)"
-            size={96}
-          />
+          <span
+            aria-hidden
+            className="flex size-24 items-center justify-center rounded-2xl bg-white/20 text-white"
+          >
+            <SubjectIcon tutorId={missionTutorSlug} className="size-12" />
+          </span>
         )}
         <span className="font-heading text-3xl font-semibold">
-          {missionTutorSlug ? t("presymPlay", { tutor: tutorName(missionTutorSlug) }) : t("mission.pickTutorCta")}
+          {missionTutorSlug ? t("presymPlay") : t("mission.pickTutorCta")}
         </span>
       </Link>
 

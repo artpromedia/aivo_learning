@@ -3,7 +3,8 @@
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import Link from "next/link";
 import { Check, Lock } from "lucide-react";
-import { NextIntlClientProvider, useLocale, useMessages, useTranslations, type AbstractIntlMessages } from "next-intl";
+import { IntlClientProvider } from "@/i18n/IntlClientProvider";
+import { useLocale, useMessages, useTranslations, type AbstractIntlMessages } from "next-intl";
 import { AivoLogo } from "@/components/brand/AivoLogo";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 import { BRAIN_STEPS, type BrainStep } from "@/lib/journey/onboarding-stepper";
@@ -52,7 +53,7 @@ export function SetupPresentation({ children }: { children: ReactNode }) {
   }, [messages]);
   return (
     <Presentation.Provider value>
-      <NextIntlClientProvider locale={locale} messages={localized}>{children}</NextIntlClientProvider>
+      <IntlClientProvider locale={locale} messages={localized}>{children}</IntlClientProvider>
     </Presentation.Provider>
   );
 }

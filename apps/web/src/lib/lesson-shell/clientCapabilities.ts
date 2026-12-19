@@ -1,4 +1,5 @@
 import type { ClientCapabilities } from "@aivo/lesson-shell/client";
+import { missingWebRenderers, webRenderers } from "./v2Renderers";
 
 /**
  * What THIS client can actually deliver, declared to prepare/reconcile so the
@@ -10,11 +11,21 @@ import type { ClientCapabilities } from "@aivo/lesson-shell/client";
 export function detectClientCapabilities(): ClientCapabilities {
   // React Native (the same hook drives the native lesson): expo-speech TTS and the
   // explainer's own caption track are real; video/recognition stay undeclared.
+  // B6.7: first_then / visual_timer — this build mounts the first-then strip
+  // and the visual timer (TutorStage, both layouts). A build without them
+  // never declared these, and the server refuses it a learner whose plan
+  // requires either. Kept a literal: the e2e probe's drift guard reads it.
   if (typeof navigator !== "undefined" && navigator.product === "ReactNative") {
-    return { tts: true, audio_output: true, captions: true, keyboard: true, evidence_form: true };
+    return { tts: true, audio_output: true, captions: true, keyboard: true, evidence_form: true, first_then: true, visual_timer: true, learner_experience_v2: true, supported_activity_contract: "v2" };
   }
   if (typeof window === "undefined" || typeof document === "undefined" || typeof document.createElement !== "function") return {};
-  const caps: ClientCapabilities = { keyboard: true, captions: true, evidence_form: true };
+  // B6.7: LessonShellClient mounts both regulation widgets, classic and stage.
+  const caps: ClientCapabilities = { keyboard: true, captions: true, evidence_form: true, first_then: true, visual_timer: true };
+  // Advertise the pair only for the complete catalogue. The server chooses the session version.
+  if (missingWebRenderers(webRenderers).length === 0) {
+    caps.learner_experience_v2 = true;
+    caps.supported_activity_contract = "v2";
+  }
   caps.tts = typeof window.speechSynthesis !== "undefined" && typeof window.SpeechSynthesisUtterance !== "undefined";
   caps.audio_output = typeof window.Audio !== "undefined";
   const w = window as unknown as { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown };

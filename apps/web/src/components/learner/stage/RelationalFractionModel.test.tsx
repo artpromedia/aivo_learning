@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import * as React from "react";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render as rtlRender, screen } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
 import { afterEach, describe, expect, it } from "vitest";
+import en from "../../../../messages/en.json";
 import {
   placeWallPiece,
   undoWallPiece,
@@ -11,6 +13,16 @@ import {
 import { RelationalFractionModel } from "./RelationalFractionModel";
 
 afterEach(cleanup);
+
+/** The model's own copy comes from the real en catalog. */
+const render = (ui: React.ReactElement) =>
+  rtlRender(ui, {
+    wrapper: ({ children }) => (
+      <NextIntlClientProvider locale="en" timeZone="UTC" messages={en as never}>
+        {children}
+      </NextIntlClientProvider>
+    ),
+  });
 
 const WORKED_MODEL: FractionComparisonModel = {
   model: "fraction_comparison",

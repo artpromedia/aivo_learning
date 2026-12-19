@@ -143,7 +143,7 @@ test("Standard profile: the D1 supports in fixed order, full labels + subs, plus
   // Full representation renders label AND sub-line.
   expect(screen.getByText("Show me differently", Q)).toBeTruthy();
   expect(screen.getByText("New way to see it", Q)).toBeTruthy();
-  expect(screen.getByText("Ask Nova", Q)).toBeTruthy();
+  expect(screen.getByText("Ask for help", Q)).toBeTruthy();
   expect(screen.getByText("Scratchpad", Q)).toBeTruthy();
   expect(screen.getByText(msg("learner.lesson.support.repeat"), Q)).toBeTruthy();
   // The pinned emergency row: never gated, its own approved words.
@@ -227,7 +227,7 @@ test("the hint entry drives the real server ladder, and the final rung reviews w
   // Final rung: review the attempt together, chat, never an answer.
   screen.unmount();
   handlers = renderSheet({ revealedHints: ["h1", "h2", "h3"], hintsTotal: 3 });
-  expect(screen.getByText("Review my attempt with Nova", Q)).toBeTruthy();
+  expect(screen.getByText("Review my attempt", Q)).toBeTruthy();
   fireEvent.press(screen.getByTestId("support-hint-review", Q));
   expect(handlers.onAskTutor).toHaveBeenCalledTimes(1);
 });

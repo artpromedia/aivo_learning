@@ -30,7 +30,7 @@ import { buildUpstreamUrl, serviceBaseUrl } from "@/lib/services/registry";
 
 const WEB_TENANT_FLAG_CACHE_TTL_MS = 15_000;
 
-async function fetchTenantOverridesFromIdentity(tenantId: string): Promise<TenantOverrides | null> {
+export async function fetchIdentityTenantFlags(tenantId: string) {
   const base = serviceBaseUrl("identity");
   if (!base) return null;
   const url = buildUpstreamUrl(
@@ -46,10 +46,16 @@ async function fetchTenantOverridesFromIdentity(tenantId: string): Promise<Tenan
   if (!res.ok) {
     throw new Error(`identity-svc tenant flags read failed: ${res.status}`);
   }
-  const body = (await res.json()) as {
+  return (await res.json()) as {
+    tenantId?: string;
     overrides?: Record<string, unknown>;
     flags?: Record<string, unknown>;
   };
+}
+
+async function fetchTenantOverridesFromIdentity(tenantId: string): Promise<TenantOverrides | null> {
+  const body = await fetchIdentityTenantFlags(tenantId);
+  if (!body) return null;
   const out: TenantOverrides = {};
   if (body.overrides && typeof body.overrides === "object") {
     for (const [key, value] of Object.entries(body.overrides)) {
